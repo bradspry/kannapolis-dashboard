@@ -201,7 +201,7 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
 # again later; each deploy starts from an empty dist/, so without this yesterday's post goes blank. The site
 # lists its dated pictures in share/published.json; each deploy brings back the ones still within KEEP_DAYS from
 # the live site, then writes the list again with today's added.
-KEEP_DAYS = {"share/gas-": 365, "share/w/": 14}  # gas cards are small (~180 KB a day); widget pictures ~7 MB a day
+KEEP_DAYS = {"share/gas-": 30, "share/w/": 14}  # prices go stale quickly; widget pictures are ~7 MB a day
 _DATED = __import__("re").compile(r"(\d{4}-\d{2}-\d{2})")
 
 
