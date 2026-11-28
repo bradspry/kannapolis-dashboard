@@ -129,12 +129,20 @@ const RULES = {
     return null;
   },
   meetings(D, now) {
+    // City Council today (75) or tomorrow (50) reaches Home; other boards (Board of Adjustment, Planning and Zoning)
+    // stay on their own tabs (40 / 20). A meeting drops off once it's over (its length, or 3 hours when not posted).
     const today = ymd(now), tom = ymd(addDays(now, 1));
-    const m = (D.meetings?.meetings || []).filter((x) => !x.canceled && x.start).sort((a, b) => a.start.localeCompare(b.start))
-      .find((x) => x.start.slice(0, 10) >= today && x.start.slice(0, 10) <= tom);
-    if (!m) return null;
-    const when = m.start.slice(0, 10) === today ? "today" : "tomorrow";
-    return { score: when === "today" ? 75 : 50, reason: `${clip(m.title, 36)} ${when} at ${clock(m.start.slice(11, 16))}` };
+    const over = (x) => now - new Date(x.start) > (x.duration_min || 180) * 60e3;
+    const council = (x) => /city council/i.test(`${x.category} ${x.title}`);
+    const found = (D.meetings?.meetings || []).filter((x) => !x.canceled && x.start && !over(x))
+      .filter((x) => x.start.slice(0, 10) === today || x.start.slice(0, 10) === tom)
+      .map((x) => {
+        const when = x.start.slice(0, 10) === today ? "today" : "tomorrow";
+        const score = council(x) ? (when === "today" ? 75 : 50) : (when === "today" ? 40 : 20);
+        return { score, start: x.start, reason: `${clip(x.title, 36)} ${when} at ${clock(x.start.slice(11, 16))}` };
+      });
+    const top = found.sort((a, b) => b.score - a.score || a.start.localeCompare(b.start))[0];
+    return top ? { score: top.score, reason: top.reason } : null;
   },
   videos(D, now) {
     const v = D.videos?.videos?.[0];
@@ -230,6 +238,30 @@ const RULES = {
     if (!isWeekend(now)) return null;
     const d = weather()?.days?.[0];
     return d?.hi >= 55 && d.hi <= 88 && (d.pop ?? 0) < 30 ? { score: 44, reason: `Good park weather: ${d.hi}° and dry` } : null;
+  },
+  made(D, now) {
+    // Live music on a maker's calendar (Old Armor's Dusk/BeatGig shows, made.json): on now (55, reaches Home),
+    // later today (40), tomorrow (20: no headline, just a nudge up its tab).
+    const found = [], today = ymd(now), tomorrow = ymd(addDays(now, 1));
+    for (const m of D.made?.makers || []) {
+      const name = (m.name || "").replace(/ (Beer|Brewing) Company$| Company$/, "");
+      for (const e of m.events || []) {
+        const start = new Date(e.start), end = new Date(e.end || e.start), act = clip(e.name, 36);
+        if (start <= now && now < end) found.push({ score: 55, reason: `Live at ${name} now: ${act}${e.genre ? ` (${e.genre.toLowerCase()})` : ""}` });
+        else if (start > now && e.start.slice(0, 10) === today) found.push({ score: 40, reason: `${name} ${e.start.slice(11, 13) < "17" ? "today" : "tonight"}: ${act} at ${clock(e.start.slice(11, 16))}` });
+        else if (e.start.slice(0, 10) === tomorrow) found.push({ score: 20, reason: `${name} tomorrow: ${act}` });
+      }
+    }
+    return found.sort((a, b) => b.score - a.score)[0] || null;
+  },
+  shuttle(D, now) {
+    // West Avenue Express: its season, days and hours (transit.json). Running now (50: enough to reach Home, where
+    // it has no tile), or later today (on its own tabs).
+    const sh = D.transit?.shuttle;
+    if (!sh?.hours || !sh.days?.includes(now.getDay()) || ymd(now) < sh.season[0] || ymd(now) > sh.season[1]) return null;
+    const at = 60 * now.getHours() + now.getMinutes(), [o, c] = sh.hours.map(clockMin);
+    if (at >= o && at < c) return { score: 50, reason: `West Avenue Express running until ${clock(sh.hours[1])}` };
+    return at < o ? { score: 30, reason: `West Avenue Express tonight, ${clock(sh.hours[0]).replace(/ PM$/, "")}–${clock(sh.hours[1])}` } : null;
   },
   whataburger(D, now) {
     const h = now.getHours();

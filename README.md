@@ -59,7 +59,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 
 **How widgets are scored.** Each widget's score adds up:
 
-- **How timely it is right now.** Rules read only the widget's own data and the clock: a holiday pickup delay tomorrow, an event tonight, a meeting today, a weather alert, a new council video, gas down this week.
+- **How timely it is right now.** Rules read only the widget's own data and the clock: a holiday pickup delay tomorrow, an event tonight, a City Council meeting today (other boards stay on their own tabs; a meeting drops off once it's over), live music at Old Armor, the West Avenue Express running, a weather alert, a new council video, gas down this week.
 - **Its everyday usefulness** (`BASE`).
 - **A little extra** for widgets this browser opens often, and for an early place in the saved layout.
 
