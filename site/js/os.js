@@ -7,6 +7,7 @@
 import { fitSoon } from "./fit.js";
 import { h } from "./ui.js";
 import { shareBar } from "./share.js";
+import { trackWidget, trackTab } from "./analytics.js";
 import { icon } from "./icons.js";
 import { enableDrag, moveBy } from "./drag.js";
 import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED } from "./tabs.js";
@@ -476,6 +477,7 @@ export function setTab(id, { push = true } = {}) {
     if (id === "home") u.searchParams.delete("tab"); else u.searchParams.set("tab", id);
     history.pushState({ tab: id }, "", u.pathname + u.search + u.hash);
   }
+  trackTab(id, tabById(id).name);
   announce("");
 }
 
@@ -564,7 +566,7 @@ function zoom(fromEl, reverse) {
   return anim.finished.then(() => anim.cancel()).catch(() => {});
 }
 
-export function openWindow(id, fromTile, { push = true } = {}) {
+export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" : "link" } = {}) {
   const w = windows.get(id);
   const section = document.getElementById(id);
   if (!w || !section) return;
@@ -572,6 +574,7 @@ export function openWindow(id, fromTile, { push = true } = {}) {
   openId = id;
   openerTile = fromTile || null;
   countOpen(id);
+  trackWidget(id, w.title, { via, tab });
   winTitle.textContent = w.title;
   dialog.querySelector(".win-share").hidden = true;
   dialog.querySelector(".win-share-btn").setAttribute("aria-expanded", "false");
@@ -709,7 +712,7 @@ export function initOS({ defaultLayout = null } = {}) {
     const t = new URLSearchParams(location.search).get("tab") || "home";
     if (t !== tab) setTab(t, { push: false });
     const id = location.hash.slice(1);
-    if (windows.has(id)) { pushed = false; openWindow(id, null, { push: false }); }
+    if (windows.has(id)) { pushed = false; openWindow(id, null, { push: false, via: "history" }); }
     else if (openId) { pushed = false; closeWindow({ pop: false }); }
   });
   const edit = document.getElementById("edit-toggle");
@@ -741,7 +744,7 @@ export function openFromHash() {
   const id = location.hash.slice(1);
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
-    openWindow(id, null);
+    openWindow(id, null, { via: "url" });
   }
 }
 
