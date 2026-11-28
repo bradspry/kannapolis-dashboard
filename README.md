@@ -51,6 +51,8 @@ The dashboard is a set of color-coded folder tabs, each with its own layout (`?t
 
 Gas Prices has its own card, also in a Share row inside the window. **https://kannapolistalk.com/gas/** previews with a Price board drawn from that day's data at every build (`etl/share_cards.py`): the five cheapest regular, three diesel, aviation fuel, the week's trends and any notice such as the gas tax suspension. Its file name carries the date and price (`share/gas-2026-11-26-2.60.png`): a new price gets a fresh card, and a post keeps the card from the day it was shared.
 
+**Older posts keep their pictures.** Each deploy starts from an empty `dist/`, and Facebook fetches a post's picture again later, so a post whose picture was gone would go blank. The site lists its dated pictures in `share/published.json`; each deploy brings back the ones still within `KEEP_DAYS` from the live site (`keep_published` in `etl/share_cards.py`): gas cards for a year, widget pictures for 14 days.
+
 ### Smart tabs
 
 Every tab arranges itself for the moment, as a story told in chapters. The rules live in `site/js/pulse.js`.

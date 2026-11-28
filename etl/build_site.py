@@ -144,6 +144,8 @@ def share_pages() -> None:
         g = gas_share(json.loads(gas_file.read_text()), DIST)
         if g:
             pages["gas"] = {**g, "window": "gas"}
+    from share_cards import keep_published
+    keep_published(DIST, BASE_URL)  # earlier days' pictures, so older Facebook posts keep theirs
     for slug, p in pages.items():
         url, img = f"{BASE_URL}{slug}/", f"{BASE_URL}{p['image']}"
         target = f"../#{p['window']}" if p.get("window") else f"../?tab={p['tab']}"

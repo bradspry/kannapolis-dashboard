@@ -194,3 +194,48 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
                           "alt": f"The {w['title']} widget on Kannapolis Talk" if img else None}
     log(f"share cards: {len(res['shots'])} of {len(pages)} widget pictures")
     return pages
+
+
+# ---- Keep earlier days' pictures ------------------------------------------------------------------------------
+# A Facebook post keeps the picture address it was shared with (gas-2026-11-27-2.67.png), and Facebook fetches it
+# again later; each deploy starts from an empty dist/, so without this yesterday's post goes blank. The site
+# lists its dated pictures in share/published.json; each deploy brings back the ones still within KEEP_DAYS from
+# the live site, then writes the list again with today's added.
+KEEP_DAYS = {"share/gas-": 365, "share/w/": 14}  # gas cards are small (~180 KB a day); widget pictures ~7 MB a day
+_DATED = __import__("re").compile(r"(\d{4}-\d{2}-\d{2})")
+
+
+def _keep(path: str, today: dt.date) -> bool:
+    days = next((n for pre, n in KEEP_DAYS.items() if path.startswith(pre)), None)
+    m = _DATED.search(path)
+    return bool(days and m and (today - dt.date.fromisoformat(m.group(1))).days <= days)
+
+
+def keep_published(dist: Path, base_url: str, today: dt.date | None = None) -> None:
+    import concurrent.futures
+    import json
+    import urllib.request
+    if today is None:
+        from zoneinfo import ZoneInfo
+        today = dt.datetime.now(ZoneInfo("America/New_York")).date()
+    get = lambda url: urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "kdash-build"}), timeout=30).read()  # noqa: E731
+    try:
+        listed = json.loads(get(f"{base_url}share/published.json"))
+    except Exception as e:  # first deploy with the list, or the site is down: keep what's here
+        log(f"share cards: no published list from the site ({e}); keeping only this build's pictures")
+        listed = []
+    missing = [p for p in listed if _keep(p, today) and not (dist / p).exists()]
+
+    def fetch(p: str) -> bool:
+        try:
+            (dist / p).parent.mkdir(parents=True, exist_ok=True)
+            (dist / p).write_bytes(get(f"{base_url}{p}"))
+            return True
+        except Exception:
+            return False
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        got = sum(ex.map(fetch, missing))
+    if missing:
+        log(f"share cards: brought back {got} of {len(missing)} earlier pictures")
+    have = sorted(str(f.relative_to(dist)) for f in (dist / "share").rglob("*") if f.is_file() and _keep(str(f.relative_to(dist)), today))
+    (dist / "share" / "published.json").write_text(json.dumps(have, indent=0))
