@@ -111,6 +111,15 @@ It prints the address to open on your phone (for example `http://192.168.1.20:51
 
 `serve.sh` uses macOS's built-in, Apple-signed Python because the macOS firewall silently blocks phone connections to unsigned programs (Homebrew Python or Node). You can also AirDrop `dist/index.html` to the phone.
 
+## Sourcing
+
+Every fact on the dashboard is cited and verified. The rules:
+
+- **Cite every source.** Each one has a row in `data/manual/sources.csv` (shown on the About the Data page; `python3 etl/readme_sources.py` refreshes the table below), and a widget links the source where it shows the fact.
+- **Verify against the source itself, read in full.** Search-engine summaries, snippets and second-hand reports don't count. A page that can't be read (blocked or behind a login) isn't worked around: someone reads it in a browser, or the detail is left out.
+- **Say whose judgment, and for when.** A claim names its source and period: "2025 water report", "State record via EPA, data as of Oct 7, 2026". Official records (State and federal data) come first, then the City's own releases, then news reports.
+- **Hand-entered data says where it came from.** A file in `data/manual/` carries a source note (`_source` or `source`): the document, its date, and how it was checked (**machine-parsed** means read by a script, then checked by hand).
+
 ## Widgets and sources
 
 | Widget | Source | Updated |
