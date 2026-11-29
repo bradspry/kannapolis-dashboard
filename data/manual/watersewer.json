@@ -1,5 +1,5 @@
 {
-  "_source": "Hand-transcribed (machine-parsed text checked by hand) from the City of Kannapolis Water & Sewer page, its 2025 Annual Drinking Water Quality Report (NC ID 01-80-065), its FY 2025-26 Wastewater Collections System Annual Report, the 2024 Interbasin Transfer report and the City's current fee schedule (Tables 6.1, 6.4 and 8.1). etl/build_watersewer.py checks the City's page each week and flags a newer report. The quality report's UCMR5 table heads its column 'ppt' but labels each row 'ppb'; ppt (parts per trillion) is used here, the unit EPA's PFAS limits are written in. The April 2026 boil water notice (quality.notices) is from the City's own news releases of April 24 (11:23 AM and 6 PM), 25 and 28, 2026; the firefighters' handout (start time, NC Emergency Management, nearly 1,500 cases) is from WCNC's April 24 report; it shows until a water report covering 2026 is in the snapshot.",
+  "_source": "Hand-transcribed (machine-parsed text checked by hand) from the City of Kannapolis Water & Sewer page, its 2025 Annual Drinking Water Quality Report (NC ID 01-80-065), its FY 2025-26 Wastewater Collections System Annual Report, the 2024 Interbasin Transfer report and the City's current fee schedule (Tables 6.1, 6.4 and 8.1). etl/build_watersewer.py checks the City's page each week and flags a newer report. The quality report's UCMR5 table heads its column 'ppt' but labels each row 'ppb'; ppt (parts per trillion) is used here, the unit EPA's PFAS limits are written in. The April 2026 boil water notice (quality.notices) is from the City's own news releases of April 24 (11:23 AM and 6 PM), 25 and 28, 2026; the firefighters' handout (start time, the lines, Chief Tracy Winecoff's nearly 1,500 cases, the county and state Emergency Management partners, volunteers, a resident's words) is from WCNC's April 24, 2026 report by Siobhan Riley (published 5:39 PM, updated 11:22 PM), checked against the article's text; it shows until a water report covering 2026 is in the snapshot.",
   "name": "City Water & Sewer",
   "department": "Water Resources",
   "page": "https://www.kannapolisnc.gov/Water-Sewer-Stormwater",
@@ -161,7 +161,7 @@
             "url": "https://www.kannapolisnc.gov/news/ID/368/Statement-on-Boil-Water-Notice"
           },
           {
-            "label": "WCNC: Kannapolis firefighters hand out cases of water",
+            "label": "WCNC: firefighters hand out cases of water (Apr 24)",
             "url": "https://www.wcnc.com/article/news/local/boil-water-advisory-kannapolis-crews-hand-out-water/275-9399ff06-c189-43fb-84a2-903c68ad58f2"
           },
           {
@@ -180,7 +180,8 @@
         "help": {
           "title": "Firefighters handed out free water",
           "text": [
-            "Within hours of the State's call, Kannapolis firefighters were handing out cases of free bottled water at the Fire Department's Logistics Building on Floyd Street, starting around 2:15 PM on April 24. Working with North Carolina Emergency Management, the department had nearly 1,500 cases to give out, the fire chief told WCNC, and kept going until 8 that night.",
+            "Within hours of the State's call, Kannapolis firefighters started handing out cases of free bottled water around 2:15 PM on April 24, at the Fire Department's Logistics Building on Floyd Street, and cars lined up for hours. Fire Chief Tracy Winecoff told WCNC the department was giving out nearly 1,500 cases until 8 that night, with help from Rowan County, Cabarrus County and North Carolina Emergency Management, as volunteers loaded the water into cars.",
+            "“The community coming together like this means a lot and it shows how close we are as a community,” one Kannapolis resident told WCNC.",
             "At 9 the next morning, free water was waiting again at the Public Works Facility on Bethpage Road, and the boil notice was lifted at 6 that evening. Water Resources Director Alex Anderson thanked the community for stepping up to get water to the people who needed it."
           ]
         }
