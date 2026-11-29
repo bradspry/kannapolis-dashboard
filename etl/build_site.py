@@ -123,6 +123,8 @@ SHARE_PAGES = {
 STANDING = {  # slug -> (window it opens while the widget is away, title, description)
     "councilmeeting": ("videos", "City Council Meeting",
                        "Kannapolis City Council meetings: watch the latest meeting, and see the next one's agenda and live stream once the City posts them, on Kannapolis Talk."),
+    "parade": ("events", "Kannapolis Christmas Parade",
+               "The Kannapolis Christmas Parade: its date, route and road closures appear once the City announces it; meanwhile, what's on the City's events calendar, on Kannapolis Talk."),
 }
 RESERVED = {"share", "thumbs", "geo", "photos", "index.html"}  # folders the site already uses
 
@@ -142,7 +144,8 @@ def share_pages() -> None:
         if slug not in pages and slug not in RESERVED:
             pages[slug] = p
     # Widgets that come and go keep their share page, so a Facebook post's link still works after they step aside:
-    # between council meetings /councilmeeting/ opens the council videos (the recording, and the next meeting).
+    # between council meetings /councilmeeting/ opens the council videos (the recording, and the next meeting);
+    # after parade night /parade/ opens Upcoming Events until next year's parade is announced.
     for slug, (to, title, desc) in STANDING.items():
         if slug not in pages and to in pages:
             pages[slug] = {**pages[to], "title": title, "description": desc, "window": to}
