@@ -2725,7 +2725,7 @@ body::before {
 @media (max-width: 400px) { .tile-w.size-s .el-logo { display: none; } .tile-w.size-s .lib-tile-head:has(.el-logo) .tile-head { padding-right: 0; } }
 .el-item.compact img, .el-item.compact .el-noimg { aspect-ratio: auto; height: 104px; }
 .tile-w.size-l .el-grid.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tile-w.size-l .el-item.compact img { height: 150px; }
+.tile-w.size-l .el-item.compact img { height: 126px; } /* leaves the Shop online button clear of the bottom edge */
 .el-xl .el-item.compact img { height: 170px; }
 @media (max-width: 720px) { .tile-w.size-l .el-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile-w.size-l .el-item.compact img { height: 110px; } }
 .el-m .el-item.compact img { height: 88px; }
