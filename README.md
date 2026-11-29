@@ -171,6 +171,7 @@ Every fact on the dashboard is cited and verified. The rules:
 | City News | The City's [news page](https://www.kannapolisnc.gov/news) | Automatic, daily |
 | Upcoming Events | The City's [events calendar](https://www.kannapolisnc.gov/Community/Calendar) RSS feed; repeating events merged (meetings never are) | Automatic, daily |
 | Public Meetings | The City's [CivicClerk portal](https://kannapolisnc.portal.civicclerk.com) API, with agendas | Automatic, daily |
+| City Council Meeting | The next City Council meeting, like a Facebook announcement: the day and time, the agenda as published in the City's [CivicClerk portal](https://kannapolisnc.portal.civicclerk.com) (sections and items, with a 🔔 Public Speaking Opportunity when Speakers from the Floor is on it), the agenda packet, and the live stream from the City's YouTube [City Council Meetings playlist](https://www.youtube.com/playlist?list=PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX). It appears only once all three are posted, leads Right now and City Hall (live now, the day of, the days before) and steps aside when the meeting ends | Automatic, daily |
 | City Council | [City Council page](https://www.kannapolisnc.gov/citycouncil); upcoming Council meetings and agendas from the CivicClerk portal | Members: **machine-parsed** (`data/manual/council.csv`, photos in `site/photos/council/`). Meetings: automatic, daily |
 | Who Runs the City | The City's 2026 org chart and staff directory | **Machine-parsed**: `data/manual/org_chart.json`, photos in `site/photos/staff/` |
 
@@ -179,7 +180,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-272 sources, generated from `data/manual/sources.csv`.
+273 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -455,6 +456,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [3 Jems Boutique: Shipping & Returns](https://www.3jemsboutique.com/pages/shipping-returns) | 3 Jems Boutique | Web page | Shipping and returns link |
 | [3 Jems Boutique logo](https://www.3jemsboutique.com/cdn/shop/files/3Jems_2020Final-01_290x@2x.jpg) | 3 Jems Boutique | JPEG | Logo |
 | [Kannapolis business finds boutique's success in TikTok (owners Jenna, Emilee and Meredith; photo provided to the dashboard)](https://www.wcnc.com/article/news/local/wake-up-charlotte/tiktok-kannapolis-business-success/275-afaa7ed1-71bb-4930-833d-9e20ebef2c5a) | WCNC Charlotte | Image | Owner circles, cropped from the article's photo |
+| [City meeting portal (CivicClerk) API: each upcoming Council meeting's published agenda (Events/<id>, Meetings/<agendaId>)](https://kannapolisnc.api.civicclerk.com/v1/Meetings) | City of Kannapolis | JSON API | Agenda sections and items as published, and whether Speakers from the Floor is on it (read daily, for council meetings up to three weeks out) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

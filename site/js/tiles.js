@@ -3,6 +3,7 @@ import { h, fill } from "./ui.js";
 import { tokens } from "./theme.js";
 import { gauge } from "./gauge.js";
 import { chip } from "./os.js";
+import { nextCouncil, councilTile } from "./sections/councilmeeting.js";
 import { fy, num, pct, usd, usdCompact } from "./format.js";
 import { upcomingEvents, whenLabel, fmtTime } from "./sections/events.js";
 import { paradeStatus, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime } from "./sections/parade.js";
@@ -846,6 +847,8 @@ export function tileDefs(data, COLORS) {
             : h("p", { class: "tile-meta" }, "Nothing on the City calendar right now."));
       },
     },
+    // City Council Meeting: only while the next meeting's agenda and live stream are both posted (councilmeeting.js).
+    (() => { const n = nextCouncil({ meetings, videos }); return n && { id: "councilmeeting", opens: "councilmeeting", size: "m", label: "City Council Meeting", build: (size) => councilTile(n, size, head) }; })(),
     parade && {
       // Shown from the City's announcement through parade night, then it steps aside until next year's data.
       id: "parade", opens: "parade", size: "m", label: "Christmas Parade",

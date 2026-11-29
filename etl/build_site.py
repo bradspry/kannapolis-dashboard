@@ -120,6 +120,10 @@ SHARE_PAGES = {
 }
 
 
+STANDING = {  # slug -> (window it opens while the widget is away, title, description)
+    "councilmeeting": ("videos", "City Council Meeting",
+                       "Kannapolis City Council meetings: watch the latest meeting, and see the next one's agenda and live stream once the City posts them, on Kannapolis Talk."),
+}
 RESERVED = {"share", "thumbs", "geo", "photos", "index.html"}  # folders the site already uses
 
 
@@ -137,6 +141,11 @@ def share_pages() -> None:
     for slug, p in widget_shares(DIST).items():
         if slug not in pages and slug not in RESERVED:
             pages[slug] = p
+    # Widgets that come and go keep their share page, so a Facebook post's link still works after they step aside:
+    # between council meetings /councilmeeting/ opens the council videos (the recording, and the next meeting).
+    for slug, (to, title, desc) in STANDING.items():
+        if slug not in pages and to in pages:
+            pages[slug] = {**pages[to], "title": title, "description": desc, "window": to}
     # Gas Prices has its own card drawn from today's data (etl/share_cards.py): /gas/ opens the Gas Prices window.
     gas_file = OUT / "gas.json"
     if gas_file.exists():

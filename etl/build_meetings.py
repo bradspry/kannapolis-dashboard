@@ -1,10 +1,15 @@
 """City of Kannapolis public meetings from the CivicClerk API (no key). Adapted from kspider.
 
 CivicClerk marks times "Z", but they are local wall-clock times, so they are kept as naive local times.
+
+For an upcoming City Council meeting with a published agenda, the agenda itself is read too (Events/<id> gives its
+agendaId; Meetings/<agendaId> its sections and items): the Council Meeting widget lists it, and says when Speakers
+from the Floor is on it. Two requests per meeting, only for the next few weeks' council meetings.
 """
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
 import re
 import time
@@ -76,6 +81,31 @@ def meeting(ev: dict) -> dict:
     }
 
 
+COUNCIL_AHEAD_DAYS = 21  # read agendas for council meetings up to three weeks out
+
+
+def plain(s: str) -> str:
+    """Agenda item text without its HTML. Red notes (the clerk's results, added after a meeting, like "APPOINTED …")
+    are dropped: the widget shows the agenda as published."""
+    s = re.sub(r'<span[^>]*color:\s*rgb\(226,\s*80,\s*65\)[^>]*>.*?</span>', " ", s or "", flags=re.S | re.I)
+    s = html.unescape(re.sub(r"<[^>]+>", " ", s))
+    return re.sub(r"\s+", " ", s).strip(" -–—")
+
+
+def agenda_items(event_id: int) -> list[dict] | None:
+    """[{section, items: [text]}] in the agenda's order, or None when it can't be read."""
+    ev = get(f"Events/{event_id}", {})
+    if not ev.get("agendaId"):
+        return None
+    m = get(f"Meetings/{ev['agendaId']}", {})
+    out = []
+    for it in sorted(m.get("items") or [], key=lambda x: x.get("sortOrder") or 0):
+        kids = sorted(it.get("childItems") or [], key=lambda x: x.get("sortOrder") or 0)
+        out.append({"section": plain(it.get("agendaObjectItemName")),
+                    "items": [t for k in kids if (t := plain(k.get("agendaObjectItemName")))]})  # showOnPublishAgenda is false even on published items
+    return [x for x in out if x["section"]] or None
+
+
 def main() -> None:
     today = dt.date.today()
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
@@ -88,6 +118,21 @@ def main() -> None:
     })
     events = [e for e in data.get("value", []) if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
+    for m in meetings:  # the next few weeks' council meetings with a published agenda: read the agenda itself
+        when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
+        if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
+            continue
+        if "council" not in f"{m['category']} {m['title']}".lower():
+            continue
+        try:
+            m["agenda_items"] = agenda_items(m["id"])
+            fid = re.search(r"fileId=(\d+)", m["agenda"]["url"])
+            m["agenda_page"] = f"{PORTAL}/event/{m['id']}/files/agenda/{fid.group(1)}" if fid else m["meeting_url"]
+            m["speakers"] = any(re.search(r"speakers? from the floor|public comment", x["section"], re.I) for x in m["agenda_items"] or [])
+            log(f"meetings: {m['title']} {m['start']}: agenda read, {sum(len(x['items']) for x in m['agenda_items'] or [])} items"
+                f"{', speakers from the floor' if m['speakers'] else ''}")
+        except Exception as e:  # the meeting still shows; the widget waits for its agenda
+            log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e})")
     log(f"meetings: {len(meetings)} meetings, {sum(1 for m in meetings if m['agenda'])} with agendas")
     write_json("meetings.json", {
         "source": PORTAL,

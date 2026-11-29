@@ -25,6 +25,7 @@ import { renderMade } from "./sections/made.js";
 import { renderEditions } from "./sections/editions.js";
 import { renderWhatABurger } from "./sections/whataburger.js";
 import { renderVideos } from "./sections/videos.js";
+import { nextCouncil, renderCouncilMeeting } from "./sections/councilmeeting.js";
 import { renderWaste } from "./sections/waste.js";
 import { renderDrought } from "./sections/drought.js";
 import { renderLibrary } from "./sections/library.js";
@@ -165,6 +166,9 @@ function main() {
   if (D.weatherMeta) win("weather", { title: "Weather", icon: "weather", color: "var(--icon-1)", render: () => renderWeather(weather(), D.boundaries) });
   if (D.parade) win("parade", { title: "Kannapolis Christmas Parade", icon: "parade", color: "var(--icon-2)", render: () => renderParade(D.parade) });
   if (D.events) win("events", { title: "Upcoming Events", icon: "events", color: "var(--icon-8)", render: () => renderEvents(D.events) });
+  // City Council Meeting: only while the next meeting has its agenda and live stream posted (councilmeeting.js)
+  const cm = nextCouncil(D);
+  if (cm) win("councilmeeting", { title: "City Council Meeting", icon: "gavel", color: "var(--icon-1)", render: () => renderCouncilMeeting(cm) });
   if (D.meetings) win("meetings", { title: "Public Meetings", icon: "meetings", color: "var(--icon-4)", render: () => renderMeetings(D.meetings) });
   if (D.council) win("council", { title: "City Council", icon: "council", color: "var(--icon-1)", render: () => renderCouncil(D.council) });
   if (D.org) win("org", { title: "Who Runs the City", icon: "org", color: "var(--icon-3)", render: () => renderOrg(D.org) });

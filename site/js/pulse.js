@@ -3,6 +3,7 @@
 // visitor opens each widget, keeps one or two per subject, and puts the top few above Home's saved layout.
 // Rules read only data the page already has, so a reason is always something the widget itself shows.
 import { weather } from "./weather.js";
+import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -129,13 +130,23 @@ const RULES = {
     if (m) return { score: 45, reason: `Tomorrow: ${clip(m.title)}` };
     return null;
   },
+  councilmeeting(D, now) {
+    // The next council meeting, once its agenda and live stream are posted: live now leads everything; the day of,
+    // and the days before, it leads City Hall and reaches Home.
+    const n = nextCouncil(D, now);
+    if (!n) return null;
+    if (n.live) return { score: 95, reason: "City Council meeting live now" };
+    const speak = n.m.speakers ? ": public speaking, agenda and live stream" : ": agenda and live stream";
+    return { score: n.days === 0 ? 85 : n.days === 1 ? 70 : 55, reason: `City Council ${dayWord(n, now).toLowerCase()} at ${clockText(n.start)}${speak}` };
+  },
   meetings(D, now) {
     // City Council today (75) or tomorrow (50) reaches Home; other boards (Board of Adjustment, Planning and Zoning)
     // stay on their own tabs (40 / 20). A meeting drops off once it's over (its length, or 3 hours when not posted).
     const today = ymd(now), tom = ymd(addDays(now, 1));
     const over = (x) => now - new Date(x.start) > (x.duration_min || 180) * 60e3;
     const council = (x) => /city council/i.test(`${x.category} ${x.title}`);
-    const found = (D.meetings?.meetings || []).filter((x) => !x.canceled && x.start && !over(x))
+    const cm = nextCouncil(D, now); // the Council Meeting widget speaks for that meeting
+    const found = (D.meetings?.meetings || []).filter((x) => !x.canceled && x.start && !over(x) && x.id !== cm?.m.id)
       .filter((x) => x.start.slice(0, 10) === today || x.start.slice(0, 10) === tom)
       .map((x) => {
         const when = x.start.slice(0, 10) === today ? "today" : "tomorrow";
@@ -280,7 +291,7 @@ const RULES = {
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, baseball: 14,
-  editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
+  councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
@@ -303,7 +314,7 @@ export const STORIES = {
       during: { ...BLACK_FRIDAY, name: "Black Friday Weekend", blurb: "Local shops, a market and a farm: holiday hours, sales and new arrivals", ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "sweetest", "cookcattle", "editions"] } },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"] },
     { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library"], noSmall: true, during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
-    { id: "hall", name: "City Hall", blurb: "News, meetings and decisions", ids: ["news", "meetings", "council", "videos", "org", "people", "budget",
+    { id: "hall", name: "City Hall", blurb: "News, meetings and decisions", ids: ["councilmeeting", "news", "meetings", "council", "videos", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], small: ["videos"] },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "community", name: "Community", blurb: "Neighbors, schools and local voices", ids: ["ktown", "homeless"] },
@@ -315,7 +326,7 @@ export const STORIES = {
   city: [
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
-    { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["news", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
+    { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], noSmall: true },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
