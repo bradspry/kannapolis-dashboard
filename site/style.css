@@ -3026,6 +3026,12 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .wsw-badge { display: inline-flex; flex-direction: column; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-1); line-height: 1.2; }
 .wsw-badge.ok { border-color: color-mix(in oklab, var(--good-text) 35%, transparent); background: color-mix(in oklab, var(--good-text) 9%, var(--surface-1)); }
 .wsw-badge b { font-size: 13px; color: var(--good-text); }
+.wsw-badge.warn { border-color: color-mix(in oklab, var(--bad-text) 40%, transparent); background: color-mix(in oklab, var(--bad-text) 10%, var(--surface-1)); }
+.wsw-badge.warn b { color: var(--bad-text); }
+.wsw-help { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in oklab, var(--accent) 10%, var(--surface-1)); border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent); }
+.wsw-help h4 { margin: 0 0 6px; font-size: 15px; }
+.wsw-help p { margin: 6px 0 0; }
+.wsw-badge:not(.ok):not(.warn) b { color: var(--text-primary); }
 .wsw-badge small { font-size: 11px; color: var(--text-muted); }
 .wsw-badges.compact .wsw-badge { padding: 3px 8px; }
 .wsw-badges.compact .wsw-badge small { display: none; }

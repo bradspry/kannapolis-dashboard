@@ -17,11 +17,17 @@ const day = (iso, o = { month: "short", day: "numeric", year: "numeric" }) => ne
 export const callButton = (ws, { compact = false, label = "Report a problem 24/7" } = {}) =>
   h("a", { class: `btn-primary el-call${compact ? " compact" : ""}`, href: tel(ws.phone) }, `📞 ${label}`);
 
-/** The two headline facts from the quality report: no violations, lead not detected. */
-export function qualityBadges(ws, { compact = false, one = false } = {}) {
-  const lead = one ? null : ws.quality.results.find((r) => r.key === "lead");
+/** Notices since the latest water report (the April 2026 boil notice): shown until a report covering their year. */
+export const laterNotices = (ws) => (ws.quality.notices || []).filter((n) => Number(n.start.slice(0, 4)) > ws.quality.year);
+
+/** The headline facts: the report's violations and lead, and in the window (notice: true) any notice since the
+ *  report. No checkmark while a later notice stands: "no violations" covers the report's year, not this one. */
+export function qualityBadges(ws, { compact = false, one = false, notice: withNotice = false } = {}) {
+  const q = ws.quality, later = laterNotices(ws)[0], notice = withNotice ? later : null, lead = one ? null : q.results.find((r) => r.key === "lead");
+  const report = h("span", { class: `wsw-badge${later ? "" : " ok"}` }, h("b", {}, q.violations ? `${q.violations} violations` : later ? "0 violations" : "✓ No violations"), h("small", {}, `${q.year} water report`));
   return h("div", { class: `wsw-badges${compact ? " compact" : ""}` },
-    h("span", { class: "wsw-badge ok" }, h("b", {}, ws.quality.violations ? `${ws.quality.violations} violations` : "✓ No violations"), h("small", {}, `${ws.quality.year} water report`)),
+    notice ? h("span", { class: "wsw-badge warn" }, h("b", {}, `⚠ ${notice.short}`), h("small", {}, notice.short_detail)) : null,
+    one && notice ? null : report,
     lead ? h("span", { class: "wsw-badge ok" }, h("b", {}, `Lead: ${lead.value.toLowerCase()}`), h("small", {}, "home tap tests")) : null);
 }
 
@@ -63,10 +69,15 @@ function waterPane(ws) {
   const q = ws.quality, s = ws.supply;
   return [
     newerNotice(ws),
+    ...laterNotices(ws).map((n) => h("section", { class: "card gs-notice-card wsw-notice" },
+      h("h3", {}, `⚠ ${n.title}`), h("p", {}, n.text),
+      n.help ? h("div", { class: "wsw-help" }, h("h4", {}, `💧 ${n.help.title}`), n.help.text.map((t) => h("p", {}, t))) : null,
+      n.after ? h("p", {}, n.after) : null,
+      h("div", { class: "pk-links" }, n.links.map((l) => ext(l.url, `${l.label} ↗`))))),
     h("section", { class: "card wsw-hero" },
-      h("div", { class: "wsw-hero-mark", "aria-hidden": "true" }, q.violations ? "!" : "✓"),
-      h("div", {}, h("h3", {}, q.violations ? `${q.violations} violations in ${q.year}` : `No violations in ${q.year}`),
-        h("p", {}, `Kannapolis' tap water met every federal and state drinking water standard in the ${q.year} Annual Drinking Water Quality Report. Lead was not detected in home tap tests.`),
+      laterNotices(ws).length && !q.violations ? null : h("div", { class: "wsw-hero-mark", "aria-hidden": "true" }, q.violations ? "!" : "✓"),
+      h("div", {}, h("h3", {}, q.violations ? `${q.violations} violations in ${q.year}` : laterNotices(ws).length ? `${q.year} report: no violations` : `No violations in ${q.year}`),
+        h("p", {}, `Kannapolis' tap water met every federal and state drinking water standard in the ${q.year} Annual Drinking Water Quality Report${laterNotices(ws).length ? `, which covers ${q.year}, before the notice above` : ""}. Lead was not detected in home tap tests.`),
         h("div", { class: "pk-links" }, ext(q.url, `${q.year} Water Quality Report ↗`)))),
     h("section", { class: "card" }, h("h3", {}, "What's in the water"),
       h("p", { class: "tile-meta" }, "Each bar is the result's share of its legal limit (the shorter, the better)."),
@@ -205,7 +216,7 @@ export function renderWaterSewer(ws, water, boundaries, director) {
     else pane.replaceChildren(...panes[tab]().filter(Boolean));
   };
   fill(root,
-    h("section", { class: "card wsw-top" }, qualityBadges(ws),
+    h("section", { class: "card wsw-top" }, qualityBadges(ws, { notice: true }),
       h("div", { class: "wsw-top-actions" }, callButton(ws), h("span", { class: "tile-meta" }, "Leaks, sewer back-ups, pollution: answered 24/7"))),
     bar, pane,
     h("p", { class: "note" }, "From the City of Kannapolis ", ext(ws.page, "Water & Sewer page"), ", its ", ext(ws.quality.url, `${ws.quality.year} Water Quality Report`), ", ",

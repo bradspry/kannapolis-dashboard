@@ -169,7 +169,7 @@ It prints the address to open on your phone (for example `http://192.168.1.20:51
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-262 sources, generated from `data/manual/sources.csv`.
+264 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -435,6 +435,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Stormwater](https://www.kannapolisnc.gov/Government-Departments/Stormwater) | City of Kannapolis | Web page | Report lines, what stormwater is, tips, the permit's six measures, documents |
 | [National Flood Hazard Layer: Flood Hazard Zones (layer 28)](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28) | FEMA | ArcGIS REST | Floodway, 100-year and 500-year floodplains on the map (read weekly) |
 | [Flood Risk Information System (address lookup)](https://fris.nc.gov/fris/) | State of North Carolina | Web app | "Is my address in a flood zone?" button |
+| [Boil water notice news releases, April 24, 25 and 28, 2026 (E. coli; free water at the Fire Department Logistics Building and Public Works; lifted; City statement)](https://www.kannapolisnc.gov/news/ID/368/Statement-on-Boil-Water-Notice) | City of Kannapolis | Web page | What was found and when, the State's direction, when it was lifted, the review the City asked for |
+| [Kannapolis firefighters hand out cases of water amid E. coli boil advisory (April 24, 2026)](https://www.wcnc.com/article/news/local/boil-water-advisory-kannapolis-crews-hand-out-water/275-9399ff06-c189-43fb-84a2-903c68ad58f2) | WCNC Charlotte | News article | Firefighters handing out water: start time, NC Emergency Management, nearly 1,500 cases |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
