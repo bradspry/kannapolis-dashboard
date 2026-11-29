@@ -118,7 +118,7 @@ export function renderEditions(ed) {
         h("section", { class: "card" }, h("h3", {}, "Bookstore & café"), hoursTable({ hours: ed.hours.store })),
         h("section", { class: "card" }, h("h3", {}, "Drive-thru"), hoursTable({ hours: ed.hours.drive_thru }), h("p", { class: "tile-meta" }, ed.hours.note))),
       h("div", { class: "card kpd-chief" },
-        h("div", {}, h("b", {}, ed.name), h("span", {}, `${ed.address} · ${ed.phone} · ${ed.email}`),
+        h("div", {}, h("b", {}, ed.name), h("span", {}, [ed.address, ed.phone, ed.email].filter(Boolean).join(" · ")),
           h("div", { class: "pk-links" }, ext(ed.map, "Directions ↗"), ext(ed.links.newsletter, "Newsletter ↗"), ext(ed.links.facebook, "Facebook ↗"), ext(ed.links.instagram, "Instagram ↗"), ext(ed.links.tiktok, "TikTok ↗"))),
         contactButtons({ name: ed.name, phone: ed.phone, email: ed.email }, ed.name)),
     ],

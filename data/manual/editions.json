@@ -1,11 +1,11 @@
 {
+  "_source": "Machine-parsed from editionsbookstore.com (home page: address, phone, hours, monthly drinks; Coffee Shop, Yarn, Events and New Arrivals pages), with owner Dawn's photo provided to the dashboard. Checked against the sources on November 29, 2026: address and phone confirmed on the home page. An email address was removed: it appears on no page of the shop's site.",
   "name": "Editions Coffee Shop & Bookstore",
   "short": "Editions",
   "tagline": "Books, brews, and yarn in a 1920s mill house downtown",
   "address": "217 S Main St, Kannapolis, NC 28081",
   "map": "https://www.google.com/maps/search/?api=1&query=217+S+Main+St+Kannapolis+NC+28081",
   "phone": "704-925-1406",
-  "email": "editionsbookstore@gmail.com",
   "site": "https://www.editionsbookstore.com",
   "story": "Owner Dawn runs a bookstore, coffee shop and yarn room in a former mill house built in the early 1920s. Selling yarn is her way of bringing textiles back to the home of Cannon Mills.",
   "hours": {

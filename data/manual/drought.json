@@ -1,9 +1,26 @@
 {
+  "_source": "Machine-parsed from the City's Drought Guidance page (kannapolisnc.gov/drought: the four levels and their measures, phone 704-920-4444, past rules) and its Drought Guidance FAQ, the City's November 3, 2026 news release on Level 1 voluntary conservation, the U.S. Drought Monitor's category definitions, and the NC Drought Management Advisory Council. Checked against the sources on November 29, 2026: the level names (Level 1 Voluntary, 2 Mandatory, 3 Enhanced, 4 Emergency Water Conservation Measures) and the phone confirmed on the Drought Guidance page. The current level and county drought numbers are read automatically.",
   "levels": {
-    "1": { "name": "Voluntary Water Conservation", "goal": "Cut system-wide water use 3–5%", "mandatory": false },
-    "2": { "name": "Mandatory Water Conservation", "goal": "Cut system-wide water use 5–10%", "mandatory": true },
-    "3": { "name": "Enhanced Water Conservation", "goal": "Cut system-wide water use 10–20%", "mandatory": true },
-    "4": { "name": "Emergency Water Conservation", "goal": "Cut system-wide water use 20–30%", "mandatory": true }
+    "1": {
+      "name": "Voluntary Water Conservation",
+      "goal": "Cut system-wide water use 3–5%",
+      "mandatory": false
+    },
+    "2": {
+      "name": "Mandatory Water Conservation",
+      "goal": "Cut system-wide water use 5–10%",
+      "mandatory": true
+    },
+    "3": {
+      "name": "Enhanced Water Conservation",
+      "goal": "Cut system-wide water use 10–20%",
+      "mandatory": true
+    },
+    "4": {
+      "name": "Emergency Water Conservation",
+      "goal": "Cut system-wide water use 20–30%",
+      "mandatory": true
+    }
   },
   "why": "Kannapolis and Concord draw water from the Catawba River basin under an Inter-Basin Transfer agreement, so they follow the Catawba-Wateree Drought Management Advisory Group's Low Inflow Protocol, the river basin's shared drought plan, along with Harrisburg and Landis.",
   "voluntary_tips": [
@@ -30,11 +47,36 @@
   },
   "phone": "704-920-4444",
   "usdm_categories": [
-    { "key": "d0", "code": "D0", "name": "Abnormally dry", "color": "#FFFF00" },
-    { "key": "d1", "code": "D1", "name": "Moderate drought", "color": "#FCD37F" },
-    { "key": "d2", "code": "D2", "name": "Severe drought", "color": "#FFAA00" },
-    { "key": "d3", "code": "D3", "name": "Extreme drought", "color": "#E60000" },
-    { "key": "d4", "code": "D4", "name": "Exceptional drought", "color": "#730000" }
+    {
+      "key": "d0",
+      "code": "D0",
+      "name": "Abnormally dry",
+      "color": "#FFFF00"
+    },
+    {
+      "key": "d1",
+      "code": "D1",
+      "name": "Moderate drought",
+      "color": "#FCD37F"
+    },
+    {
+      "key": "d2",
+      "code": "D2",
+      "name": "Severe drought",
+      "color": "#FFAA00"
+    },
+    {
+      "key": "d3",
+      "code": "D3",
+      "name": "Extreme drought",
+      "color": "#E60000"
+    },
+    {
+      "key": "d4",
+      "code": "D4",
+      "name": "Exceptional drought",
+      "color": "#730000"
+    }
   ],
   "links": {
     "city": "https://www.kannapolisnc.gov/drought",
