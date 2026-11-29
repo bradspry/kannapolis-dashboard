@@ -8,6 +8,8 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               holiday hours (which become the shop's special hours)
   cookcattle  Cook Cattle Farm, 1331 Old Concord/Salisbury Rd, Concord (cookcattlefarm.com): its GrazeCart store page
               (/store; schema.org Product markup), in stock and signature items first
+  jems        3 Jems Boutique, 147 West Ave (3jemsboutique.com): the Sister's Picks of the Week (each sister's
+              favorites, with whose pick it is) and the announcement bar
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
@@ -69,6 +71,41 @@ def parse_ellestique(page: str, site: str) -> tuple[list[dict], list[str]]:
     if m and m.group(1).strip() != "Mon: Closed Tues-Fri: 11AM-6PM Sat: 10AM-6PM Sun: 1PM-4PM":
         log(f"shops: Elle's Tique's posted hours changed ({m.group(1).strip()!r}); update data/manual/ellestique.json")
     return out, notes
+
+
+# ---------- 3 Jems Boutique (Shopify "Virgo" theme: featured-collection sections of product-item cards) ----------
+
+def parse_jems(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Each "SISTER'S PICKS OF THE WEEK!" section ("Jenna's Favs" …): its products, marked with whose pick."""
+    out, seen = [], set()
+    for sec in page.split('class="shopify-section virgo-featured-collection"')[1:]:
+        head = re.search(r'section__heading-subtitle">(.*?)</span>\s*(.*?)\s*</h2>', sec, re.S)
+        if not head or "PICKS" not in text(head.group(1)).upper():
+            continue
+        who = re.match(r"(\w+)'s Favs", text(head.group(2)))
+        for block in sec.split('class="product-item ')[1:]:
+            a = re.search(r'<h2 class="product-title">\s*<a href="([^"]+)"[^>]*>(.*?)</a>', block, re.S)
+            if not a:
+                continue
+            url = absolute(site, a.group(1))
+            if url in seen:
+                continue
+            seen.add(url)
+            price = re.search(r'product-price--current">\s*(\$[\d,.]+)', block)
+            was = re.search(r'product-price--compare">\s*(\$[\d,.]+)', block)
+            img = re.search(r'<img class="fitted-image" src="([^"]+)"', block)
+            out.append({"name": text(a.group(2)), "url": url, "price": price.group(1) if price else None, "was": was.group(1) if was else None,
+                        "sold_out": bool(re.search(r"sold[ -]?out", block, re.I)), "by": who.group(1) if who else None,
+                        "image": absolute(site, img.group(1)).replace("_600x600", "_400x400") if img else None})
+    # One from each sister in turn, so a small tile shows all three
+    groups = {}
+    for x in out:
+        groups.setdefault(x["by"], []).append(x)
+    out = [x for row in __import__("itertools").zip_longest(*groups.values()) for x in row if x]
+    notes = [t for m in re.finditer(r'class="announcement__text[^"]*">(.*?)</div>', page, re.S) if (t := text(m.group(1)))]
+    if "Wednesday 8pm" not in text(page):  # hours and address are on other pages (data/manual/jems.json)
+        log("shops: 3 Jems Boutique's new-arrivals time changed on its home page; update notes_static in data/manual/jems.json")
+    return out, [n[:1].upper() + n[1:] for n in notes]
 
 
 # ---------- Sweetest Beginnings (Shopify theme with <product-card> elements) ----------
@@ -255,7 +292,7 @@ def parse_spicetea(page: str, site: str) -> tuple[list[dict], list[str], list[di
     return [], [], parse_holiday_hours(t)
 
 
-PARSERS = {"ellestique": parse_ellestique, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea}
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea}
 
 
 def ktown_for(info: dict) -> list[dict]:

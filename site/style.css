@@ -2707,6 +2707,7 @@ body::before {
 .el-item.compact .el-item-name { font-size: 12px; -webkit-line-clamp: 1; }
 .el-item-price { font-size: 12.5px; color: var(--text-secondary); }
 .el-item-price s { color: var(--text-muted); }
+.el-item-by { font-size: 11.5px; color: var(--text-muted); font-style: italic; }
 .el-item-link:hover .el-item-name { text-decoration: underline; }
 .el-hero { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; border-top: 4px solid var(--el-color, #5f7891); }
 .el-hero-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -2743,6 +2744,10 @@ body::before {
 .el-logo.wide img { object-fit: cover; }
 .lib-tile-head:has(.el-logo.wide) .tile-head { padding-right: 112px; }
 .el-logo.lg.wide { width: 240px; height: 76px; border-radius: 12px; }
+.el-logo.half { width: 74px; height: 38px; border-radius: 7px; padding: 1px 3px; top: 0; }
+.lib-tile-head:has(.el-logo.half) .tile-head { padding-right: 92px; }
+.el-logo.lg.half { width: 200px; height: 102px; border-radius: 12px; padding: 4px 8px; }
+@media (max-width: 720px) { .el-logo.lg.half { width: 150px; height: 77px; } }
 .el-special-h { margin: 16px 0 4px; font-size: 15px; }
 @media (max-width: 720px) { .el-logo.lg.wide { width: 180px; height: 57px; } }
 @media (max-width: 400px) { .tile-w.size-m .el-logo.wide, .tile-w.size-l .el-logo.wide { width: 72px; height: 23px; } .tile-w .lib-tile-head:has(.el-logo.wide) .tile-head { padding-right: 84px; } }
@@ -2908,7 +2913,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .el-ktown-list li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
 .el-ktown-list small { color: var(--text-muted); } .el-ktown-list b { display: block; margin: 2px 0 4px; font-size: 16px; } .el-ktown-list p { margin: 0; color: var(--text-secondary); }
 @media (max-width: 720px) { .el-ktown-list li { grid-template-columns: minmax(0, 1fr); } .el-ktown-thumb.big { width: 100%; } }
-.el-family { margin: 4px 0 14px; } .el-family img { width: 100%; max-height: 460px; object-fit: cover; border-radius: 14px; display: block; }
+.el-family { margin: 4px 0 14px; } .el-family img { width: 100%; max-height: 460px; object-fit: cover; object-position: 50% 20%; border-radius: 14px; display: block; } /* people: keep heads, crop feet */
 .el-family figcaption { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
 
 /* ---------- B&K Tea Cafe ---------- */
@@ -2985,6 +2990,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .tile-owners .owner-faces { display: flex; gap: 0; flex: none; }
 .tile-owners .owner-faces img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--surface-1); }
 .tile-owners .owner-faces img + img { margin-left: -8px; }
+.el-owner-card .owner-faces { display: flex; flex: none; } .el-owner-card .owner-faces img + img { margin-left: -14px; } /* several owners in one card (3 Jems) */
 @media (max-width: 720px) { .tile-owners .owner-faces img { width: 34px; height: 34px; } }
 .owner-cards { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 /* Walkers: emoji animals strolling along a tile's bottom edge (Cook Cattle Farm) */

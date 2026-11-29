@@ -5,13 +5,21 @@
 import { h, fill } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 
-export const SHOPS = ["ellestique", "sweetest", "cardiacs", "spicetea", "cookcattle"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle"]; // tile and window order
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 const ymd = (d) => d.toLocaleDateString("en-CA");
 
-export const shopLogo = (s, cls = "el-logo") => (s.logo ? h("span", { class: `${cls}${s.logo_wide ? " wide" : ""}` }, h("img", { src: s.logo, alt: `${s.name} logo` })) : null);
+// logo_wide: a long wordmark, cropped to fill (about 3:1); logo_half: a 2:1 logo shown whole on white
+/** Owner photos: one (owner_photo), or several (owner_photos: 3 Jems' three sisters) shown like Old Armor's owners
+ *  on its tile (tile-owners, owner-faces). Only the first carries the alt text, naming them together: which face is
+ *  whose isn't claimed, so there are no per-owner name cards. */
+const ownerPhotos = (s) => s.owner_photos || (s.owner_photo ? [s.owner_photo] : []);
+const ownerImgs = (s, alt) => ownerPhotos(s).map((src, i) => h("img", { src, alt: i ? "" : alt, loading: "lazy" }));
+const ownerWord = (s) => (ownerPhotos(s).length > 1 ? "Owners" : "Owner");
+
+export const shopLogo = (s, cls = "el-logo") => (s.logo ? h("span", { class: `${cls}${s.logo_wide ? " wide" : ""}${s.logo_half ? " half" : ""}` }, h("img", { src: s.logo, alt: `${s.name} logo` })) : null);
 
 /** A day's hours: { open, close } or null (closed), with a date's special hours winning over the weekly ones. */
 export function hoursOn(s, d) {
@@ -74,7 +82,9 @@ export function item(a, { compact = false } = {}) {
     h("a", { href: a.url, target: "_blank", rel: "noopener", class: "el-item-link" },
       a.image ? h("img", { src: a.image, alt: "", loading: "lazy" }) : h("span", { class: "el-noimg", "aria-hidden": "true" }, "🛍"),
       h("span", { class: "el-item-name" }, a.name),
-      h("span", { class: "el-item-price" }, a.was ? h("s", {}, a.was) : null, a.was ? " " : null, a.price || "", a.sold_out ? h("em", {}, " · Sold out") : null)));
+      a.by && !compact ? h("span", { class: "el-item-by" }, `${a.by}'s pick`) : null, // compact: on the price line
+      h("span", { class: "el-item-price" }, a.was ? h("s", {}, a.was) : null, a.was ? " " : null, a.price || "", a.sold_out ? h("em", {}, " · Sold out") : null,
+        a.by && compact ? h("span", { class: "el-item-by" }, ` · ${a.by}'s pick`) : null)));
 }
 export const items = (s, n, o) => h("ul", { class: `el-grid${o?.compact ? " compact" : ""}`, role: "list" }, (s.arrivals || []).slice(0, n).map((a) => item(a, o)));
 
@@ -115,13 +125,14 @@ export function shopTile(s, size, head) {
 function shopTileBody(s, size, head) {
   // An owner with a photo sits at the right of the header, like the police and fire chiefs; otherwise a line under the kind.
   const hd = head("bag", s.color, s.short || s.name);
-  if (s.owner_photo) {
+  if (ownerPhotos(s).length) {
     hd.classList.add("tile-head-chief");
-    hd.append(h("div", { class: "tile-chief" }, h("div", { class: "tile-chief-text" }, h("b", {}, s.owner), h("span", {}, "Owner")),
-      h("img", { src: s.owner_photo, alt: `${s.owner}, owner`, loading: "lazy" })));
+    const several = ownerPhotos(s).length > 1, imgs = ownerImgs(s, `${s.owner}, ${ownerWord(s).toLowerCase()}`);
+    hd.append(h("div", { class: `tile-chief${several ? " tile-owners" : ""}` }, h("div", { class: "tile-chief-text" }, h("b", {}, s.owner), h("span", {}, ownerWord(s))),
+      several ? h("span", { class: "owner-faces" }, imgs) : imgs));
   }
   const top = h("div", { class: "lib-tile-head" }, hd, shopLogo(s, `el-logo ${size}`));
-  const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.kind), s.owner_photo ? null : owner(s), shopStatus(s, { compact: true }), where(s));
+  const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.kind), ownerPhotos(s).length ? null : owner(s), shopStatus(s, { compact: true }), where(s));
   if (!s.arrivals?.length && s.photo && size !== "s") return photoTile(s, size, top, info);
   const label = s.arrivals_label || "New arrivals";
   if (size === "s") return h("div", { class: "tile-body" }, top, info, eventLine(s, { compact: true }));
@@ -204,7 +215,7 @@ export function renderShop(s) {
       h("div", { class: "el-hero-text" },
         h("div", { class: "bb-next-label" }, [s.kind, s.area_long || s.area].filter(Boolean).join(" · ")),
         h("p", { class: "el-tagline" }, s.tagline),
-        s.owner_photo ? null : owner(s, "el-owner win"),
+        ownerPhotos(s).length ? null : owner(s, "el-owner win"),
         shopStatus(s),
         h("p", { class: "tile-meta" }, ext(s.map, `${s.address} ↗`), s.directions ? ` · ${s.directions}` : "")),
       h("div", { class: "el-hero-actions" }, shopButtons(s), ext(s.map, "Directions ↗", "pill-btn"))),
@@ -225,8 +236,8 @@ export function renderShop(s) {
     h("section", { class: "card" }, h("h3", {}, "About the shop"),
       s.family_photo ? h("figure", { class: "el-family" }, h("img", { src: s.family_photo.src, alt: s.family_photo.alt, loading: "lazy" }),
         s.family_photo.caption ? h("figcaption", {}, s.family_photo.caption) : null) : null,
-      s.owner_photo ? h("div", { class: "el-owner-card" }, h("img", { src: s.owner_photo, alt: `${s.owner}, owner of ${s.name}`, loading: "lazy" }),
-        h("div", {}, h("b", {}, s.owner), h("span", {}, `Owner, ${s.short || s.name}`))) : null,
+      ownerPhotos(s).length ? h("div", { class: "el-owner-card" }, h("span", { class: "owner-faces" }, ownerImgs(s, `${s.owner}, ${ownerWord(s).toLowerCase()} of ${s.name}`)),
+        h("div", {}, h("b", {}, s.owner), h("span", {}, `${ownerWord(s)}, ${s.short || s.name}`))) : null,
       h("p", {}, s.about),
       s.social?.length ? h("p", { class: "el-links" }, "Follow along: ", s.social.flatMap((x, i) => [i ? " · " : null, ext(x.url, `${x.label} ↗`)])) : null),
     s.no_products
