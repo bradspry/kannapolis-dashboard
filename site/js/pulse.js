@@ -335,10 +335,11 @@ export const STORIES = {
     { id: "drink", name: "Local Beer", blurb: "Brewed in Kannapolis, with live music", ids: ["made"] },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
   ],
-  // Shopping: local shops, downtown first, then around the area.
+  // Shopping: fashion first, then the rest of downtown, then around the area.
   shopping: [
-    { id: "downtown", name: "Downtown Kannapolis", blurb: "Boutiques, books, collectibles, spices and tea a few doors apart", ids: ["ellestique", "jems", "cardiacs", "spicetea", "editions", "bktea"], noSmall: true },
-    { id: "around", name: "Around the Area", blurb: "A Midway market and drive-thru, local shops and a family farm a short drive away", ids: ["provisions", "girlgrind", "sweetest", "cookcattle"], noSmall: true },
+    { id: "fashion", name: "Fashion", blurb: "Two women's boutiques on West Avenue, and women's clothes and accessories at a mama & baby shop in Concord", ids: ["ellestique", "jems", "sweetest"], noSmall: true },
+    { id: "downtown", name: "Downtown Kannapolis", blurb: "Books, collectibles, spices and tea a few doors apart", ids: ["cardiacs", "spicetea", "editions", "bktea"], noSmall: true },
+    { id: "around", name: "Around the Area", blurb: "A Midway market and drive-thru, and a family farm a short drive away", ids: ["provisions", "girlgrind", "cookcattle"], noSmall: true },
   ],
   // Transportation: from your own street outward, to the next town and the next state.
   transportation: [

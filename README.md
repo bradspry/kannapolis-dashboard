@@ -73,7 +73,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 | Entertainment | Shows & Events · Games & Getting Out · Read, Watch & Listen |
 | Jobs | Built from the employer list (`jobsStory`): Public Service · Schools · Health Care · Colleges & Universities · Industry (with the KANDEX) · Retail & More |
 | Transportation | Driving · Buses & Shuttles · Trains & Planes |
-| Shopping | Downtown Kannapolis · Around the Area |
+| Shopping | Fashion · Downtown Kannapolis · Around the Area |
 
 - **City** carries every widget powered by City of Kannapolis data (per `sources.csv`), including City-run events, parks, the Gem and Swanee theaters, West Avenue Express and City jobs.
 - **About This Site** always comes last (`last`).
