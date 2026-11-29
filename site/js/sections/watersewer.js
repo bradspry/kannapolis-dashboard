@@ -20,15 +20,42 @@ export const callButton = (ws, { compact = false, label = "Report a problem 24/7
 /** Notices since the latest water report (the April 2026 boil notice): shown until a report covering their year. */
 export const laterNotices = (ws) => (ws.quality.notices || []).filter((n) => Number(n.start.slice(0, 4)) > ws.quality.year);
 
-/** The headline facts: the report's violations and lead, and in the window (notice: true) any notice since the
- *  report. No checkmark while a later notice stands: "no violations" covers the report's year, not this one. */
-export function qualityBadges(ws, { compact = false, one = false, notice: withNotice = false } = {}) {
-  const q = ws.quality, later = laterNotices(ws)[0], notice = withNotice ? later : null, lead = one ? null : q.results.find((r) => r.key === "lead");
-  const report = h("span", { class: `wsw-badge${later ? "" : " ok"}` }, h("b", {}, q.violations ? `${q.violations} violations` : later ? "0 violations" : "✓ No violations"), h("small", {}, `${q.year} water report`));
+/** Violations on the official record (North Carolina's, published by EPA: ws.epa from ECHO) after the latest water
+ *  report's year: the report can't count them yet. */
+export const laterViolations = (ws) => (ws.epa?.violations || []).filter((v) => Number((v.begin || "").slice(0, 4)) > ws.quality.year);
+const RULE_WORDS = { "Revised Total Coliform Rule": "E. coli", "Total Coliform Rule": "coliform bacteria", "Lead and Copper Rule": "lead and copper" };
+const ruleWords = (v) => RULE_WORDS[v.rule] || v.rule;
+
+/** The headline facts: violations on the official record since the report (else the report's own count), and lead.
+ *  No checkmark while a later violation stands: the report's "no violations" covers its own year only. */
+export function qualityBadges(ws, { compact = false, one = false, notice: inWindow = false } = {}) {
+  const q = ws.quality, later = laterViolations(ws), lead = one ? null : q.results.find((r) => r.key === "lead");
+  const year = later[0]?.begin.slice(0, 4);
+  const official = later.length ? h("span", { class: "wsw-badge warn", title: `On the State's record, published by EPA (ECHO), data as of ${day(ws.epa.data_as_of)}` },
+    h("b", {}, `${later.length} violation${later.length > 1 ? "s" : ""} in ${year}`),
+    h("small", {}, `${[...new Set(later.map(ruleWords))].join(", ")} · ${later.every((v) => v.status === "Resolved") ? "resolved" : "open"} · State record via EPA`)) : null;
+  const report = h("span", { class: `wsw-badge${later.length ? "" : " ok"}` }, h("b", {}, q.violations ? `${q.violations} violations` : later.length ? "0 violations" : "✓ No violations"), h("small", {}, `${q.year} water report`));
   return h("div", { class: `wsw-badges${compact ? " compact" : ""}` },
-    notice ? h("span", { class: "wsw-badge warn" }, h("b", {}, `⚠ ${notice.short}`), h("small", {}, notice.short_detail)) : null,
-    one && notice ? null : report,
+    official, official && !inWindow ? null : report, // the tile shows the newer count only; the window both, each with its source
     lead ? h("span", { class: "wsw-badge ok" }, h("b", {}, `Lead: ${lead.value.toLowerCase()}`), h("small", {}, "home tap tests")) : null);
+}
+
+/** The State's own record of a notice's violation, in words, from EPA's data (ECHO). */
+const ACTION_WORDS = { "State Formal Notice of Violation issued": "a formal notice of violation", "State Administrative/Compliance Order without penalty issued": "a compliance order (no penalty)",
+  "State Boil Water Order": "a boil water order" }; // in this order; other actions are on the linked record
+const VISIT = "State Technical Assistance Visit"; // "made a technical assistance visit", after the orders
+function officialRecord(ws, n) {
+  const v = (ws.epa?.violations || []).find((x) => x.begin <= n.start && n.start <= x.end);
+  if (!v) return null;
+  const first = v.actions.find((a) => ACTION_WORDS[a.what]), on = first ? v.actions.filter((a) => a.date === first.date && ACTION_WORDS[a.what]) : [];
+  const visit = first && v.actions.some((a) => a.date === first.date && a.what === VISIT);
+  const order = Object.keys(ACTION_WORDS), list = on.sort((a, b) => order.indexOf(a.what) - order.indexOf(b.what)).map((a) => ACTION_WORDS[a.what]), words = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0];
+  const md = (d) => day(d, { month: "long", day: "numeric" });
+  return h("p", { class: "wsw-official" }, h("b", {}, "On the official record: "),
+    `North Carolina recorded this as a violation of the federal ${v.rule} (${v.category.toLowerCase()}).`,
+    words ? ` On ${md(first.date)} the State issued ${words}${visit ? ", and made a technical assistance visit" : ""}.` : "",
+    v.status === "Resolved" && v.resolved ? ` It marked the violation resolved as of ${md(v.resolved)}.` : "",
+    " Source: ", ext(ws.epa.url, "EPA's compliance record (ECHO) ↗"), `, data as of ${day(ws.epa.data_as_of)}.`);
 }
 
 /** A few results against their limits, as bars (the value's share of the limit). */
@@ -71,6 +98,7 @@ function waterPane(ws) {
     newerNotice(ws),
     ...laterNotices(ws).map((n) => h("section", { class: "card gs-notice-card wsw-notice" },
       h("h3", {}, `⚠ ${n.title}`), h("p", {}, n.text),
+      officialRecord(ws, n),
       n.help ? h("div", { class: "wsw-help" }, h("h4", {}, `💧 ${n.help.title}`), n.help.text.map((t) => h("p", {}, t))) : null,
       n.after ? h("p", {}, n.after) : null,
       h("div", { class: "pk-links" }, n.links.map((l) => ext(l.url, `${l.label} ↗`))))),

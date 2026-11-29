@@ -3031,6 +3031,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .wsw-help { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in oklab, var(--accent) 10%, var(--surface-1)); border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent); }
 .wsw-help h4 { margin: 0 0 6px; font-size: 15px; }
 .wsw-help p { margin: 6px 0 0; }
+.wsw-official { padding: 10px 12px; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--border); font-size: 14px; }
 .wsw-badge:not(.ok):not(.warn) b { color: var(--text-primary); }
 .wsw-badge small { font-size: 11px; color: var(--text-muted); }
 .wsw-badges.compact .wsw-badge { padding: 3px 8px; }
