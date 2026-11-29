@@ -3036,6 +3036,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .wsw-badge small { font-size: 11px; color: var(--text-muted); }
 .wsw-badges.compact .wsw-badge { padding: 3px 8px; }
 .wsw-badges.compact .wsw-badge small { display: none; }
+.wsw-badges.compact .wsw-badge.cited small { display: block; } /* its source stays visible */
 .wsw-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
 .wsw-results.compact { gap: 6px; }
 .wsw-r-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }

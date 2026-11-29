@@ -31,9 +31,11 @@ const ruleWords = (v) => RULE_WORDS[v.rule] || v.rule;
 export function qualityBadges(ws, { compact = false, one = false, notice: inWindow = false } = {}) {
   const q = ws.quality, later = laterViolations(ws), lead = one ? null : q.results.find((r) => r.key === "lead");
   const year = later[0]?.begin.slice(0, 4);
-  const official = later.length ? h("span", { class: "wsw-badge warn", title: `On the State's record, published by EPA (ECHO), data as of ${day(ws.epa.data_as_of)}` },
+  // The source shows on the tile too (a tile's open button covers it, so hover text can't carry it).
+  const what = [...new Set(later.map(ruleWords))].join(", "), state = later.every((v) => v.status === "Resolved") ? "resolved" : "open";
+  const official = later.length ? h("span", { class: "wsw-badge warn cited" },
     h("b", {}, `${later.length} violation${later.length > 1 ? "s" : ""} in ${year}`),
-    h("small", {}, `${[...new Set(later.map(ruleWords))].join(", ")} · ${later.every((v) => v.status === "Resolved") ? "resolved" : "open"} · State record via EPA`)) : null;
+    h("small", {}, compact ? `${what} · State record via EPA` : `${what} · ${state} · State record via EPA`)) : null;
   const report = h("span", { class: `wsw-badge${later.length ? "" : " ok"}` }, h("b", {}, q.violations ? `${q.violations} violations` : later.length ? "0 violations" : "✓ No violations"), h("small", {}, `${q.year} water report`));
   return h("div", { class: `wsw-badges${compact ? " compact" : ""}` },
     official, official && !inWindow ? null : report, // the tile shows the newer count only; the window both, each with its source
