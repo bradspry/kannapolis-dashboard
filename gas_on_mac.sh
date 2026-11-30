@@ -1,0 +1,35 @@
+#!/bin/sh
+# Gas prices from this Mac. Since Nov 28, 2026 GasBuddy's Cloudflare check turns away GitHub's servers
+# ("Missing Token"), while the same lookup works from a home connection. launchd runs this each morning
+# (mac/com.kannapolistalk.gas.plist); it reads gas prices in its own worktree of origin/main (so work in
+# progress here is never touched) and pushes data/generated/gas.json only when both lists are fresh.
+# The "Refresh gas" workflow stays on as a fallback: when GasBuddy refuses it, it keeps the last good list.
+set -eu
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+WT="$ROOT/.scratch/gas-worktree"
+PY=/usr/local/bin/python3 # has py-gasbuddy 0.7.2 (pip install py-gasbuddy==0.7.2; Python 3.13+)
+export PATH="/usr/local/bin:/usr/bin:/bin"
+echo "== $(date '+%Y-%m-%d %H:%M')"
+
+cd "$ROOT"
+git fetch -q origin main
+[ -d "$WT" ] || git worktree add -q --detach "$WT" origin/main
+cd "$WT"
+git checkout -q --detach origin/main
+git reset -q --hard origin/main
+[ -e .env ] || ln -s "$ROOT/.env" .env # KDASH_CONTACT for the request headers
+
+"$PY" etl/run_all.py gas
+
+if git diff --quiet -- data/generated/gas.json; then echo "No gas changes."; exit 0; fi
+if ! "$PY" -c 'import json,sys; g=json.load(open("data/generated/gas.json"))["grades"]; sys.exit(any(v.get("stale") for v in g.values()))'; then
+  echo "GasBuddy refused this Mac too; not pushing a kept list."; git checkout -q -- data/generated/gas.json; exit 1
+fi
+git add data/generated/gas.json
+git -c user.name="kdash-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+  commit -q -m "Refresh gas prices ($(date +%Y-%m-%d), from Brad's Mac)"
+for i in 1 2 3; do
+  git push -q origin HEAD:main && { echo "Pushed."; exit 0; }
+  sleep 10; git fetch -q origin main; git rebase -q origin/main
+done
+echo "Push failed."; exit 1

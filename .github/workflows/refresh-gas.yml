@@ -2,7 +2,9 @@ name: Refresh gas
 
 # Daily: the Gas Prices widget, from bradspry/kannapolis-gas's rules (gas_prices.py). Kept apart from
 # "Refresh data" because GasBuddy is read through the py-gasbuddy package; the rest of the pipeline is
-# standard-library Python. If GasBuddy refuses the runner, etl/build_gas.py keeps the last good prices.
+# standard-library Python. If GasBuddy refuses the runner, etl/build_gas.py keeps the last good prices. Since
+# Nov 28, 2026 GasBuddy's Cloudflare check refuses GitHub's runners, so gas_on_mac.sh reads them from Brad's Mac
+# each morning; this run stays as a fallback.
 on:
   schedule:
     - cron: "15 11 * * *" # daily 11:15 UTC (7:15 a.m. Eastern in summer, 6:15 in winter)
