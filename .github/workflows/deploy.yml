@@ -22,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      gas_card: ${{ steps.gas.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +39,14 @@ jobs:
           DRIVENC_API_KEY: ${{ secrets.DRIVENC_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
         run: python etl/run_all.py incidents site
+      - name: Has the gas share card changed? (Facebook is asked to re-read /gas/ after the deploy)
+        id: gas
+        run: |
+          card() { grep -o 'og:image" content="[^"]*' | head -1; }
+          live=$(curl -s --max-time 20 https://kannapolistalk.com/gas/ | card || true)
+          new=$(card < dist/gas/index.html || true)
+          echo "live: $live"; echo "new:  $new"
+          [ -n "$new" ] && [ "$new" != "$live" ] && echo "changed=true" >> "$GITHUB_OUTPUT" || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -49,3 +59,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Ask Facebook to re-read /gas/ (new prices, new preview picture)
+        if: needs.build.outputs.gas_card == 'true'
+        env:
+          FB_APP_TOKEN: ${{ secrets.FB_APP_TOKEN }} # "app-id|app-secret" of a Facebook app (Graph API scrape)
+        run: |
+          if [ -z "$FB_APP_TOKEN" ]; then echo "No FB_APP_TOKEN secret; Facebook keeps its cached preview."; exit 0; fi
+          sleep 30 # let GitHub Pages' cache pick up the new page
+          curl -s --max-time 30 -X POST "https://graph.facebook.com/v21.0/" \
+            --data-urlencode "id=https://kannapolistalk.com/gas/" --data-urlencode "scrape=true" \
+            --data-urlencode "access_token=$FB_APP_TOKEN" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("Facebook:", d.get("error", {}).get("message") or d.get("image", [{}])[0].get("url", d))'

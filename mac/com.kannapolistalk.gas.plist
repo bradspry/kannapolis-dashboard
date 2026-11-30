@@ -2,14 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Gas prices from this Mac each morning (see gas_on_mac.sh). Install:
      cp mac/com.kannapolistalk.gas.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.kannapolistalk.gas.plist
-     If the Mac is asleep at 7:30, launchd runs it when the Mac wakes. Log: .scratch/gas_on_mac.log -->
+     If the Mac is asleep at 6:00, launchd runs it when the Mac wakes. Log: .scratch/gas_on_mac.log -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.kannapolistalk.gas</string>
   <key>ProgramArguments</key>
   <array><string>/bin/sh</string><string>/Users/bradtemp/dev/kdash/gas_on_mac.sh</string></array>
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>0</integer></dict>
   <key>StandardOutPath</key><string>/Users/bradtemp/dev/kdash/.scratch/gas_on_mac.log</string>
   <key>StandardErrorPath</key><string>/Users/bradtemp/dev/kdash/.scratch/gas_on_mac.log</string>
 </dict>
