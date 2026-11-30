@@ -4,6 +4,7 @@
 // given dates (`special`: closed for Thanksgiving, open late on Black Friday), which override its weekly hours.
 import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
+import { videoLine, videoCard } from "./clips.js";
 
 export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle"]; // tile and window order
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -184,24 +185,6 @@ export function ktownCard(s) {
       h("div", {}, h("small", {}, `EP ${e.ep} · ${new Date(`${e.date}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`),
         h("b", {}, h("a", { href: e.url, target: "_blank", rel: "noopener" }, e.title)), e.summary ? h("p", {}, e.summary) : null)))),
     h("p", { class: "tile-meta" }, "From the K-Town Connection podcast, the Kannapolis show on YouTube."));
-}
-
-/** Other videos about the shop (`videos` in its data/manual file, each checked against its YouTube page): an
- *  interview or tour by someone else's channel, named as theirs. */
-const vdate = (v) => new Date(`${v.date}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-export function videoLine(s, { compact = true } = {}) {
-  const v = s.videos?.[0]; if (!v) return null;
-  return h("a", { class: `el-ktown${compact ? " compact" : ""}`, href: v.url, target: "_blank", rel: "noopener" },
-    h("span", { class: "el-ktown-thumb" }, h("img", { src: v.thumb, alt: "", loading: "lazy" }), h("i", { "aria-hidden": "true" }, "▶")),
-    h("span", { class: "el-ktown-text" }, h("small", {}, `▶ Video · ${v.channel}`), h("b", {}, v.title)));
-}
-export function videoCard(s) {
-  if (!s.videos?.length) return null;
-  return h("section", { class: "card" }, h("h3", {}, `${s.short || s.name} on Video`),
-    h("ul", { class: "el-ktown-list", role: "list" }, s.videos.map((v) => h("li", {},
-      h("a", { class: "el-ktown-thumb big", href: v.url, target: "_blank", rel: "noopener", "aria-label": `Watch ${v.title} on YouTube` }, h("img", { src: v.thumb, alt: "", loading: "lazy" }), h("i", { "aria-hidden": "true" }, "▶")),
-      h("div", {}, h("small", {}, `${vdate(v)}${v.minutes ? ` · ${v.minutes} min` : ""} · `, h("a", { href: v.channel_url, target: "_blank", rel: "noopener" }, v.channel)),
-        h("b", {}, h("a", { href: v.url, target: "_blank", rel: "noopener" }, v.title)), v.summary ? h("p", {}, v.summary) : null)))));
 }
 
 /** The week in one line: "Tue–Fri 11 AM – 6 PM · Sat 10 AM – 6 PM · Sun 1 – 4 PM · Mon closed". */

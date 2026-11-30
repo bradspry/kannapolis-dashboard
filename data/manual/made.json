@@ -97,6 +97,19 @@
           "name": "Stefan",
           "photo": "photos/local/made-owner-stefan.jpg"
         }
+      ],
+      "videos": [
+        {
+          "url": "https://www.youtube.com/watch?v=08Iga4Lp_RA",
+          "title": "Old Armor Beer Company: Beers that Salute Military Personnel",
+          "channel": "North Carolina Weekend on PBS NC",
+          "channel_url": "https://www.youtube.com/@ncweekend",
+          "date": "2022-07-25",
+          "minutes": 5,
+          "thumb": "https://i.ytimg.com/vi/08Iga4Lp_RA/hqdefault.jpg",
+          "summary": "Chelsea Goodnight of PBS NC's North Carolina Weekend meets the veterans who created Kannapolis' first downtown brewery, with interviews and a tour.",
+          "_source": "Title, channel, upload date (Jul 25, 2022), length (5:26) and description from the video's YouTube page, read Nov 29, 2026"
+        }
       ]
     }
   ]

@@ -180,7 +180,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-274 sources, generated from `data/manual/sources.csv`.
+275 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -436,6 +436,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Girl Grind Beverage Co. website (home; about; menu boards; November signature drinks)](https://swansoncreate.wixstudio.com/girlgrind) | Girl Grind Beverage Co. | Web page | Address, phone, best sellers and photos, menu, monthly drinks, vendor market, logo |
 | [Photo of owner Dawn (provided to the dashboard)](https://www.editionsbookstore.com) | Editions Coffee Shop & Bookstore | Image | Owner photo |
 | [Photos of Old Armor owners Kyle and Stefan (provided to the dashboard)](https://www.oldarmorbeer.net) | Old Armor Beer Company | Image | Owner photo |
+| [Old Armor Beer Company: Beers that Salute Military Personnel](https://www.youtube.com/watch?v=08Iga4Lp_RA) | North Carolina Weekend on PBS NC (YouTube) | Video | TV feature with interviews and a tour: title, channel, date (Jul 25, 2022), length, summary from its description |
 | [Photo of owner Makayla (provided to the dashboard)](https://swansoncreate.wixstudio.com/girlgrind) | Girl Grind Beverage Co. | Image | Owner photo |
 | [Water & Sewer (Water Quality, Supply & Conservation)](https://www.kannapolisnc.gov/Water-Sewer-Stormwater) | City of Kannapolis | Web page | What to report and the 24/7 line, smart meters, grease, backflow; checked weekly for newer reports |
 | [2025 Annual Drinking Water Quality Report (NC ID 01-80-065)](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Water%20Sewer%20Stormwater/Current%20Water%20Quality%20Report/Water%20Quality%20Report.pdf?ver=UvSIrujbmjZwcXfWVXsd5w==) | City of Kannapolis | PDF | Test results against their limits, PFAS (UCMR5), sources and susceptibility, demand |

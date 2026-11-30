@@ -1,6 +1,7 @@
 // Made in Kannapolis: local makers, starting with a featured one. Hours and "open now" are
 // worked out on the device from the maker's posted weekly hours.
 import { h, contactButtons, fill, cardNow, CARD } from "../ui.js";
+import { videoCard } from "./clips.js";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (s) => { const [hh, mm] = s.split(":").map(Number); return hh * 60 + mm; };
@@ -129,6 +130,7 @@ function makerSection(m) {
     h("p", { class: "tile-meta" }, m.beers_note, " ", ext(m.links.beers, "Full beer lineup ↗")),
 
     showsCard(m),
+    videoCard(m),
 
     h("div", { class: "grid" },
       h("section", { class: "card" }, h("h3", {}, "Taproom hours"), hoursTable(m),

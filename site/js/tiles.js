@@ -16,6 +16,7 @@ import { payButtons, feeLine } from "./sections/utility.js";
 import { parkButtons, seasonStatus, holidayStatus, trainStatus, trainButton, snowfall } from "./sections/parks.js";
 import { gemLineup, whenText as gemWhen, poster as gemPoster, rating as gemRating, ticketsButton } from "./sections/gem.js";
 import { upcomingShows, whenBadge as swBadge, dayOf as swDay, timeOf as swTime, rentButton, showImage, weeklyStatus } from "./sections/swanee.js";
+import { videoLine } from "./sections/clips.js";
 import { nextShowLine as mkNext, showList as mkShows, featuredMaker, makerImage, statusLine, siteButton, hoursFor, hoursText, hoursTable } from "./sections/made.js";
 import { upcoming as edUpcoming, whenText as edWhen, edStatus, cover as edCover, orderButton as edOrder } from "./sections/editions.js";
 import { favorites as wabFavorites, wabLogo, orderButton as wabOrder, price as wabPrice, todayHours as wabToday } from "./sections/whataburger.js";
@@ -630,7 +631,7 @@ export function tileDefs(data, COLORS) {
             h("div", {}, h("div", { class: "mini-head bb-mh" }, "Live music"), mkShows(m, 7, { stack: true }))));
         return h("div", { class: "tile-body" }, ...top,
           h("div", { class: "tile-split top" },
-            h("div", {}, who, h("div", { class: "mini-head" }, "Made here"), beers, h("p", { class: "tile-meta" }, `Today: ${today}`), siteButton(m, { compact: true })),
+            h("div", {}, who, h("div", { class: "mini-head" }, "Made here"), beers, videoLine(m) || h("p", { class: "tile-meta" }, `Today: ${today}`), siteButton(m, { compact: true })),
             h("div", {}, h("div", { class: "mini-head bb-mh" }, "Live music"), mkShows(m, 7))));
       },
     },
