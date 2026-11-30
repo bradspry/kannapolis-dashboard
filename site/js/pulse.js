@@ -375,7 +375,7 @@ export const STORIES = {
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"] },
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
-    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true },
+    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
@@ -391,7 +391,7 @@ export const STORIES = {
     // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation).
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
-    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true },
+    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],

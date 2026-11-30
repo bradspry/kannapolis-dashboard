@@ -977,7 +977,7 @@ body.editing .size-picker { display: flex; }
 @media (max-width: 720px) {
   .council-m { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; }
   .council-m-right { padding-left: 12px; }
-  .council-leaders, .council-m-left .tile-meta { display: none; }
+  .council-leaders:not(.lg-list), .council-m-left .tile-meta { display: none; }
   .council-m-left .avatars { flex-wrap: wrap; row-gap: 4px; }
 }
 .council-m-right { gap: 6px; }

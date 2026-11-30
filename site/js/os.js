@@ -382,7 +382,8 @@ function story(list, blanks = []) {
     const chapter = { ...ch.c, index: ci };
     if (phone()) {
       const n = items.filter((r) => !r.t.spacer).length, big = n <= 2 ? n : n % 2 ? 1 : 2;
-      items.filter((r) => !r.t.spacer).forEach((r, i) => out.push({ ...r, size: i < big ? "m" : "s", chapter }));
+      // a `phoneTall` chapter's `big` widgets are lists of people: on a phone each gets two rows (large) to show them all
+      items.filter((r) => !r.t.spacer).forEach((r, i) => out.push({ ...r, size: ch.c.phoneTall && isBig(r) > 0 ? "l" : i < big ? "m" : "s", chapter }));
       return;
     }
     const wide = new Set(ch.c.xl || []);
