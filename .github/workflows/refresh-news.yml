@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Pillow (story thumbnails) and OpenCV (face-centered crops)
-        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0"
+        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0.95"
       - name: Read the news
         env:
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}

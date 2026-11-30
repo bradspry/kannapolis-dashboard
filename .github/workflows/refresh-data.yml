@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Pillow (shrinks hotlinked images to thumbnails; etl/common.py Thumbs) and OpenCV (finds faces for cropping; face_focus)
-        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0"
+        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0.95"
       - name: Run ETL
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
