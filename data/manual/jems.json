@@ -126,5 +126,18 @@
     "photos/local/jems-owner-1.jpg",
     "photos/local/jems-owner-2.jpg",
     "photos/local/jems-owner-3.jpg"
+  ],
+  "videos": [
+    {
+      "url": "https://www.youtube.com/watch?v=7KJ2qxGEJAo",
+      "title": "Homegirl Approved, Episode 1: 3 Jems Boutique in Downtown Kannapolis",
+      "channel": "Home Girl Jenna Black",
+      "channel_url": "https://www.youtube.com/@homegirljennablack",
+      "date": "2026-11-28",
+      "minutes": 6,
+      "thumb": "https://i.ytimg.com/vi/7KJ2qxGEJAo/hqdefault.jpg",
+      "summary": "An interview and tour of the shop, posted for Small Business Saturday: how the sisters always joked about owning a store together, and the shop on West Ave twelve years later, with its plus-size collection.",
+      "_source": "Title, channel, upload date (Nov 28, 2026), length (5:57) and description from the video's YouTube page, read Nov 29, 2026"
+    }
   ]
 }

@@ -180,7 +180,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-273 sources, generated from `data/manual/sources.csv`.
+274 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -456,6 +456,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [3 Jems Boutique: Shipping & Returns](https://www.3jemsboutique.com/pages/shipping-returns) | 3 Jems Boutique | Web page | Shipping and returns link |
 | [3 Jems Boutique logo](https://www.3jemsboutique.com/cdn/shop/files/3Jems_2020Final-01_290x@2x.jpg) | 3 Jems Boutique | JPEG | Logo |
 | [Kannapolis business finds boutique's success in TikTok (owners Jenna, Emilee and Meredith; photo provided to the dashboard)](https://www.wcnc.com/article/news/local/wake-up-charlotte/tiktok-kannapolis-business-success/275-afaa7ed1-71bb-4930-833d-9e20ebef2c5a) | WCNC Charlotte | Image | Owner circles, cropped from the article's photo |
+| [Homegirl Approved, Episode 1: 3 Jems Boutique in Downtown Kannapolis](https://www.youtube.com/watch?v=7KJ2qxGEJAo) | Home Girl Jenna Black (YouTube) | Video | Video interview and tour of the shop: title, channel, date (Nov 28, 2026), length, summary from its description |
 | [City meeting portal (CivicClerk) API: each upcoming Council meeting's published agenda (Events/<id>, Meetings/<agendaId>)](https://kannapolisnc.api.civicclerk.com/v1/Meetings) | City of Kannapolis | JSON API | Agenda sections and items as published, and whether Speakers from the Floor is on it (read daily, for council meetings up to three weeks out) |
 <!-- sources:end -->
 

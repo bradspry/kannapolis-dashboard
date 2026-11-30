@@ -171,7 +171,7 @@ function photoTile(s, size, top, info) {
 
 /** K-Town Connection episodes about the shop (build_shops ktown_for): a thumbnail with a play mark, the episode, the title. */
 export function ktownLine(s, { compact = true } = {}) {
-  const e = s.ktown?.[0]; if (!e) return null;
+  const e = s.ktown?.[0]; if (!e) return videoLine(s, { compact });
   return h("a", { class: `el-ktown${compact ? " compact" : ""}`, href: e.url, target: "_blank", rel: "noopener" },
     h("span", { class: "el-ktown-thumb" }, h("img", { src: e.thumb, alt: "", loading: "lazy" }), h("i", { "aria-hidden": "true" }, "▶")),
     h("span", { class: "el-ktown-text" }, h("small", {}, `🎙 On K-Town Connection · EP ${e.ep}`), h("b", {}, e.title)));
@@ -184,6 +184,24 @@ export function ktownCard(s) {
       h("div", {}, h("small", {}, `EP ${e.ep} · ${new Date(`${e.date}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`),
         h("b", {}, h("a", { href: e.url, target: "_blank", rel: "noopener" }, e.title)), e.summary ? h("p", {}, e.summary) : null)))),
     h("p", { class: "tile-meta" }, "From the K-Town Connection podcast, the Kannapolis show on YouTube."));
+}
+
+/** Other videos about the shop (`videos` in its data/manual file, each checked against its YouTube page): an
+ *  interview or tour by someone else's channel, named as theirs. */
+const vdate = (v) => new Date(`${v.date}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+export function videoLine(s, { compact = true } = {}) {
+  const v = s.videos?.[0]; if (!v) return null;
+  return h("a", { class: `el-ktown${compact ? " compact" : ""}`, href: v.url, target: "_blank", rel: "noopener" },
+    h("span", { class: "el-ktown-thumb" }, h("img", { src: v.thumb, alt: "", loading: "lazy" }), h("i", { "aria-hidden": "true" }, "▶")),
+    h("span", { class: "el-ktown-text" }, h("small", {}, `▶ Video · ${v.channel}`), h("b", {}, v.title)));
+}
+export function videoCard(s) {
+  if (!s.videos?.length) return null;
+  return h("section", { class: "card" }, h("h3", {}, `${s.short || s.name} on Video`),
+    h("ul", { class: "el-ktown-list", role: "list" }, s.videos.map((v) => h("li", {},
+      h("a", { class: "el-ktown-thumb big", href: v.url, target: "_blank", rel: "noopener", "aria-label": `Watch ${v.title} on YouTube` }, h("img", { src: v.thumb, alt: "", loading: "lazy" }), h("i", { "aria-hidden": "true" }, "▶")),
+      h("div", {}, h("small", {}, `${vdate(v)}${v.minutes ? ` · ${v.minutes} min` : ""} · `, h("a", { href: v.channel_url, target: "_blank", rel: "noopener" }, v.channel)),
+        h("b", {}, h("a", { href: v.url, target: "_blank", rel: "noopener" }, v.title)), v.summary ? h("p", {}, v.summary) : null)))));
 }
 
 /** The week in one line: "Tue–Fri 11 AM – 6 PM · Sat 10 AM – 6 PM · Sun 1 – 4 PM · Mon closed". */
@@ -234,6 +252,7 @@ export function renderShop(s) {
         h("div", { class: "el-chips" }, s.shop.map((c) => ext(c.url, c.label, "chip"))),
         s.links?.length ? h("p", { class: "el-links" }, s.links.flatMap((l, i) => [i ? " · " : null, ext(l.url, l.label)])) : null)),
     ktownCard(s),
+    videoCard(s),
     h("section", { class: "card" }, h("h3", {}, "About the shop"),
       s.family_photo ? h("figure", { class: "el-family" }, h("img", { src: s.family_photo.src, alt: s.family_photo.alt, loading: "lazy" }),
         s.family_photo.caption ? h("figcaption", {}, s.family_photo.caption) : null) : null,
