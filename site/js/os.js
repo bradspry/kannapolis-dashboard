@@ -375,7 +375,9 @@ function story(list, blanks = []) {
   let right = false;
   chs.forEach((ch, ci) => {
     const big = new Set(ch.c.big || []), small = new Set(ch.c.small || []), isBig = (r) => (big.has(r.t.id) ? 1 : small.has(r.t.id) ? -1 : 0);
-    let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || b.score - a.score); // `big` widgets first (the large slots), `small` ones last (the smallest)
+    const order = (r) => { const i = ch.c.ids.indexOf(r.t.id); return i < 0 ? 999 : i; };
+    // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
+    let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci };
     if (phone()) {
       const n = items.filter((r) => !r.t.spacer).length, big = n <= 2 ? n : n % 2 ? 1 : 2;

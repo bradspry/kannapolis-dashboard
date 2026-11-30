@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-303 sources, generated from `data/manual/sources.csv`.
+304 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -492,6 +492,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [house.gov: Directory of Representatives](https://www.house.gov/representatives) | U.S. House of Representatives | Web page | Each North Carolina representative's official website (read daily) |
 | [senate.gov: Senators' contact information (XML)](https://www.senate.gov/general/contact_information/senators_cfm.xml) | U.S. Senate | XML | North Carolina's senators: name, party, class, Washington office, phone, contact form and website (read daily) |
 | [Senators' official websites (budd.senate.gov, tillis.senate.gov)](https://www.budd.senate.gov/about-senator-ted-budd/) | U.S. Senate | Web page | Each senator's portrait, picked by hand (Budd: his About page; Tillis: his site's share image, tillis.senate.gov) |
+| [Census Bureau: 2024 State Legislative District to 2020 Place relationship files, North Carolina (House and Senate)](https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_sldl202420_place20_st37.txt) | U.S. Census Bureau | Text file | Which NC House and Senate districts include part of Kannapolis, and each one's share of the city's land area (Senate: tab20_sldu202420_place20_st37.txt) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

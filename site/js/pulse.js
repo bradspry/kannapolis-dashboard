@@ -341,7 +341,7 @@ export const BASE = {
 /** Smart mode's stories, one per tab that has one: chapters in reading order. The chapter holding the most
  *  timely widget leads; the rest keep this order. A tab's Smart view shows every widget in its story plus any
  *  you added to the tab; Mine shows exactly the tab's saved layout. A chapter's `big` widgets always get a large
- *  slot (a full-width tile first on a phone), whatever their score; its `xl` widgets take the full width. A
+ *  slot (a full-width tile first on a phone), whatever their score; its `xl` widgets take the full width; a `fixed` chapter keeps its widgets in the listed order. A
  *  `last` chapter always stays at the bottom, even when something in it is timely. Employer widgets (job-*) join a "work"
  *  chapter if the story has one; anything unlisted goes at the end. */
 /** Home's holiday shopping days: Thanksgiving through Cyber Monday. */
@@ -364,9 +364,9 @@ export const STORIES = {
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"] },
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
-    { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"] },
-    { id: "state", name: "State", blurb: "Cabarrus and Rowan counties' members of the NC House and Senate", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"] },
-    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"] },
+    { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
+    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true },
+    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // City: what the City of Kannapolis does for you, from the curb to the budget. Every widget here is powered
@@ -379,9 +379,9 @@ export const STORIES = {
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
-    { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"] },
-    { id: "state", name: "State", blurb: "Cabarrus and Rowan counties' members of the NC House and Senate", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"] },
-    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"] },
+    { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
+    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true },
+    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // News: local reporting first, then what the City announces.

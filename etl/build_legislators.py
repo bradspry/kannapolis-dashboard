@@ -1,5 +1,8 @@
-"""State legislators for Cabarrus and Rowan counties: each county's NC House and Senate members, from the North
-Carolina General Assembly's own member lists (ncleg.gov/Members/MemberList/H and /S, the current session).
+"""State legislators for Kannapolis, by county: the NC House and Senate members whose districts include part of
+Kannapolis, shown under Cabarrus and Rowan by the counties their districts cover. Members from the North Carolina
+General Assembly's own member lists (ncleg.gov/Members/MemberList/H and /S, the current session); which districts
+include Kannapolis, and each one's share of the city's land area, from the Census Bureau's state legislative district
+to place relationship files for the district plans in use (tab20_sldl<PLAN>20_place20_st37.txt, sldu likewise).
 
 Each list gives a member's name, party, district, the counties the district covers, Raleigh office and phone; the
 member's biography page (ncleg.gov/Members/Biography/<chamber>/<id>) adds terms served and occupation, and the
@@ -19,6 +22,9 @@ import urllib.request
 from common import USER_AGENT, Thumbs, log, write_json
 
 BASE = "https://www.ncleg.gov"
+PLACE = "3735200"  # Kannapolis city (Census place GEOID)
+PLAN = 2024  # the Census files for the district plans used in the 2024 elections (the 2025-2026 session)
+CENSUS = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_{kind}{plan}20_place20_st37.txt"
 COUNTIES = ("Cabarrus", "Rowan")
 CHAMBER = {"H": "House", "S": "Senate"}
 PARTY = {"R": "Republican", "D": "Democrat", "U": "Unaffiliated", "L": "Libertarian"}
@@ -82,13 +88,32 @@ def bio(m: dict) -> None:
     m["occupation"] = occ.group(1).strip() if occ else None
 
 
+def kannapolis_districts(kind: str) -> dict[int, float]:
+    """{district number: share of Kannapolis's land area} for sldl (House) or sldu (Senate)."""
+    with urllib.request.urlopen(urllib.request.Request(CENSUS.format(kind=kind, plan=PLAN), headers={"User-Agent": USER_AGENT}), timeout=60) as r:
+        rows = [l.split("|") for l in r.read().decode("utf-8-sig", "replace").splitlines()]
+    ix = {k: i for i, k in enumerate(rows[0])}
+    geo = next(k for k in rows[0] if k.startswith(f"GEOID_{kind.upper()}"))
+    mine = [r for r in rows[1:] if r[ix["GEOID_PLACE_20"]] == PLACE]
+    total = sum(int(r[ix["AREALAND_PART"]]) for r in mine)
+    if not total:
+        raise RuntimeError(f"legislators: Kannapolis not found in the Census {kind} file")
+    return {int(r[ix[geo]][2:]): round(int(r[ix["AREALAND_PART"]]) / total, 3) for r in mine}
+
+
 def main() -> None:
     th = Thumbs("legislators", width=240)
     found, sessions = [], set()
     for ch in CHAMBER:
         ms, session = members(ch)
         sessions.add(session)
-        found += [m for m in ms if set(m["counties"]) & set(COUNTIES) and not re.search(r"resigned|deceased", m["note"] or "", re.I)]
+        ours = kannapolis_districts("sldl" if ch == "H" else "sldu")
+        for m in ms:
+            if m["district"] in ours and set(m["counties"]) & set(COUNTIES) and not re.search(r"resigned|deceased", m["note"] or "", re.I):
+                found.append({**m, "share": ours[m["district"]]})
+        missing = set(ours) - {m["district"] for m in found if m["chamber"] == CHAMBER[ch]}
+        if missing:
+            log(f"legislators: no current {CHAMBER[ch]} member listed for district(s) {sorted(missing)} (vacant?)")
     for m in found:
         try:
             bio(m)
@@ -102,6 +127,7 @@ def main() -> None:
         log(f"legislators: {c}: " + ", ".join(f"{m['title'][:3]}. {m['name']} ({m['district']})" for m in found if m["id"] in ids))
     write_json("legislators.json", {"session": " / ".join(sorted(s for s in sessions if s)) or None, "counties": by_county,
                                     "members": {m["id"]: m for m in found}, "source": f"{BASE}/Members/MemberList/H",
+                                    "districts_source": CENSUS.format(kind="sldl", plan=PLAN), "plan": PLAN,
                                     "find": "https://www.ncleg.gov/FindYourLegislators", "generated": dt.date.today().isoformat()})
 
 
