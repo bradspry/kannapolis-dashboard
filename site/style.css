@@ -3303,4 +3303,6 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .cp-lead.row { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: start; }
 .cp-lead .cp-thumb { width: 112px; height: 84px; aspect-ratio: auto; object-fit: cover; border-radius: 8px; display: block; }
 .cp-col-tag { font-weight: 650; }
+.gem-trailer, .gem-trailer:hover { text-decoration: none; }
+.gem-tile-actions { margin-top: 12px; }
 
