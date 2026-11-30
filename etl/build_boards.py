@@ -9,7 +9,8 @@ pages): members with photos, emails, phones and first year; the next five meetin
 (meetings already read are kept); every meeting's minutes, linked (the PDFs are under /fs/, which robots.txt keeps
 crawlers out of, so they're linked, never fetched). The district's YouTube channel carries no board meetings.
 
-Cabarrus County Schools (cabarrus.k12.nc.us/boe and /minutesarchive): members with photos and emails; minutes through
+Cabarrus County Schools (cabarrus.k12.nc.us/boe and /minutesarchive): members with photos, emails and the phone each
+is listed with (the Education Center's main number); minutes through
 the last full school year. Its meeting calendar, agendas, this year's minutes and public participation rules are on
 its Diligent Community portal, whose robots.txt turns away all crawlers, so they are hand-kept from the portal's
 pages in data/manual/boards.json and linked; recordings from the district's YouTube playlist of board meetings.
@@ -187,10 +188,13 @@ def youtube(playlist: str, match: str) -> list[dict]:
 def ccs(prev: dict, th: Thumbs, hand: dict) -> dict:
     page = get(f"{CCS}/boe")
     members = []
-    for alt, src, rest in re.findall(r'<img alt="([^"]+?, Board [^"]+)" src="([^"]+)"[^>]*>(?=(.{0,600}))', page, re.S):
+    for alt, src, rest in re.findall(r'<img alt="([^"]+?, Board [^"]+)" src="([^"]+)"[^>]*>(?=(.{0,1500}))', page, re.S):
+        rest = re.split(r'<img alt="[^"]+, Board ', rest, maxsplit=1)[0]  # this member's part only
         name, title = alt.split(", ", 1)
         email = re.search(r'mailto:([\w.+-]+@[\w.-]+)"', rest)
-        members.append({"name": name.strip(), "title": title.strip(), "email": email.group(1).lower() if email else None, "photo": headshot(th, src)})
+        phone = re.search(r"\(\d{3}\) \d{3}-\d{4}", rest)
+        members.append({"name": name.strip(), "title": title.strip(), "email": email.group(1).lower() if email else None,
+                        "phone": phone.group(0) if phone else None, "photo": headshot(th, src)})
     if len(members) < 5:
         raise RuntimeError(f"ccs board: only {len(members)} members read from {CCS}/boe; its layout may have changed")
     page = get(f"{CCS}/minutesarchive")
