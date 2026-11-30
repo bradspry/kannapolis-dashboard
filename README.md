@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-294 sources, generated from `data/manual/sources.csv`.
+296 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -483,6 +483,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Rowan County: Board of Commissioners](https://www.rowancountync.gov/511/Board-of-Commissioners) | Rowan County | Web page | Where the Board meets, its regular schedule (1st Monday 3 p.m., 3rd Monday 6 p.m.) and the public comment rules |
 | [Rowan County CivicClerk: Board of Commissioners events (public API)](https://rowancountync.portal.civicclerk.com) | Rowan County | JSON | Each meeting's date, time and room; its agenda, agenda packet, minutes and notice; the recording's Vimeo address (read daily) |
 | [Rowan County logo (rowancountync.gov site banner)](https://www.rowancountync.gov/ImageRepository/Document?documentID=40676) | Rowan County | Image | The county's logo, shown as the preview picture for its meeting recordings (Vimeo gives none) |
+| [NC General Assembly: House and Senate member lists (ncleg.gov/Members/MemberList/H and /S)](https://www.ncleg.gov/Members/MemberList/H) | North Carolina General Assembly | Web page | Each member's name, party, district, the counties it covers, Raleigh office and phone; the Senate list at /Members/MemberList/S (read daily) |
+| [NC General Assembly: member biographies and official photos](https://www.ncleg.gov/Members/Biography/H/843) | North Carolina General Assembly | Web page | Terms served, occupation and appointment notes (one page per member); official photos from /Members/MemberImage/<chamber>/<id>/Low |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

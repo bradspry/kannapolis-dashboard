@@ -3350,3 +3350,13 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .bc-nothumb .bc-logo { width: 68%; height: auto; object-fit: contain; }
 .bc-nothumb .vd-play { position: static; transform: scale(.8); place-self: end end; margin: 4px; }
 .bc-nothumb .bc-logo { margin-bottom: 14%; }
+
+/* ---------- State legislators ---------- */
+.lg-list li { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 4px 0; }
+.lg-list img, .lg-list .avatar-fallback { width: 36px; height: 36px; object-position: center 20%; }
+.lg-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-list .contact-links { display: flex; gap: 2px; }
+.lg-session { margin-top: 6px; }
+.lg-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; }
+.lg-photo { width: 96px; height: 134px; object-fit: cover; border-radius: 10px; }
+@media (max-width: 520px) { .lg-card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; } .lg-photo { width: 72px; height: 100px; } }
