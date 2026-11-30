@@ -78,7 +78,7 @@ export function schoolTile(K, size, head) {
   return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? null : meta);
 }
 
-export function renderSchool(K) {
+export function renderSchool(K, sup) {
   const now = new Date(), t = today(K, now), off = nextOff(K, now), d = ymd(now);
   const months = new Map();
   for (const e of K.events) {
@@ -92,6 +92,14 @@ export function renderSchool(K) {
       h("p", { class: `kcs-status big ${t.state}` }, dot(t.state), t.label),
       off ? h("p", { class: "kcs-off" }, h("span", {}, "Next day off"), h("b", {}, `${off.title} · ${span(off)}`)) : null,
       h("div", { class: "gem-actions" }, ext(K.calendar_pdf, "📅 District calendar (PDF) ↗", "btn-primary"))),
+    sup ? h("section", { class: "card lg-card sup-card" },
+      sup.photo ? h("img", { class: "lg-photo", src: sup.photo, alt: sup.name, loading: "lazy" }) : null,
+      h("div", {}, h("div", { class: "bb-next-label" }, "Superintendent"), h("h3", {}, sup.name),
+        sup.since ? h("p", { class: "tile-meta" }, `Sworn in ${md(sup.since, { month: "long", day: "numeric", year: "numeric" })}`) : null,
+        h("div", { class: "gem-actions" }, sup.email ? h("a", { class: "btn-primary", href: `mailto:${sup.email}`, title: sup.email }, "✉ Email") : null,
+          sup.phone ? h("a", { class: sup.email ? "pill-btn" : "btn-primary", href: `tel:${sup.phone.replace(/[^0-9]/g, "")}` }, `☎ ${sup.phone}`) : null,
+          ext(sup.page, "About ↗", "pill-btn")),
+        h("p", { class: "tile-meta" }, sup.email ? "Email from the superintendent's page." : "The district office's main number; the superintendent's page lists no direct line."))) : null,
     h("section", { class: "card" }, h("h3", {}, "Coming up"),
       h("ul", { class: "kcs-list big", role: "list" }, upcoming(K, now, { n: 8, quarters: true }).map((e) => row(e, now)))),
     K.times ? h("section", { class: "card" }, h("h3", {}, "School start and end times"), times(K),

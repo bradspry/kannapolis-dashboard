@@ -1,8 +1,9 @@
-"""School boards for the Schools tab: the Kannapolis City, Cabarrus County and Rowan-Salisbury Boards of Education.
+"""School boards and superintendents for the Schools tab: the Kannapolis City, Cabarrus County and Rowan-Salisbury Boards of Education.
 Read daily from each district's own website, waiting 5 seconds between requests to a site (each site's robots.txt
 Crawl-delay). Each board: its members (name, office, and where the district gives them: email, phone, photo, the year
 they began serving), its meetings (date, time, kind, place), minutes, recordings, how to address the board, and its
-policy manual.
+policy manual. Each district's superintendent from its superintendent page (name, photo, contact), for the district's
+calendar widget.
 
 Kannapolis City Schools (kcs.k12.nc.us/board-of-education and its Meeting Dates, Meeting Minutes and Public Comment
 pages): members with photos, emails, phones and first year; the next five meetings the Meeting Dates page lists
@@ -287,6 +288,42 @@ def rss(prev: dict, th: Thumbs, hand: dict) -> dict:
             "videos": sorted(videos, key=lambda v: v["date"], reverse=True)[:12], "video_link": "https://vimeo.com/rssboe"}
 
 
+# ---------- Superintendents ----------
+def superintendents(th: Thumbs) -> dict:
+    """Each district's superintendent, from the district's own superintendent page: name, photo (a face crop), when
+    sworn in where the page says, a phone or email the page gives (else the district office's main number)."""
+    out = {}
+    page = kcs_main(get(f"{KCS}/our-district/superintendent"))
+    name = re.search(r"((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.]*(?:\s+[A-Z][\w.'-]*){1,3})\s*(?:&nbsp;|\s|<[^>]+>)*Superintendent\s*-\s*Kannapolis City Schools", html.unescape(page))
+    photo = re.search(r'data-image-sizes="([^"]+)"', page)
+    url = None
+    if photo:
+        sizes = json.loads(html.unescape(photo.group(1)).replace("%22", '"'))
+        url = next((x["url"] for x in sizes if x["width"] >= 512), sizes[-1]["url"]) if sizes else None
+    if name:
+        out["kcs"] = {"name": text(name.group(1)), "photo": headshot(th, url), "phone": "704-938-1131", "page": f"{KCS}/our-district/superintendent"}
+    page = get(f"{CCS}/5133_3")
+    name = re.search(r"Superintendent:\s*((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*)?)", text(page))
+    about = get(f"{CCS}/5130_3")
+    photo = re.search(r'<img alt="Picture of [^"]*" src="([^"]+)"', about)
+    sworn = re.search(r"sworn in as Superintendent of Cabarrus County Schools on ([A-Z][a-z]+ \d{1,2})(?:st|nd|rd|th)?, (\d{4})", text(about))
+    if name:
+        out["ccs"] = {"name": name.group(1), "photo": headshot(th, photo.group(1)) if photo else None, "phone": "704-260-5600",
+                      "since": dt.datetime.strptime(f"{sworn.group(1)} {sworn.group(2)}", "%B %d %Y").date().isoformat() if sworn else None, "page": f"{CCS}/5130_3"}
+    page = get(f"{RSS}/superintendent")
+    t = text(re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", page))
+    name = re.search(r"About the Superintendent ((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){1,2})", t)
+    email = re.search(r'mailto:(superintendent@[\w.-]+)"', page)
+    photo = re.search(r'<img[^>]+src="(https://files\.smartsites\.parentsquare\.com/7521/[^"]*headshot[^"]*)"', page, re.I)
+    if name:
+        out["rss"] = {"name": name.group(1), "photo": headshot(th, html.unescape(photo.group(1))) if photo else None,
+                      "email": email.group(1) if email else None, "page": f"{RSS}/superintendent"}
+    for k in ("kcs", "ccs", "rss"):
+        if k not in out:
+            log(f"superintendents: {k}'s page didn't name one; its layout may have changed")
+    return out
+
+
 def main() -> None:
     hand = json.loads((MANUAL / "boards.json").read_text())
     for slug, fn in (("kcsboard", kcs), ("ccsboard", ccs), ("rssboard", rss)):
@@ -307,6 +344,18 @@ def main() -> None:
         log(f"{slug}: {len(b['members'])} members ({', '.join(m['name'] for m in b['members'])}); next meeting {nxt['date'] if nxt else 'none listed'}; "
             f"{len(b['minutes'])} minutes; {len(b['videos'])} recordings")
         write_json(f"{slug}.json", b)
+    prev_file = OUT / "superintendents.json"
+    prev = json.loads(prev_file.read_text()) if prev_file.exists() else {}
+    th = Thumbs("supt", width=360)
+    try:
+        sup = superintendents(th)
+        th.prune()
+    except Exception as e:  # noqa: BLE001
+        log(f"superintendents: FAILED ({type(e).__name__}: {e}); keeping the last copy")
+        sup = {}
+    sup = {k: sup.get(k) or prev.get(k) for k in ("kcs", "ccs", "rss") if sup.get(k) or prev.get(k)}
+    log("superintendents: " + "; ".join(f"{k} {v['name']}" for k, v in sup.items()))
+    write_json("superintendents.json", sup)
 
 
 if __name__ == "__main__":

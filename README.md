@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-325 sources, generated from `data/manual/sources.csv`.
+328 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -514,6 +514,9 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Rowan-Salisbury Schools: Communications to the Board](https://www.rssed.org/communications-to-the-board2) | Rowan-Salisbury Schools | Web page | The rules for speaking at a meeting (read daily) |
 | [RSS BOE on Vimeo (video feed)](https://vimeo.com/rssboe) | Rowan-Salisbury Schools | RSS | Each meeting's recording: date, link, preview (read daily) |
 | [Rowan-Salisbury Board of Education on Simbli (eBoard): home page, copy saved in a browser 2026-11-30](https://simbli.eboardsolutions.com/Index.aspx?S=800) | Rowan-Salisbury Schools | Web page | Each member's phone, email, official photo, seat, area (and its schools) and term; the Board Clerk; when public comment is heard (hand-kept from the page and its name tooltips: Simbli blocks automated readers) |
+| [Kannapolis City Schools: A Message from the Superintendent](https://www.kcs.k12.nc.us/our-district/superintendent) | Kannapolis City Schools | Web page | The superintendent's name (as signed) and the photo beside the message (read daily) |
+| [Cabarrus County Schools: Office of the Superintendent and About Dr. Kopicki](https://www.cabarrus.k12.nc.us/5133_3) | Cabarrus County Schools | Web page | The superintendent's name, phone, swearing-in date and photo (from /5133_3 and /5130_3, read daily) |
+| [Rowan-Salisbury Schools: About the Superintendent](https://www.rssed.org/superintendent) | Rowan-Salisbury Schools | Web page | The superintendent's name, email and headshot (read daily) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
