@@ -2044,6 +2044,7 @@ body::before {
 .ear-transportation { --c: var(--series-7); }
 .ear-shopping { --c: var(--series-5); }
 .ear-food { --c: var(--series-4); }
+.ear-news { --c: var(--series-3); }
 .folder-home { --c: var(--tab-home); --folder-bg: color-mix(in oklab, var(--manila) 55%, var(--page)); }
 .folder-city { --c: var(--series-1); }
 .folder-fun { --c: var(--series-2); }
@@ -2051,6 +2052,7 @@ body::before {
 .folder-transportation { --c: var(--series-7); }
 .folder-shopping { --c: var(--series-5); }
 .folder-food { --c: var(--series-4); }
+.folder-news { --c: var(--series-3); }
 .folder { --folder-bg: color-mix(in oklab, var(--c) 7%, var(--page));
   position: relative; background: var(--folder-bg); border: 1px solid color-mix(in oklab, var(--c) 50%, var(--border));
   border-radius: 0 20px 20px 20px; padding: 16px; box-shadow: 0 1px 0 color-mix(in oklab, var(--c) 30%, transparent), 0 18px 40px -28px rgba(0, 0, 0, .5); }
@@ -3194,3 +3196,21 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 .gem-hist-src { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: baseline; }
 .gem-hist-src a { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
 
+
+/* The Cabarrus Compass */
+.cp-lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
+.cp-lead .cp-pic { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 10px; display: block; }
+.cp-lead:hover .cp-title { text-decoration: underline; }
+.cp-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cp-sub { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0 0; }
+.cp-mini li span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cp-k { font-size: 11.5px; font-weight: 650; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, #1d6b8f 18%, transparent); color: inherit; }
+.cp-hero { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: start; }
+.cp-hero-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
+.cp-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 0; }
+.cp-list > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; padding: 16px 0; border-top: 1px solid var(--border, rgb(128 128 128 / .2)); }
+.cp-list-pic img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; }
+@media (max-width: 600px) {
+  .cp-hero { grid-template-columns: 1fr; } .cp-hero-photo { width: 88px; height: 88px; }
+  .cp-list > li { grid-template-columns: 1fr; gap: 8px; }
+}

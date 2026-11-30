@@ -38,6 +38,7 @@ import build_library
 import build_train
 import build_transit
 import build_ktown
+import build_compass
 import build_flights
 import build_gas
 import build_homeless
@@ -55,6 +56,7 @@ STEPS = [
     ("meetings", build_meetings.main),
     ("videos", build_videos.main),  # after meetings: videos are matched to meeting agendas
     ("ktown", build_ktown.main),
+    ("compass", build_compass.main),
     ("events", build_events.main),
     ("gem", build_gem.main),
     ("swanee", build_swanee.main),

@@ -51,6 +51,7 @@ import { renderCouncil } from "./sections/council.js";
 import { renderOrg } from "./sections/org.js";
 import { renderMeetings } from "./sections/meetings.js";
 import { renderNews } from "./sections/news.js";
+import { renderCompass } from "./sections/compass.js";
 import { renderEvents } from "./sections/events.js";
 import { renderDebtService } from "./sections/debtservice.js";
 import { renderAbout } from "./sections/about.js";
@@ -88,7 +89,7 @@ function main() {
     grid: load("value_grid.geojson", { optional: true }),
     zoning: load("zoning.json", { optional: true }), zoningGeo: load("zoning.geojson", { optional: true }),
     council: load("council.json", { optional: true }), org: load("org.json", { optional: true }),
-    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }),
+    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }),
     events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), utility: load("utility.json", { optional: true }),
@@ -107,6 +108,7 @@ function main() {
   if (D.zoning && D.zoningGeo) win("land", { title: "Land Use & Zoning", icon: "land", color: "var(--icon-6)", render: () => renderLand(D.zoning, D.zoningGeo) });
   win("budget", { title: "Budget & Debt", icon: "budget", color: "var(--icon-7)", render: () => renderBudget(D.budget) });
   if (D.budget.debt_service_fy2027) win("debt-service", { title: "City Debt", icon: "debt", color: "var(--icon-2)", render: () => renderDebtService(D.budget) });
+  if (D.compass?.posts?.length) win("compass", { title: "The Cabarrus Compass", icon: "compass", color: "#1d6b8f", render: () => renderCompass(D.compass) });
   if (D.news) win("news", { title: "City News", icon: "news", color: "var(--icon-5)", render: () => renderNews(D.news) });
   if (D.police) win("police", { title: "Kannapolis Police", icon: "police", color: "var(--icon-1)", render: () => renderPolice(D.police, D.org) });
   if (D.fire) win("fire", { title: "Kannapolis Fire Department", icon: "fire", color: "var(--icon-2)", render: () => renderFire(D.fire, D.org) });

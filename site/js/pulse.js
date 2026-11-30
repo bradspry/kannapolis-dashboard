@@ -166,6 +166,13 @@ const RULES = {
     if (!n || daysAgo(n.date, now) > 3) return null;
     return { score: /holiday|closed|closure|delay|boil|outage|road/i.test(n.title) ? 58 : 38, reason: clip(n.title, 52) };
   },
+  // The Cabarrus Compass: a new story in the last two days (a Kannapolis one ranks higher).
+  compass(D, now) {
+    const p = D.compass?.posts?.[0];
+    if (!p || daysAgo(p.date, now) > 2) return null;
+    const k = D.compass.posts.find((x) => x.kannapolis && daysAgo(x.date, now) <= 2);
+    return { score: k ? 44 : 34, reason: `New story: ${clip((k || p).title, 46)}` };
+  },
   baseball(D, now) {
     const today = ymd(now);
     const g = (D.baseball?.games || []).find((x) => x.date >= today);
@@ -290,7 +297,7 @@ const RULES = {
  *  in the saved layout. Widgets not listed count 10. */
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -317,7 +324,7 @@ export const STORIES = {
     { id: "hall", name: "City Hall", blurb: "News, meetings and decisions", ids: ["councilmeeting", "news", "meetings", "council", "videos", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], small: ["videos"] },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
-    { id: "community", name: "Community", blurb: "Neighbors, schools and local voices", ids: ["ktown", "homeless"] },
+    { id: "community", name: "Community", blurb: "Local news, neighbors and local voices", ids: ["compass", "ktown", "homeless"] },
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
@@ -332,6 +339,11 @@ export const STORIES = {
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
+  ],
+  // News: local reporting first, then what the City announces.
+  news: [
+    { id: "reporting", name: "Local Reporting", blurb: "Cabarrus County news by a working journalist", ids: ["compass"], xl: ["compass"] },
+    { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements", ids: ["news"], xl: ["news"] },
   ],
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [

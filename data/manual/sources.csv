@@ -6,6 +6,8 @@ acfr_2025,"Annual Comprehensive Financial Report, fiscal year ended June 30, 202
 org_chart_2026,City of Kannapolis 2026 Organizational Chart,City of Kannapolis,PNG,https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Administration/Documents/Kannapolis%202026%20Organizational%20Restructuring_pdf%20(Real%20Estate%20Flyer)%20(3).png?ver=KPxbJgZQ_avWU5oc4CTq3Q%3d%3d,Who runs the City,org
 staff_directory,Administration Staff Directory,City of Kannapolis,Web page,https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory,Staff emails and phones,org
 city_council,City Council,City of Kannapolis,Web page,https://www.kannapolisnc.gov/citycouncil,"City Council names, emails, phones, photos",council
+compass_feed,The Cabarrus Compass: RSS feed,The Cabarrus Compass (Chris Miller),RSS,https://cabarruscompass.com/feed,"Headlines, subtitles, bylines, dates, links and pictures of its stories (read daily, kept 90 days); whether each mentions Kannapolis",compass
+compass_about,The Cabarrus Compass: About,The Cabarrus Compass (Chris Miller),Web page,https://cabarruscompass.com/about,"Who writes it and why (founded April 2025; editor, publisher and writer); Chris Miller's profile photo, named in the page's data",compass
 city_news,City News,City of Kannapolis,Web page,https://www.kannapolisnc.gov/news,City news,news
 city_events,Upcoming Events (RSS),City of Kannapolis,RSS,https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56,Upcoming events,events
 civicclerk,Public meetings portal (CivicClerk) and its API,City of Kannapolis,JSON API,https://kannapolisnc.portal.civicclerk.com,"Public meetings, agendas and minutes",meetings council councilmeeting

@@ -69,6 +69,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 |---|---|
 | Home | At Home · Shop & Eat Local · Getting Around · Out & About · City Hall · Safety · Community · Work & Money · About This Site |
 | City | City Services · Public Safety · City Hall · Downtown & Parks · Budget & Taxes · People & Growth · Community · About This Site |
+| News | Local Reporting · From the City |
 | Food & Drink | Coffee & Tea · Eat · Local Beer · From the Farm & Pantry |
 | Entertainment | Shows & Events · Games & Getting Out · Read, Watch & Listen |
 | Jobs | Built from the employer list (`jobsStory`): Public Service · Schools · Health Care · Colleges & Universities · Industry (with the KANDEX) · Retail & More |
@@ -169,6 +170,7 @@ Every fact on the dashboard is cited and verified. The rules:
 | Budget & Debt | City budget ordinances, budget books and audited financial reports (PDFs) | **Machine-parsed**: [`data/manual/README.md`](data/manual/README.md) |
 | City Debt | Total owed from the latest audit (ACFR); FY 2026–27 payments loan by loan, checked against the ordinance totals | **Machine-parsed**: `data/manual/debt_service_fy2027.csv` |
 | City News | The City's [news page](https://www.kannapolisnc.gov/news) | Automatic, daily |
+| The Cabarrus Compass (News tab) | Local news for Cabarrus County by reporter Chris Miller, from its [RSS feed](https://cabarruscompass.com/feed) (adapted from kspider): headlines, subtitles, dates, pictures and links to each story, kept 90 days, with stories mentioning Kannapolis marked; his bio from its [About page](https://cabarruscompass.com/about) | Stories: automatic, daily. Bio: **machine-parsed** (`data/manual/compass.json`) |
 | Upcoming Events | The City's [events calendar](https://www.kannapolisnc.gov/Community/Calendar) RSS feed; repeating events merged (meetings never are) | Automatic, daily |
 | Public Meetings | The City's [CivicClerk portal](https://kannapolisnc.portal.civicclerk.com) API, with agendas | Automatic, daily |
 | City Council Meeting | The next City Council meeting, like a Facebook announcement: the day and time, the agenda as published in the City's [CivicClerk portal](https://kannapolisnc.portal.civicclerk.com) (sections and items, with a 🔔 Public Speaking Opportunity when Speakers from the Floor is on it), the agenda packet, and the live stream from the City's YouTube [City Council Meetings playlist](https://www.youtube.com/playlist?list=PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX). It appears only once all three are posted, leads Right now and City Hall (live now, the day of, the days before) and steps aside when the meeting ends | Automatic, daily |
@@ -180,7 +182,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-280 sources, generated from `data/manual/sources.csv`.
+282 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -191,6 +193,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [City of Kannapolis 2026 Organizational Chart](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Administration/Documents/Kannapolis%202026%20Organizational%20Restructuring_pdf%20(Real%20Estate%20Flyer)%20(3).png?ver=KPxbJgZQ_avWU5oc4CTq3Q%3d%3d) | City of Kannapolis | PNG | Who runs the City |
 | [Administration Staff Directory](https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory) | City of Kannapolis | Web page | Staff emails and phones |
 | [City Council](https://www.kannapolisnc.gov/citycouncil) | City of Kannapolis | Web page | City Council names, emails, phones, photos |
+| [The Cabarrus Compass: RSS feed](https://cabarruscompass.com/feed) | The Cabarrus Compass (Chris Miller) | RSS | Headlines, subtitles, bylines, dates, links and pictures of its stories (read daily, kept 90 days); whether each mentions Kannapolis |
+| [The Cabarrus Compass: About](https://cabarruscompass.com/about) | The Cabarrus Compass (Chris Miller) | Web page | Who writes it and why (founded April 2025; editor, publisher and writer); Chris Miller's profile photo, named in the page's data |
 | [City News](https://www.kannapolisnc.gov/news) | City of Kannapolis | Web page | City news |
 | [Upcoming Events (RSS)](https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56) | City of Kannapolis | RSS | Upcoming events |
 | [Public meetings portal (CivicClerk) and its API](https://kannapolisnc.portal.civicclerk.com) | City of Kannapolis | JSON API | Public meetings, agendas and minutes |

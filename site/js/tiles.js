@@ -25,6 +25,7 @@ import { notices as wsNotices, missedButtons as wsMissed } from "./sections/wast
 import { searchBox as libSearch, upcoming as libUpcoming, eventRow as libRow, closureNote as libClosed, statusLine as libStatus } from "./sections/library.js";
 import { nextTrains, trainRow, nextCard as trNext, stationStatus as trStatus, ticketButton as trTickets, trackButton as trTrack, phoneButton as trPhone, logo as trLogo } from "./sections/train.js";
 import { countText as jobCount, staleNote as jobStale, careersButton as jobCareers, jobList, sectorColor as jobColor, fmtDay as jobDay, brandVars, brandHead } from "./sections/jobs.js";
+import { compassTile } from "./sections/compass.js";
 import { latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
 import { noticeLine, bigPrice as gsBig, list as gsList, avList as gsAv, stationMap as gsMap, trendText as gsTrend, areaLine as gsArea, usd as gsUsd, GAS_COLOR } from "./sections/gas.js";
@@ -917,6 +918,7 @@ export function tileDefs(data, COLORS) {
           h("ul", { class: `mini-list money ${size === "xl" ? "cols-2" : ""}` }, topPay.map((i) => h("li", {}, h("span", {}, i.project), h("b", {}, usdCompact(dsTot(i)))))));
       },
     },
+    data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
     news?.items?.length && {
       id: "news", opens: "news", size: "l", label: "City News",
       build: (size) => {
