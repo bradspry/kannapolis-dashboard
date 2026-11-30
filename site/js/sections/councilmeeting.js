@@ -1,7 +1,7 @@
 // Council Meeting: the next City Council meeting, announced the way Brad's Facebook posts do once everything is
 // posted: the day and time, the published agenda (and the public speaking opportunity when Speakers from the Floor
 // is on it), and the City's YouTube live stream. The widget exists only while all three are posted and the meeting
-// hasn't ended; then the council videos widget takes over with the recording.
+// hasn't ended; then the City Council widget takes over with the recording.
 //   Meeting, agenda and its items: the City's CivicClerk portal (etl/build_meetings.py, agenda_items).
 //   Live stream: the City's "City Council Meetings" YouTube playlist (etl/build_videos.py), matched by start time.
 import { h, fill, CARD } from "../ui.js";

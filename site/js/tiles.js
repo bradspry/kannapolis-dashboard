@@ -519,32 +519,6 @@ export function tileDefs(data, COLORS) {
               h("div", { class: "mini-head" }, "Schedule"), sched)));
       },
     },
-    videos && {
-      id: "videos", opens: "videos", size: "m", label: "Council Meeting Videos",
-      build: (size) => {
-        const { next, recent } = splitVideos(videos);
-        const latest = recent[0];
-        const top = [head("video", COLORS.videos, "Council Meeting Videos")];
-        const nextBlock = next ? h("div", { class: "vd-tile-next" },
-          h("div", { class: "date-block sm" }, h("span", {}, next._d.toLocaleDateString("en-US", { month: "short" })), h("b", {}, next._d.getDate())),
-          h("div", {}, h("div", { class: "bb-next-label" }, next.live ? "Streaming now" : vdBadge(next) || "Next meeting · live"),
-            h("div", { class: "gem-tile-title" }, `${vdDay(next._d, { weekday: "long" })} · ${vdTime(next._d)}`), vdWatch(next, { compact: true }))) : null;
-        const latestBlock = latest ? h("a", { class: "vd-tile-latest", href: latest.url, target: "_blank", rel: "noopener", "aria-label": `Watch the ${vdDay(latest._d, { month: "long", day: "numeric" })} meeting on YouTube` },
-          vdThumb(latest, "sm"), h("div", {}, h("div", { class: "bb-next-label" }, "Latest recording"), h("b", {}, vdDay(latest._d, { month: "short", day: "numeric" })),
-            h("span", { class: "tile-meta" }, `${latest.views.toLocaleString("en-US")} views`))) : null;
-        const more = (n) => h("ul", { class: "mini-list" }, recent.slice(1, 1 + n).map((v) => h("li", {}, h("span", { class: "mini-date" }, vdDay(v._d, { month: "short", day: "numeric" })),
-          h("a", { href: v.url, target: "_blank", rel: "noopener" }, `Council meeting ↗`))));
-        if (size === "s") return h("div", { class: "tile-body" }, ...top, nextBlock || latestBlock);
-        const earlier = (n) => h("p", { class: "tile-meta vd-earlier" }, "Earlier: ", ...recent.slice(1, 1 + n).flatMap((v, i) => [i ? " · " : "",
-          h("a", { href: v.url, target: "_blank", rel: "noopener" }, vdDay(v._d, { month: "short", day: "numeric" }))]));
-        if (size === "m") return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top" }, nextBlock || latestBlock,
-          next ? h("div", {}, latestBlock, earlier(3)) : h("div", {}, h("div", { class: "mini-head bb-mh" }, "Earlier"), more(3))));
-        if (size === "l") return h("div", { class: "tile-body" }, ...top, nextBlock, latestBlock, h("div", { class: "mini-head" }, "Earlier meetings"), more(3));
-        return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, h("div", {}, nextBlock, latestBlock),
-            h("div", { class: "vd-tile-row" }, recent.slice(1, 5).map((v) => h("a", { href: v.url, target: "_blank", rel: "noopener", class: "vd-tile-mini" }, vdThumb(v, "sm"), h("span", {}, vdDay(v._d, { month: "short", day: "numeric" })))))));
-      },
-    },
     whataburger && {
       id: "whataburger", opens: "whataburger", size: "m", label: "What-A-Burger #1",
       build: (size) => {
@@ -1025,11 +999,18 @@ export function tileDefs(data, COLORS) {
             h("b", {}, m._d.toLocaleDateString("en-US", { month: "short", day: "numeric" })),
             h("span", {}, `${m._d.toLocaleDateString("en-US", { weekday: "short" })} ${m._d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} · ${m.title.replace(/^Kannapolis /, "")}`),
             m.agenda?.url ? h("a", { class: "council-agenda", href: m.agenda.url, target: "_blank", rel: "noopener" }, "Agenda ↗") : h("small", {}, "No agenda yet"))))) : null;
+        // Meeting videos (part of this widget): the next meeting's live stream once posted, and the latest recording.
+        // Meeting videos (part of this widget): the next meeting's live stream once posted, and the latest recording,
+        // on the bottom row beside the group email (the group email's note is in the window).
+        const vd = videos ? splitVideos(videos) : null, rec = vd?.recent[0];
+        const latest = rec ? h("a", { class: "vd-tile-latest council-rec", href: rec.url, target: "_blank", rel: "noopener", "aria-label": `Watch the ${vdDay(rec._d, { month: "long", day: "numeric" })} Council meeting on YouTube` },
+          vdThumb(rec, "sm"), h("div", {}, h("div", { class: "bb-next-label" }, "Latest recording"), h("b", {}, vdDay(rec._d, { month: "short", day: "numeric" })))) : null;
         return h("div", { class: "tile-body" }, head("council", COLORS.council, "Your City Council"),
           h("ul", { class: "people-list cols-2 council-list" }, council.members.map((m) => h("li", {}, avatar(m),
             h("div", {}, h("b", {}, m.name), h("span", {}, m.role)), h("span", { class: "contact-links" }, contactLinks(m))))),
           meetingRows,
-          h("div", { class: "council-email-row" }, email, h("span", { class: "tile-meta" }, council.group_note)));
+          h("div", { class: "council-email-row" }, email, vd?.next ? vdWatch(vd.next, { compact: true }) : null,
+            latest || h("span", { class: "tile-meta" }, council.group_note)));
       },
     },
     org && {

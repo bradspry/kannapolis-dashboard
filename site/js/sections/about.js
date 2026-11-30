@@ -12,7 +12,7 @@ export function datasets(D) {
   const list = [
     ["Weather", "weather", D.weatherMeta, "Live in your browser; backup copy daily", 2],
     ["Public meetings", "meetings", D.meetings, DAILY, 2],
-    ["Council meeting videos", "videos", D.videos, DAILY, 2],
+    ["Council meeting videos", "council", D.videos, DAILY, 2],
     ["City news", "news", D.news, DAILY, 2],
     ["Upcoming events", "events", D.events, DAILY, 2],
     ["Gem Theatre shows", "gem", D.gem, DAILY, 2],

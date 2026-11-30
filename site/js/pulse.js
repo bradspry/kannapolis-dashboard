@@ -170,7 +170,7 @@ const RULES = {
     const s = usSenate(D.sessions, now);
     return s?.today ? { score: 30, reason: `U.S. Senate ${s.started ? "in session" : "convenes"} today${s.started ? "" : ` at ${s.start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "")}`}` } : null;
   },
-  videos(D, now) {
+  council(D, now) { // a new meeting recording (the videos are part of City Council)
     const v = D.videos?.videos?.[0];
     if (!v || daysAgo(v.posted || v.date, now) > 2) return null;
     return { score: 48, reason: `New video: ${clip(v.title, 42)}` };
@@ -342,7 +342,7 @@ function board(c, county, now) {
 
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -369,8 +369,8 @@ export const STORIES = {
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40 },
-    { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "videos", "org", "people", "budget",
-      "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], small: ["videos"] },
+    { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "org", "people", "budget",
+      "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"] },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"] },
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
@@ -384,7 +384,7 @@ export const STORIES = {
   city: [
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
-    { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
+    { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "org", "job-city"], big: ["council", "org"] },
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },

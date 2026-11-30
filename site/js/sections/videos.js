@@ -1,7 +1,7 @@
-// City Council meeting videos: the next meeting's live stream and recent recordings, from the
-// City's YouTube playlist (read daily). The in-window player loads YouTube only when someone
+// City Council meeting videos (part of the City Council widget): the next meeting's live stream and recent recordings,
+// from the City's YouTube playlist (read daily). The in-window player loads YouTube only when someone
 // presses play (privacy-enhanced youtube-nocookie.com embed); until then it's just a thumbnail.
-import { h, fill } from "../ui.js";
+import { h } from "../ui.js";
 
 const LIVE_HOURS = 4; // a Council meeting stream is treated as "live" from start time for this long
 const parseLocal = (s) => { const [d, t = "18:00"] = s.split("T"); const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = t.split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
@@ -43,8 +43,8 @@ const docLinks = (v) => [v.agenda ? ext(v.agenda, "Agenda ↗") : null, v.minute
 
 let playing = null; // id of the recording loaded in the player
 
-export function renderVideos(vd) {
-  const root = document.getElementById("videos-body");
+/** The meetings part of the City Council window: the next meeting's live stream, the player and recent recordings. */
+export function videosSection(vd) {
   const { next, recent } = splitVideos(vd);
   if (!playing || !recent.some((v) => v.id === playing)) playing = recent[0]?.id || null;
 
@@ -72,7 +72,7 @@ export function renderVideos(vd) {
       h("span", {}, views(v.views))))));
   drawPlayer(false);
 
-  fill(root, 
+  return [
     next ? h("section", { class: `card gem-hero vd-next${next.live ? " live" : ""}` }, thumb(next, "md", { play: false }),
       h("div", { class: "gem-hero-text" },
         h("div", { class: "bb-next-label" }, next.live ? "Streaming now" : "Next Council meeting · streams live"),
@@ -84,5 +84,5 @@ export function renderVideos(vd) {
     h("h3", { class: "about-h" }, `Recent meetings (${recent.length})`),
     list,
     h("div", { class: "pk-links" }, ext(vd.playlist, "All Council meeting videos ↗"), ext(vd.streams, "City of Kannapolis live streams ↗")),
-    h("p", { class: "note" }, "From the City of Kannapolis YouTube channel, checked daily (updated ", vd.generated, "). Videos play from YouTube's privacy-enhanced player only after you press play."));
+    h("p", { class: "note" }, "Meeting videos from the City of Kannapolis YouTube channel, checked daily (updated ", vd.generated, "). Videos play from YouTube's privacy-enhanced player only after you press play.")];
 }

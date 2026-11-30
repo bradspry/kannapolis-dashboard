@@ -3392,3 +3392,5 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .fed-list.tight { gap: 6px; margin-top: 2px; }
 .fed-list.tight li { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .fed-list.tight img, .fed-list.tight .avatar-fallback { width: 40px; height: 40px; }
+.council-email-row .council-rec { margin: 0 0 0 auto; gap: 8px; }
+.council-rec .vd-thumb.sm { width: 64px; }

@@ -24,7 +24,6 @@ import { renderGirlGrind } from "./sections/girlgrind.js";
 import { renderMade } from "./sections/made.js";
 import { renderEditions } from "./sections/editions.js";
 import { renderWhatABurger } from "./sections/whataburger.js";
-import { renderVideos } from "./sections/videos.js";
 import { nextCouncil, renderCouncilMeeting } from "./sections/councilmeeting.js";
 import { renderWaste } from "./sections/waste.js";
 import { renderDrought } from "./sections/drought.js";
@@ -133,7 +132,6 @@ function main() {
   if (D.editions) D.editions.books = (D.editions.books || []).filter((b) => b.cover); // new books always show a cover: skip any without one
   if (D.editions) win("editions", { title: "Editions Coffee Shop & Bookstore", icon: "book", color: "var(--icon-4)", render: () => renderEditions(D.editions) });
   if (D.whataburger) win("whataburger", { title: "What-A-Burger #1", icon: "burger", color: "var(--icon-8)", render: () => renderWhatABurger(D.whataburger) });
-  if (D.videos) win("videos", { title: "City Council Meeting Videos", icon: "video", color: "var(--icon-5)", render: () => renderVideos(D.videos) });
   if (D.waste) win("waste", { title: "Waste Collection", icon: "trash", color: "var(--icon-3)", render: () => renderWaste(D.waste) });
   // Jobs: a window per employer, built from the data (no fixed <section> in index.html).
   for (const emp of D.jobs?.employers || []) {
@@ -184,7 +182,7 @@ function main() {
   const cm = nextCouncil(D);
   if (cm) win("councilmeeting", { title: "City Council Meeting", icon: "gavel", color: "var(--icon-1)", render: () => renderCouncilMeeting(cm) });
   if (D.meetings) win("meetings", { title: "Public Meetings", icon: "meetings", color: "var(--icon-4)", render: () => renderMeetings(D.meetings) });
-  if (D.council) win("council", { title: "City Council", icon: "council", color: "var(--icon-1)", render: () => renderCouncil(D.council) });
+  if (D.council) win("council", { title: "City Council", icon: "council", color: "var(--icon-1)", render: () => renderCouncil(D.council, D.videos) });
   if (D.org) win("org", { title: "Who Runs the City", icon: "org", color: "var(--icon-3)", render: () => renderOrg(D.org) });
   win("about", { title: "About the Data", icon: "about", color: "var(--muted-fill)", render: () => renderAbout(D) });
 

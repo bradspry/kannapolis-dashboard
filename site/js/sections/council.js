@@ -1,4 +1,5 @@
 import { h, contactButtons, fill } from "../ui.js";
+import { videosSection } from "./videos.js";
 
 const initials = (name) => name.split(/\s+/).filter((w) => /^[A-Z]/.test(w) && !w.endsWith(".")).map((w) => w[0]).join("").slice(0, 2)
   || name[0];
@@ -27,7 +28,7 @@ function avatar(m) {
   return img;
 }
 
-export function renderCouncil(council) {
+export function renderCouncil(council, vd) {
   const root = document.getElementById("council-body");
   const group = council.group_email;
 
@@ -57,5 +58,6 @@ export function renderCouncil(council) {
   fill(root, banner, grid,
     h("p", { class: "note council-note" }, "Contact details from the ",
       h("a", { href: council.source }, "City of Kannapolis City Council page"),
-      `. Check there for meeting times and public comment sign-up. ${council.photo_credit || ""}`));
+      `. Check there for meeting times and public comment sign-up. ${council.photo_credit || ""}`),
+    ...(vd ? [h("h3", { class: "about-h" }, "Meetings & videos"), ...videosSection(vd)] : []));
 }
