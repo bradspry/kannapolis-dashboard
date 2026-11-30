@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-287 sources, generated from `data/manual/sources.csv`.
+294 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -476,6 +476,13 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Kannapolis business finds boutique's success in TikTok (owners Jenna, Emilee and Meredith; photo provided to the dashboard)](https://www.wcnc.com/article/news/local/wake-up-charlotte/tiktok-kannapolis-business-success/275-afaa7ed1-71bb-4930-833d-9e20ebef2c5a) | WCNC Charlotte | Image | Owner circles, cropped from the article's photo |
 | [Homegirl Approved, Episode 1: 3 Jems Boutique in Downtown Kannapolis](https://www.youtube.com/watch?v=7KJ2qxGEJAo) | Home Girl Jenna Black (YouTube) | Video | Video interview and tour of the shop: title, channel, date (Nov 28, 2026), length, summary from its description |
 | [City meeting portal (CivicClerk) API: each upcoming meeting's published agenda (every board) (Events/<id>, Meetings/<agendaId>)](https://kannapolisnc.api.civicclerk.com/v1/Meetings) | City of Kannapolis | JSON API | Agenda sections and items as published, and whether Speakers from the Floor is on it (read daily, for council meetings up to three weeks out) |
+| [Resolution Amending the Board of Commissioners' 2026 Meeting Schedule (November 16, 2026 regular meeting agenda, PDF pp. 165-167)](https://docs.cabarruscounty.us/WebLink/1/edoc/4390008/1116_commissioners_agenda_full_2026.pdf) | Cabarrus County Board of Commissioners | PDF | Dates, times and rooms of work sessions, regular meetings and summits; the December 7 swearing-in and organizational meeting |
+| [Laserfiche WebLink: Public Meetings > Proposed Agendas > BOC](https://docs.cabarruscounty.us/WebLink/1/fol/1616140/Row1.aspx) | Cabarrus County | Web page | Agenda PDFs (cover sheet and full packet) for each regular meeting and work session, read daily |
+| [Laserfiche WebLink: Public Meetings > Meeting Minutes > BOC (RSS feed by year)](https://docs.cabarruscounty.us/WebLink/rss/dbid/1/folder/1616125/feed.rss) | Cabarrus County | RSS | Approved minutes for each meeting, read daily |
+| [Cabarrus County (CabCoTV) YouTube channel: public video feed](https://www.youtube.com/feeds/videos.xml?channel_id=UC12VKyPPNvwXAFqkMxF2Rgw) | Cabarrus County | RSS | Meeting recordings and live streams (titled "Cabarrus County BOC ... MM.DD.YYYY"), read daily |
+| [Rowan County: Board of Commissioners](https://www.rowancountync.gov/511/Board-of-Commissioners) | Rowan County | Web page | Where the Board meets, its regular schedule (1st Monday 3 p.m., 3rd Monday 6 p.m.) and the public comment rules |
+| [Rowan County CivicClerk: Board of Commissioners events (public API)](https://rowancountync.portal.civicclerk.com) | Rowan County | JSON | Each meeting's date, time and room; its agenda, agenda packet, minutes and notice; the recording's Vimeo address (read daily) |
+| [Rowan County logo (rowancountync.gov site banner)](https://www.rowancountync.gov/ImageRepository/Document?documentID=40676) | Rowan County | Image | The county's logo, shown as the preview picture for its meeting recordings (Vimeo gives none) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

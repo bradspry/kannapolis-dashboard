@@ -52,6 +52,7 @@ import { renderOrg } from "./sections/org.js";
 import { renderMeetings } from "./sections/meetings.js";
 import { renderNews } from "./sections/news.js";
 import { renderCompass } from "./sections/compass.js";
+import { renderCommissioners } from "./sections/commissioners.js";
 import { renderAlerts } from "./sections/alerts.js";
 import { frontPage } from "./sections/frontpage.js";
 import { renderNotices } from "./sections/notices.js";
@@ -92,7 +93,7 @@ function main() {
     grid: load("value_grid.geojson", { optional: true }),
     zoning: load("zoning.json", { optional: true }), zoningGeo: load("zoning.geojson", { optional: true }),
     council: load("council.json", { optional: true }), org: load("org.json", { optional: true }),
-    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
+    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
     events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), utility: load("utility.json", { optional: true }),
@@ -112,6 +113,8 @@ function main() {
   win("budget", { title: "Budget & Debt", icon: "budget", color: "var(--icon-7)", render: () => renderBudget(D.budget) });
   if (D.budget.debt_service_fy2027) win("debt-service", { title: "City Debt", icon: "debt", color: "var(--icon-2)", render: () => renderDebtService(D.budget) });
   if (D.compass?.posts?.length) win("compass", { title: "The Cabarrus Compass", icon: "compass", color: "#1d6b8f", render: () => renderCompass(D.compass) });
+  if (D.commissioners?.meetings?.length) win("commissioners", { title: "Cabarrus Commissioners", icon: "landmark", color: "#7a4b2a", render: () => renderCommissioners("commissioners", D.commissioners) });
+  if (D.rowan?.meetings?.length) win("rowan", { title: "Rowan Commissioners", icon: "landmark", color: "#3d5a80", render: () => renderCommissioners("rowan", D.rowan) });
   if (D.alerts?.stories?.length) win("alerts", { title: "Local Headlines", icon: "news", color: "#c2410c", render: () => renderAlerts(D.alerts) });
   if (D.notices) win("notices", { title: "City Notices", icon: "gavel", color: "#4f6d7a", render: () => renderNotices(D.notices) });
   if (D.news) win("news", { title: "City News", icon: "news", color: "var(--icon-5)", render: () => renderNews(D.news) });

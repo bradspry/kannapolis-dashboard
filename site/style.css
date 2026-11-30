@@ -3334,3 +3334,19 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .gem-cd.mini .gem-cd-n { font-size: 19px; }
 .gem-cd.mini .gem-cd-u { min-width: 28px; }
 
+
+/* ---------- Cabarrus Commissioners ---------- */
+.date-block.bc-big { flex: none; align-self: flex-start; }
+.bc-note { margin-top: 2px; }
+.bc-next .cm-btns { margin-top: 6px; }
+.bc-later li { padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.bc-later li:last-child { border-bottom: 0; }
+.bc-table { font-size: 14px; }
+.bc-table td:nth-child(2) { white-space: normal; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-ink); cursor: pointer; }
+.linkish:hover { text-decoration: underline; }
+.bc-nothumb { display: grid; place-items: center; background: #fff; aspect-ratio: 16 / 9; }
+.bc-nothumb > * { grid-area: 1 / 1; }
+.bc-nothumb .bc-logo { width: 68%; height: auto; object-fit: contain; }
+.bc-nothumb .vd-play { position: static; transform: scale(.8); place-self: end end; margin: 4px; }
+.bc-nothumb .bc-logo { margin-bottom: 14%; }

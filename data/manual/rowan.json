@@ -1,0 +1,10 @@
+{
+  "_source": "Rowan County's Board of Commissioners page (rowancountync.gov/511/Board-of-Commissioners), read in full Nov 30, 2026: five members elected at large to staggered four-year terms; regular meetings the 1st Monday at 3 p.m. and the 3rd Monday at 6 p.m.; the J. Newton Cohen Sr. Room, 2nd floor of the Rowan County Administration Building, 130 W. Innes Street, Salisbury; a public comment period at every regular meeting (sign-up sheet with the Clerk 30 minutes before, three minutes per speaker, fifteen minutes in all unless extended). Meetings, agendas, minutes and recordings: the county's CivicClerk portal (etl/build_rowan.py). Logo: the county's own logo from the banner of rowancountync.gov (ImageRepository document 40676), shown on its recordings' previews (Vimeo gives no picture for them).",
+  "name": "Rowan County Board of Commissioners",
+  "place": "J. Newton Cohen Sr. Room, Rowan County Administration Building, 130 W. Innes St., Salisbury",
+  "board_page": "https://www.rowancountync.gov/511/Board-of-Commissioners",
+  "portal": "https://rowancountync.portal.civicclerk.com",
+  "regular": "Regular meetings: the 1st Monday at 3 PM and the 3rd Monday at 6 PM",
+  "public_comment": "Public comment at every regular meeting: sign up with the Clerk to the Board 30 minutes before; three minutes per speaker.",
+  "logo": "photos/local/rowan-county-logo.png"
+}

@@ -4,6 +4,7 @@
 // Rules read only data the page already has, so a reason is always something the widget itself shows.
 import { weather } from "./weather.js";
 import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
+import { splitMeetings } from "./sections/commissioners.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -156,6 +157,9 @@ const RULES = {
     const top = found.sort((a, b) => b.score - a.score || a.start.localeCompare(b.start))[0];
     return top ? { score: top.score, reason: top.reason } : null;
   },
+  // County commissioners (Cabarrus, Rowan): live now, today or tomorrow; a new recording in the last two days.
+  commissioners(D, now) { return board(D.commissioners, "Cabarrus", now); },
+  rowan(D, now) { return board(D.rowan, "Rowan", now); },
   videos(D, now) {
     const v = D.videos?.videos?.[0];
     if (!v || daysAgo(v.posted || v.date, now) > 2) return null;
@@ -315,9 +319,20 @@ const RULES = {
 /** Everyday usefulness, before anything timely: what a Kannapolis resident reaches for on an ordinary day.
  *  Home's Smart arrangement adds the timely score, how often this browser opens the widget, and its place
  *  in the saved layout. Widgets not listed count 10. */
+function board(c, county, now) {
+  if (!c?.meetings) return null;
+  const { next, latest } = splitMeetings(c, now);
+  const who = `${county} Commissioners`;
+  if (next?.live) return { score: 80, reason: `${who} ${next.kind.toLowerCase()} live now` };
+  const days = next ? Math.round((new Date(`${next.date}T12:00`) - new Date(`${ymd(now)}T12:00`)) / 864e5) : 99;
+  if (days <= 1) return { score: days === 0 ? 60 : 40, reason: `${who} ${days === 0 ? "today" : "tomorrow"} at ${clock(next.time || "18:00")}` };
+  if (latest?.video?.posted && daysAgo(latest.video.posted, now) <= 2) return { score: 36, reason: `New video: ${who} ${latest.kind.toLowerCase()}` };
+  return null;
+}
+
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, alerts: 27, notices: 14, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, commissioners: 14, rowan: 12, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -346,6 +361,7 @@ export const STORIES = {
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40 },
     { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "videos", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], small: ["videos"] },
+    { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"] },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"] },
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
@@ -357,6 +373,7 @@ export const STORIES = {
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
+    { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"] },
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },

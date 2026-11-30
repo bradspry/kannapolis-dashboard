@@ -26,6 +26,7 @@ import { searchBox as libSearch, upcoming as libUpcoming, eventRow as libRow, cl
 import { nextTrains, trainRow, nextCard as trNext, stationStatus as trStatus, ticketButton as trTickets, trackButton as trTrack, phoneButton as trPhone, logo as trLogo } from "./sections/train.js";
 import { countText as jobCount, staleNote as jobStale, careersButton as jobCareers, jobList, sectorColor as jobColor, fmtDay as jobDay, brandVars, brandHead } from "./sections/jobs.js";
 import { compassTile } from "./sections/compass.js";
+import { commissionersTile } from "./sections/commissioners.js";
 import { alertsTile } from "./sections/alerts.js";
 import { noticesTile } from "./sections/notices.js";
 import { latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
@@ -924,6 +925,8 @@ export function tileDefs(data, COLORS) {
           h("ul", { class: `mini-list money ${size === "xl" ? "cols-2" : ""}` }, topPay.map((i) => h("li", {}, h("span", {}, i.project), h("b", {}, usdCompact(dsTot(i)))))));
       },
     },
+    data.commissioners?.meetings?.length && { id: "commissioners", opens: "commissioners", size: "l", label: "Cabarrus Commissioners", build: (size) => commissionersTile("commissioners", data.commissioners, size, head) },
+    data.rowan?.meetings?.length && { id: "rowan", opens: "rowan", size: "l", label: "Rowan Commissioners", build: (size) => commissionersTile("rowan", data.rowan, size, head) },
     data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
     data.alerts?.stories?.length && { id: "alerts", opens: "alerts", size: "l", label: "Local Headlines", build: (size) => alertsTile(data.alerts, size, head) },
     data.notices && { id: "notices", opens: "notices", size: "m", home: false, label: "City Notices", build: (size) => noticesTile(data.notices, size, head) },
