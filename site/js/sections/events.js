@@ -1,6 +1,6 @@
 // Events widget: the City's official "Upcoming Events" calendar. Repeating events arrive merged into
 // one series (etl/build_events.py), so a 40-night light show is one entry, not forty.
-import { h, fill } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
 
 const DAY_MS = 86400000;
 const parseDay = (s) => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
@@ -33,7 +33,7 @@ export function whenLabel(e) {
   const days = Math.round((e._next - today()) / DAY_MS);
   if (days === 0) return e.time && Number(e.time.slice(0, 2)) >= 17 ? "Tonight" : "Today";
   if (days === 1) return "Tomorrow";
-  if (days < 7) return fmtDay(e._next, { weekday: "long" });
+  if (days < 7 && !CARD) return fmtDay(e._next, { weekday: "long" }); // a share picture names the date
   return null;
 }
 

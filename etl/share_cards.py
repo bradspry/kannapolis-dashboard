@@ -86,9 +86,10 @@ def gas_card(g: dict, today: dt.date) -> str:
     n = active_notice(g.get("notices"), today)
     tax = ""
     if n:
-        days = (dt.date.fromisoformat(n["until"]) - today).days
-        left = "ends today" if days == 0 else "ends tomorrow" if days == 1 else f"{days} days left"
-        tax = f'<div class="tax">⚠ {e(n["short"])} <span>· {left}</span></div>'
+        # the date, not "ends tomorrow": a shared post keeps this picture for days
+        until = dt.date.fromisoformat(n["until"])
+        left = "" if f"{until:%b %-d}" in n["short"] else f' <span>· ends {until:%b %-d}</span>'
+        tax = f'<div class="tax">⚠ {e(n["short"])}{left}</div>'
     icon = f'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{FUEL}</svg>'
     return f"""<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;650;700;800&display=block"><style>
@@ -105,7 +106,7 @@ body{{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helv
 .av{{font-size:23px;margin-top:14px;line-height:1.35}} .tax{{margin-top:auto;padding:10px 18px;border-radius:12px;background:color-mix(in oklab,{BAD} 22%,transparent);border-left:7px solid {BAD};font-size:24px;font-weight:700}}
 .tax span{{font-weight:500;opacity:.85}} .foot{{display:flex;justify-content:space-between;font-size:19px;color:#9c9a92;margin-top:12px}} .foot b{{color:#cfcdc4}}
 </style><div class="wrap">
-<div class="top"><span class="chip">{icon}</span><div><div class="t">Kannapolis Gas Prices</div><div class="k">Cheapest today · {today:%A, %B %-d, %Y}</div></div></div>
+<div class="top"><span class="chip">{icon}</span><div><div class="t">Kannapolis Gas Prices</div><div class="k">Cheapest on {today:%A, %B %-d, %Y}</div></div></div>
 <div class="cols">
  <div><div class="h">Regular {pill(trend("regular"))}</div>{"".join(row(i, s, 46) for i, s in enumerate(reg[:5]))}</div>
  <div><div class="h">Diesel {pill(trend("diesel"))}</div>{"".join(row(i, s, 40) for i, s in enumerate(dsl[:3]))}{avl}</div>

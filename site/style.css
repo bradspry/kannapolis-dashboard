@@ -3149,6 +3149,8 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 .card-frame { width: 1200px; height: 630px; box-sizing: border-box; padding: 26px 32px 32px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; }
 .card-top { display: flex; align-items: center; justify-content: space-between; }
 .card-top .brand-mark * { animation: none !important; }
+.card-right { display: flex; align-items: center; gap: 18px; }
+.card-day { font-size: 19px; font-weight: 650; color: var(--muted); }
 .card-domain { font-size: 20px; font-weight: 700; padding: 10px 20px; pointer-events: none; }
 .card-grid { transform: scale(1.25); transform-origin: 0 0; width: 909px; grid-auto-rows: 182px; }
 .card-grid .tile-w { animation: none !important; }

@@ -1,6 +1,6 @@
 // NC By Train: Kannapolis Station (KAN). The station's posted schedule (read daily from ncbytrain.org),
 // with the next departures, countdowns and open/closed worked out on the device. Every train runs daily.
-import { h, fill } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
 
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
@@ -72,6 +72,7 @@ export function stationStatus(tr, now = new Date()) {
   if (!s.open) return null;
   const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const open = hm >= s.open && hm < s.close;
+  if (CARD) return h("div", { class: "lib-status tr-status" }, h("span", {}, `Station open ${fmtTime(s.open)} – ${fmtTime(s.close)} daily`)); // a share picture: the hours, not the moment
   return h("div", { class: "lib-status tr-status" }, h("span", {}, h("i", { class: open ? "on" : "off", "aria-hidden": "true" }),
     open ? `Station open until ${fmtTime(s.close)}` : `Station closed · opens ${fmtTime(s.open)}`));
 }

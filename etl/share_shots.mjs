@@ -34,6 +34,7 @@ async function open(port) {
   const { result } = await browser.send("Target.createTarget", { url: "about:blank", newWindow: true });
   const c = await connect(`ws://127.0.0.1:${port}/devtools/page/${result.targetId}`);
   await c.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+  await c.send("Emulation.setTimezoneOverride", { timezoneId: "America/New_York" }); // GitHub's runners are on UTC: "today" on a card is Kannapolis's day
   if (process.env.CARD_DEBUG) {
     c.ws.addEventListener("message", (m) => {
       const d = JSON.parse(m.data);

@@ -5,7 +5,7 @@
 // Home shows every widget unless removed (new widgets appear there by themselves); the other tabs show
 // only the widgets put on them.
 import { fitSoon } from "./fit.js";
-import { h } from "./ui.js";
+import { h, fixedDates, fixDatesIn } from "./ui.js";
 import { shareBar } from "./share.js";
 import { trackWidget, trackTab } from "./analytics.js";
 import { icon } from "./icons.js";
@@ -750,7 +750,7 @@ export function openFromHash() {
 
 /** Share cards (etl/build_site.py renders these with headless Chrome for each widget's share page):
  *  ?cards writes the list of windows (id, title, today's reason) into the page as JSON for the build to read;
- *  ?card=<window id> draws a 1200×630 picture: the site's name and address over the widget's tile at XL.
+ *  ?card=<window id> draws a 1200×630 picture: the site's name, the day and the address over the widget's tile at XL.
  *  Returns true when the page is in either mode, so main.js stops there. */
 export function cardMode() {
   const q = new URLSearchParams(location.search);
@@ -762,7 +762,7 @@ export function cardMode() {
   if (q.has("cards")) {
     const list = [...windows].map(([id, w]) => {
       const t = tileFor(id), p = t && timely[t.id];
-      return { id, title: w.title, tile: t?.id || null, reason: p?.score >= 30 ? p.reason : null };
+      return { id, title: w.title, tile: t?.id || null, reason: p?.score >= 30 ? fixedDates(p.reason) : null }; // the share page's description
     }).filter((x) => x.tile);
     document.body.append(h("script", { type: "application/json", id: "cards-meta" }, JSON.stringify(list)));
     return true;
@@ -771,8 +771,14 @@ export function cardMode() {
   document.body.classList.add("card-mode");
   const tile = t && makeTile(t, "xl");
   const brand = document.querySelector(".topbar .brand")?.cloneNode(true);
+  const day = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const grid = h("div", { class: "home-grid card-grid" }, tile || h("p", { class: "error" }, `No widget called ${id}.`));
   document.body.append(h("div", { class: "card-frame" },
-    h("div", { class: "card-top" }, brand, h("span", { class: "pill-btn primary card-domain" }, "kannapolistalk.com")),
-    h("div", { class: "home-grid card-grid" }, tile || h("p", { class: "error" }, `No widget called ${id}.`))));
+    h("div", { class: "card-top" }, brand, h("span", { class: "card-right" }, h("span", { class: "card-day" }, day),
+      h("span", { class: "pill-btn primary card-domain" }, "kannapolistalk.com"))), grid));
+  // The picture is kept and reshared for days: "today", "in 13 days" become dates (ui.js fixedDates), here and in
+  // whatever the tile draws later (pictures, maps, late data).
+  fixDatesIn(grid);
+  new MutationObserver(() => fixDatesIn(grid)).observe(grid, { childList: true, subtree: true, characterData: true });
   return true;
 }

@@ -2,7 +2,7 @@
 // each shop's home page (data/generated/<id>.json, etl/build_shops.py); hours and "open now" are worked out on the
 // device. A shop can carry one dated event (a Black Friday sale), shown up to and on its day, and special hours for
 // given dates (`special`: closed for Thanksgiving, open late on Black Friday), which override its weekly hours.
-import { h, fill } from "../ui.js";
+import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 
 export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle"]; // tile and window order
@@ -29,8 +29,9 @@ export function hoursOn(s, d) {
 }
 
 /** Open now? If not, when it opens next (special hours included). */
-export function shopOpen(s, now = new Date()) {
+export function shopOpen(s, now = cardNow()) {
   const t = now.getHours() * 60 + now.getMinutes(), today = hoursOn(s, now);
+  if (CARD) return today ? { open: true, label: `Open ${fmtClock(today.open)} – ${fmtClock(today.close)} today` } : { open: false, label: "Closed today" }; // a share picture: the day's hours
   if (today && t >= mins(today.open) && t < mins(today.close)) {
     const left = mins(today.close) - t;
     return { open: true, label: left <= 60 ? `Open, closes soon (${fmtClock(today.close)})` : `Open until ${fmtClock(today.close)}` };

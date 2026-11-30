@@ -1,6 +1,6 @@
 // The Swanee Theatre: upcoming shows (daily from the venue's public events feed), weekly dance
 // nights, what to know before you go, and how to rent the venue.
-import { h, contactButtons, fill } from "../ui.js";
+import { h, contactButtons, fill, CARD } from "../ui.js";
 
 const DAY_MS = 86400000;
 const parseLocal = (s) => { const [d, t = "00:00"] = s.split("T"); const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = t.split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
@@ -20,7 +20,7 @@ export function whenBadge(d, now = new Date()) {
   const days = Math.round((startOfDay(d) - startOfDay(now)) / DAY_MS);
   if (days === 0) return d.getHours() >= 17 ? "Tonight" : "Today";
   if (days === 1) return "Tomorrow";
-  if (days < 7) return dayOf(d, { weekday: "long" });
+  if (days < 7 && !CARD) return dayOf(d, { weekday: "long" }); // a share picture names the date
   return null;
 }
 

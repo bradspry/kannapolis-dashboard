@@ -1,6 +1,6 @@
 // Kannapolis Christmas Parade: date, a street map of the route, road closures and parking
 // (data/generated/parade.json, from kannapolisnc.gov/christmasparade and the City's parade parking map).
-import { h, fill } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
 import { snowfall } from "./parks.js";
 
@@ -20,6 +20,7 @@ export function paradeStatus(p, now = new Date()) {
   if (days === 0 && mins >= start + 150) return null; // about two and a half hours after the start: over
   if (days === 0) return { days, tonight: true, label: mins >= start ? "Happening now" : `Tonight at ${t}`, short: mins >= start ? "Now" : "Tonight" };
   if (days === 1) return { days, label: `Tomorrow at ${t}`, short: "Tomorrow" };
+  if (CARD) return { days, label: `${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })} · ${t}`, short: "Save the date" }; // a share picture: the date, not "in 13 days"
   if (days < 7) return { days, label: `${fmtDate(p.date, { weekday: "long" })} at ${t}`, short: `In ${days} days` };
   return { days, label: `${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })} · ${t}`, short: `In ${days} days` };
 }

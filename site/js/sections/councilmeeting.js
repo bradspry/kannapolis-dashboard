@@ -4,7 +4,7 @@
 // hasn't ended; then the council videos widget takes over with the recording.
 //   Meeting, agenda and its items: the City's CivicClerk portal (etl/build_meetings.py, agenda_items).
 //   Live stream: the City's "City Council Meetings" YouTube playlist (etl/build_videos.py), matched by start time.
-import { h, fill } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
 
 const LENGTH_MIN = 180; // when CivicClerk posts no length: a meeting counts as over three hours after it starts
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
@@ -30,7 +30,7 @@ export const whenLine = (start) => `${start.toLocaleDateString("en-US", { weekda
 export function dayWord(n, now = new Date()) {
   if (n.days === 0) return n.start.getHours() >= 17 ? "Tonight" : "Today";
   if (n.days === 1) return "Tomorrow";
-  return n.start.toLocaleDateString("en-US", n.days < 7 ? { weekday: "long" } : { weekday: "long", month: "short", day: "numeric" });
+  return n.start.toLocaleDateString("en-US", n.days < 7 && !CARD ? { weekday: "long" } : { weekday: "long", month: "short", day: "numeric" });
 }
 export const clockText = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
 

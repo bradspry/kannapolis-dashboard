@@ -151,3 +151,38 @@ export function contactButtons(p, who = p.name) {
   ].filter(Boolean);
   return btns.length ? h("span", { class: "contact-btns" }, btns) : null;
 }
+
+// ---- Share-card pictures (?card=<id>, os.js cardMode) ----------------------------------------------------------
+// A shared post keeps its picture for days, so a card says fixed facts, not ones tied to the moment it was taken:
+// opening hours are worked out from the start of the picture's day (cardNow: "Opens 11 AM", not "Open until 6 PM"),
+// and fixedDates turns "today", "tomorrow" and "in 13 days" into the dates they meant.
+export const CARD = new URLSearchParams(location.search).has("card");
+export const cardNow = () => { const d = new Date(); if (CARD) d.setHours(0, 0, 0, 0); return d; };
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** "Opens tomorrow 9 AM" → "Opens Mon, Nov 30 9 AM", as of `now`. The weekday is left out where the label
+ *  (`context`: the text around it) already names it ("Tuesday · 6:00 PM · In 128 days" → "… · Apr 6"). */
+export function fixedDates(text, now = new Date(), context = text) {
+  const on = (n) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+    const named = new RegExp(`\\b${WEEKDAYS[d.getDay()]}\\b`, "i").test(context);
+    return d.toLocaleDateString("en-US", { ...(named ? {} : { weekday: "short" }), month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+  };
+  return text
+    .replace(/\s*\(in (\d+) days?\)/gi, "")
+    .replace(/\bin (\d+) days?\b/gi, (_, n) => on(+n))
+    .replace(/\b(\d+) days? ago\b/gi, (_, n) => on(-n))
+    .replace(/\byesterday\b/gi, () => on(-1))
+    .replace(/\btomorrow\b/gi, () => on(1))
+    .replace(/\b(today|tonight)\b/gi, () => on(0));
+}
+
+/** fixedDates over every short label under `root` (long text is quoted from posts and news, and stays as written). */
+export function fixDatesIn(root, now = new Date()) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode()); ) {
+    if (n.nodeValue.length > 80) continue;
+    const t = fixedDates(n.nodeValue, now, n.parentElement?.textContent);
+    if (t !== n.nodeValue) n.nodeValue = t;
+  }
+}

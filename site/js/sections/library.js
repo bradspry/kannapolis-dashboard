@@ -1,7 +1,7 @@
 // Cabarrus County Public Library: a catalog search box, plus upcoming events with Kannapolis's two
 // branches (KAN = Kannapolis Library, AFT = Afton Ridge) up front. Events come from the library's
 // public events calendar; the search box just opens the library catalog with the visitor's search.
-import { h, fill } from "../ui.js";
+import { h, fill, CARD, cardNow } from "../ui.js";
 
 const parse = (s) => { const [d, t = "00:00"] = s.split("T"); const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = t.split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
 const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -92,7 +92,8 @@ function hoursOn(lib, code, d) {
 /** "Open now · until 8 PM" or "Closed · opens Mon 9 AM". */
 export function openStatus(lib, code) {
   if (!lib.branches[code].hours) return null;
-  const now = new Date(), today = hoursOn(lib, code, now);
+  const now = cardNow(), today = hoursOn(lib, code, now);
+  if (CARD) return today ? { open: true, text: `Open ${fmtTime(today[0])} – ${fmtTime(today[1])} today` } : { open: false, text: "Closed today" }; // a share picture: the day's hours
   if (today && now >= today[0] && now < today[1]) return { open: true, text: `Open until ${fmtTime(today[1])}` };
   for (let i = 0; i < 8; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), hrs = hoursOn(lib, code, d);

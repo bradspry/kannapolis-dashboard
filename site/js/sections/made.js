@@ -1,6 +1,6 @@
 // Made in Kannapolis: local makers, starting with a featured one. Hours and "open now" are
 // worked out on the device from the maker's posted weekly hours.
-import { h, contactButtons, fill } from "../ui.js";
+import { h, contactButtons, fill, cardNow, CARD } from "../ui.js";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (s) => { const [hh, mm] = s.split(":").map(Number); return hh * 60 + mm; };
@@ -20,8 +20,9 @@ export const hoursFor = (m, day) => m.hours.find((r) => r.days.includes(day)) ||
 export const hoursText = (r) => (r ? `${fmtClock(r.open)} – ${fmtClock(r.close)}` : "Closed");
 
 /** Open now? If not, when it opens next. */
-export function openStatus(m, now = new Date()) {
+export function openStatus(m, now = cardNow()) {
   const t = now.getHours() * 60 + now.getMinutes(), today = hoursFor(m, now.getDay());
+  if (CARD) return today ? { open: true, label: `Open ${hoursText(today)} today` } : { open: false, label: "Closed today" }; // a share picture: the day's hours, not the moment
   if (today && t >= mins(today.open) && t < mins(today.close)) {
     const left = mins(today.close) - t;
     return { open: true, label: left <= 60 ? `Open, closes soon (${fmtClock(today.close)})` : `Open until ${fmtClock(today.close)}` };
@@ -73,7 +74,7 @@ export function showDay(e, now = new Date()) {
   if (ymd(d) === today) return d.getHours() >= 17 ? "Tonight" : "Today";
   if (ymd(d) === ymd(tmr)) return "Tomorrow";
   const days = (d - now) / 864e5;
-  return d.toLocaleDateString("en-US", days < 6 ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" });
+  return d.toLocaleDateString("en-US", days < 6 && !CARD ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" });
 }
 const hm = (s) => s.slice(11, 16);
 export const showTime = (e) => `${fmtClock(hm(e.start))}${e.end ? `–${fmtClock(hm(e.end))}` : ""}`;
