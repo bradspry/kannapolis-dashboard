@@ -5,6 +5,7 @@
 import { weather } from "./weather.js";
 import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 import { splitMeetings } from "./sections/commissioners.js";
+import { ncSession, usSenate } from "./sections/sessions.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -160,6 +161,15 @@ const RULES = {
   // County commissioners (Cabarrus, Rowan): live now, today or tomorrow; a new recording in the last two days.
   commissioners(D, now) { return board(D.commissioners, "Cabarrus", now); },
   rowan(D, now) { return board(D.rowan, "Rowan", now); },
+  // The NC General Assembly in session today (both county widgets carry it; Cabarrus speaks for the chapter).
+  "cabarrus-legislators"(D, now) {
+    const n = ncSession(D.sessions, now);
+    return n?.today ? { score: 42, reason: `NC General Assembly ${n.started ? "in session" : "convenes"} today${n.started ? "" : ` at ${n.start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "")}`}` } : null;
+  },
+  "us-senate"(D, now) {
+    const s = usSenate(D.sessions, now);
+    return s?.today ? { score: 30, reason: `U.S. Senate ${s.started ? "in session" : "convenes"} today${s.started ? "" : ` at ${s.start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "")}`}` } : null;
+  },
   videos(D, now) {
     const v = D.videos?.videos?.[0];
     if (!v || daysAgo(v.posted || v.date, now) > 2) return null;

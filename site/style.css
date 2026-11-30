@@ -3374,3 +3374,21 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .fed-list small { margin-top: 2px; }
 .fed-photo { height: 96px; border-radius: 50%; }
 @media (max-width: 520px) { .fed-photo { height: 72px; } }
+
+/* ---------- Legislature in session ---------- */
+.ss-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; color: var(--text-secondary); margin: 2px 0 6px; }
+.ss-line.on { color: var(--text-primary); font-weight: 600; }
+.ss-dot { font-size: 10px; color: var(--text-muted); }
+.ss-line.on .ss-dot { color: #2fb36d; }
+.ss-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.ss-card .ss-line { font-size: 15px; margin: 0 0 4px; }
+.ss-bills { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ss-bills li { font-size: 14px; line-height: 1.35; }
+.ss-bills b { color: var(--text-secondary); font-weight: 600; margin-right: 4px; }
+.tile-body .ss-line { flex-wrap: nowrap; white-space: nowrap; font-size: 12.5px; margin: 0 0 4px; }
+.tile-body .ss-line .ss-text { overflow: hidden; text-overflow: ellipsis; }
+.tile-body .ss-btns { flex-wrap: nowrap; }
+.tile-body .ss-btns .pill-btn.compact { padding: 2px 8px; font-size: 12px; }
+.fed-list.tight { gap: 6px; margin-top: 2px; }
+.fed-list.tight li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.fed-list.tight img, .fed-list.tight .avatar-fallback { width: 40px; height: 40px; }
