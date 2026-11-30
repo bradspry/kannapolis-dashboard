@@ -3403,3 +3403,4 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .vd-agenda-secs ul li { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
 .vd-kind { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-right: 6px; }
 .vd-topic { font-size: 12px; line-height: 1.3; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.el-item-note { font-size: 11.5px; font-weight: 600; color: #d6337a; }

@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-307 sources, generated from `data/manual/sources.csv`.
+308 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -496,6 +496,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [NC General Assembly: Legislative Calendar](https://www.ncleg.gov/LegislativeCalendar) | North Carolina General Assembly | Web page | When the NC House and Senate convene (the "Session Convenes" events) and their live streams (read daily) |
 | [senate.gov: Senate floor schedule](https://www.senate.gov/legislative/schedule/floor_schedule.htm) | U.S. Senate | Web page | When the Senate next convenes, and its previous meeting (read daily) |
 | [docs.house.gov: Bills This Week (floor schedule XML)](https://docs.house.gov/floor/) | U.S. House of Representatives | XML | The bills scheduled for the House floor this week, with links to their text (read daily) |
+| [K-Town Connection Merch (Fourthwall store home page)](https://ktownconnection-shop.fourthwall.com/en-usd) | K-Town Connection | Web page | Each product's name, price, picture and whether it's available (read daily); the shop's description and social links |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

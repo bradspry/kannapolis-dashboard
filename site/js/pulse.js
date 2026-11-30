@@ -344,7 +344,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -419,6 +419,7 @@ export const STORIES = {
     { id: "fashion", name: "Fashion", blurb: "Two women's boutiques on West Avenue, and women's clothes and accessories at a mama & baby shop in Concord", ids: ["ellestique", "jems", "sweetest"], noSmall: true },
     { id: "downtown", name: "Downtown Kannapolis", blurb: "Books, collectibles, spices and tea a few doors apart", ids: ["cardiacs", "spicetea", "editions", "bktea"], noSmall: true },
     { id: "around", name: "Around the Area", blurb: "A Midway market and drive-thru, and a family farm a short drive away", ids: ["provisions", "girlgrind", "cookcattle"], noSmall: true },
+    { id: "merch", name: "Local Merch", blurb: "Shirts, caps, glasses and decals from K-Town Connection, the Kannapolis podcast, shipped to you", ids: ["ktownmerch"], xl: ["ktownmerch"] },
   ],
   // Transportation: from your own street outward, to the next town and the next state.
   transportation: [

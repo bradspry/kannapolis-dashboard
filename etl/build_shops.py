@@ -10,6 +10,8 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               (/store; schema.org Product markup), in stock and signature items first
   jems        3 Jems Boutique, 147 West Ave (3jemsboutique.com): the Sister's Picks of the Week (each sister's
               favorites, with whose pick it is) and the announcement bar
+  ktownmerch  K-Town Connection Merch (ktownconnection-shop.fourthwall.com): the podcast's online shop on Fourthwall, its
+              home page's product tiles (name, price, picture, whether it's available); online only, no hours
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
@@ -220,9 +222,10 @@ def parse_cookcattle(page: str, site: str) -> tuple[list[dict], list[str]]:
 
 
 def featured(items: list[dict], words: list[str]) -> list[dict]:
-    """In stock first, then the shop's signature items (data/manual feature words, in order), then the rest."""
+    """In stock first, then the shop's signature items (data/manual feature words, in order; each a word or a pattern,
+    like "Dayvault.*Shirt"), then the rest."""
     def rank(a: dict) -> tuple:
-        hit = next((i for i, w in enumerate(words) if w.lower() in a["name"].lower()), len(words))
+        hit = next((i for i, w in enumerate(words) if re.search(w, a["name"], re.I)), len(words))
         return (a.get("sold_out", False), hit)
     return sorted(items, key=rank)
 
@@ -292,7 +295,32 @@ def parse_spicetea(page: str, site: str) -> tuple[list[dict], list[str], list[di
     return [], [], parse_holiday_hours(t)
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea}
+# ---------- K-Town Connection Merch (a Fourthwall store: product-tile cards on its home page) ----------
+
+def parse_ktownmerch(page: str, site: str) -> tuple[list[dict], list[str]]:
+    root = re.match(r"https?://[^/]+", site).group(0)
+    out, seen = [], set()
+    for tile in page.split('<div data-testid="product" class="product-tile"')[1:]:
+        a = re.search(r'<a href="(/[^"]+/products/[^"?#]+)"', tile)
+        name = re.search(r'class="tile__heading[^"]*"[^>]*>(.*?)</', tile, re.S) or re.search(r'class="tile__title[^"]*"[^>]*>(.*?)</', tile, re.S)
+        price = re.search(r'tile__price[^"]*"[^>]*>\s*(\$[\d,.]+)', tile)
+        img = re.search(r'<img\s+src="([^"]+)"', tile)
+        if not a or a.group(1) in seen:
+            continue
+        seen.add(a.group(1))
+        if not name:  # the name is the tile's text before its price
+            t = re.sub(r"\s+", " ", text(tile.split("tile__prices")[0].split(">", 1)[-1]))
+            name_text = t.strip()
+        else:
+            name_text = text(name.group(1))
+        short = re.sub(r"^Ktown Connection\s+", "", name_text, flags=re.I)  # the widget already says whose shop it is
+        out.append({"name": short[0].upper() + short[1:] if short else name_text, "price": price.group(1) if price else None, "url": root + a.group(1),
+                    "image": html.unescape(img.group(1)) if img else None,
+                    "sold_out": 'data-product-available="false"' in tile[:300]})
+    return out, []
+
+
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch}
 
 
 def ktown_for(info: dict) -> list[dict]:
@@ -318,6 +346,10 @@ def main() -> None:
             items, notes, *rest = parse(fetch(info["site"], info.get("products_path", "/")), info["site"])
             if info.get("feature"):
                 items = featured(items, info["feature"])
+            for a in items:  # notes and links chosen by hand for one product (data/manual item_notes, keyed by its address)
+                extra = next((v for k, v in (info.get("item_notes") or {}).items() if a.get("url", "").rstrip("/").endswith(k)), None)
+                if extra:
+                    a.update({"note": extra.get("note"), "url": extra.get("url") or a["url"]})
             special = rest[0] if rest else None
             if not items and not info.get("no_products"):
                 raise RuntimeError("no products found on the home page (did the theme change?)")

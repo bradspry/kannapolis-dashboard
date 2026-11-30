@@ -1,0 +1,42 @@
+{
+  "_source": "The shop's own home page (ktownconnection-shop.fourthwall.com/en-usd), read Nov 30, 2026: its title (Ktown Connection), its description (\"The official website and shop of Ktown Connection\"), its Instagram and Facebook links, and its products (read daily by etl/build_shops.py). The show's name, logo, color and hosts are the K-Town Connection widget's (data/manual/ktown.json). Featured first, chosen by Brad: a Dayvault shirt, the Christmas shirt and the baby onesie, then the other Dayvault shirts. The onesie's \"Also in pink\" and its pink link: the product page's own color list (Pink, 12M, in stock on Nov 30, 2026); the store has no pink photo.",
+  "id": "ktownmerch",
+  "name": "K-Town Connection Merch",
+  "short": "K-Town Connection Merch",
+  "kind": "Podcast merch · online",
+  "online": true,
+  "tagline": "T-shirts, hoodies, caps, glasses, mugs and stickers from K-Town Connection, the Kannapolis podcast with Chris Hughes and Ryan Dayvault",
+  "about": "The official shop of K-Town Connection, the podcast about all things Kannapolis. Its merch runs from K-Town Connection shirts, hoodies and caps to Dayvault's 40 Coach and K-2 designs, drinking glasses, coffee mugs and decals. The shop runs on Fourthwall, an online store platform for creators.",
+  "site": "https://ktownconnection-shop.fourthwall.com/en-usd",
+  "products_path": "",
+  "logo": "photos/local/ktown-connection-logo.png",
+  "color": "#e2001f",
+  "hours": [],
+  "special": [],
+  "shop": [],
+  "arrivals_label": "Merch",
+  "arrivals_url": "https://ktownconnection-shop.fourthwall.com/en-usd",
+  "arrivals_more": "All merch ↗",
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/KTOWNCONNECTION"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://facebook.com/KTOWNCONNECTION"
+    }
+  ],
+  "feature": [
+    "Dayvault's 40 Coach Shirt",
+    "Christmas",
+    "Onesie",
+    "Dayvault.*Shirt"
+  ],
+  "item_notes": {
+    "baby-ktown-connection-onesie": {
+      "note": "Also in pink",
+      "url": "https://ktownconnection-shop.fourthwall.com/en-usd/products/baby-ktown-connection-onesie?variant=7d1f2183-10a1-4c24-b2d3-afd2bbde1476"
+    }
+  }
+}
