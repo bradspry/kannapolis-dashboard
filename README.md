@@ -180,7 +180,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-275 sources, generated from `data/manual/sources.csv`.
+280 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -232,6 +232,11 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [The Gem Theatre: Public Parking](https://gem-theatre.com/Parking) | The Gem Theatre (City of Kannapolis) | Web page | Parking and shuttle |
 | [The Gem Theatre: Now Playing (fallback listing source)](https://gem-theatre.com/Movies/Now-Playing) | The Gem Theatre (City of Kannapolis) | Web page | Gem listings if the Tickets page changes |
 | [The Gem Theatre: Coming Soon (fallback listing source)](https://gem-theatre.com/Movies/Coming-Soon) | The Gem Theatre (City of Kannapolis) | Web page | Gem listings if the Tickets page changes |
+| [Official movie trailers (one per film, listed in data/manual/gem_films.json)](https://github.com/bradspry/kannapolis-dashboard/blob/main/data/manual/gem_films.json) | The studios' own YouTube channels (Lionsgate Movies; Walt Disney Animation Studios; Marvel Entertainment; Universal Pictures; Warner Bros. Entertainment) | Video | Trailer buttons and play marks on posters; each checked with YouTube's oEmbed at every build |
+| [Rotten Tomatoes film pages (one per film, listed in data/manual/gem_films.json)](https://www.rottentomatoes.com) | Rotten Tomatoes | Web page | Tomatometer (share of critics' reviews that are positive) and review count, read daily from each film's page after checking its title and year |
+| [The Gem Theatre: History of the Gem](https://gem-theatre.com/About/History) | The Gem Theatre (City of Kannapolis) | Web page | History timeline (1936 opening, 1942 fire, 1948 rebuild, Towel City Theatres, 1972 board, National Register listing) and its two archive photos (inside the Gem; J.C. Penney Back-to-School party line, Aug 19, 1960, photo by Earl Graham) |
+| [National Register of Historic Places nomination: Gem Theatre (CA0262), by Mary Ruffin Hanbury, Hanbury Preservation Consulting, January 15, 2019; listed Aug 26, 2019](https://files.nc.gov/ncdcr/nr/CA0262.pdf) | North Carolina State Historic Preservation Office | PDF | History timeline (architects, 1942 fire and 1948 rebuild, bird screens, second-shift showtimes, the Palace and Dixie, later changes, 1974 and 2015 ownership, listing criteria), read in full |
+| [Kannapolis ‘gem’ shines with cinema history](https://www.youtube.com/watch?v=XyLRnOqxcQ8) | WBTV News - Charlotte (YouTube) | Video | News feature on the Gem's history: title, channel, date (Oct 29, 2025), length, summary from its description |
 | [The Swanee Theatre events (public Events Calendar feed)](https://swaneetheatre.com/events/) | The Swanee Theatre (City of Kannapolis) | JSON API | Upcoming shows, times, tickets |
 | [The Swanee Theatre: Weekly Happenings](https://swaneetheatre.com/weekly-happenings/) | The Swanee Theatre (City of Kannapolis) | Web page | Weekly dance nights |
 | [Rent The Swanee (capacity and rates)](https://swaneetheatre.com/rent-the-swanee/) | The Swanee Theatre (City of Kannapolis) | Web page | Rentals |

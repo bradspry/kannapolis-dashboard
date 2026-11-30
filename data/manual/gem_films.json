@@ -1,0 +1,71 @@
+{
+  "_source": "Per film, chosen by hand and checked Nov 29, 2026. trailer: the official trailer on YouTube from the studio's own verified channel (not re-uploads), checked with YouTube's oEmbed (title, channel). rt: the film's Rotten Tomatoes page, checked by title, year and director (rottentomatoes.com/m/hexed is the 1993 film; Disney's is hexed_2026). etl/build_gem.py matches these to the Gem's listings by title, drops trailers YouTube no longer serves, and reads each Tomatometer daily.",
+  "films": [
+    {
+      "film": "The Hunger Games: Sunrise on the Reaping",
+      "year": 2026,
+      "rt": "https://www.rottentomatoes.com/m/the_hunger_games_sunrise_on_the_reaping",
+      "trailer": {
+        "url": "https://www.youtube.com/watch?v=lYXtL5TreOE",
+        "title": "The Hunger Games: Sunrise on the Reaping (2026) Official Trailer 2 - Joseph Zada",
+        "channel": "Lionsgate Movies",
+        "channel_url": "https://www.youtube.com/@LionsgateMovies"
+      }
+    },
+    {
+      "film": "Hexed",
+      "year": 2026,
+      "rt": "https://www.rottentomatoes.com/m/hexed_2026",
+      "trailer": {
+        "url": "https://www.youtube.com/watch?v=KXO21xZdUaM",
+        "title": "Disney's Hexed | Official Trailer",
+        "channel": "Walt Disney Animation Studios",
+        "channel_url": "https://www.youtube.com/@disneyanimation"
+      }
+    },
+    {
+      "film": "Avengers: Doomsday",
+      "year": 2026,
+      "rt": "https://www.rottentomatoes.com/m/avengers_doomsday",
+      "trailer": {
+        "url": "https://www.youtube.com/watch?v=Wb8Tq_HD4E8",
+        "title": "Avengers: Doomsday | Final Trailer | In Theaters December 18",
+        "channel": "Marvel Entertainment",
+        "channel_url": "https://www.youtube.com/@marvel"
+      }
+    },
+    {
+      "film": "How the Grinch Stole Christmas",
+      "year": 2000,
+      "rt": "https://www.rottentomatoes.com/m/how_the_grinch_stole_christmas",
+      "trailer": {
+        "url": "https://www.youtube.com/watch?v=UnyPPS1Z-Vs",
+        "title": "How the Grinch Stole Christmas | 25th Anniversary Trailer",
+        "channel": "Universal Pictures",
+        "channel_url": "https://www.youtube.com/@UniversalPictures"
+      }
+    },
+    {
+      "film": "The Polar Express",
+      "year": 2004,
+      "rt": "https://www.rottentomatoes.com/m/the_polar_express",
+      "trailer": {
+        "url": "https://www.youtube.com/watch?v=f0oyHtZiJJs",
+        "title": "The Polar Express | 4K Trailer | Warner Bros. Entertainment",
+        "channel": "Warner Bros. Entertainment",
+        "channel_url": "https://www.youtube.com/@warnerbrosentertainment"
+      }
+    },
+    {
+      "film": "Elf",
+      "year": 2003,
+      "rt": "https://www.rottentomatoes.com/m/elf",
+      "trailer": {
+        "url": "https://www.youtube.com/watch?v=14o38xfHlXc",
+        "title": "Elf | 4K Trailer | Warner Bros. Entertainment",
+        "channel": "Warner Bros. Entertainment",
+        "channel_url": "https://www.youtube.com/@warnerbrosentertainment"
+      }
+    }
+  ]
+}

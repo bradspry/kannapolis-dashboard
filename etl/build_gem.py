@@ -16,9 +16,10 @@ import html
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 
-from common import MANUAL, USER_AGENT, Thumbs, log, write_json
+from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
 
 BASE = "https://gem-theatre.com"
 PAGES = {"tickets": f"{BASE}/Tickets", "now": f"{BASE}/Movies/Now-Playing", "soon": f"{BASE}/Movies/Coming-Soon"}
@@ -108,6 +109,76 @@ def now_showing_fallback(page: str) -> dict | None:
     return None
 
 
+# ---- Trailers and Rotten Tomatoes ---------------------------------------------------------------------------------
+# data/manual/gem_films.json lists, per film, chosen by hand: the official trailer from the studio's own YouTube
+# channel (a search would also find re-uploads) and the film's Rotten Tomatoes page (titles repeat: /m/hexed is a
+# 1993 film). Matched to the listings by title: a film gets `trailer` and `rt`; a special screening of several films
+# (Christmas Movie Matinees) gets `extras`, one per film named in its schedule. Trailers are checked with YouTube's
+# oEmbed at build time, so one the studio takes down drops off. The Tomatometer is read from the film's page (its
+# title and year must match), and the last score is kept if the page can't be read.
+def _norm(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", t.lower().replace("dr. seuss'", "")).strip()
+
+
+def _live(url: str) -> bool:
+    try:
+        req = urllib.request.Request(f"https://www.youtube.com/oembed?format=json&url={urllib.parse.quote(url, safe='')}", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def tomatometer(x: dict) -> dict | None:
+    """{url, score, reviews} from the film's Rotten Tomatoes page; score None while there are no reviews yet."""
+    page = fetch(x["rt"])
+    movie = next((d for d in (json.loads(m) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S) if m.strip().startswith("{"))
+                  if isinstance(d, dict) and d.get("@type") == "Movie"), {})
+    if _norm(movie.get("name", "")).replace(f" {x['year']}", "") != _norm(x["film"]) or not str(movie.get("dateCreated", "")).startswith(str(x["year"])):
+        raise RuntimeError(f"the page is {movie.get('name')!r} ({movie.get('dateCreated')}), not {x['film']} ({x['year']})")
+    c = re.search(r'"criticsScore":\{([^}]*)\}', page)
+    c = c.group(1) if c else ""
+    score, n = re.search(r'"scorePercent":"(\d+)%"', c), re.search(r'"reviewCount":(\d+)', c)
+    return {"url": x["rt"], "score": int(score.group(1)) if score else None, "reviews": int(n.group(1)) if n else 0}
+
+
+def add_extras(films: list[dict], old: dict) -> None:
+    path = MANUAL / "gem_films.json"
+    extras = json.loads(path.read_text())["films"] if path.exists() else []
+    checked: dict[str, bool] = {}
+    scores: dict[str, dict | None] = {}
+
+    def extra(x: dict) -> dict:
+        out = {"film": x["film"]}
+        if x.get("trailer") and checked.setdefault(x["trailer"]["url"], _live(x["trailer"]["url"])):
+            out["trailer"] = x["trailer"]
+        if x.get("rt"):
+            if x["rt"] not in scores:
+                try:
+                    scores[x["rt"]] = tomatometer(x)
+                except Exception as e:
+                    scores[x["rt"]] = old.get(x["rt"])
+                    log(f"gem: Rotten Tomatoes for {x['film']}: {e}; {'keeping the last score' if scores[x['rt']] else 'no score'}")
+            if scores[x["rt"]]:
+                out["rt"] = scores[x["rt"]]
+        return out
+
+    for f in films:
+        mine = [x for x in extras if _norm(x["film"]) == _norm(f["title"])]
+        if mine:
+            e = extra(mine[0])
+            f.update({k: v for k, v in e.items() if k != "film"})
+        elif f.get("schedule"):
+            lines = " ".join(_norm(x) for x in f["schedule"])
+            f["extras"] = [extra(x) for x in extras if f" {_norm(x['film'])} " in f" {lines} "]
+        else:
+            log(f"gem: no trailer or Rotten Tomatoes page for {f['title']}; add it to data/manual/gem_films.json")
+    for u, alive in checked.items():
+        if not alive:
+            log(f"gem: trailer {u} isn't on YouTube any more; dropped (replace it in data/manual/gem_films.json)")
+    log("gem: Tomatometer " + "; ".join(f"{u.rsplit('/', 1)[-1]} {v['score'] if v else '-'}" for u, v in scores.items()))
+
+
 def main() -> None:
     today = dt.date.today()
     info = json.loads((MANUAL / "gem.json").read_text())
@@ -126,6 +197,14 @@ def main() -> None:
     for f in films:
         f["poster"] = th.get(f.get("poster"))
     th.prune()
+    prev = OUT / "gem.json"  # last scores, kept when Rotten Tomatoes can't be read
+    last = {}
+    if prev.exists():
+        for f in json.loads(prev.read_text()).get("films", []):
+            for x in [f, *f.get("extras", [])]:
+                if x.get("rt"):
+                    last[x["rt"]["url"]] = x["rt"]
+    add_extras(films, last)
     write_json("gem.json", {**info, "films": films, "listing_source": used})
 
 
