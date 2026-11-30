@@ -111,12 +111,19 @@ def main() -> None:
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
     hi = (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
     log(f"meetings: CivicClerk events {lo} .. {hi}")
-    data = get("Events", {
-        "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z",
-        "$orderby": "startDateTime asc",
-        "$top": 200,
-    })
-    events = [e for e in data.get("value", []) if e.get("isPublished", True) and not e.get("isDeleted")]
+    raw, skip = [], 0
+    while skip < 2000:  # CivicClerk sends 15 events a page, whatever $top asks: read every page
+        page = get("Events", {
+            "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z",
+            "$orderby": "startDateTime asc",
+            "$top": 200,
+            "$skip": skip,
+        }).get("value", [])
+        if not page:
+            break
+        raw += page
+        skip += len(page)
+    events = [e for e in raw if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
     for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None

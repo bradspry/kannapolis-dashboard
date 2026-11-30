@@ -43,6 +43,28 @@ const docLinks = (v) => [v.agenda ? ext(v.agenda, "Agenda ↗") : null, v.minute
 
 let playing = null; // id of the recording loaded in the player
 
+// ---- Each recording beside its agenda (agenda_items: the City's CivicClerk agenda, sections and items) ----
+const ACRONYM = /^(CDBG|FY|NCDOT|NC|CZ|II|III|HVAC|ARPA|LLC|USA|ADA)$/i;
+const SMALL = /^(and|of|the|from|for|to|in|on|a|an|or|at|by)$/i;
+const tidy = (s) => s.toLowerCase().replace(/\b\w+\b/g, (w, i) => (ACRONYM.test(w) ? w.toUpperCase() : i && SMALL.test(w) ? w : w[0].toUpperCase() + w.slice(1)));
+/** "CONSENT AGENDA - Motion to Adopt Consent Agenda or make revisions" -> "Consent Agenda" */
+const sectionName = (s) => tidy(s.split(/\s+[-–—]\s+|\s*\(/)[0].replace(/\s*N\.C\.G\.S\..*$/, ""));
+/** "ORDINANCE - Budget Amendment #27-15" -> { kind: "Ordinance", text: "Budget Amendment #27-15" } */
+const itemParts = (t) => { const m = t.match(/^([A-Z][A-Z &/]{2,}?)\s+[-–—]\s+(.+)$/); return m ? { kind: tidy(m[1]), text: m[2] } : { kind: null, text: t }; };
+const isMinutes = (t) => /^MINUTES\b/i.test(t);
+/** The meeting's lead business: the business agenda first, then recognitions and consent items (not minutes). */
+export function headline(v) {
+  const secs = v.agenda_items || [], pick = (re) => secs.filter((x) => re.test(x.section)).flatMap((x) => x.items).filter((t) => !isMinutes(t));
+  return [...pick(/^business/i), ...pick(/^public hearing/i), ...pick(/^recognitions/i), ...pick(/^consent/i)][0] || null;
+}
+function agendaList(v) {
+  const secs = (v.agenda_items || []).filter((x) => x.items.length || /speakers from the floor|public comment/i.test(x.section));
+  if (!secs.length) return null;
+  return h("div", { class: "vd-agenda" }, h("div", { class: "mini-head" }, "On the agenda"),
+    h("ul", { class: "vd-agenda-secs", role: "list" }, secs.map((x) => h("li", {}, h("b", {}, sectionName(x.section)),
+      x.items.length ? h("ul", { role: "list" }, x.items.map((t) => { const p = itemParts(t); return h("li", {}, p.kind ? h("span", { class: "vd-kind" }, p.kind) : null, p.text); })) : null))));
+}
+
 /** The meetings part of the City Council window: the next meeting's live stream, the player and recent recordings. */
 export function videosSection(vd) {
   const { next, recent } = splitVideos(vd);
@@ -62,13 +84,15 @@ export function videosSection(vd) {
       h("div", { class: "bb-next-label" }, "Recorded meeting"),
       h("h3", {}, dayLabel(v._d, { weekday: "long", month: "long", day: "numeric", year: "numeric" })),
       h("div", { class: "tile-meta" }, `${v.title.split("|")[0].trim()} · ${views(v.views)}`),
-      h("div", { class: "pk-links" }, ext(v.url, "Open on YouTube ↗"), ...docLinks(v)));
+      h("div", { class: "pk-links" }, ext(v.url, "Open on YouTube ↗"), ...docLinks(v)),
+      agendaList(v));
     list.querySelectorAll("li").forEach((li) => li.classList.toggle("on", li.dataset.id === playing));
   };
   list.replaceChildren(...recent.map((v) => h("li", { "data-id": v.id },
     h("button", { type: "button", class: "vd-card", onclick: () => { playing = v.id; drawPlayer(true); player.scrollIntoView({ behavior: "smooth", block: "nearest" }); } },
       thumb(v, "md"),
       h("b", {}, dayLabel(v._d, { month: "short", day: "numeric", year: "numeric" })),
+      headline(v) ? h("small", { class: "vd-topic" }, itemParts(headline(v)).text) : null,
       h("span", {}, views(v.views))))));
   drawPlayer(false);
 
@@ -78,7 +102,7 @@ export function videosSection(vd) {
         h("div", { class: "bb-next-label" }, next.live ? "Streaming now" : "Next Council meeting · streams live"),
         h("h3", {}, `${dayLabel(next._d)} · ${timeLabel(next._d)}`, whenBadge(next) ? h("span", { class: `mtg-badge soon${next.live ? " vd-live-badge" : ""}` }, whenBadge(next)) : null),
         h("p", {}, "The City streams every City Council meeting on YouTube. Open the stream now to set a reminder, then watch live or catch the recording afterward."),
-        h("div", { class: "gem-actions" }, watchButton(next), next.agenda ? ext(next.agenda, "Agenda ↗") : h("span", { class: "tile-meta" }, "Agenda not posted yet"), next.meeting_url ? ext(next.meeting_url, "Meeting page ↗") : null))) : null,
+        h("div", { class: "gem-actions" }, watchButton(next), next.agenda ? ext(next.agenda, "Agenda ↗") : h("span", { class: "tile-meta" }, "Agenda not posted yet"), next.meeting_url ? ext(next.meeting_url, "Meeting page ↗") : null), agendaList(next))) : null,
 
     recent.length ? h("section", { class: "card vd-now" }, player, caption) : null,
     h("h3", { class: "about-h" }, `Recent meetings (${recent.length})`),

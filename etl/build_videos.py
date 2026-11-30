@@ -1,7 +1,10 @@
 """City Council meeting videos: the City's "City Council Meetings" YouTube playlist, read daily
 from YouTube's public RSS feed (no API key). The City posts each meeting's live stream a few days
 ahead, so the newest entry is often the upcoming meeting. Each video is matched by date to the
-City's meeting calendar (data/generated/meetings.json) for agenda and minutes links."""
+City's meeting calendar (data/generated/meetings.json, the last two months), and older ones to the City's CivicClerk
+portal directly, for agenda and minutes links. Each meeting's agenda itself (its sections and items) is read too, so
+the City Council window shows what was on the agenda beside the recording; a past meeting's agenda doesn't change,
+so it is read once and kept (two CivicClerk requests per meeting, only for meetings not read before)."""
 from __future__ import annotations
 
 import datetime as dt
@@ -12,6 +15,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 from common import OUT, USER_AGENT, log, write_json
+import build_meetings as bm
 
 CHANNEL = "https://www.youtube.com/@CityofKannapolis"
 PLAYLIST = "PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX"
@@ -46,9 +50,35 @@ def council_meetings() -> dict[str, dict]:
     return out
 
 
+def older_council_meetings(dates: list[str], known: dict) -> dict[str, dict]:
+    """Council meetings from CivicClerk for video dates the calendar file doesn't reach (it looks back two months)."""
+    want = sorted(d for d in dates if d not in known)
+    if not want:
+        return {}
+    events, skip = [], 0
+    while skip < 2000:  # CivicClerk may send a page at a time, whatever $top asks
+        page = bm.get("Events", {"$filter": f"startDateTime ge {want[0]}T00:00:00Z and startDateTime le {want[-1]}T23:59:59Z",
+                                 "$orderby": "startDateTime asc", "$top": 200, "$skip": skip}).get("value", [])
+        if not page:
+            break
+        events += page
+        skip += len(page)
+    out = {}
+    for ev in events:
+        if ev.get("isPublished", True) and not ev.get("isDeleted"):
+            m = bm.meeting(ev)
+            if re.search(r"council", f"{m.get('category') or ''} {m['title']}", re.I) and not m["canceled"] and m["start"][:10] in want:
+                out.setdefault(m["start"][:10], m)
+    return out
+
+
 def main() -> None:
     root = ET.fromstring(get(FEED))
     cal = council_meetings()
+    try:
+        prev = {v["id"]: v for v in json.loads((OUT / "videos.json").read_text()).get("videos", [])}
+    except FileNotFoundError:
+        prev = {}
     videos = []
     for e in root.findall("a:entry", NS):
         title = e.findtext("a:title", "", NS).strip()
@@ -60,7 +90,7 @@ def main() -> None:
         g = e.find("media:group", NS)
         stats = g.find("media:community/media:statistics", NS) if g is not None else None
         m = cal.get(date) or {}
-        videos.append({
+        videos.append({"_m": m,
             "id": vid, "title": title, "date": date,
             "start": m.get("start") or f"{date}T18:00",  # Council meets at 6 p.m.; the calendar has the real time
             "url": f"https://www.youtube.com/watch?v={vid}",
@@ -73,8 +103,31 @@ def main() -> None:
         })
     if not videos:
         raise RuntimeError("Council videos: no dated videos in the playlist feed; feed format may have changed")
-    videos.sort(key=lambda v: v["date"], reverse=True)
+    try:  # recordings older than the calendar file: their meetings straight from CivicClerk
+        older = older_council_meetings([v["date"] for v in videos if not v["_m"]], cal)
+    except Exception as e:  # noqa: BLE001
+        log(f"videos: couldn't look up older meetings in CivicClerk ({e})")
+        older = {}
     today = dt.date.today().isoformat()
+    read = 0
+    for v in videos:
+        m = v.pop("_m") or older.get(v["date"]) or {}
+        if m and not v["agenda"]:
+            v.update({"start": m.get("start") or v["start"], "agenda": (m.get("agenda") or {}).get("url"),
+                      "minutes": (m.get("minutes") or {}).get("url") if isinstance(m.get("minutes"), dict) else m.get("minutes"),
+                      "meeting_url": m.get("meeting_url")})
+        # The agenda's sections and items: kept from earlier runs once the meeting is past; read when new or upcoming.
+        old = prev.get(v["id"], {})
+        if old.get("agenda_items") and v["date"] < today:
+            v["agenda_items"] = old["agenda_items"]
+        elif m.get("id") and v["agenda"]:
+            try:
+                v["agenda_items"] = bm.agenda_items(m["id"])
+                read += 1
+            except Exception as e:  # noqa: BLE001 - the recording still shows
+                log(f"videos: no agenda items for {v['date']} ({e})")
+    videos.sort(key=lambda v: v["date"], reverse=True)
+    log(f"videos: {sum(bool(v.get('agenda')) for v in videos)} with agendas, {sum(bool(v.get('agenda_items')) for v in videos)} with agenda items ({read} read now)")
     log(f"videos: {len(videos)} council videos, {sum(v['date'] >= today for v in videos)} upcoming, latest recording "
         + next((v["date"] for v in videos if v["date"] < today), "none"))
     write_json("videos.json", {
