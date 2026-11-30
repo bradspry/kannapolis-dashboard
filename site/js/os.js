@@ -627,9 +627,21 @@ function toTop() {
   topTimers = [150, 400, 900, 1600].map((ms) => setTimeout(reset, ms));
 }
 
+/** Closing a window stops anything playing in it: the window only moves out of sight, so an embedded YouTube player
+ *  (council and commissioners meetings, K-Town) or an audio player would keep going. Audio and video pause; embedded
+ *  players are removed and the window redraws on its next open, back at the thumbnail. */
+function stopMedia(id) {
+  const sec = document.getElementById(id);
+  if (!sec) return;
+  sec.querySelectorAll("audio, video").forEach((m) => { try { m.pause(); } catch { /* not started */ } });
+  const frames = sec.querySelectorAll("iframe");
+  if (frames.length) { frames.forEach((f) => f.remove()); rendered.delete(id); }
+}
+
 export function closeWindow({ animate = true, pop = true } = {}) {
   if (!openId) return;
   const id = openId;
+  stopMedia(id);
   const finish = () => {
     if (openId !== id) return; // reopened meanwhile
     dialog.close();
