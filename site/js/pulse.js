@@ -162,9 +162,9 @@ const RULES = {
   // County commissioners (Cabarrus, Rowan): live now, today or tomorrow; a new recording in the last two days.
   // School districts (Kannapolis City, Cabarrus County): no school or early dismissal today or tomorrow (a school
   // night), the first and last days, exams starting. Read from each district's calendar, so it's what the widget shows.
-  kcs(D, now) { return schoolDay(D.kcs, now); },
-  ccs(D, now) { return schoolDay(D.ccs, now); },
-  rss(D, now) { return schoolDay(D.rss, now); },
+  kcs(D, now) { return schoolDay("kcs", D, now); },
+  ccs(D, now) { return schoolDay("ccs", D, now); },
+  rss(D, now) { return schoolDay("rss", D, now); },
   // School boards: meeting today or tomorrow; a new recording in the last two days.
   kcsboard(D, now) { return schoolBoard(D.kcsboard, now); },
   ccsboard(D, now) { return schoolBoard(D.ccsboard, now); },
@@ -350,20 +350,51 @@ function schoolBoard(B, now) {
   return null;
 }
 
-function schoolDay(K, now) {
+/** One district's school-day note for the Right now bar: { score, key, phrase, title } or null. Looks at today and the
+ *  next weekday (so a Friday warns of a Monday off); a run of days off (a break) is announced on its first day only. */
+const NO_SCHOOL_KINDS = new Set(["holiday", "workday", "break"]);
+function schoolNote(K, now) {
   if (!K?.events) return null;
-  const t = schoolToday(K, now), tm = schoolToday(K, addDays(now, 1)), d = ymd(now), d1 = ymd(addDays(now, 1));
+  const d = ymd(now), wd = (x) => x.getDay() % 6 !== 0;
+  let nx = addDays(now, 1);
+  while (!wd(nx)) nx = addDays(nx, 1);
+  const dn = ymd(nx), dnWord = dn === ymd(addDays(now, 1)) ? "tomorrow" : nx.toLocaleDateString("en-US", { weekday: "long" });
+  const t = schoolToday(K, now), tn = schoolToday(K, nx);
+  const offOn = (day) => K.events.find((e) => NO_SCHOOL_KINDS.has(e.kind) && e.date <= day && (e.end || e.date) >= day);
+  let pv = addDays(now, -1);
+  while (!wd(pv)) pv = addDays(pv, -1);
   const starts = (kind, day) => K.events.find((e) => e.kind === kind && e.date === day);
-  const early = (e) => e.title.replace(/ Day$/, "").toLowerCase();
-  if (t.state === "off" && now.getHours() < 15) return { score: 55, reason: `${K.name}: no school today (${t.label.replace("No school today: ", "")})` };
-  if (starts("early", d) && now.getHours() < 15) return { score: 55, reason: `${K.name}: ${early(starts("early", d))} today` };
-  if (starts("first", d) || starts("last", d)) return { score: 55, reason: `${K.name}: ${starts("first", d) ? "first day of school" : "last day for students"} today` };
-  if (tm.state === "off" && t.state !== "off") return { score: 45, reason: `${K.name}: no school tomorrow (${tm.label.replace("No school today: ", "")})` };
-  if (starts("early", d1)) return { score: 42, reason: `${K.name}: ${early(starts("early", d1))} tomorrow` };
-  if (starts("first", d1) || starts("last", d1)) return { score: 45, reason: `${K.name}: ${starts("first", d1) ? "first day of school" : "last day for students"} tomorrow` };
-  const exam = starts("exam", d) || starts("exam", d1);
-  if (exam) return { score: 30, reason: `${K.name}: ${exam.title.toLowerCase()} start ${exam.date === d ? "today" : "tomorrow"}` };
+  const early = now.getHours() < 15;
+  if (t.state === "off" && early) {
+    // a run of school days off (a break, even one the calendar lists in pieces) is announced on its first day only
+    return schoolToday(K, pv).state === "off" ? null : { score: 55, key: `off|${d}`, phrase: "no school today", title: offOn(d).title };
+  }
+  if (starts("early", d) && early) return { score: 55, key: `early|${d}`, phrase: "early release today", title: null };
+  for (const k of ["first", "last"]) if (starts(k, d)) return { score: 55, key: `${k}|${d}`, phrase: `${k === "first" ? "first day of school" : "last day for students"} today`, title: null };
+  if (tn.state === "off" && t.state !== "off") return { score: 45, key: `off|${dn}`, phrase: `no school ${dnWord}`, title: offOn(dn).title };
+  if (starts("early", dn)) return { score: 42, key: `early|${dn}`, phrase: `early release ${dnWord}`, title: null };
+  for (const k of ["first", "last"]) if (starts(k, dn)) return { score: 45, key: `${k}|${dn}`, phrase: `${k === "first" ? "first day of school" : "last day for students"} ${dnWord}`, title: null };
+  const exam = starts("exam", d) || starts("exam", dn);
+  if (exam) return { score: 30, key: `exam|${exam.date}`, phrase: `${exam.title.toLowerCase()} start ${exam.date === d ? "today" : dnWord}`, title: null };
   return null;
+}
+
+const SCHOOL_DISTRICTS = ["kcs", "ccs", "rss"];
+/** A district's line, merged with the other districts that have the same news the same day: the first of them (in
+ *  widget order) carries one line naming them all ("Kannapolis City & Cabarrus County Schools: no school tomorrow"),
+ *  and the rest stay out of the bar. The day's name shows when every district calls it the same. */
+function schoolDay(id, D, now) {
+  const mine = schoolNote(D[id], now);
+  if (!mine) return null;
+  const same = SCHOOL_DISTRICTS.filter((k) => D[k]?.events && schoolNote(D[k], now)?.key === mine.key);
+  if (same[0] !== id) return null;
+  const notes = same.map((k) => schoolNote(D[k], now)), names = same.map((k) => D[k].name.replace(/ Schools$/, ""));
+  const who = names.length === 1 ? D[id].name : `${names.slice(0, -1).join(", ")} & ${names.at(-1)} Schools`;
+  // the day's name when every district calls it the same, give or take "Holiday"/"Day" ("Labor Day Holiday", "Labor Day")
+  const norm = (t) => (t || "").toLowerCase().replace(/\b(holiday|day)\b|[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  const shortest = notes.map((n) => n.title).sort((a, b) => (a || "").length - (b || "").length)[0];
+  const title = notes.every((n) => n.title && norm(n.title) === norm(notes[0].title)) ? ` (${shortest})` : "";
+  return { score: mine.score, reason: `${who}: ${mine.phrase}${title}` };
 }
 
 function board(c, county, now) {
