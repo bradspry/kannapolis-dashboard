@@ -149,3 +149,63 @@ class Thumbs:
         for p in gone:
             p.unlink()
         log(f"thumbs: {self.prefix}: {len(self.used)} in use" + (f", removed {len(gone)} old" if gone else ""))
+
+
+# ---- Where the faces are -------------------------------------------------------------------------------------
+# A picture's focal point for cropping (CSS object-position), so a crop keeps people's faces: OpenCV's YuNet face
+# detector (etl/models/face_detection_yunet_2023mar.onnx, MIT, from github.com/opencv/opencv_zoo), run on the
+# thumbnail. Returns [x%, y%] of the faces' center (weighted by size), or None with no face, no OpenCV or no file.
+_yunet = None
+
+
+def face_focus(path, box: bool = False) -> list[int] | None:
+    global _yunet
+    try:
+        import cv2
+    except ImportError:
+        return None
+    try:
+        cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)  # it warns about its graph engine on every run
+    except Exception:  # noqa: BLE001
+        pass
+    img = cv2.imread(str(path))
+    if img is None:
+        return None
+    h, w = img.shape[:2]
+    if _yunet is None:
+        model = pathlib.Path(__file__).with_name("models") / "face_detection_yunet_2023mar.onnx"
+        if not model.exists():
+            return None
+        _yunet = cv2.FaceDetectorYN.create(str(model), "", (w, h), 0.75, 0.3, 50)
+    _yunet.setInputSize((w, h))
+    _, faces = _yunet.detect(img)
+    if faces is None or not len(faces):
+        return None
+    if box:  # the largest face: (x, y, width, height) in pixels, for a headshot (face_crop)
+        return max(faces, key=lambda f: f[2] * f[3])[:4].tolist()
+    if len(faces) >= 4:  # a group: the middle of everyone, not a size-weighted average
+        x0, y0 = min(f[0] for f in faces), min(f[1] for f in faces)
+        x1, y1 = max(f[0] + f[2] for f in faces), max(f[1] + f[3] for f in faces)
+        return [round(50 * (x0 + x1) / w), round(50 * (y0 + y1) / h)]
+    area = sum(f[2] * f[3] for f in faces)
+    cx = sum((f[0] + f[2] / 2) * f[2] * f[3] for f in faces) / area
+    cy = sum((f[1] + f[3] / 2) * f[2] * f[3] for f in faces) / area
+    return [round(100 * cx / w), round(100 * cy / h)]
+
+
+def face_crop(src, out, size: int = 200) -> bool:
+    """A square headshot of the largest face in `src` (a column's mug shot), saved to `out`: the face with room for
+    hair and shoulders, a little above center. False when there's no face or no OpenCV/Pillow."""
+    f = face_focus(src, box=True)
+    if not f:
+        return False
+    from PIL import Image
+    im = Image.open(src).convert("RGB")
+    x, y, w, h = f
+    side = min(im.width, im.height, int(max(w, h) * 1.5))
+    cx, cy = x + w / 2, y + h / 2 - h * 0.04
+    left = int(min(max(0, cx - side / 2), im.width - side))
+    top = int(min(max(0, cy - side / 2), im.height - side))
+    im.crop((left, top, left + side, top + side)).resize((size, size), Image.LANCZOS).save(out, "JPEG", quality=85)
+    return True
+

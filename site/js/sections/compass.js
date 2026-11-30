@@ -1,6 +1,7 @@
 // The Cabarrus Compass: Chris Miller's local news site for Cabarrus County (etl/build_compass.py, from its RSS feed).
 // Headlines, subtitles and pictures as the site publishes them, each linking to the story on cabarruscompass.com.
 import { h, fill } from "../ui.js";
+import { facePic } from "./frontpage.js";
 
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 const day = (s) => new Date(`${s}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -10,20 +11,23 @@ const COLOR = "#1d6b8f";
 const author = (c, cls = "tile-chief") => h("div", { class: cls }, h("div", { class: "tile-chief-text" }, h("b", {}, c.author), h("span", {}, "Editor & writer")),
   h("img", { src: c.author_photo, alt: c.author, loading: "lazy" }));
 const kTag = (p) => (p.kannapolis ? h("span", { class: "cp-k" }, "Kannapolis") : null);
-const pic = (p, cls = "cp-pic") => (p.image ? h("img", { class: cls, src: p.image, alt: "", loading: "lazy" }) : null);
+const pic = (p, cls = "cp-pic") => { if (!p.image) return null; const img = facePic(p.image, p.focus); if (cls) img.classList.add(cls); return img; };
 
+/** Tile: the latest stories, newest first. The lead is the newest news story (not a column), with a small picture
+ *  beside its headline; the rest as a list (a column marked as one). */
 export function compassTile(c, size, head) {
   const hd = head("compass", COLOR, c.name);
   if (size !== "s") { hd.classList.add("tile-head-chief"); hd.append(author(c)); }
-  const [first, ...rest] = c.posts;
-  const lead = h("a", { class: "cp-lead", href: first.url, target: "_blank", rel: "noopener" }, size === "s" ? null : pic(first),
+  const first = c.posts.find((p) => !p.column) || c.posts[0], rest = c.posts.filter((p) => p !== first);
+  const lead = h("a", { class: `cp-lead${size === "s" ? "" : " row"}`, href: first.url, target: "_blank", rel: "noopener" }, size === "s" ? null : pic(first, "cp-thumb"),
     h("div", {}, h("div", { class: "bb-next-label" }, day(first.date), first.kannapolis ? " · Kannapolis" : ""), h("div", { class: "gem-tile-title cp-title" }, first.title),
-      size === "xl" || size === "l" ? h("p", { class: "tile-meta cp-sub" }, first.subtitle) : null));
-  if (size === "s" || size === "m") return h("div", { class: "tile-body" }, hd, lead);
-  const list = h("ul", { class: "mini-list cp-mini" }, rest.slice(0, size === "xl" ? 7 : 4).map((p) =>
-    h("li", {}, h("span", { class: "mini-date" }, day(p.date)), h("span", {}, p.title))));
-  if (size === "l") return h("div", { class: "tile-body" }, hd, lead, list);
-  return h("div", { class: "tile-body" }, hd, h("div", { class: "tile-split top" }, lead, h("div", {}, h("div", { class: "mini-head bb-mh" }, "More stories"), list)));
+      size === "xl" ? h("p", { class: "tile-meta cp-sub" }, first.subtitle) : null));
+  if (size === "s") return h("div", { class: "tile-body" }, hd, lead);
+  const li = (p) => h("li", {}, h("span", { class: "mini-date" }, day(p.date)), h("span", {}, p.column ? h("b", { class: "cp-col-tag" }, `${p.column.name}: `) : null, p.column ? p.title.replace(/^Friday Five:\s*/i, "") : p.title));
+  const list = (n) => h("ul", { class: "mini-list cp-mini" }, rest.slice(0, n).map(li));
+  if (size === "m") return h("div", { class: "tile-body" }, hd, lead, list(2));
+  if (size === "l") return h("div", { class: "tile-body" }, hd, lead, list(6));
+  return h("div", { class: "tile-body" }, hd, h("div", { class: "tile-split top" }, lead, h("div", {}, h("div", { class: "mini-head bb-mh" }, "More stories"), list(8))));
 }
 
 let onlyK = false;

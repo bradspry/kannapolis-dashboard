@@ -29,6 +29,7 @@ const rendered = new Set();  // windows rendered at the current theme/width
 let openId = null, openerTile = null, pushed = false;
 let tileDefs = [];           // [{ id, opens, size, build }]
 let pulseFn = null;          // () => { tileId: { score, reason } } (pulse.js)
+let pagesByTab = {};         // tab id -> () => element: a tab drawn as its own page in Smart mode (News: the front page)
 let quietFn = null;          // (tab) => { text, opens } or null: what "Right now" says when nothing is timely (pulse.js quiet)
 const OPENS_KEY = "kdash-opens";      // window id -> times this browser opened it ("Right now" favors these)
 const modeKey = (t) => `kdash-mode-${t}`; // per tab with a story: "mine" = the saved layout; otherwise Smart (arranged by the moment)
@@ -118,6 +119,8 @@ export function chip(name, color, ink) {
 export function defineWindow(id, def) { windows.set(id, def); }
 
 /** Register the timeliness scorer (pulse.js): () => { tileId: { score, reason } }. */
+/** A tab drawn as a page of its own in Smart mode instead of tiles (Mine and Edit still show its tiles). */
+export function definePage(tabId, fn) { pagesByTab[tabId] = fn; }
 export function definePulse(fn, quiet = null) { pulseFn = fn; quietFn = quiet; }
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
 const storied = () => !!pulseFn && !!STORIES[tab]; // this tab has a Smart story (pulse.js STORIES)
@@ -151,7 +154,13 @@ export function renderHome() {
   const okSize = (s) => SIZES.some(([k]) => k === s);
   const ranked = rank(defs);
   const why = new Map(ranked.filter((r) => r.reason).map((r) => [r.t.id, r.reason]));
-  if (smart()) {
+  const page = smart() && pagesByTab[tab];
+  home.classList.toggle("page-mode", !!page);
+  if (page) {
+    let el = null;
+    try { el = page(); } catch (e) { console.warn("page", e); }
+    if (el) tiles.push(el);
+  } else if (smart()) {
     // Smart: every widget placed and sized by how much it matters right now.
     // Smart: the story, chapter by chapter, each its own grid with a heading.
     let cur = null;
@@ -349,6 +358,9 @@ function story(list, blanks = []) {
   const featured = chs.find((ch) => ch.c.leads && today >= ch.c.leads.from && today <= ch.c.leads.to);
   const lead = featured || chs.filter((ch) => !ch.c.last).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
+  // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
+  const rising = chs.filter((ch) => ch !== lead && ch.c.rises && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);
+  if (rising.length) chs = [...chs.slice(0, lead ? 1 : 0), ...rising, ...chs.filter((ch) => ch !== lead && !rising.includes(ch))];
   chs = [...chs.filter((ch) => !ch.c.last), ...chs.filter((ch) => ch.c.last)]; // a `last` chapter (About This Site) closes the page
   // A chapter with a single widget keeps its heading; the widget takes the full width (below).
   // The tab's pinned widget (Jobs: School Bus Drivers) stays top-right: it joins the lead chapter, in a medium slot.

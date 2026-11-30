@@ -67,9 +67,9 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 
 | Tab | Chapters |
 |---|---|
-| Home | At Home · Shop & Eat Local · Getting Around · Out & About · City Hall · Safety · Community · Work & Money · About This Site |
+| Home | At Home · Shop & Eat Local · Getting Around · Out & About · News · City Hall · Safety · Community · Work & Money · About This Site |
 | City | City Services · Public Safety · City Hall · Downtown & Parks · Budget & Taxes · People & Growth · Community · About This Site |
-| News | Local Reporting · From the City |
+| News | In Smart mode, a newspaper front page (`site/js/sections/frontpage.js`, stories merged by `etl/build_frontpage.py`): the lead, three stories under it, In Brief, From City Hall, Columns, More News, ranked by freshness, how many kinds of source covered a story, Kannapolis, original reporting and pictures. Pictures crop around the faces in them, found at build time by OpenCV's YuNet face detector (`etl/models/`, MIT; `face_focus` in `etl/common.py`). Mine and Edit show its tiles: Local Reporting · Local TV & Papers · From the City |
 | Food & Drink | Coffee & Tea · Eat · Local Beer · From the Farm & Pantry |
 | Entertainment | Shows & Events · Games & Getting Out · Read, Watch & Listen |
 | Jobs | Built from the employer list (`jobsStory`): Public Service · Schools · Health Care · Colleges & Universities · Industry (with the KANDEX) · Retail & More |
@@ -78,7 +78,8 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 
 - **City** carries every widget powered by City of Kannapolis data (per `sources.csv`), including City-run events, parks, the Gem and Swanee theaters, West Avenue Express and City jobs.
 - **About This Site** always comes last (`last`).
-- **Dated chapters:** `leads` puts a chapter first between two dates, and `during` changes it between two dates. Over the Black Friday weekend (Nov 26–29), Home's Shop & Eat Local leads as **Black Friday Weekend**, shops only, and the food and drink places move to Out & About.
+- **Rising chapters:** `rises` moves a chapter up to just under the opening one while one of its widgets is that timely. Home's News rises at 40: several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice.
+- **Dated chapters:** `leads` puts a chapter first between two dates, and `during` changes it between two dates. From Thanksgiving through Cyber Monday (Nov 26–30), Home's Shop & Eat Local leads as **Cyber Monday**, stores with goods only (Elle's Tique, 3 Jems, Sweetest Beginnings, CARDIACS, Editions; no food), and the food and drink places move to Out & About.
 - **Fixed sizes:** a chapter's `big` list keeps a widget large whatever its score (City Council; Flights; Water and Stormwater on City; Provisions in Eat), and its `small` list keeps one in the smallest spot (Council Videos).
 
 **Tab-specific rules:**
@@ -170,7 +171,9 @@ Every fact on the dashboard is cited and verified. The rules:
 | Budget & Debt | City budget ordinances, budget books and audited financial reports (PDFs) | **Machine-parsed**: [`data/manual/README.md`](data/manual/README.md) |
 | City Debt | Total owed from the latest audit (ACFR); FY 2026–27 payments loan by loan, checked against the ordinance totals | **Machine-parsed**: `data/manual/debt_service_fy2027.csv` |
 | City News | The City's [news page](https://www.kannapolisnc.gov/news) | Automatic, daily |
+| City Notices (News, City) | Public hearings on upcoming agendas, from the City's CivicClerk portal (items under Public Hearings for City Council and Planning & Zoning, Evidentiary Hearing for the Board of Adjustment), and open and closed bids and requests for proposals from the City's [Current RFPs and Bids](https://www.kannapolisnc.gov/Government-Departments/Finance/Current-RFPs-and-Bids) page (number, title, bid document, due date, status, addenda). Also a Public Notices box on the News front page. The Downtown Revitalization RFP page needs a City login, so it isn't read | Automatic, daily |
 | The Cabarrus Compass (News tab) | Local news for Cabarrus County by reporter Chris Miller, from its [RSS feed](https://cabarruscompass.com/feed) (adapted from kspider): headlines, subtitles, dates, pictures and links to each story, kept 90 days, with stories mentioning Kannapolis marked; his bio from its [About page](https://cabarruscompass.com/about) | Stories: automatic, daily. Bio: **machine-parsed** (`data/manual/compass.json`) |
+| Local Headlines (News tab) | Kannapolis stories from WBTV, WSOC-TV, WCNC, Queen City News, the Salisbury Post and the Charlotte Business Journal, found by a private Google Alert for "Kannapolis" (RSS; address in the `GOOGLE_ALERTS_FEED` secret; adapted from kspider) and picked by fixed rules: only those outlets, Kannapolis in the headline or a Kannapolis dateline, the same story from several outlets shown once with each outlet linked. Crime stories are included for now (`LEAVE_OUT_CRIME` in `etl/build_alerts.py` turns a headline filter on). Pictures only as the outlets provide them for others: the featured image from the Salisbury Post's and Queen City News's WordPress APIs, or the picture on the story's item in the WBTV, WSOC-TV and WCNC RSS feeds, shown as published, crime stories included. Kept 30 days | Automatic, daily |
 | Upcoming Events | The City's [events calendar](https://www.kannapolisnc.gov/Community/Calendar) RSS feed; repeating events merged (meetings never are) | Automatic, daily |
 | Public Meetings | The City's [CivicClerk portal](https://kannapolisnc.portal.civicclerk.com) API, with agendas | Automatic, daily |
 | City Council Meeting | The next City Council meeting, like a Facebook announcement: the day and time, the agenda as published in the City's [CivicClerk portal](https://kannapolisnc.portal.civicclerk.com) (sections and items, with a 🔔 Public Speaking Opportunity when Speakers from the Floor is on it), the agenda packet, and the live stream from the City's YouTube [City Council Meetings playlist](https://www.youtube.com/playlist?list=PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX). It appears only once all three are posted, leads Right now and City Hall (live now, the day of, the days before) and steps aside when the meeting ends | Automatic, daily |
@@ -182,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-282 sources, generated from `data/manual/sources.csv`.
+287 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -195,7 +198,12 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [City Council](https://www.kannapolisnc.gov/citycouncil) | City of Kannapolis | Web page | City Council names, emails, phones, photos |
 | [The Cabarrus Compass: RSS feed](https://cabarruscompass.com/feed) | The Cabarrus Compass (Chris Miller) | RSS | Headlines, subtitles, bylines, dates, links and pictures of its stories (read daily, kept 90 days); whether each mentions Kannapolis |
 | [The Cabarrus Compass: About](https://cabarruscompass.com/about) | The Cabarrus Compass (Chris Miller) | Web page | Who writes it and why (founded April 2025; editor, publisher and writer); Chris Miller's profile photo, named in the page's data |
+| [Google Alert for "Kannapolis" (Brad's private RSS feed)](https://www.google.com/alerts) | Google Alerts | RSS | Finds Kannapolis stories for Local Headlines (read daily, kept 30 days); headlines and excerpts are Google's, each story links to its outlet |
+| [Local Headlines outlets: WBTV, WSOC-TV, WCNC, Queen City News, the Salisbury Post and the Charlotte Business Journal (chosen by Brad; the Independent Tribune left out)](https://www.wbtv.com) | Each outlet | Web page | Each story links to the outlets that ran it |
+| [Featured images from the Salisbury Post and Queen City News WordPress APIs (wp-json/wp/v2/posts?slug=…, looked up by each story's own address)](https://www.salisburypost.com/wp-json/wp/v2/posts) | Salisbury Post; Queen City News | JSON API | Pictures on Local Headlines stories on the front page, as each outlet publishes them |
+| [Pictures on items in the WBTV, WSOC-TV and WCNC RSS feeds](https://www.wbtv.com/arc/outboundfeeds/rss/?outputType=xml) | WBTV; WSOC-TV; WCNC | RSS | Pictures on Local Headlines stories on the front page, matched while the story is in the feed |
 | [City News](https://www.kannapolisnc.gov/news) | City of Kannapolis | Web page | City news |
+| [Current RFPs and Bids](https://www.kannapolisnc.gov/Government-Departments/Finance/Current-RFPs-and-Bids) | City of Kannapolis (Finance) | Web page | Open and closed bids and requests for proposals: number, title, bid document, due date, status, addenda (read daily) |
 | [Upcoming Events (RSS)](https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56) | City of Kannapolis | RSS | Upcoming events |
 | [Public meetings portal (CivicClerk) and its API](https://kannapolisnc.portal.civicclerk.com) | City of Kannapolis | JSON API | Public meetings, agendas and minutes |
 | [American Community Survey 2020-2024 5-year estimates: Kannapolis city, NC](https://data.census.gov/profile/Kannapolis_city,_North_Carolina?g=160XX00US3735200) | U.S. Census Bureau | CSV | People; homeowners gauge |
@@ -467,7 +475,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [3 Jems Boutique logo](https://www.3jemsboutique.com/cdn/shop/files/3Jems_2020Final-01_290x@2x.jpg) | 3 Jems Boutique | JPEG | Logo |
 | [Kannapolis business finds boutique's success in TikTok (owners Jenna, Emilee and Meredith; photo provided to the dashboard)](https://www.wcnc.com/article/news/local/wake-up-charlotte/tiktok-kannapolis-business-success/275-afaa7ed1-71bb-4930-833d-9e20ebef2c5a) | WCNC Charlotte | Image | Owner circles, cropped from the article's photo |
 | [Homegirl Approved, Episode 1: 3 Jems Boutique in Downtown Kannapolis](https://www.youtube.com/watch?v=7KJ2qxGEJAo) | Home Girl Jenna Black (YouTube) | Video | Video interview and tour of the shop: title, channel, date (Nov 28, 2026), length, summary from its description |
-| [City meeting portal (CivicClerk) API: each upcoming Council meeting's published agenda (Events/<id>, Meetings/<agendaId>)](https://kannapolisnc.api.civicclerk.com/v1/Meetings) | City of Kannapolis | JSON API | Agenda sections and items as published, and whether Speakers from the Floor is on it (read daily, for council meetings up to three weeks out) |
+| [City meeting portal (CivicClerk) API: each upcoming meeting's published agenda (every board) (Events/<id>, Meetings/<agendaId>)](https://kannapolisnc.api.civicclerk.com/v1/Meetings) | City of Kannapolis | JSON API | Agenda sections and items as published, and whether Speakers from the Floor is on it (read daily, for council meetings up to three weeks out) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

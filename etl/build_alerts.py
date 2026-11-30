@@ -1,0 +1,257 @@
+"""Area news: Kannapolis stories from local TV stations and the Salisbury Post, via Brad's Google Alert.
+
+Adapted from kspider (kspider/sources/googlealerts.py). The alert ("Kannapolis") is a private Atom feed; its
+address is GOOGLE_ALERTS_FEED in .env or a GitHub Actions secret. Picked automatically, by these rules only:
+  - from an approved outlet (OUTLETS), and about Kannapolis: the city in the headline, or a Kannapolis dateline;
+  - crime stories are included (Brad, 2026-11-29: "let's include crime and see how it goes"); set LEAVE_OUT_CRIME
+    to leave out headlines with crime words (CRIME);
+  - the same story from several outlets becomes one item listing each outlet (headlines within two days of each
+    other that share most of their words or three or more, within three days, or two or more within a day).
+The feed holds about the 20 newest hits; stories are kept 30 days from run to run.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
+
+from common import OUT, USER_AGENT, Thumbs, face_focus, log, write_json
+
+# Approved by Brad, 2026-11-29 (the Independent Tribune is left out on purpose; the Charlotte Business Journal and the Charlotte Observer added).
+OUTLETS = {
+    "salisburypost.com": "Salisbury Post",
+    "wbtv.com": "WBTV",
+    "wsoctv.com": "WSOC-TV",
+    "wcnc.com": "WCNC",
+    "qcnews.com": "Queen City News",
+    "bizjournals.com/charlotte": "Charlotte Business Journal",  # the site carries every city's edition: Charlotte's only
+    "charlotteobserver.com": "Charlotte Observer",
+}
+CRIME = re.compile(r"\b(stab\w*|shoot\w*|shot|gun\w*|kill\w*|murder\w*|homicide|slay\w*|arrest\w*|charged|charges|"
+                   r"suspect\w*|wanted|manhunt|assault\w*|robb\w*|burglar\w*|kidnap\w*|abduct\w*|carjack\w*|"
+                   r"accused|steal\w*|stole\w*|theft|indict\w*|convicted|sentenced|jail\w*|prison|inmate|deputies search|police search|"
+                   r"armed|drugs?|fentanyl|trafficking|sex offender|missing|amber alert|silver alert)\b", re.I)
+LEAVE_OUT_CRIME = False
+DAYS = 30
+A = "{http://www.w3.org/2005/Atom}"
+ZONE = ZoneInfo("America/New_York")
+SUFFIX = re.compile(r"\s*[|–—-]\s*(charlotte observer|charlotte business journal|bizjournals|salisbury post|wbtv|wsoc[- ]?tv|wsoc|wcnc(\.com)?|qcnews(\.com)?|queen city news|fox 46.*)\s*$", re.I)
+
+
+def plain(s: str | None) -> str:
+    return re.sub(r"\s+", " ", html.unescape(html.unescape(re.sub(r"<[^>]+>", "", s or "")))).strip()
+
+
+JUNK = re.compile(r"(Updated:|\bResize|Live Streams|Most Read|AdChoices|Ad Choices|Sign Up|Newsletters|Subscribe|First Alert|Click here|Stream Now|Tracking the Tropics)", re.I)
+
+
+def excerpt(text: str) -> str:
+    """Google's excerpt, or "" when it is page furniture (a "Most Read" list, a video player, an update stamp on
+    another story) rather than the story's own words."""
+    return "" if JUNK.search(text) else text
+
+
+def outlet(url: str) -> str | None:
+    u = urllib.parse.urlparse(url)
+    host, path = u.netloc.lower().removeprefix("www."), u.path.lower()
+    for key, name in OUTLETS.items():
+        dom, _, prefix = key.partition("/")
+        if (host == dom or host.endswith("." + dom)) and (not prefix or path.startswith(f"/{prefix}/")):
+            return name
+    return None
+
+
+def fetch(url: str, retries: int = 3) -> bytes:
+    last = None
+    for attempt in range(retries):
+        if attempt:
+            time.sleep(5 * attempt)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=30) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise RuntimeError(f"couldn't read the alert feed: {last}")
+
+
+def hits(xml: bytes) -> list[dict]:
+    out = []
+    for e in ET.fromstring(xml).findall(f"{A}entry"):
+        href = e.find(f"{A}link").get("href", "")
+        url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0]
+        when = dt.datetime.fromisoformat(e.findtext(f"{A}published").replace("Z", "+00:00")).astimezone(ZONE)
+        out.append({"title": SUFFIX.sub("", plain(e.findtext(f"{A}title"))), "url": url, "date": when.date().isoformat(),
+                    "excerpt": plain(e.findtext(f"{A}content")).replace("\xa0", " ").removesuffix("...").strip()})
+    return out
+
+
+def keep(h: dict) -> str | None:
+    """Why a hit is left out, or None to keep it."""
+    if not outlet(h["url"]):
+        return "outlet"
+    # In the headline, or a "KANNAPOLIS, N.C." dateline. A mention anywhere in Google's excerpt isn't enough: it is
+    # often a "Most Read" sidebar on an unrelated story.
+    if not (re.search(r"\b(Kannapolis|K-Town)\b", h["title"], re.I) or re.match(r"\W*KANNAPOLIS\b", h["excerpt"])):
+        return "not about Kannapolis"
+    if LEAVE_OUT_CRIME and CRIME.search(h["title"]):
+        return "crime"
+    return None
+
+
+WORDS = re.compile(r"[a-z0-9']+")
+STOP = {"the", "a", "an", "of", "in", "on", "for", "to", "and", "at", "with", "is", "as", "by", "from", "kannapolis", "kannapolis'", "nc",
+        "year", "years", "old", "new", "after", "says", "said"}  # "9-year-old" and "12-year-old" aren't the same story
+
+
+def stem(w: str) -> str:
+    """Crude: stabbed, stabbing and stab match; fires and fire match."""
+    for end in ("ing", "ed", "es", "s"):
+        if w.endswith(end) and len(w) - len(end) >= 3:
+            w = w[: -len(end)]
+            break
+    return w[:-1] if len(w) > 3 and w[-1] == w[-2] else w
+
+
+def words(t: str) -> set[str]:
+    return {stem(w) for w in WORDS.findall(t.lower()) if w not in STOP and not w.isdigit()}
+
+
+def same_story(story: dict, h: dict) -> bool:
+    """h tells the same story as any headline already in `story`: within a day, two or more words in common
+    (outlets word the same news differently: "stabbing suspect" and "man accused of stabbing woman"); within three
+    days (a weekly paper runs it later), three or more, or most of the shorter headline's words."""
+    d = dt.date.fromisoformat(h["date"])
+    days = min(abs((dt.date.fromisoformat(story[k]) - d).days) for k in ("date", "updated") if story.get(k))
+    wh = words(h["title"])
+    for t in [story["title"], *(l["title"] for l in story["links"])]:
+        wt = words(t)
+        shared = len(wt & wh)
+        if wt and wh and ((days <= 1 and shared >= 2) or (days <= 3 and (shared >= 3 or shared / min(len(wt), len(wh)) >= 0.6))):
+            return True
+    return False
+
+
+# ---- Pictures the outlets provide for others to show ---------------------------------------------------------
+# Only a picture the outlet itself publishes for syndication: the featured image its WordPress API gives for the
+# story (Salisbury Post, Queen City News: looked up by the story's own address), or the picture on the story's item
+# in the station's RSS feed (WBTV, WSOC-TV, WCNC: the feeds hold recent stories only, so a story is matched while
+# it's there). Never taken from the article page itself. Saved as a small thumbnail, with where the faces are.
+WP_API = {"salisburypost.com": "https://www.salisburypost.com", "qcnews.com": "https://www.qcnews.com"}
+RSS = {"wbtv.com": "https://www.wbtv.com/arc/outboundfeeds/rss/?outputType=xml",
+       "wsoctv.com": "https://www.wsoctv.com/arc/outboundfeeds/rss/?outputType=xml",
+       "wcnc.com": "https://www.wcnc.com/feeds/syndication/rss/news/local"}
+
+
+def host_of(url: str) -> str:
+    return urllib.parse.urlparse(url).netloc.lower().removeprefix("www.")
+
+
+def feed_pictures() -> dict[str, str]:
+    """{story url: picture url} from the stations' RSS feeds."""
+    out = {}
+    for dom, url in RSS.items():
+        try:
+            xml = fetch(url).decode("utf-8", errors="replace")
+        except Exception as e:  # noqa: BLE001
+            log(f"alerts: couldn't read {dom}'s feed ({e})")
+            continue
+        for item in re.findall(r"<item>(.*?)</item>", xml, re.S):
+            link = re.search(r"<link>\s*(?:<!\[CDATA\[)?([^<\]]+)", item)
+            pic = re.search(r'<(?:media:content|media:thumbnail|enclosure)[^>]*url="([^"]+)"', item)
+            if link and pic:
+                out[link.group(1).strip().split("?")[0]] = html.unescape(pic.group(1))
+    return out
+
+
+def wp_picture(url: str) -> str | None:
+    base = WP_API.get(host_of(url))
+    if not base:
+        return None
+    slug = [p for p in urllib.parse.urlparse(url).path.split("/") if p][-1]
+    try:
+        r = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?slug={urllib.parse.quote(slug)}&_embed=wp:featuredmedia&_fields=link,_embedded,_links"))
+        media = (r[0].get("_embedded") or {}).get("wp:featuredmedia") or [] if r else []
+        return media[0].get("source_url") if media and isinstance(media[0], dict) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def add_pictures(stories: list[dict]) -> None:
+    feeds = feed_pictures()
+    th = Thumbs("alerts", width=480)
+    for s in stories:
+        if s.get("image"):
+            th.get(s["image"])  # keep its thumbnail
+            continue
+        if s.get("image_checked"):
+            continue
+        for l in s["links"]:
+            src = feeds.get(l["url"].split("?")[0]) or wp_picture(l["url"])
+            if src:
+                s["image"], s["image_from"] = th.get(src), l["outlet"]
+                if s["image"].startswith("thumbs/"):
+                    s["focus"] = face_focus(OUT / s["image"])
+                break
+        else:
+            if not any(host_of(l["url"]) in RSS for l in s["links"]):  # WordPress: asked once; a feed may still list it
+                s["image_checked"] = True
+    th.prune()
+    log(f"alerts: {sum(1 for s in stories if s.get('image'))} of {len(stories)} stories have the outlet's picture")
+
+
+def main(seed: list[dict] | None = None) -> None:
+    """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
+    prev = OUT / "alerts.json"
+    stories = json.loads(prev.read_text()).get("stories", []) if prev.exists() else []
+    feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
+    new, dropped = [], {}
+    if not feed:
+        log("alerts: GOOGLE_ALERTS_FEED not set; keeping the last list")
+    else:
+        try:
+            for h in hits(fetch(feed)):
+                why = keep(h)
+                if why:
+                    dropped[why] = dropped.get(why, 0) + 1
+                else:
+                    new.append(h)
+        except Exception as e:  # keep the last list
+            log(f"alerts: {e}; keeping the last list")
+    for h in seed or []:
+        why = keep(h)
+        if why:
+            dropped[why] = dropped.get(why, 0) + 1
+        else:
+            new.append(h)
+    new.sort(key=lambda h: h["date"])  # oldest first: a story's first outlet leads it
+    known = {l["url"] for s in stories for l in s["links"]}
+    for h in new:
+        if h["url"] in known:
+            continue
+        link = {"outlet": outlet(h["url"]), "url": h["url"], "title": h["title"]}
+        match = next((s for s in stories if same_story(s, h)), None)
+        if match:
+            if all(l["outlet"] != link["outlet"] for l in match["links"]):
+                match["links"].append(link)
+            match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
+        else:
+            stories.append({"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]})
+        known.add(h["url"])
+    cutoff = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
+    stories = sorted((s for s in stories if s["date"] >= cutoff), key=lambda s: s["date"], reverse=True)
+    if not stories and not prev.exists():
+        raise RuntimeError("no area news stories yet")
+    add_pictures(stories)
+    log(f"alerts: {len(new)} new hits kept; left out {dropped or 'none'}; {len(stories)} stories")
+    write_json("alerts.json", {"outlets": list(OUTLETS.values()), "days": DAYS, "stories": stories})
+
+
+if __name__ == "__main__":
+    main()

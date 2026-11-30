@@ -39,6 +39,9 @@ import build_train
 import build_transit
 import build_ktown
 import build_compass
+import build_alerts
+import build_frontpage
+import build_notices
 import build_flights
 import build_gas
 import build_homeless
@@ -54,9 +57,11 @@ STEPS = [
     ("census", build_census.main),
     ("council", build_council.main),
     ("meetings", build_meetings.main),
+    ("notices", build_notices.main),  # after meetings: public hearings come from its agendas
     ("videos", build_videos.main),  # after meetings: videos are matched to meeting agendas
     ("ktown", build_ktown.main),
     ("compass", build_compass.main),
+    ("alerts", build_alerts.main),
     ("events", build_events.main),
     ("gem", build_gem.main),
     ("swanee", build_swanee.main),
@@ -75,6 +80,7 @@ STEPS = [
     ("stocks", build_stocks.main),
     ("weather", build_weather.main),
     ("news", build_news.main),
+    ("frontpage", build_frontpage.main),  # after compass, alerts and news: it merges them
     ("org", build_org.main),
     ("police", build_police.main),
     ("fire", build_fire.main),

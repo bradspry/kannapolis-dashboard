@@ -81,7 +81,7 @@ def meeting(ev: dict) -> dict:
     }
 
 
-COUNCIL_AHEAD_DAYS = 21  # read agendas for council meetings up to three weeks out
+COUNCIL_AHEAD_DAYS = 21  # read agendas up to three weeks out (every board: public hearings come from them, build_notices)
 
 
 def plain(s: str) -> str:
@@ -118,11 +118,9 @@ def main() -> None:
     })
     events = [e for e in data.get("value", []) if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
-    for m in meetings:  # the next few weeks' council meetings with a published agenda: read the agenda itself
+    for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
-            continue
-        if "council" not in f"{m['category']} {m['title']}".lower():
             continue
         try:
             m["agenda_items"] = agenda_items(m["id"])

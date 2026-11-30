@@ -26,6 +26,8 @@ import { searchBox as libSearch, upcoming as libUpcoming, eventRow as libRow, cl
 import { nextTrains, trainRow, nextCard as trNext, stationStatus as trStatus, ticketButton as trTickets, trackButton as trTrack, phoneButton as trPhone, logo as trLogo } from "./sections/train.js";
 import { countText as jobCount, staleNote as jobStale, careersButton as jobCareers, jobList, sectorColor as jobColor, fmtDay as jobDay, brandVars, brandHead } from "./sections/jobs.js";
 import { compassTile } from "./sections/compass.js";
+import { alertsTile } from "./sections/alerts.js";
+import { noticesTile } from "./sections/notices.js";
 import { latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
 import { noticeLine, bigPrice as gsBig, list as gsList, avList as gsAv, stationMap as gsMap, trendText as gsTrend, areaLine as gsArea, usd as gsUsd, GAS_COLOR } from "./sections/gas.js";
@@ -919,6 +921,8 @@ export function tileDefs(data, COLORS) {
       },
     },
     data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
+    data.alerts?.stories?.length && { id: "alerts", opens: "alerts", size: "l", label: "Local Headlines", build: (size) => alertsTile(data.alerts, size, head) },
+    data.notices && { id: "notices", opens: "notices", size: "m", home: false, label: "City Notices", build: (size) => noticesTile(data.notices, size, head) },
     news?.items?.length && {
       id: "news", opens: "news", size: "l", label: "City News",
       build: (size) => {

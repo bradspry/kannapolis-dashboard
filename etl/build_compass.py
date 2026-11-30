@@ -17,7 +17,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
-from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
+from common import MANUAL, OUT, USER_AGENT, Thumbs, face_crop, face_focus, log, write_json
 
 DAYS = 90
 NS = {"dc": "http://purl.org/dc/elements/1.1/", "content": "http://purl.org/rss/1.0/modules/content/"}
@@ -81,8 +81,20 @@ def main() -> None:
         posts.append(p)
     posts.sort(key=lambda p: p["date"], reverse=True)
     th = Thumbs("compass", width=480)
+    focus = {p["image"]: p["focus"] for p in old if p.get("image") and p.get("focus")}  # found on an earlier run (no face: look again; it is quick)
     for p in posts:
         p["image"] = th.get(p.get("image"))
+        if p["image"] and p["image"].startswith("thumbs/"):  # where the faces are, for cropping (common.face_focus)
+            p["focus"] = focus[p["image"]] if p["image"] in focus else face_focus(OUT / p["image"])
+        # A column (Friday Five): its columnist's name, and a headshot cut from the column's picture.
+        col = next((c for c in info.get("columns", []) if re.search(c["match"], p["title"])), None)
+        if col and p["image"] and p["image"].startswith("thumbs/"):
+            mug = p["image"].replace("thumbs/compass-", "thumbs/compass-mug-")
+            if (OUT / mug).exists() or face_crop(OUT / p["image"], OUT / mug):
+                th.used.add(mug.split("/", 1)[1])
+                p["column"] = {"name": col["name"], "columnist": col["columnist"], "photo": mug}
+            else:
+                p["column"] = {"name": col["name"], "columnist": col["columnist"]}
     th.prune()
     log(f"compass: {len(new)} posts in the feed, {len(posts)} kept ({sum(p['kannapolis'] for p in posts)} mention Kannapolis)")
     write_json("compass.json", {**info, "posts": posts})

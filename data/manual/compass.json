@@ -9,5 +9,13 @@
   "author": "Chris Miller",
   "author_role": "Editor, publisher and writer",
   "author_photo": "photos/local/compass-chris-miller.jpg",
-  "about": "Chris Miller, a Concord native, started The Cabarrus Compass in April 2025, after he was laid off by the parent company of The Independent Tribune. He is its editor, publisher and writer, covering a county he says has never had the consistent news coverage it deserves. He earned a master's in journalism at the University of Maryland and reported for The Stanly News and Press for four years before writing for The Independent Tribune from 2023."
+  "about": "Chris Miller, a Concord native, started The Cabarrus Compass in April 2025, after he was laid off by the parent company of The Independent Tribune. He is its editor, publisher and writer, covering a county he says has never had the consistent news coverage it deserves. He earned a master's in journalism at the University of Maryland and reported for The Stanly News and Press for four years before writing for The Independent Tribune from 2023.",
+  "columns": [
+    {
+      "match": "^Friday Five\\b",
+      "name": "Friday Five",
+      "columnist": "Mark Plemmons",
+      "_source": "The column's own picture reads \"Friday Five ... by Mark Plemmons\" beside his photo, and each column's subtitle names him (\"Mark Plemmons previews…\"), read Nov 29, 2026; the page's byline is Chris Miller, who posts it. The headshot is cut from that picture."
+    }
+  ]
 }

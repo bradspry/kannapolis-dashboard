@@ -1,0 +1,134 @@
+// The News tab's front page: every news widget's stories laid out like a newspaper's front page, by fixed rules
+// (no editor). The stories come merged from etl/build_frontpage.py; this file ranks them for the moment you open the
+// page and fills the slots: the lead, three stories under it, an In Brief rail, City Hall, columns and the rest.
+//
+// How a story ranks (newsworthiness, all from the story's own facts):
+//   freshness   1 today, fading by about a third each day (a 2.5-day half-life-ish curve)
+//   × reach     +35% for each more kind of source (original reporting, other newsrooms, the City) and +10% for each
+//               more newsroom: four TV stations on one crime story is reach, but less than a reporter, a paper and
+//               the City all covering it
+//   + Kannapolis +0.5, original reporting +0.25, a picture +0.15 (each scaled by freshness)
+//   + service   +0.6 for City notices about closures, water, roads, trash or weather in the last three days
+// The lead is the top story, unless a story with a picture scores at least 60% of it: a front page leads with a picture.
+// Columns (Friday Five) go in their own box; City-only announcements in the City Hall box.
+import { h } from "../ui.js";
+import { current as currentNotices } from "./notices.js";
+
+const DAY = 864e5;
+const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+const at = (s) => new Date(`${s}T12:00`);
+const ageOf = (s, now) => Math.max(0, Math.round((now - at(s)) / DAY));
+const longDate = (d) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const shortDate = (s) => at(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
+const MAX_AGE = 21;
+
+export function rankStories(stories, now = today()) {
+  return stories.map((s) => {
+    const age = ageOf(s.updated, now), fresh = Math.exp(-age / 2.5), n = s.links.length;
+    const k = s.kinds.includes.bind(s.kinds);
+    const score = fresh * (1 + 0.35 * (s.kinds.length - 1) + 0.1 * (n - 1)) + fresh * ((s.kannapolis ? 0.5 : 0) + (k("reporting") ? 0.25 : 0) + (s.image ? 0.15 : 0))
+      + (s.service && age <= 3 ? 0.6 : 0);
+    return { ...s, age, score, cityOnly: s.kinds.length === 1 && k("city") };
+  }).filter((s) => s.age <= MAX_AGE || (s.cityOnly && s.age <= 60)).sort((a, b) => b.score - a.score); // City releases: the box keeps its newest few
+}
+
+/** Who published it: "By Chris Miller · The Cabarrus Compass", or "WCNC · WSOC-TV · WBTV", each linked. */
+const credit = (s, cls = "fp-credit", { date = false } = {}) => h("p", { class: cls },
+  date ? [h("time", { datetime: s.updated }, shortDate(s.updated)), " · "] : null,
+  s.byline ? h("span", { class: "fp-by" }, `By ${s.byline} · `) : null,
+  ...s.links.flatMap((l, i) => [i ? " · " : null, ext(l.url, l.outlet)]));
+const kicker = (s) => (s.topic ? h("div", { class: "fp-kicker" }, s.topic) : null);
+const head = (s, tag, cls) => h(tag, { class: cls }, ext(s.links[0].url, s.title));
+const when = (s) => h("time", { class: "fp-date", datetime: s.updated }, shortDate(s.updated));
+/** A story's picture, cropped around the faces in it: `focus` is where the build found them ([x%, y%] of the picture,
+ *  OpenCV's face detector, etl/common.py face_focus). The crop is worked out from the picture's and the box's sizes so
+ *  the faces sit a little above the middle of the box, with headroom (object-position alone would put a face 17% down
+ *  the photo 17% down the box: forehead against the edge). With no faces found, toward the top: news pictures are
+ *  mostly people, and in a tall portrait the face is near the top. */
+const FACE_Y = 0.42; // where the faces' center lands in the box, from its top
+const placed = new WeakSet();
+const frameIO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => frame(e.target))) : null;
+function frame(img) {
+  const [fx, fy] = (img.dataset.focus || "").split(",").map(Number), w = img.naturalWidth, hgt = img.naturalHeight;
+  const bw = img.clientWidth, bh = img.clientHeight;
+  if (!w || !bw || !bh) return;
+  if (Number.isNaN(fy)) { const r = hgt / w; img.style.objectPosition = `50% ${r > 1.15 ? 12 : r > 0.9 ? 20 : 22}%`; return; }
+  const sc = Math.max(bw / w, bh / hgt), over = [w * sc - bw, hgt * sc - bh];
+  const pos = (f, size, box, extra, at) => (extra <= 0.5 ? 50 : Math.min(100, Math.max(0, ((f / 100) * size * sc - at * box) / extra * 100)));
+  img.style.objectPosition = `${pos(fx, w, bw, over[0], 0.5).toFixed(1)}% ${pos(fy, hgt, bh, over[1], FACE_Y).toFixed(1)}%`;
+}
+export function facePic(src, focus = null) {
+  const img = h("img", { src, alt: "", loading: "lazy", class: "face-crop", "data-focus": focus ? focus.join(",") : "" });
+  img.addEventListener("load", () => { frame(img); if (frameIO && !placed.has(img)) { placed.add(img); frameIO.observe(img); } }, { once: true });
+  return img;
+}
+const pic = (s, cls) => (s.image ? ext(s.links[0].url, facePic(s.image, s.focus), `fp-pic ${cls || ""}`) : null);
+
+export function frontPage(D, { open }) {
+  const now = today();
+  const all = rankStories(D.frontpage?.stories || [], now);
+  const main = all.filter((s) => !s.column && !s.cityOnly && s.age <= MAX_AGE);
+  const top = main[0];
+  const lead = (top && !top.image && main.find((s) => s.image && s.score >= top.score * 0.6)) || top;
+  const rest = main.filter((s) => s !== lead);
+  // Under the lead: the next three, pictures first among near-equals; then the rail of briefs.
+  const second = rest.slice(0, 6).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || b.score - a.score).slice(0, 3);
+  const after = rest.filter((s) => !second.includes(s));
+  const briefs = after.slice(0, 6), more = after.slice(6, 18);
+  // From City Hall: the City's four newest releases (older ones too, so the box stays full), service notices first.
+  const city = all.filter((s) => s.cityOnly).sort((a, b) => (b.service && b.age <= 3) - (a.service && a.age <= 3) || a.age - b.age).slice(0, 4);
+  const columns = all.filter((s) => s.column).sort((a, b) => a.age - b.age).slice(0, 2);
+  const outlets = new Set(all.flatMap((s) => s.links.map((l) => l.outlet)));
+  const sectionLink = (label, id) => h("button", { type: "button", class: "fp-section-link", onclick: () => open(id) }, label, " ›");
+
+  const masthead = h("header", { class: "fp-mast" },
+    h("div", { class: "fp-ears" }, h("span", {}, "Local news from local newsrooms"), h("span", {}, `${all.length} stories · ${outlets.size} newsrooms`)),
+    h("h1", { class: "fp-nameplate" }, "Kannapolis Talk"),
+    h("div", { class: "fp-dateline" }, h("span", {}, "Kannapolis, N.C."), h("span", {}, longDate(new Date())), h("span", {}, "Arranged automatically")));
+
+  const leadEl = lead ? h("article", { class: "fp-lead" },
+    kicker(lead), head(lead, "h2", "fp-h1"),
+    lead.image ? pic(lead, "big") : null,
+    lead.dek ? h("p", { class: "fp-dek" }, lead.dek) : null,
+    credit(lead), h("p", { class: "fp-more" }, when(lead), " · ", ext(lead.links[0].url, "Read the story ›"))) : null;
+
+  const rail = h("aside", { class: "fp-rail" },
+    h("h3", { class: "fp-section" }, "In Brief"),
+    h("ol", { class: "fp-briefs", role: "list" }, briefs.map((s) => h("li", {}, kicker(s), head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true })))),
+    sectionLink("Local TV & papers", "alerts"));
+
+  const secondEl = h("div", { class: "fp-second" }, second.map((s) => h("article", { class: "fp-story" },
+    kicker(s), pic(s), head(s, "h3", "fp-h2"), s.dek ? h("p", { class: "fp-dek small" }, s.dek) : null, credit(s, "fp-credit small"), when(s))));
+
+  const cityEl = city.length ? h("section", { class: "fp-box" }, h("h3", { class: "fp-section" }, "From City Hall"),
+    h("ul", { class: "fp-list", role: "list" }, city.map((s) => h("li", {}, head(s, "h4", "fp-h4"), h("span", { class: "fp-credit small" }, shortDate(s.updated))))),
+    sectionLink("All City news", "news")) : null;
+  const colEl = columns.length ? h("section", { class: "fp-box" }, h("h3", { class: "fp-section" }, "Columns"),
+    h("ul", { class: "fp-list", role: "list" }, columns.map((s) => h("li", { class: s.column?.photo ? "fp-col" : "" },
+      s.column?.photo ? h("img", { class: "fp-mug", src: s.column.photo, alt: s.column.columnist, loading: "lazy" }) : null,
+      h("div", {}, s.column?.columnist ? h("div", { class: "fp-kicker" }, `${s.column.name} · ${s.column.columnist}`) : null,
+        head(s, "h4", "fp-h4"), s.dek ? h("p", { class: "fp-dek small" }, s.dek) : null,
+        credit(s.column?.columnist ? { ...s, byline: s.column.columnist } : s, "fp-credit small", { date: true }))))),
+    sectionLink("The Cabarrus Compass", "compass")) : null;
+  // Public Notices: hearings on upcoming agendas and the City's open bids (City Notices widget), soonest first.
+  const nt = D.notices ? currentNotices(D.notices) : { hearings: [], open: [] };
+  const ntDay = (s) => at(s.slice(0, 10)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const noticeItems = [...nt.hearings.map((x) => ({ t: x.start, el: h("li", {}, h("div", { class: "fp-kicker" }, x.kind), ext(x.url, x.title, "fp-h4 fp-notice"),
+      h("p", { class: "fp-credit small" }, `${ntDay(x.start)} · ${x.board}`)) })),
+    ...nt.open.map((b) => ({ t: b.due || "9", el: h("li", {}, h("div", { class: "fp-kicker" }, "Bid"), b.document ? ext(b.document.url, b.title, "fp-h4 fp-notice") : h("span", { class: "fp-h4" }, b.title),
+      h("p", { class: "fp-credit small" }, `Bid ${b.number} · due ${b.due ? ntDay(b.due) : b.due_text}`)) }))].sort((a, b) => a.t.localeCompare(b.t)).slice(0, 5);
+  const noticesEl = noticeItems.length ? h("section", { class: "fp-box" }, h("h3", { class: "fp-section" }, "Public Notices"),
+    h("ul", { class: "fp-list", role: "list" }, noticeItems.map((i) => i.el)), sectionLink("All City notices", "notices")) : null;
+  const moreEl = more.length ? h("section", { class: "fp-morebox" }, h("h3", { class: "fp-section" }, "More News"),
+    h("ul", { class: "fp-cols", role: "list" }, more.map((s) => h("li", {}, head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true }))))) : null;
+
+  return h("div", { class: "fp" },
+    masthead,
+    h("div", { class: "fp-top" }, h("div", { class: "fp-main" }, leadEl, secondEl), rail),
+    h("div", { class: "fp-boxes" }, cityEl, noticesEl, colEl),
+    moreEl,
+    h("p", { class: "fp-note" }, "Headlines, summaries and pictures are the newsrooms' own; each links to the full story. ",
+      "This page arranges itself, with no editor: stories rank by how recent they are, how many newsrooms covered them, whether they're about Kannapolis, original reporting and pictures, with City notices about closures, water and roads moved up. ",
+      "The same story from several newsrooms is shown once, crediting each."));
+}

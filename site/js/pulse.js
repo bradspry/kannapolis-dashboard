@@ -166,12 +166,32 @@ const RULES = {
     if (!n || daysAgo(n.date, now) > 3) return null;
     return { score: /holiday|closed|closure|delay|boil|outage|road/i.test(n.title) ? 58 : 38, reason: clip(n.title, 52) };
   },
-  // The Cabarrus Compass: a new story in the last two days (a Kannapolis one ranks higher).
+  // The Cabarrus Compass: a new story (not its weekly column) today or in the last two days (a Kannapolis one ranks higher).
   compass(D, now) {
-    const p = D.compass?.posts?.[0];
-    if (!p || daysAgo(p.date, now) > 2) return null;
-    const k = D.compass.posts.find((x) => x.kannapolis && daysAgo(x.date, now) <= 2);
-    return { score: k ? 44 : 34, reason: `New story: ${clip((k || p).title, 46)}` };
+    const fresh = (D.compass?.posts || []).filter((x) => daysAgo(x.date, now) < 2.5 && !/^Friday Five\b/i.test(x.title)); // a column isn't news
+    if (!fresh.length) return null;
+    const p = fresh.find((x) => x.kannapolis) || fresh[0], today = daysAgo(p.date, now) < 0.5;
+    return { score: (p.kannapolis ? 44 : 34) + (today ? 6 : 0), reason: `New from the Compass: ${clip(p.title, 42)}` };
+  },
+  // Local Headlines: a Kannapolis story several newsrooms are covering today or yesterday ranks highest; any story today
+  // makes the list.
+  alerts(D, now) {
+    const fresh = (D.alerts?.stories || []).filter((x) => daysAgo(x.date, now) < 1.5);
+    if (!fresh.length) return null;
+    const s = [...fresh].sort((a, b) => b.links.length - a.links.length || b.date.localeCompare(a.date))[0], n = s.links.length;
+    if (n >= 3) return { score: 56, reason: `${n} newsrooms: ${clip(s.title, 44)}` };
+    if (n === 2) return { score: 42, reason: `In the news: ${clip(s.title, 46)}` };
+    return daysAgo(s.date, now) < 0.5 ? { score: 32, reason: `${s.links[0].outlet}: ${clip(s.title, 44)}` } : null;
+  },
+  // City Notices: a public hearing today or tomorrow; a bid due today.
+  notices(D, now) {
+    const n = D.notices;
+    if (!n) return null;
+    const today = ymd(now), tmr = ymd(new Date(now.getTime() + 864e5));
+    const h = (n.hearings || []).filter((x) => x.start.slice(0, 10) === today || x.start.slice(0, 10) === tmr).sort((a, b) => a.start.localeCompare(b.start))[0];
+    if (h) return { score: h.start.slice(0, 10) === today ? 48 : 40, reason: `Public hearing ${h.start.slice(0, 10) === today ? "tonight" : "tomorrow"}: ${clip(h.title, 40)}` };
+    const b = (n.bids || []).find((x) => /open/i.test(x.status) && x.due?.slice(0, 10) === today && new Date(x.due) > now);
+    return b ? { score: 30, reason: `Bid due today: ${clip(b.title, 44)}` } : null;
   },
   baseball(D, now) {
     const today = ymd(now);
@@ -297,7 +317,7 @@ const RULES = {
  *  in the saved layout. Widgets not listed count 10. */
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -309,22 +329,25 @@ export const BASE = {
  *  slot (a full-width tile first on a phone), whatever their score; its `xl` widgets take the full width. A
  *  `last` chapter always stays at the bottom, even when something in it is timely. Employer widgets (job-*) join a "work"
  *  chapter if the story has one; anything unlisted goes at the end. */
-/** Home's holiday shopping weekend (Thanksgiving through Sunday). */
-const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-29" };
+/** Home's holiday shopping days: Thanksgiving through Cyber Monday. */
+const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 
 export const STORIES = {
   home: [
     { id: "home", name: "At Home", blurb: "Weather, trash, water and bills", ids: ["weather", "waste", "utility", "drought", "water", "stormwater"], noSmall: true },
-    // Black Friday weekend: this chapter leads Home as "Black Friday Weekend", shops only; the places to eat and drink
+    // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Out & About until it's over (`during`, below).
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger"], noSmall: true,
-      during: { ...BLACK_FRIDAY, name: "Black Friday Weekend", blurb: "Local shops, a market and a farm: holiday hours, sales and new arrivals", ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "sweetest", "cookcattle", "editions"] } },
+      during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"] } },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"] },
     { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library"], noSmall: true, during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
-    { id: "hall", name: "City Hall", blurb: "News, meetings and decisions", ids: ["councilmeeting", "news", "meetings", "council", "videos", "org", "people", "budget",
+    // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
+    // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
+    { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40 },
+    { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "videos", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], small: ["videos"] },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
-    { id: "community", name: "Community", blurb: "Local news, neighbors and local voices", ids: ["compass", "ktown", "homeless"] },
+    { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"] },
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
@@ -333,7 +356,7 @@ export const STORIES = {
   city: [
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
-    { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
+    { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], noSmall: true },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
@@ -343,7 +366,8 @@ export const STORIES = {
   // News: local reporting first, then what the City announces.
   news: [
     { id: "reporting", name: "Local Reporting", blurb: "Cabarrus County news by a working journalist", ids: ["compass"], xl: ["compass"] },
-    { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements", ids: ["news"], xl: ["news"] },
+    { id: "area", name: "Local TV & Papers", blurb: "Kannapolis stories from local TV, the Salisbury Post and the Charlotte Business Journal", ids: ["alerts"], xl: ["alerts"] },
+    { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
   ],
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
