@@ -230,6 +230,15 @@ def rss(prev: dict, th: Thumbs, hand: dict) -> dict:
         members.append({"name": re.sub(r"\s*\(.*?\)", "", part).strip(), "title": "Board Chair" if office and office.group(1) == "Chair" else "Board Vice Chair" if office else "Board Member"})
     if len(members) != 7:
         raise RuntimeError(f"rss board: read {len(members)} names from the caption, expected 7: {cap.group(1)}")
+    # Phones, seats, areas and terms from the board's Simbli page (hand-kept: Simbli blocks automated readers), matched
+    # by name; a member the district's page names who isn't in the hand-kept list shows without them.
+    extra = hand.get("members", {})
+    for m in members:
+        x = extra.get(re.sub(r"^Dr\. ", "", m["name"]))
+        if x:
+            m.update({k: v for k, v in x.items() if v is not None})
+        else:
+            log(f"rss board: {m['name']} isn't in data/manual/boards.json's Simbli list; update it from the board's Simbli page")
     photo = re.search(r'<img[^>]+src="(https://files\.smartsites\.parentsquare\.com/7521/[^"]+)"[^>]*>(?:(?!<img).){0,800}?Kathy Sanborn', page, re.S)
     sched = re.search(r"(The Rowan-Salisbury Board of Education typically meets .+?business meetings are held every fourth Monday at [\d:]+ [ap]\.m\.)", t)
     terms = re.findall(r"Term expires in (\d{4}): (.+?)(?= Term expires| For more information|$)", t)
@@ -268,7 +277,8 @@ def rss(prev: dict, th: Thumbs, hand: dict) -> dict:
             "terms": [{"year": int(y), "seats": s.strip()} for y, s in terms], "meetings": keep_meetings(prev, meetings),
             "minutes": [], "minutes_link": "https://simbli.eboardsolutions.com/SB_Meetings/SB_MeetingListing.aspx?S=800",
             "agenda_link": "https://simbli.eboardsolutions.com/SB_Meetings/SB_MeetingListing.aspx?S=800", "dates_link": RSS_DATES,
-            "public_comment": {"paragraphs": rules[: j + 1], "source": f"{RSS}/communications-to-the-board2"}, "place": hand["place"],
+            "public_comment": {"paragraphs": [hand["comment_time"], *rules[: j + 1]], "source": f"{RSS}/communications-to-the-board2"}, "place": hand["place"],
+            "staff": hand.get("staff"), "simbli": hand.get("simbli"),
             "policy_manual": "https://boardpolicyonline.com/bl/?b=rowan_salisbury_new", "source": f"{RSS}/board-of-education-home",
             "videos": sorted(videos, key=lambda v: v["date"], reverse=True)[:12], "video_link": "https://vimeo.com/rssboe"}
 

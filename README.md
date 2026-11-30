@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-324 sources, generated from `data/manual/sources.csv`.
+325 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -513,6 +513,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Rowan-Salisbury Board of Education: Meeting Dates for 2026-2027 (Google Doc linked from the district site)](https://docs.google.com/document/d/1Gp7PTECDNQ2e0s5Uj_IU12-BeL5xVCXG) | Rowan-Salisbury Schools | Google Doc | Date, time and kind of each meeting, and cancellations (read daily, as plain text) |
 | [Rowan-Salisbury Schools: Communications to the Board](https://www.rssed.org/communications-to-the-board2) | Rowan-Salisbury Schools | Web page | The rules for speaking at a meeting (read daily) |
 | [RSS BOE on Vimeo (video feed)](https://vimeo.com/rssboe) | Rowan-Salisbury Schools | RSS | Each meeting's recording: date, link, preview (read daily) |
+| [Rowan-Salisbury Board of Education on Simbli (eBoard): home page, copy saved in a browser 2026-11-30](https://simbli.eboardsolutions.com/Index.aspx?S=800) | Rowan-Salisbury Schools | Web page | Each member's phone, email, official photo, seat, area (and its schools) and term; the Board Clerk; when public comment is heard (hand-kept from the page and its name tooltips: Simbli blocks automated readers) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

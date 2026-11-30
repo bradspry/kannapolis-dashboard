@@ -3471,3 +3471,6 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .bd-members .card { margin: 0; }
 .bd-members .gem-actions a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) { .bd-members { grid-template-columns: minmax(0, 1fr); } }
+.bd-list .avatar-fallback { margin: 0; border: 0; }
+.nowrap { white-space: nowrap; }
+.bd-group img { max-height: 380px; object-fit: cover; object-position: center 30%; }

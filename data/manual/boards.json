@@ -1,5 +1,5 @@
 {
-  "_source": "Hand-kept parts of the school boards' widgets (etl/build_boards.py), for pages automated readers may not fetch. Cabarrus County Schools' meeting calendar, agendas and public participation rules are on its Diligent Community portal (cabarrus-k12.community.diligentoneplatform.com), whose robots.txt disallows all crawlers; the district's own Board of Education menu links there. The 2026-27 schedule and the public comment rules below are transcribed from the portal's Meeting Schedule and Citizen Engagement pages as read on 2026-11-30 (each weekday checked against its date). Replace the schedule when the 2027-28 calendar is posted.",
+  "_source": "Hand-kept parts of the school boards' widgets (etl/build_boards.py), for pages automated readers may not fetch. Cabarrus County Schools' meeting calendar, agendas and public participation rules are on its Diligent Community portal (cabarrus-k12.community.diligentoneplatform.com), whose robots.txt disallows all crawlers; the district's own Board of Education menu links there. The 2026-27 schedule and the public comment rules below are transcribed from the portal's Meeting Schedule and Citizen Engagement pages as read on 2026-11-30 (each weekday checked against its date). Replace the schedule when the 2027-28 calendar is posted. Rowan-Salisbury's member phones, seats, areas and terms, its board clerk, and when public comment is heard are transcribed from the board's Simbli home page (simbli.eboardsolutions.com/Index.aspx?S=800; Simbli blocks automated readers), from a copy saved in a browser on 2026-11-30. Members' and the clerk's emails, and the members' official photos, are from the tooltips Simbli shows when the pointer rests on each name (read from a screen recording of that page, 2026-11-30; photos cropped from it).",
   "ccsboard": {
     "meetings": [
       {
@@ -190,6 +190,79 @@
     }
   },
   "rssboard": {
-    "place": "Wallace Educational Forum, 500 N. Main St., Salisbury"
+    "place": "Wallace Educational Forum, 500 N. Main St., Salisbury",
+    "simbli": "https://simbli.eboardsolutions.com/Index.aspx?S=800",
+    "members": {
+      "Kevin Jones": {
+        "seat": 1,
+        "area": "North",
+        "schools": "North Rowan HS, North Rowan MS, North Rowan ES, Hanford Dole ES",
+        "term": "2022-2026",
+        "phone": "(704) 640-0518",
+        "email": "joneskt@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-jones.jpg"
+      },
+      "Dean Hunter": {
+        "seat": 2,
+        "area": "South",
+        "schools": "South Rowan HS, Corriher-Lipe MS, China Grove ES, Landis ES and Millbridge ES",
+        "term": "2022-2026",
+        "phone": "(704) 224-5288",
+        "email": "huntermd@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-hunter.jpg"
+      },
+      "Kathy Sanborn": {
+        "seat": 3,
+        "area": "East",
+        "schools": "East Rowan HS, Erwin MS, Granite Quarry ES, Morgan ES, Rockwell ES and Shive ES",
+        "term": "2024-2028",
+        "phone": "(980) 234-2336",
+        "email": "sanbornkm@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-sanborn.jpg"
+      },
+      "Jimmy Greene": {
+        "seat": 4,
+        "area": "West",
+        "schools": "West Rowan HS, West Rowan MS, Hurley ES, Mt. Ulla ES and West ES",
+        "term": "2022-2026",
+        "phone": "(704) 433-9999",
+        "email": "greenejc@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-greene.jpg"
+      },
+      "Rebecca Childs": {
+        "seat": 5,
+        "area": "Salisbury",
+        "schools": "Salisbury HS, Knox MS, Overton ES and Isenberg ES",
+        "term": "2024-2028",
+        "phone": "(704) 762-1585",
+        "email": "childsrg@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-childs.jpg"
+      },
+      "Alisha Byrd-Clark": {
+        "seat": 6,
+        "area": "Special",
+        "schools": null,
+        "term": "2025-2026",
+        "phone": "(704) 640-7254",
+        "email": "byrd-clarkan@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-byrd-clark.jpg"
+      },
+      "Lynn Marsh": {
+        "seat": 7,
+        "area": "Southeast",
+        "schools": "Jesse Carson HS, China Grove MS, Southeast MS, Bostian ES, Knollwood ES and Koontz ES",
+        "term": "2024-2028",
+        "phone": "(980) 521-8043",
+        "email": "marshlg@rss.k12.nc.us",
+        "photo": "photos/local/rss-boe-marsh.jpg"
+      }
+    },
+    "staff": {
+      "name": "Sonya Mulkey",
+      "title": "Board Clerk",
+      "phone": "704-630-6102",
+      "email": "mulkeysh@rss.k12.nc.us"
+    },
+    "comment_time": "Communications to the board are heard at 6:00 pm at Business Meetings; those wishing to speak must sign up before 6:00 pm. Questions go to the Board Clerk, Sonya Mulkey, at 704-630-6102."
   }
 }

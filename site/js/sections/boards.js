@@ -36,7 +36,7 @@ function nextCard(B, m, now, { big = false } = {}) {
 }
 
 const row = (m) => h("li", {}, avatar(m),
-  h("div", {}, h("b", {}, m.name), h("span", {}, [office(m), m.since ? `since ${m.since}` : null].filter(Boolean).join(" · "))),
+  h("div", {}, h("b", {}, m.name), h("span", {}, [office(m), m.since ? `since ${m.since}` : null, m.seat ? `Seat ${m.seat}, ${m.area}` : null].filter(Boolean).join(" · "))),
   h("span", { class: "contact-links" },
     m.phone ? h("a", { class: "mail-link", href: tel(m.phone), "aria-label": `Call ${m.name}, ${m.phone}` }, "☎") : null,
     m.email ? h("a", { class: "mail-link", href: `mailto:${m.email}`, "aria-label": `Email ${m.name}` }, "✉") : null));
@@ -68,7 +68,9 @@ export function renderBoard(id, B) {
     m.photo ? h("img", { class: "lg-photo", src: m.photo, alt: m.name, loading: "lazy" }) : h("span", { class: "lg-photo avatar-fallback bd-initial" }, m.name.replace(/^Dr\. /, "")[0]),
     h("div", {}, h("div", { class: "bb-next-label" }, office(m)), h("h3", {}, m.name),
       m.since ? h("p", { class: "tile-meta" }, `On the board since ${m.since}`) : null,
-      h("div", { class: "gem-actions" }, m.email ? h("a", { class: "btn-primary", href: `mailto:${m.email}` }, `✉ ${m.email}`) : null,
+      m.seat ? h("p", { class: "tile-meta" }, `Seat ${m.seat} · ${m.area} area`, m.term ? [" · ", h("span", { class: "nowrap" }, `term ${m.term.replace("-", "–")}`)] : null) : null,
+      m.schools ? h("p", { class: "tile-meta" }, m.schools) : null,
+      h("div", { class: "gem-actions" }, m.email ? h("a", { class: "btn-primary", href: `mailto:${m.email}`, title: m.email }, "✉ Email") : null,
         m.phone ? h("a", { class: "pill-btn", href: tel(m.phone) }, `☎ ${m.phone}`) : null)));
   const vids = (B.videos || []).slice(0, 6);
   const pc = B.public_comment;
@@ -85,7 +87,7 @@ export function renderBoard(id, B) {
     h("h3", { class: "about-h" }, `Members (${B.members.length})`),
     h("div", { class: "bd-members" }, B.members.map(card)),
     B.terms?.length ? h("p", { class: "tile-meta" }, "Members are elected by seat in partisan elections every four years, terms staggered. ", B.terms.map((t) => `Terms ending ${t.year}: ${t.seats}`).join(". "), ".") : null,
-    B.staff ? h("p", { class: "tile-meta" }, `${B.staff.title}: ${B.staff.name} · `, h("a", { href: `mailto:${B.staff.email}` }, B.staff.email), B.staff.phone ? [" · ", h("a", { href: tel(B.staff.phone) }, B.staff.phone)] : null) : null,
+    B.staff ? h("p", { class: "tile-meta" }, `${B.staff.title}: ${B.staff.name}`, B.staff.email ? [" · ", h("a", { href: `mailto:${B.staff.email}` }, B.staff.email)] : null, B.staff.phone ? [" · ", h("a", { href: tel(B.staff.phone) }, B.staff.phone)] : null) : null,
     vids.length ? h("section", { class: "card" }, h("h3", {}, "Recordings"),
       h("div", { class: "bd-vids" }, vids.map((v) => h("a", { class: "bd-vid", href: v.url, target: "_blank", rel: "noopener" },
         v.thumb ? h("img", { src: v.thumb, alt: "", loading: "lazy" }) : null, h("b", {}, md(v.date, { month: "short", day: "numeric", year: "numeric" })), h("span", {}, v.kind || "Board meeting")))),
@@ -100,5 +102,5 @@ export function renderBoard(id, B) {
     h("p", { class: "note" }, `From ${B.district}' own pages: `, ext(B.source, "the board's page"), B.dates_link ? [", ", ext(B.dates_link, "meeting dates")] : null,
       B.minutes_link ? [", ", ext(B.minutes_link, "minutes")] : null, B.video_link ? [", ", ext(B.video_link, "recordings")] : null,
       `. Read daily (updated ${B.generated}).`, id === "ccsboard" ? " The meeting schedule and speaking rules are on the district's meeting portal, which asks automated readers to stay out, so they're copied by hand and checked each school year." : "",
-      id === "rssboard" ? " Members as the board page names them; the district's member directory is on its meeting portal, which blocks automated readers." : ""));
+      id === "rssboard" ? [" Members as the board page names them; their phones, emails, photos, seats, areas and terms, the board clerk, and when public comment is heard are from the board's ", ext(B.simbli, "Simbli page"), ", which blocks automated readers, so they're copied by hand."] : ""));
 }
