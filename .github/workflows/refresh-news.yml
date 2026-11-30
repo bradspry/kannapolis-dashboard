@@ -1,0 +1,47 @@
+name: Refresh news
+
+# Every two hours: the News tab's sources (the Cabarrus Compass, Local Headlines from the Google Alert, City News,
+# City Notices with the meetings they come from) and the front page built from them, so a story reaches the site
+# within hours instead of waiting for the daily run. GitHub starts scheduled runs late when it's busy, so the spacing
+# varies. The daily "Refresh data" run reads the same sources too.
+on:
+  schedule:
+    - cron: "17 */2 * * *" # every two hours, off the hour
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data # one data job at a time, so their commits don't collide
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow (story thumbnails) and OpenCV (face-centered crops)
+        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0"
+      - name: Read the news
+        env:
+          KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
+          GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
+        run: python etl/run_all.py meetings notices news compass alerts frontpage
+      - name: Commit changed news
+        if: always()
+        run: |
+          git config user.name "kdash-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/generated
+          if git diff --cached --quiet; then
+            echo "No news changes."
+          else
+            git commit -m "Refresh news ($(date -u +%Y-%m-%d %H:%M) UTC)"
+            git pull --rebase
+            git push
+          fi

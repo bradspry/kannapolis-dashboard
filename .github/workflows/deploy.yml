@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Refresh data", "Refresh jobs", "Refresh gas"]
+    workflows: ["Refresh data", "Refresh jobs", "Refresh gas", "Refresh news"]
     types: [completed]
   workflow_dispatch:
   schedule:
