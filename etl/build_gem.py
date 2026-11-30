@@ -149,7 +149,7 @@ def add_extras(films: list[dict], old: dict) -> None:
     scores: dict[str, dict | None] = {}
 
     def extra(x: dict) -> dict:
-        out = {"film": x["film"]}
+        out = {"film": x["film"], **({"countdown": True} if x.get("countdown") else {})}
         if x.get("trailer") and checked.setdefault(x["trailer"]["url"], _live(x["trailer"]["url"])):
             out["trailer"] = x["trailer"]
         if x.get("rt"):

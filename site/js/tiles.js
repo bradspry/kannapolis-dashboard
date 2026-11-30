@@ -14,7 +14,7 @@ import { callButtons, activeNotices, noticeCard, crimeRows, quarterLabel } from 
 import { freeList, stationList } from "./sections/fire.js";
 import { payButtons, feeLine } from "./sections/utility.js";
 import { parkButtons, seasonStatus, holidayStatus, trainStatus, trainButton, snowfall } from "./sections/parks.js";
-import { gemLineup, whenText as gemWhen, poster as gemPoster, rating as gemRating, ticketsButton, trailerButton, trailerPoster, tomato } from "./sections/gem.js";
+import { gemLineup, whenText as gemWhen, poster as gemPoster, rating as gemRating, ticketsButton, trailerButton, trailerPoster, tomato, countdown as gemCountdown } from "./sections/gem.js";
 import { upcomingShows, whenBadge as swBadge, dayOf as swDay, timeOf as swTime, rentButton, showImage, weeklyStatus } from "./sections/swanee.js";
 import { videoLine } from "./sections/clips.js";
 import { nextShowLine as mkNext, showList as mkShows, featuredMaker, makerImage, statusLine, siteButton, hoursFor, hoursText, hoursTable } from "./sections/made.js";
@@ -665,7 +665,7 @@ export function tileDefs(data, COLORS) {
       id: "gem", opens: "gem", size: "m", label: "The Gem Theatre",
       build: (size) => {
         const { now, next } = gemLineup(gem);
-        const top = [head("film", COLORS.gem, "The Gem Theatre")];
+        const top = [head("gem", COLORS.gem, "The Gem Theatre")];
         const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, gemPoster(now, ps),
           h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", gemRating(now), " ", tomato(now.rt)),
             h("div", { class: "tile-meta" }, gemWhen(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
@@ -673,15 +673,16 @@ export function tileDefs(data, COLORS) {
           h("li", {}, h("span", { class: "mini-date" }, new Date(`${f.start}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })), h("span", {}, `${f.title}${f.rating ? ` (${f.rating})` : ""}`))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nowBlock("sm"));
         if (size === "m") return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2), ticketsButton(gem, "Tickets"))));
+          h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(gemCountdown(gem, { mini: true }) ? [gemCountdown(gem, { mini: true })] : [h("div", { class: "mini-head bb-mh" }, "Coming soon"), nextList(2)]), ticketsButton(gem, "Tickets"))));
         if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
           const nb = nowBlock("md");
           (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
-          return h("div", { class: "tile-body" }, ...top, nb, h("div", { class: "mini-head" }, "Coming soon"), nextList(3));
+          return h("div", { class: "tile-body" }, ...top, nb, gemCountdown(gem, { compact: true }), h("div", { class: "mini-head" }, "Coming soon"), nextList(3));
         }
         return h("div", { class: "tile-body" }, ...top,
           h("div", { class: "gem-strip" }, [now, ...next].filter(Boolean).slice(0, 4).map((f, i) => h("div", { class: "gem-strip-item" }, trailerPoster(f, "md"),
-            h("b", {}, f.title), h("small", {}, i === 0 && f === now ? "Now showing" : gemWhen(f), f.rt?.score != null ? ` · 🍅 ${f.rt.score}%` : "")))), ticketsButton(gem));
+            h("b", {}, f.title), h("small", {}, i === 0 && f === now ? "Now showing" : gemWhen(f), f.rt?.score != null ? ` · 🍅 ${f.rt.score}%` : "")))),
+          h("div", { class: "gem-xl-foot" }, ticketsButton(gem), gemCountdown(gem, { compact: true })));
       },
     },
     parks && {

@@ -107,7 +107,8 @@
         "bktea": "m",
         "putthaus": "m",
         "girlgrind": "m",
-        "stormwater": "l"
+        "stormwater": "l",
+        "gem": "l"
       },
       "spacers": []
     },
@@ -152,7 +153,8 @@
         "homeless": "xl",
         "about": "xl",
         "water": "l",
-        "stormwater": "l"
+        "stormwater": "l",
+        "gem": "l"
       },
       "spacers": []
     },
@@ -171,7 +173,7 @@
       ],
       "hidden": [],
       "sizes": {
-        "gem": "m",
+        "gem": "l",
         "swanee": "m",
         "parks": "l",
         "editions": "l",

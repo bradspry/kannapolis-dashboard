@@ -340,7 +340,7 @@ export const STORIES = {
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger"], noSmall: true,
       during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"] } },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"] },
-    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library"], noSmall: true, during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
+    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library"], big: ["gem"], noSmall: true, during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40 },
@@ -357,7 +357,7 @@ export const STORIES = {
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "videos", "org", "job-city"], big: ["council", "org"], small: ["videos"] },
-    { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], noSmall: true },
+    { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
@@ -371,7 +371,7 @@ export const STORIES = {
   ],
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
-    { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee"] },
+    { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee"], big: ["gem"] },
     { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games and indoor mini golf", ids: ["parks", "baseball", "putthaus"] },
     { id: "read", name: "Read, Watch & Listen", blurb: "The library, a bookstore and a local podcast", ids: ["library", "editions", "ktown"] },
   ],

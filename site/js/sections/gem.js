@@ -1,6 +1,6 @@
 // The Gem Theatre: what's showing now and next, tickets, prices and what to know before you go.
 // Posters load from gem-theatre.com; listings refresh daily (etl/build_gem.py).
-import { h, contactButtons, fill } from "../ui.js";
+import { h, contactButtons, fill, CARD } from "../ui.js";
 import { videoCard } from "./clips.js";
 
 const DAY_MS = 86400000;
@@ -55,6 +55,40 @@ export function tomato(rt) {
   return h("a", { class: "gem-rt", href: rt.url, target: "_blank", rel: "noopener", title: `Tomatometer: ${rt.score}% of ${rt.reviews} critics' reviews are positive (Rotten Tomatoes)`, "aria-label": `Rotten Tomatoes Tomatometer ${rt.score}%` }, `🍅 ${rt.score}%`);
 }
 
+/** A countdown to a film's first day at the Gem (`countdown` in data/manual/gem_films.json): days, hours, minutes and
+ *  seconds to midnight starting its first day, in green sci-fi digits, ticking each second while it's on screen.
+ *  Gone once the film is showing. A share picture says the date instead (it's kept for days). */
+export function countdownFilm(gem, now = new Date()) {
+  return (gem.films || []).find((f) => f.countdown && f.start && parseDay(f.start) > now) || null;
+}
+let cdFont = false;
+export function countdown(gem, { compact = false, mini = false } = {}) {
+  const f = countdownFilm(gem);
+  if (!f) return null;
+  const target = parseDay(f.start), opens = target.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+  if (CARD) return h("div", { class: "gem-cd card" }, h("div", { class: "gem-cd-film" }, f.title), h("div", { class: "gem-cd-sub" }, `Opens at the Gem ${opens}`));
+  if (!cdFont) { cdFont = true; document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" })); }
+  const units = [["d", "Days"], ["h", "Hrs"], ["m", "Min"], ["s", "Sec"]].map(([k, label]) => {
+    const n = h("span", { class: "gem-cd-n" }, "--");
+    return { k, n, el: h("div", { class: "gem-cd-u" }, n, h("span", { class: "gem-cd-l" }, label)) };
+  });
+  if (mini) compact = true;
+  const box = h("div", { class: `gem-cd${compact ? " compact" : ""}${mini ? " mini" : ""}`, role: "timer", "aria-label": `${f.title} opens at the Gem ${opens}` },
+    h("div", { class: "gem-cd-film" }, compact ? [f.title, h("br"), `opens ${target.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`] : f.title),
+    h("div", { class: "gem-cd-digits", "aria-hidden": "true" }, units.map((u) => u.el)),
+    h("div", { class: "gem-cd-sub" }, `until it opens at the Gem · ${opens}`));
+  const tick = () => {
+    if (!box.isConnected && box.dataset.started) { clearInterval(timer); return; }
+    box.dataset.started = "1";
+    let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+    for (const u of units) { const t = String(v[u.k]).padStart(2, "0"); if (u.n.textContent !== t) u.n.textContent = t; }
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+  return box;
+}
+
 export function ticketsButton(gem, label = "Showtimes & tickets") {
   return h("a", { class: "btn-primary gem-tix", href: gem.tickets_url, target: "_blank", rel: "noopener" }, `🎟 ${label} ↗`);
 }
@@ -91,6 +125,7 @@ export function renderGem(gem) {
 
   fill(root, 
     hero,
+    countdown(gem),
     next.length ? h("h3", { class: "about-h" }, "Coming soon") : null,
     next.length ? h("div", { class: "gem-next" }, next.map((f) => h("article", { class: "card gem-card" },
       trailerPoster(f, "md"),

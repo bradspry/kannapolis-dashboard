@@ -1,5 +1,5 @@
 {
-  "_source": "Per film, chosen by hand and checked Nov 29, 2026. trailer: the official trailer on YouTube from the studio's own verified channel (not re-uploads), checked with YouTube's oEmbed (title, channel). rt: the film's Rotten Tomatoes page, checked by title, year and director (rottentomatoes.com/m/hexed is the 1993 film; Disney's is hexed_2026). etl/build_gem.py matches these to the Gem's listings by title, drops trailers YouTube no longer serves, and reads each Tomatometer daily.",
+  "_source": "Per film, chosen by hand and checked Nov 29, 2026. trailer: the official trailer on YouTube from the studio's own verified channel (not re-uploads), checked with YouTube's oEmbed (title, channel). rt: the film's Rotten Tomatoes page, checked by title, year and director (rottentomatoes.com/m/hexed is the 1993 film; Disney's is hexed_2026). etl/build_gem.py matches these to the Gem's listings by title, drops trailers YouTube no longer serves, and reads each Tomatometer daily. countdown: Brad asked for a countdown to this film's first day at the Gem (its start date on the Gem's listing).",
   "films": [
     {
       "film": "The Hunger Games: Sunrise on the Reaping",
@@ -32,7 +32,8 @@
         "title": "Avengers: Doomsday | Final Trailer | In Theaters December 18",
         "channel": "Marvel Entertainment",
         "channel_url": "https://www.youtube.com/@marvel"
-      }
+      },
+      "countdown": true
     },
     {
       "film": "How the Grinch Stole Christmas",
