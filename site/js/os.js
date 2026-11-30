@@ -356,10 +356,11 @@ function story(list, blanks = []) {
   // A chapter with a `leads` window (Home's shops over the holiday shopping weekend) opens the tab while it's on.
   const today = new Date().toLocaleDateString("en-CA");
   const featured = chs.find((ch) => ch.c.leads && today >= ch.c.leads.from && today <= ch.c.leads.to);
-  const lead = featured || chs.filter((ch) => !ch.c.last).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
+  // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
+  const lead = featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
   // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
-  const rising = chs.filter((ch) => ch !== lead && ch.c.rises && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);
+  const rising = chs.filter((ch) => ch !== lead && ch.c.rises && !ch.c.stays && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);
   if (rising.length) chs = [...chs.slice(0, lead ? 1 : 0), ...rising, ...chs.filter((ch) => ch !== lead && !rising.includes(ch))];
   chs = [...chs.filter((ch) => !ch.c.last), ...chs.filter((ch) => ch.c.last)]; // a `last` chapter (About This Site) closes the page
   // A chapter with a single widget keeps its heading; the widget takes the full width (below).

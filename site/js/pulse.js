@@ -351,7 +351,7 @@ export const BASE = {
 /** Smart mode's stories, one per tab that has one: chapters in reading order. The chapter holding the most
  *  timely widget leads; the rest keep this order. A tab's Smart view shows every widget in its story plus any
  *  you added to the tab; Mine shows exactly the tab's saved layout. A chapter's `big` widgets always get a large
- *  slot (a full-width tile first on a phone), whatever their score; its `xl` widgets take the full width; a `fixed` chapter keeps its widgets in the listed order. A
+ *  slot (a full-width tile first on a phone), whatever their score; its `xl` widgets take the full width; a `fixed` chapter keeps its widgets in the listed order; a `stays` chapter keeps its place even when timely. A
  *  `last` chapter always stays at the bottom, even when something in it is timely. Employer widgets (job-*) join a "work"
  *  chapter if the story has one; anything unlisted goes at the end. */
 /** Home's holiday shopping days: Thanksgiving through Cyber Monday. */
@@ -385,10 +385,11 @@ export const STORIES = {
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "org", "job-city"], big: ["council", "org"] },
-    { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
+    // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation).
+    { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
     { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
