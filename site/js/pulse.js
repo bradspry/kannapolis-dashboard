@@ -332,7 +332,7 @@ function board(c, county, now) {
 
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, alerts: 27, notices: 14, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 16, videos: 14, ktown: 12, compass: 28, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -366,6 +366,7 @@ export const STORIES = {
     { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"] },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"] },
     { id: "state", name: "State", blurb: "Cabarrus and Rowan counties' members of the NC House and Senate", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"] },
+    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"] },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // City: what the City of Kannapolis does for you, from the curb to the budget. Every widget here is powered
@@ -380,6 +381,7 @@ export const STORIES = {
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"] },
     { id: "state", name: "State", blurb: "Cabarrus and Rowan counties' members of the NC House and Senate", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"] },
+    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"] },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // News: local reporting first, then what the City announces.

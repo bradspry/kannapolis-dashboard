@@ -28,6 +28,7 @@ import { countText as jobCount, staleNote as jobStale, careersButton as jobCaree
 import { compassTile } from "./sections/compass.js";
 import { commissionersTile } from "./sections/commissioners.js";
 import { legislatorsTile, legislatorsOf, LEG_WIDGETS } from "./sections/legislators.js";
+import { federalTile, fedMembers, FED_WIDGETS } from "./sections/federal.js";
 import { alertsTile } from "./sections/alerts.js";
 import { noticesTile } from "./sections/notices.js";
 import { latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
@@ -928,6 +929,7 @@ export function tileDefs(data, COLORS) {
     },
     data.commissioners?.meetings?.length && { id: "commissioners", opens: "commissioners", size: "l", label: "Cabarrus Commissioners", build: (size) => commissionersTile("commissioners", data.commissioners, size, head) },
     ...Object.entries(LEG_WIDGETS).map(([id, w]) => data.legislators && legislatorsOf(data.legislators, id).length && { id, opens: id, size: "l", label: w.title, build: (size) => legislatorsTile(id, data.legislators, size, head) }),
+    ...Object.entries(FED_WIDGETS).map(([id, w]) => data.federal && fedMembers(data.federal, id).length && { id, opens: id, size: "m", label: w.title, build: (size) => federalTile(id, data.federal, size, head) }),
     data.rowan?.meetings?.length && { id: "rowan", opens: "rowan", size: "l", label: "Rowan Commissioners", build: (size) => commissionersTile("rowan", data.rowan, size, head) },
     data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
     data.alerts?.stories?.length && { id: "alerts", opens: "alerts", size: "l", label: "Local Headlines", build: (size) => alertsTile(data.alerts, size, head) },

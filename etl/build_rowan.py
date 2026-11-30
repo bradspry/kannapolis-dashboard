@@ -4,11 +4,14 @@
 Each Board of Commissioners event gives its date and time (CivicClerk marks times "Z", but they are local wall-clock
 times), room, published files (agenda, agenda packet, minutes, notice) and, once posted, the recording's address
 (externalMediaUrl: a Vimeo video). The board's page on rowancountync.gov gives the place, the regular schedule and the
-public comment rules (data/manual/rowan.json). The county's agenda RSS feeds are left alone: its robots.txt asks
-crawlers to skip its RSS pages. Read daily."""
+public comment rules (data/manual/rowan.json). The commissioners themselves (name, title, phone, county email, current
+term and official photo) come from its Commissioners page (rowancountync.gov/726/Commissioners), so the board updates
+itself when the county updates that page. The county's agenda RSS feeds are left alone: its robots.txt asks crawlers
+to skip its RSS pages. Read daily."""
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
 import re
 import time
@@ -16,7 +19,7 @@ import urllib.parse
 import urllib.request
 
 from build_meetings import clean_title  # canceled-meeting titles, as CivicClerk writes them
-from common import MANUAL, USER_AGENT, log, write_json
+from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
 
 API = "https://rowancountync.api.civicclerk.com/v1"
 PAST_DAYS, FUTURE_DAYS = 400, 180
@@ -38,6 +41,33 @@ def get(path: str, params: dict, retries: int = 3) -> dict:
 
 def file_url(fid: int) -> str:
     return f"{API}/Meetings/GetMeetingFileStream(fileId={fid},plainText=false)"
+
+
+SITE = "https://www.rowancountync.gov"
+MEMBERS_PAGE = f"{SITE}/726/Commissioners"
+
+
+def commissioners() -> list[dict]:
+    """The board from the county's Commissioners page: one block per commissioner, starting at their photo."""
+    time.sleep(10)  # robots.txt: Crawl-delay: 10 (the CivicClerk API is a different host)
+    with urllib.request.urlopen(urllib.request.Request(MEMBERS_PAGE, headers={"User-Agent": USER_AGENT}), timeout=30) as r:
+        page = r.read().decode("utf-8", "replace")
+    main = page[page.find('id="moduleContent"'):]
+    th, out = Thumbs("rowan", width=240), []
+    for part in re.split(r'(?=<img[^>]+(?:class="fr-fil|data-fr-image-pasted))', main)[1:]:
+        img = re.search(r'<img[^>]+src="([^"]+)"[^>]*alt="([^"]+)"', part)
+        t = re.sub(r"(\s*\|\s*)+", " | ", re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " | ", part[:4000]))))
+        m = re.match(r"\s*\|\s*([^|]+?) \| ([^|]+?) \| Phone: ([^|]+?) \|.*?(\w+ Term) \| (\d{4}-\d{4})", t)
+        email = re.search(r'mailto:([^"?]+)', part)
+        if not (img and m):
+            continue
+        src = img.group(1) if img.group(1).startswith("http") else SITE + img.group(1)
+        out.append({"name": m.group(1).strip(), "role": m.group(2).strip(), "phone": m.group(3).strip(), "email": email.group(1) if email else None,
+                    "term": m.group(5).replace("-", "–"), "photo": th.get(src)})
+    th.prune()
+    if len(out) < 3:
+        raise RuntimeError(f"rowan: only {len(out)} commissioners read from {MEMBERS_PAGE}; its layout may have changed")
+    return out
 
 
 def kind(name: str) -> str:
@@ -91,7 +121,14 @@ def main() -> None:
     nxt = min((m for m in meetings if m["date"] >= today.isoformat()), key=lambda m: m["date"] + m["time"], default=None)
     log(f"rowan: {len(meetings)} meetings, {sum(bool(m['agenda']) for m in meetings)} agendas, {sum(bool(m['minutes']) for m in meetings)} minutes, "
         f"{sum(bool(m['video']) for m in meetings)} recordings; next {nxt['date'] + ' ' + nxt['time'] if nxt else 'none'}")
-    write_json("rowan.json", {**{k: v for k, v in info.items() if k != "_source"}, "meetings": meetings,
+    try:
+        board = commissioners()
+        log("rowan: board " + ", ".join(f"{b['name']} ({b['role']})" for b in board))
+    except Exception as e:  # noqa: BLE001 - keep yesterday's board
+        log(f"rowan: commissioners page unreadable ({e}); keeping the last list")
+        prev = OUT / "rowan.json"
+        board = json.loads(prev.read_text()).get("members", []) if prev.exists() else []
+    write_json("rowan.json", {**{k: v for k, v in info.items() if k != "_source"}, "meetings": meetings, "members": board, "members_page": MEMBERS_PAGE,
                               "generated": dt.datetime.now().strftime("%Y-%m-%d")})
 
 

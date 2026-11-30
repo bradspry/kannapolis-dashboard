@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-296 sources, generated from `data/manual/sources.csv`.
+303 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -485,6 +485,13 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Rowan County logo (rowancountync.gov site banner)](https://www.rowancountync.gov/ImageRepository/Document?documentID=40676) | Rowan County | Image | The county's logo, shown as the preview picture for its meeting recordings (Vimeo gives none) |
 | [NC General Assembly: House and Senate member lists (ncleg.gov/Members/MemberList/H and /S)](https://www.ncleg.gov/Members/MemberList/H) | North Carolina General Assembly | Web page | Each member's name, party, district, the counties it covers, Raleigh office and phone; the Senate list at /Members/MemberList/S (read daily) |
 | [NC General Assembly: member biographies and official photos](https://www.ncleg.gov/Members/Biography/H/843) | North Carolina General Assembly | Web page | Terms served, occupation and appointment notes (one page per member); official photos from /Members/MemberImage/<chamber>/<id>/Low |
+| [Rowan County: Commissioners](https://www.rowancountync.gov/726/Commissioners) | Rowan County | Web page | Each commissioner's name, title, phone, county email, current term and official photo (read daily) |
+| [Cabarrus County: Board of Commissioners](https://www.cabarruscounty.us/Government/Departments/Board-of-Commissioners) | Cabarrus County | Web page | Commissioners' names, titles, phones, county emails and portraits (read Nov 30, 2026 and kept by hand: the site refuses automated requests) |
+| [Census Bureau: 119th Congressional District to 2020 Place relationship file, North Carolina](https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_place20_st37.txt) | U.S. Census Bureau | Text file | Which congressional districts include part of Kannapolis, and each one's share of the city's land area |
+| [House Clerk: member data (XML) and official member photos](https://clerk.house.gov/xml/lists/MemberData.xml) | Office of the Clerk of the U.S. House | XML | Each representative's name, party, Washington office and phone, swearing-in date and committees (read daily); photos from clerk.house.gov/images/members |
+| [house.gov: Directory of Representatives](https://www.house.gov/representatives) | U.S. House of Representatives | Web page | Each North Carolina representative's official website (read daily) |
+| [senate.gov: Senators' contact information (XML)](https://www.senate.gov/general/contact_information/senators_cfm.xml) | U.S. Senate | XML | North Carolina's senators: name, party, class, Washington office, phone, contact form and website (read daily) |
+| [Senators' official websites (budd.senate.gov, tillis.senate.gov)](https://www.budd.senate.gov/about-senator-ted-budd/) | U.S. Senate | Web page | Each senator's portrait, picked by hand (Budd: his About page; Tillis: his site's share image, tillis.senate.gov) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

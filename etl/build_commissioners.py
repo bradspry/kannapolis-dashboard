@@ -151,7 +151,7 @@ def main() -> None:
     nxt = next((m for m in reversed(meetings) if m["date"] >= today.isoformat()), None)
     log(f"commissioners: {len(meetings)} meetings, {sum(bool(m['agenda']) for m in meetings)} agendas, {sum(bool(m['video']) for m in meetings)} videos, "
         f"{sum(bool(m['minutes']) for m in meetings)} minutes; next {nxt['date'] + ' ' + nxt['kind'] if nxt else 'none'}")
-    write_json("commissioners.json", {**{k: v for k, v in info.items() if k not in ("schedule", "_source")}, "meetings": meetings,
+    write_json("commissioners.json", {**{k: v for k, v in info.items() if k not in ("schedule",) and not k.startswith("_")}, "meetings": meetings,
                                       "videos_page": info["channel"] + "/videos", "generated": dt.datetime.now().strftime("%Y-%m-%d")})
 
 

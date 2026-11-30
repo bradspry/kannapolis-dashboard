@@ -60,16 +60,29 @@ const laterList = (list, n) => h("ul", { class: "mini-list" }, list.slice(0, n).
 const pastList = (list, n) => h("ul", { class: "mini-list" }, list.filter((m) => m.agenda || m.video).slice(0, n).map((m) => h("li", {}, h("span", { class: "mini-date" }, day(m._d, { month: "short", day: "numeric" })),
   h("span", {}, m.kind, " ", m.agenda ? ext(m.agenda, "Agenda ↗") : null, m.video ? [" ", ext(m.video.url, "Video ↗")] : null))));
 
+// The board: chair first, then vice chair, then the rest as the county lists them.
+const RANK = (r) => (/vice/i.test(r) ? 1 : /chair/i.test(r) ? 0 : 2);
+export const boardOf = (c) => [...(c.members || [])].sort((a, b) => RANK(a.role) - RANK(b.role));
+const face = (m) => (m.photo ? h("img", { src: m.photo, alt: "", loading: "lazy" }) : h("span", { class: "avatar-fallback" }, m.name[0]));
+const tel = (p) => `tel:${p.replace(/[^0-9]/g, "")}`;
+function boardStrip(c) {
+  const b = boardOf(c);
+  if (!b.length) return null;
+  const chair = b.find((m) => RANK(m.role) === 0);
+  return h("div", { class: "bc-board" }, h("div", { class: "avatars tight" }, b.map(face)),
+    h("span", { class: "tile-meta" }, `${b.length} commissioners${chair ? ` · ${chair.role} ${chair.name}` : ""}`));
+}
+
 export function commissionersTile(id, c, size, head) {
   const { next, later, past, latest } = splitMeetings(c);
   const top = head("landmark", COUNTIES[id].color, COUNTIES[id].title);
   const nb = next ? nextBlock(c, next) : h("p", { class: "tile-meta" }, "No meetings scheduled yet");
   if (size === "s") return h("div", { class: "tile-body" }, top, nb);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top" }, nb, latest ? latestBlock(c, latest) : laterList(later, 2)));
-  if (size === "l") return h("div", { class: "tile-body" }, top, next ? nextBlock(c, next, { note: true }) : nb, latest ? latestBlock(c, latest) : null,
+  if (size === "l") return h("div", { class: "tile-body" }, top, boardStrip(c), next ? nextBlock(c, next, { note: true }) : nb, latest ? latestBlock(c, latest) : null,
     later.length ? [h("div", { class: "mini-head" }, "Coming up"), laterList(later, 2)] : null, h("div", { class: "mini-head" }, "Recent meetings"), pastList(past, 3));
   return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top" },
-    h("div", {}, next ? nextBlock(c, next, { note: true }) : nb, latest ? latestBlock(c, latest) : null),
+    h("div", {}, boardStrip(c), next ? nextBlock(c, next, { note: true }) : nb, latest ? latestBlock(c, latest) : null),
     h("div", {}, later.length ? [h("div", { class: "mini-head bb-mh" }, "Coming up"), laterList(later, 3)] : null, h("div", { class: "mini-head" }, "Recent meetings"), pastList(past, 8))));
 }
 
@@ -110,6 +123,13 @@ export function renderCommissioners(id, c) {
         h("div", { class: "gem-actions" }, c.live ? ext(c.live, next.live ? "🔴 Watch live now ↗" : "▶ Live streams ↗", "btn-primary") : null,
           next.agenda ? ext(next.agenda, "📄 Agenda ↗", c.live ? "pill-btn" : "btn-primary") : h("span", { class: "tile-meta" }, c.live ? "The agenda is posted to the county's archive on the day of the meeting." : "The agenda isn't posted yet."),
           next.page ? ext(next.page, "Meeting page ↗", "pill-btn") : null))) : null,
+    boardOf(c).length ? h("section", { class: "card" }, h("h3", {}, "The Board"),
+      h("ul", { class: "people-list cols-2 bc-members" }, boardOf(c).map((m) => h("li", {}, face(m),
+        h("div", {}, h("b", {}, m.name), h("span", {}, [m.role, m.term ? `term ${m.term}` : null].filter(Boolean).join(" · "))),
+        h("span", { class: "contact-links" },
+          m.phone ? h("a", { class: "mail-link", href: tel(m.phone), "aria-label": `Call ${m.name}, ${m.phone}` }, "☎") : null,
+          m.email ? h("a", { class: "mail-link", href: `mailto:${m.email}`, "aria-label": `Email ${m.name}` }, "✉") : null)))),
+      c.members_page ? h("p", { class: "tile-meta" }, "From the county's ", ext(c.members_page, "Board of Commissioners page"), c.members.some((m) => m.term) ? ", which also has each commissioner's background." : ".") : null) : null,
     later.length ? h("section", { class: "card" }, h("h3", {}, "Coming up"),
       h("ul", { class: "mtg-list bc-later", role: "list" }, later.slice(0, 4).map((m) => h("li", {}, h("b", {}, day(m._d, { weekday: "short", month: "short", day: "numeric" })), ` ${m.kind}, ${clock(m._d)}${m.room && m.room !== next?.room ? ` · ${m.room}` : ""}`)))) : null,
     recs.length ? h("section", { class: "card vd-now" }, player, caption) : null,

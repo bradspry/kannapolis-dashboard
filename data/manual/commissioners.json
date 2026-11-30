@@ -10,33 +10,214 @@
   "live": "https://www.youtube.com/@CabarrusCounty/streams",
   "tv": "CabCo TV, Spectrum channel 22",
   "schedule": [
-    { "date": "2026-01-05", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-01-07", "time": "18:00", "kind": "Cabarrus Summit", "room": "Cabarrus Arena" },
-    { "date": "2026-01-20", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-02-02", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-02-17", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-03-02", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-03-16", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-04-01", "time": "18:00", "kind": "Cabarrus Summit", "room": "Frank Liske Park Barn" },
-    { "date": "2026-04-07", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-04-20", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-05-04", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-05-18", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-06-01", "time": "17:30", "kind": "Work Session", "room": "Commissioners' Meeting Room", "note": "With the budget public hearing" },
-    { "date": "2026-06-15", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-07-01", "time": "18:00", "kind": "Cabarrus Summit", "room": "Laureate Center of City Hall" },
-    { "date": "2026-07-06", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-07-21", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-08-03", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-08-17", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-09-08", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-09-21", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-10-05", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-10-07", "time": "18:00", "kind": "Cabarrus Summit", "room": "Frank Liske Park Barn" },
-    { "date": "2026-10-19", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-11-02", "time": "17:00", "kind": "Work Session", "room": "Multipurpose Room" },
-    { "date": "2026-11-16", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" },
-    { "date": "2026-12-07", "time": "17:00", "kind": "Work Session", "room": "Commissioners' Meeting Room", "note": "Then the organizational meeting, the swearing-in of newly elected commissioners, and a reception for incoming and outgoing officials" },
-    { "date": "2026-12-21", "time": "18:00", "kind": "Regular Meeting", "room": "Commissioners' Meeting Room" }
+    {
+      "date": "2026-01-05",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-01-07",
+      "time": "18:00",
+      "kind": "Cabarrus Summit",
+      "room": "Cabarrus Arena"
+    },
+    {
+      "date": "2026-01-20",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-02-02",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-02-17",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-03-02",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-03-16",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-04-01",
+      "time": "18:00",
+      "kind": "Cabarrus Summit",
+      "room": "Frank Liske Park Barn"
+    },
+    {
+      "date": "2026-04-07",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-04-20",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-05-04",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-05-18",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-06-01",
+      "time": "17:30",
+      "kind": "Work Session",
+      "room": "Commissioners' Meeting Room",
+      "note": "With the budget public hearing"
+    },
+    {
+      "date": "2026-06-15",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-07-01",
+      "time": "18:00",
+      "kind": "Cabarrus Summit",
+      "room": "Laureate Center of City Hall"
+    },
+    {
+      "date": "2026-07-06",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-07-21",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-08-03",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-08-17",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-09-08",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-09-21",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-10-05",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-10-07",
+      "time": "18:00",
+      "kind": "Cabarrus Summit",
+      "room": "Frank Liske Park Barn"
+    },
+    {
+      "date": "2026-10-19",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-11-02",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Multipurpose Room"
+    },
+    {
+      "date": "2026-11-16",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    },
+    {
+      "date": "2026-12-07",
+      "time": "17:00",
+      "kind": "Work Session",
+      "room": "Commissioners' Meeting Room",
+      "note": "Then the organizational meeting, the swearing-in of newly elected commissioners, and a reception for incoming and outgoing officials"
+    },
+    {
+      "date": "2026-12-21",
+      "time": "18:00",
+      "kind": "Regular Meeting",
+      "room": "Commissioners' Meeting Room"
+    }
+  ],
+  "_members_source": "Board members, titles, phones and emails: the county's Board of Commissioners page (cabarruscounty.us/Government/Departments/Board-of-Commissioners), read once Nov 30, 2026 (the site refuses automated requests, so this list is kept by hand); it matches the approved minutes of the Nov 2, 2026 work session (in the Nov 16, 2026 agenda packet: Larry Pittman resigned effective Sept 30, 2026; Stuart Valzonis appointed Nov 2 and sworn in Nov 16). Photos: the five portraits on that page, from a copy Brad saved in Safari (web archive). Newly elected commissioners are sworn in Dec 7, 2026: update this list then.",
+  "members_page": "https://www.cabarruscounty.us/Government/Departments/Board-of-Commissioners",
+  "members": [
+    {
+      "name": "Laura Blackwell Lindsey",
+      "role": "Chair",
+      "phone": "980-401-1872",
+      "email": "lblindsey@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-lindsey.jpg"
+    },
+    {
+      "name": "Ian Patrick",
+      "role": "Vice Chair",
+      "phone": "704-920-2213",
+      "email": "iwpatrick@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-patrick.jpg"
+    },
+    {
+      "name": "Jeff Jones",
+      "role": "Commissioner",
+      "phone": null,
+      "email": "jdjones@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-jones.jpg"
+    },
+    {
+      "name": "Kenneth Wortman",
+      "role": "Commissioner",
+      "phone": "704-920-2210",
+      "email": "kmwortman@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-wortman.jpg"
+    },
+    {
+      "name": "Stuart Valzonis",
+      "role": "Commissioner",
+      "phone": "704-920-2109",
+      "email": "stvalzonis@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-valzonis.jpg"
+    }
   ]
 }

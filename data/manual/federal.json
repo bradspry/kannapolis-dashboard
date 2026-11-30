@@ -1,0 +1,10 @@
+{
+  "_source": "Senator portraits, picked by hand from each senator's own official website (a new senator shows initials until one is added here): Ted Budd, the portrait on budd.senate.gov's About page; Thom Tillis, the share image on tillis.senate.gov (a studio portrait). Checked Nov 30, 2026. Everything else is read daily by etl/build_federal.py from the Senate, the House Clerk, house.gov and the Census Bureau.",
+  "place_geoid": "3735200",
+  "place_name": "Kannapolis",
+  "state": "NC",
+  "senator_photos": {
+    "B001305": "https://www.budd.senate.gov/wp-content/uploads/2023/07/Budd_Ted-010423-JS7-031_V3-VERSION-2-819x1024-1.jpg",
+    "T000476": "https://www.tillis.senate.gov/themes/tillis/assets/img/social/default.jpg"
+  }
+}

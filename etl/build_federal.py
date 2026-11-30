@@ -1,0 +1,142 @@
+"""Kannapolis's members of Congress: North Carolina's two U.S. senators and the U.S. representatives whose districts
+include part of Kannapolis. All from official sources, read daily:
+- which districts: the Census Bureau's congressional district to place relationship file for the current Congress
+  (tab20_cd119<yy>_place20_st37.txt: each district's share of Kannapolis's land area);
+- representatives: the House Clerk's member data (clerk.house.gov/xml/lists/MemberData.xml: name, party, Washington
+  office and phone, when elected and sworn in, committee assignments with their names) and official photos
+  (clerk.house.gov/images/members/<bioguide>.jpg); each website from house.gov's directory (house.gov/representatives);
+- senators: the Senate's contact list (senate.gov/general/contact_information/senators_cfm.xml: name, party, office,
+  phone, contact form, website, class); portraits from each senator's own site, picked by hand (data/manual/federal.json).
+The Bioguide's photos are not used: its robots.txt turns away all but search engines. When a new Congress begins, the
+Clerk's and the Senate's lists change over by themselves; the district file is the Census Bureau's for the Congress
+named in CONGRESS."""
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import re
+import urllib.request
+
+from common import MANUAL, OUT, USER_AGENT, Thumbs, face_crop, log, write_json
+
+CONGRESS = 119  # the Census Bureau's district file; new Congresses get new district files
+CENSUS = f"https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd{CONGRESS}20_place20_st37.txt"
+CLERK = "https://clerk.house.gov/xml/lists/MemberData.xml"
+HOUSE_DIR = "https://www.house.gov/representatives"
+SENATE = "https://www.senate.gov/general/contact_information/senators_cfm.xml"
+PARTY = {"R": "Republican", "D": "Democrat", "I": "Independent", "L": "Libertarian"}
+
+
+def get(url: str) -> str:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60) as r:
+        return r.read().decode("utf-8-sig", "replace")
+
+
+def tag(x: str, name: str) -> str:
+    m = re.search(rf"<{name}[^>]*>(.*?)</{name}>", x, re.S)
+    return html.unescape(m.group(1)).strip() if m else ""
+
+
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def districts(geoid: str) -> list[dict]:
+    rows = [l.split("|") for l in get(CENSUS).splitlines()]
+    head, rows = rows[0], rows[1:]
+    ix = {k: i for i, k in enumerate(head)}
+    mine = [r for r in rows if r[ix["GEOID_PLACE_20"]] == geoid]
+    total = sum(int(r[ix["AREALAND_PART"]]) for r in mine)
+    out = [{"district": int(r[ix["GEOID_CD119_20".replace("119", str(CONGRESS))]][2:]), "share": round(int(r[ix["AREALAND_PART"]]) / total, 3)} for r in mine]
+    if not out:
+        raise RuntimeError(f"federal: no congressional districts for place {geoid} in {CENSUS}")
+    return sorted(out, key=lambda d: -d["share"])
+
+
+def representatives(state: str, wanted: list[dict], th: Thumbs) -> tuple[list[dict], int]:
+    xml = get(CLERK)
+    congress = int(tag(xml, "congress-num") or 0)
+    lst = xml[xml.find("<committees>"):]  # the Clerk's committee list (members' assignments come before it)
+    names = {c: tag(body, "committee-fullname") for c, body in re.findall(r'<committee [^>]*comcode="(\w+)"[^>]*>(.*?)</committee>', lst, re.S)}
+    sites = house_sites(state)
+    out = []
+    for d in wanted:
+        sd = f"{state}{d['district']:02d}"
+        m = next((x for x in re.findall(r"<member>(.*?)</member>", xml, re.S) if f"<statedistrict>{sd}</statedistrict>" in x), None)
+        info = tag(m, "member-info") if m else ""
+        if not info or not tag(info, "lastname"):
+            out.append({"id": sd, "chamber": "House", "district": d["district"], "share": d["share"], "vacant": True})
+            continue
+        bio = tag(info, "bioguideID")
+        out.append({"id": bio, "chamber": "House", "title": "Representative", "district": d["district"], "share": d["share"],
+                    "name": tag(info, "official-name"), "party": PARTY.get(tag(info, "party"), tag(info, "party")),
+                    "office": f"{tag(info, 'office-room')} {tag(info, 'office-building')}", "phone": tag(info, "phone"),
+                    "sworn": re.search(r'<sworn-date date="(\d{8})"', info).group(1) if re.search(r'<sworn-date date="(\d{8})"', info) else None,
+                    "committees": [names.get(c, c) for c in re.findall(r'<committee comcode="(\w+)"', m)],
+                    "website": sites.get(d["district"]), "photo": headshot(th, f"https://clerk.house.gov/images/members/{bio}.jpg"),
+                    "page": f"https://clerk.house.gov/members/{bio}"})
+    return out, congress
+
+
+def house_sites(state_name_to_find: str) -> dict[int, str]:
+    """Each North Carolina district's website, from house.gov's directory."""
+    t = get(HOUSE_DIR)
+    i = t.find('id="state-north-carolina"')
+    out = {}
+    for row in re.findall(r"<tr>(.*?)</tr>", t[i:t.find("</table>", i)], re.S):
+        cell = re.search(r"<td[^>]*>\s*(\d+)(?:st|nd|rd|th)\s*</td>", row)
+        link = re.search(r'href="(https?://[^"]+)"', row)
+        if cell and link:
+            out[int(cell.group(1))] = link.group(1)
+    return out
+
+
+def headshot(th: Thumbs, url: str | None) -> str | None:
+    """A square crop around the face (official photos come in many shapes: Senate share images are wide), or the
+    plain small copy when no face is found."""
+    small = th.get(url) if url else None
+    if not small or not small.startswith("thumbs/"):
+        return small
+    face = small.replace(".jpg", "-face.jpg")
+    if (OUT / face).exists() or face_crop(OUT / small, OUT / face, 240):
+        th.used.add(face.split("/", 1)[1])
+        return face
+    return small
+
+
+def senators(state: str, photos: dict, th: Thumbs) -> list[dict]:
+    xml = get(SENATE)
+    out = []
+    for m in re.findall(r"<member>(.*?)</member>", xml, re.S):
+        if tag(m, "state") != state:
+            continue
+        bio = tag(m, "bioguide_id")
+        out.append({"id": bio, "chamber": "Senate", "title": "Senator", "name": f"{tag(m, 'first_name')} {tag(m, 'last_name')}",
+                    "party": PARTY.get(tag(m, "party"), tag(m, "party")), "office": tag(m, "address"), "phone": tag(m, "phone"),
+                    "contact": tag(m, "email"), "website": tag(m, "website"), "class": tag(m, "class"),
+                    "photo": headshot(th, photos.get(bio))})
+    if len(out) != 2:
+        log(f"federal: {len(out)} senators listed for {state}")
+    return sorted(out, key=lambda s: s["name"].split()[-1])
+
+
+def main() -> None:
+    info = json.loads((MANUAL / "federal.json").read_text())
+    th = Thumbs("federal", width=320)
+    ds = districts(info["place_geoid"])
+    reps, congress = representatives(info["state"], ds, th)
+    sens = senators(info["state"], info["senator_photos"], th)
+    th.prune()
+    if congress and congress != CONGRESS:
+        log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis's districts come from the Census file for the "
+            f"{ordinal(CONGRESS)}: check whether a newer district file exists and update CONGRESS")
+    log("federal: " + "; ".join(f"NC-{r['district']} ({r['share']:.0%} of Kannapolis): {r.get('name', 'vacant')}" for r in reps)
+        + "; senators " + ", ".join(s["name"] for s in sens))
+    write_json("federal.json", {"congress": congress, "district_congress": CONGRESS, "representatives": reps, "senators": sens,
+                                "find": "https://www.house.gov/representatives/find-your-representative",
+                                "generated": dt.date.today().isoformat()})
+
+
+if __name__ == "__main__":
+    main()
