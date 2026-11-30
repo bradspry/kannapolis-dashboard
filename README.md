@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-308 sources, generated from `data/manual/sources.csv`.
+324 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -497,6 +497,22 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [senate.gov: Senate floor schedule](https://www.senate.gov/legislative/schedule/floor_schedule.htm) | U.S. Senate | Web page | When the Senate next convenes, and its previous meeting (read daily) |
 | [docs.house.gov: Bills This Week (floor schedule XML)](https://docs.house.gov/floor/) | U.S. House of Representatives | XML | The bills scheduled for the House floor this week, with links to their text (read daily) |
 | [K-Town Connection Merch (Fourthwall store home page)](https://ktownconnection-shop.fourthwall.com/en-usd) | K-Town Connection | Web page | Each product's name, price, picture and whether it's available (read daily); the shop's description and social links |
+| [Kannapolis City Schools 2026-2027 Parent/Student Calendar (approved by the Board of Education November 10, 2025)](https://resources.finalsite.net/images/v1776962741/kcsk12ncus/kcsk12ncus/ozo8svj1edeawv0fnlo2/2026-2027_Student_Calendar.pdf) | Kannapolis City Schools | PDF | First and last days, holidays, teacher work days, intersessions, exam and early release days, end of each nine weeks, graduation, inclement weather make-up days, school start and end times |
+| [Cabarrus County Schools 2026-2027 Academic Calendar (file marked approved 10/13/2025)](https://files.smartsites.parentsquare.com/3048/2026-2027_ccs_academic_calendar_approved_10132025.pdf) | Cabarrus County Schools | PDF | First and last days, holidays, workdays, breaks, high school exams, end of each quarter and early dismissals, graduations, semester day counts, hours of instruction, the inclement weather make-up rules |
+| [Rowan-Salisbury Schools 2026-2027 Academic Calendar (adopted by the RSS Board of Education 6/25/2026)](https://files.smartsites.parentsquare.com/7521/2026-2027_academic_calendar.pdf) | Rowan-Salisbury Schools | PDF | First and last days, holidays, teacher workdays, annual leave days, early release and e-learning days, end of each quarter, graduation |
+| [Kannapolis City Schools: Board of Education](https://www.kcs.k12.nc.us/board-of-education) | Kannapolis City Schools | Web page | Members: name, office, year they began serving, email, phone, photo; the Board Specialist (read daily) |
+| [Kannapolis City Schools: Board of Education Meeting Dates](https://www.kcs.k12.nc.us/board-of-education/meeting-dates) | Kannapolis City Schools | Web page | The next five meetings: date, closed and regular session times, place (read daily) |
+| [Kannapolis City Schools: Board of Education Meeting Minutes](https://www.kcs.k12.nc.us/board-of-education/meeting-minutes) | Kannapolis City Schools | Web page | Each meeting's minutes, by school year, linked (read daily) |
+| [Kannapolis City Schools: Board of Education Public Comment](https://www.kcs.k12.nc.us/board-of-education/public-comment) | Kannapolis City Schools | Web page | How to address the board, as the page words it (read daily) |
+| [Cabarrus County Schools: Board Members](https://www.cabarrus.k12.nc.us/boe) | Cabarrus County Schools | Web page | Members: name, office, email, photo (read daily) |
+| [Cabarrus County Schools: Meeting Minutes Archive](https://www.cabarrus.k12.nc.us/minutesarchive) | Cabarrus County Schools | Web page | Approved minutes for each meeting through the last full school year, linked (read daily) |
+| [Cabarrus County Schools Board of Education: 2026-27 Meeting Schedule (Diligent Community portal)](https://cabarrus-k12.community.diligentoneplatform.com/Portal/MeetingSchedule.aspx) | Cabarrus County Schools | Web page | Date, time and kind of each 2026-27 meeting and where meetings are held; hand-kept (the portal turns away automated readers) |
+| [Cabarrus County Schools: Public Comment at BOE Meetings (Diligent Community portal)](https://cabarrus-k12.community.diligentoneplatform.com/Portal/CitizenEngagement.aspx) | Cabarrus County Schools | Web page | How to sign up and speak at a meeting; hand-kept |
+| [Cabarrus County Schools YouTube: Board of Education meetings playlist](https://www.youtube.com/playlist?list=PLC9l3bAWkCyitTzhInQ1jR99Dz1eiIJLi) | Cabarrus County Schools | RSS | Each meeting's recording: date, kind, link (read daily) |
+| [Rowan-Salisbury Schools: RSS Board of Education](https://www.rssed.org/board-of-education-home) | Rowan-Salisbury Schools | Web page | Members as the board photo's caption names them (chair and vice chair), the board photo, its regular schedule and place, the seats up for election (read daily) |
+| [Rowan-Salisbury Board of Education: Meeting Dates for 2026-2027 (Google Doc linked from the district site)](https://docs.google.com/document/d/1Gp7PTECDNQ2e0s5Uj_IU12-BeL5xVCXG) | Rowan-Salisbury Schools | Google Doc | Date, time and kind of each meeting, and cancellations (read daily, as plain text) |
+| [Rowan-Salisbury Schools: Communications to the Board](https://www.rssed.org/communications-to-the-board2) | Rowan-Salisbury Schools | Web page | The rules for speaking at a meeting (read daily) |
+| [RSS BOE on Vimeo (video feed)](https://vimeo.com/rssboe) | Rowan-Salisbury Schools | RSS | Each meeting's recording: date, link, preview (read daily) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

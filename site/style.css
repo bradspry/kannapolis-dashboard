@@ -2045,6 +2045,7 @@ body::before {
 .ear-shopping { --c: var(--series-5); }
 .ear-food { --c: var(--series-4); }
 .ear-news { --c: var(--series-3); }
+.ear-schools { --c: var(--series-8); }
 .folder-home { --c: var(--tab-home); --folder-bg: color-mix(in oklab, var(--manila) 55%, var(--page)); }
 .folder-city { --c: var(--series-1); }
 .folder-fun { --c: var(--series-2); }
@@ -2053,6 +2054,7 @@ body::before {
 .folder-shopping { --c: var(--series-5); }
 .folder-food { --c: var(--series-4); }
 .folder-news { --c: var(--series-3); }
+.folder-schools { --c: var(--series-8); }
 .folder { --folder-bg: color-mix(in oklab, var(--c) 7%, var(--page));
   position: relative; background: var(--folder-bg); border: 1px solid color-mix(in oklab, var(--c) 50%, var(--border));
   border-radius: 0 20px 20px 20px; padding: 16px; box-shadow: 0 1px 0 color-mix(in oklab, var(--c) 30%, transparent), 0 18px 40px -28px rgba(0, 0, 0, .5); }
@@ -3404,3 +3406,68 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .vd-kind { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-right: 6px; }
 .vd-topic { font-size: 12px; line-height: 1.3; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .el-item-note { font-size: 11.5px; font-weight: 600; color: #d6337a; }
+
+/* ---------- Kannapolis City Schools (district calendar) ---------- */
+.kcs-status { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 15px; font-weight: 650; }
+.kcs-status.big { font-size: 18px; }
+.kcs-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--text-muted); }
+.kcs-dot.school { background: #13914a; }
+.kcs-dot.off { background: #e0a100; }
+.kcs-off { display: flex; flex-direction: column; margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: color-mix(in oklab, #13914a 12%, transparent); }
+.kcs-off span { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.kcs-off b { font-size: 14px; }
+.kcs-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.kcs-list.big { font-size: 14.5px; gap: 6px; }
+.kcs-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.kcs-list.big .kcs-row { grid-template-columns: 10em minmax(0, 1fr); }
+.kcs-row b { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kcs-row span { color: var(--text-secondary); min-width: 0; }
+.kcs-row small, .kcs-month small { color: var(--text-muted); }
+.kcs-times { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.kcs-times li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--grid); }
+.kcs-times li:first-child { border-top: 0; }
+.kcs-makeup { margin: 0 0 8px; padding-left: 20px; }
+.kcs-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 20px; margin-top: 10px; }
+.kcs-month h4 { margin: 0 0 4px; font-size: 14px; }
+.kcs-month ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; color: var(--text-secondary); }
+.kcs-month li b { color: var(--text-primary); }
+.kcs-month li.past { opacity: .55; }
+.kcs-month.past h4 { color: var(--text-muted); }
+.kcs-xl { gap: 28px; }
+.kcs-xl .mini-head { margin-top: 12px; }
+.kcs-xl > div:last-child .mini-head { margin-top: 2px; }
+.kcs-xl .kcs-list { margin-top: 4px; }
+.kcs-times.compact { font-size: 13px; gap: 0; margin: 2px 0 0; }
+.kcs-times.compact li { padding: 3px 0; }
+.kcs-times.compact span { color: var(--text-secondary); }
+
+/* ---------- School boards ---------- */
+.bd-next { display: flex; gap: 12px; align-items: center; margin: 4px 0 8px; }
+.bd-next > div:last-child { display: flex; flex-direction: column; min-width: 0; }
+.bd-next b { font-size: 15px; }
+.bd-next span { font-size: 13px; color: var(--text-secondary); }
+.bd-next.big b { font-size: 18px; }
+.bd-next .date-block { flex: none; width: 52px; height: 56px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border); background: color-mix(in oklab, var(--text-primary) 5%, transparent); }
+.bd-next .date-block span { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--text-muted); }
+.bd-next .date-block b { font-size: 22px; line-height: 1; }
+.bd-list li { grid-template-columns: 30px minmax(0, 1fr) auto; padding: 2px 0; }
+.bd-list img, .bd-list .avatar-fallback { width: 30px; height: 30px; }
+.bd-video { margin-top: 6px; }
+.bd-meets { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.bd-meets li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 8px; }
+.bd-meets span { color: var(--text-secondary); }
+.bd-card .bd-initial { display: grid; place-items: center; font-size: 36px; font-weight: 700; }
+.bd-group { margin: 0; }
+.bd-group img { width: 100%; border-radius: 12px; display: block; }
+.bd-vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 6px 0 8px; }
+.bd-vid { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: inherit; font-size: 13px; }
+.bd-vid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 4px; }
+.bd-vid span { color: var(--text-secondary); }
+.bd-list .avatar-fallback { display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--text-secondary); background: color-mix(in oklab, var(--text-primary) 10%, transparent); }
+.bd-xl { gap: 28px; }
+.bd-meets.compact { font-size: 13px; gap: 2px; margin: 2px 0 8px; }
+.bd-meets.compact li { grid-template-columns: 8.5em minmax(0, 1fr); }
+.bd-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.bd-members .card { margin: 0; }
+.bd-members .gem-actions a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .bd-members { grid-template-columns: minmax(0, 1fr); } }

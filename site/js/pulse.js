@@ -5,6 +5,7 @@
 import { weather } from "./weather.js";
 import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 import { splitMeetings } from "./sections/commissioners.js";
+import { today as schoolToday } from "./sections/schools.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
@@ -159,6 +160,15 @@ const RULES = {
     return top ? { score: top.score, reason: top.reason } : null;
   },
   // County commissioners (Cabarrus, Rowan): live now, today or tomorrow; a new recording in the last two days.
+  // School districts (Kannapolis City, Cabarrus County): no school or early dismissal today or tomorrow (a school
+  // night), the first and last days, exams starting. Read from each district's calendar, so it's what the widget shows.
+  kcs(D, now) { return schoolDay(D.kcs, now); },
+  ccs(D, now) { return schoolDay(D.ccs, now); },
+  rss(D, now) { return schoolDay(D.rss, now); },
+  // School boards: meeting today or tomorrow; a new recording in the last two days.
+  kcsboard(D, now) { return schoolBoard(D.kcsboard, now); },
+  ccsboard(D, now) { return schoolBoard(D.ccsboard, now); },
+  rssboard(D, now) { return schoolBoard(D.rssboard, now); },
   commissioners(D, now) { return board(D.commissioners, "Cabarrus", now); },
   rowan(D, now) { return board(D.rowan, "Rowan", now); },
   // The NC General Assembly in session today (both county widgets carry it; Cabarrus speaks for the chapter).
@@ -329,6 +339,33 @@ const RULES = {
 /** Everyday usefulness, before anything timely: what a Kannapolis resident reaches for on an ordinary day.
  *  Home's Smart arrangement adds the timely score, how often this browser opens the widget, and its place
  *  in the saved layout. Widgets not listed count 10. */
+function schoolBoard(B, now) {
+  if (!B?.meetings) return null;
+  const d = ymd(now), d1 = ymd(addDays(now, 1)), who = B.name.replace("Board of Education", "school board");
+  const m = B.meetings.find((x) => (x.date === d || x.date === d1) && !x.cancelled && x.time);
+  if (m && (m.date === d1 || clockMin(m.time) + 150 > now.getHours() * 60 + now.getMinutes()))
+    return { score: m.date === d ? 50 : 36, reason: `${who}: ${m.kind.toLowerCase()} ${m.date === d ? "today" : "tomorrow"} at ${clock(m.time)}` };
+  const v = B.videos?.[0];
+  if (v?.posted && daysAgo(v.posted, now) <= 2) return { score: 30, reason: `New recording: ${who} meeting` };
+  return null;
+}
+
+function schoolDay(K, now) {
+  if (!K?.events) return null;
+  const t = schoolToday(K, now), tm = schoolToday(K, addDays(now, 1)), d = ymd(now), d1 = ymd(addDays(now, 1));
+  const starts = (kind, day) => K.events.find((e) => e.kind === kind && e.date === day);
+  const early = (e) => e.title.replace(/ Day$/, "").toLowerCase();
+  if (t.state === "off" && now.getHours() < 15) return { score: 55, reason: `${K.name}: no school today (${t.label.replace("No school today: ", "")})` };
+  if (starts("early", d) && now.getHours() < 15) return { score: 55, reason: `${K.name}: ${early(starts("early", d))} today` };
+  if (starts("first", d) || starts("last", d)) return { score: 55, reason: `${K.name}: ${starts("first", d) ? "first day of school" : "last day for students"} today` };
+  if (tm.state === "off" && t.state !== "off") return { score: 45, reason: `${K.name}: no school tomorrow (${tm.label.replace("No school today: ", "")})` };
+  if (starts("early", d1)) return { score: 42, reason: `${K.name}: ${early(starts("early", d1))} tomorrow` };
+  if (starts("first", d1) || starts("last", d1)) return { score: 45, reason: `${K.name}: ${starts("first", d1) ? "first day of school" : "last day for students"} tomorrow` };
+  const exam = starts("exam", d) || starts("exam", d1);
+  if (exam) return { score: 30, reason: `${K.name}: ${exam.title.toLowerCase()} start ${exam.date === d ? "today" : "tomorrow"}` };
+  return null;
+}
+
 function board(c, county, now) {
   if (!c?.meetings) return null;
   const { next, latest } = splitMeetings(c, now);
@@ -342,7 +379,7 @@ function board(c, county, now) {
 
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
-  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
+  parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
@@ -369,6 +406,7 @@ export const STORIES = {
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40 },
+    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss"], big: ["kcs", "ccs", "rss"], fixed: true, allLarge: true, phoneTall: true },
     { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"] },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"] },
@@ -389,11 +427,20 @@ export const STORIES = {
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
     // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation).
+    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss"], big: ["kcs", "ccs", "rss"], fixed: true, allLarge: true, phoneTall: true, stays: true },
+    { id: "boards", name: "School Boards", blurb: "The Kannapolis City, Cabarrus County and Rowan-Salisbury Boards of Education", ids: ["kcsboard", "ccsboard", "rssboard"], big: ["kcsboard", "ccsboard", "rssboard"], fixed: true, allLarge: true, phoneTall: true, stays: true },
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
     { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true },
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
+  ],
+  // Schools: Kannapolis City Schools' calendar first, then its students, then work in the area's three districts.
+  schools: [
+    { id: "calendar", name: "School Calendars", blurb: "Kannapolis City, Cabarrus County and Rowan-Salisbury Schools: school today, days off, exams and early release", ids: ["kcs", "ccs", "rss"], big: ["kcs", "ccs", "rss"], fixed: true, allLarge: true, phoneTall: true },
+    { id: "boards", name: "School Boards", blurb: "The three elected Boards of Education: meetings, members, recordings and minutes", ids: ["kcsboard", "ccsboard", "rssboard"], big: ["kcsboard", "ccsboard", "rssboard"], fixed: true, allLarge: true, phoneTall: true },
+    { id: "students", name: "Students", blurb: "Students experiencing homelessness in the three districts around Kannapolis", ids: ["homeless"], xl: ["homeless"] },
+    { id: "work", name: "Work in the Schools", blurb: "Openings at Kannapolis City, Cabarrus County and Rowan-Salisbury Schools, and school bus driver jobs", ids: ["job-kcs", "school-bus", "job-ccs", "job-rss"], fixed: true, stays: true },
   ],
   // News: local reporting first, then what the City announces.
   news: [

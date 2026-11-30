@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions). Blank = all."
+        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards). Blank = all."
         required: false
         default: ""
 
@@ -38,7 +38,7 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
-        run: python etl/run_all.py ${{ github.event.schedule == '30 10 * * *' && 'meetings notices videos news events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions' || github.event.inputs.steps }}
+        run: python etl/run_all.py ${{ github.event.schedule == '30 10 * * *' && 'meetings notices videos news events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards' || github.event.inputs.steps }}
       - name: Commit changed data
         if: always()
         run: |

@@ -386,6 +386,8 @@ function story(list, blanks = []) {
       items.filter((r) => !r.t.spacer).forEach((r, i) => out.push({ ...r, size: ch.c.phoneTall && isBig(r) > 0 ? "l" : i < big ? "m" : "s", chapter }));
       return;
     }
+    // `allLarge`: every widget large, side by side in pairs; an odd one out (the first) runs full width on top
+    if (ch.c.allLarge) { const real = items.filter((r) => !r.t.spacer); real.forEach((r, i) => out.push({ ...r, size: real.length % 2 && i === 0 ? "xl" : "l", chapter })); return; }
     const wide = new Set(ch.c.xl || []);
     if (items.length && (items.every((r) => wide.has(r.t.id)) || items.filter((r) => !r.t.spacer).length === 1)) { items.forEach((r) => out.push({ ...r, size: phone() ? "m" : "xl", chapter })); return; }
     // Some of the chapter's widgets are `xl` (City Services: City Roads): each takes the full width after the others.

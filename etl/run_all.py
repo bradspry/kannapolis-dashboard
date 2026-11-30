@@ -44,6 +44,8 @@ import build_legislators
 import build_federal
 import build_sessions
 import build_compass
+import build_schools
+import build_boards
 import build_alerts
 import build_frontpage
 import build_notices
@@ -66,6 +68,8 @@ STEPS = [
     ("videos", build_videos.main),  # after meetings: videos are matched to meeting agendas
     ("ktown", build_ktown.main),
     ("compass", build_compass.main),
+    ("schools", build_schools.main),
+    ("boards", build_boards.main),
     ("commissioners", build_commissioners.main),
     ("rowan", build_rowan.main),
     ("legislators", build_legislators.main),
