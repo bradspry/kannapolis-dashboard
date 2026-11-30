@@ -14,6 +14,8 @@ function contentBottom(body) {
     if (cs.display === "none" || cs.position === "absolute" || cs.position === "fixed" || el.classList.contains("maplibregl-map")) return;
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) max = Math.max(max, r.bottom);
+    // a box that clips its contents (a mini-map's streets) or a drawing ends at its own edge
+    if (el instanceof SVGElement || /hidden|clip/.test(cs.overflow)) return;
     for (const c of el.children) walk(c);
   };
   for (const c of body.children) walk(c);
