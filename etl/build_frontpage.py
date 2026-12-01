@@ -40,7 +40,7 @@ def main() -> None:
     stories: list[dict] = []
 
     def add(item: dict, sources: list[dict]) -> None:
-        match = next((s for s in stories if same_story(s, item)), None)
+        match = next((s for s in stories if same_story(s, {**item, "links": sources})), None)
         if match:
             have = {x["outlet"] for x in match["links"]}
             match["links"] += [x for x in sources if x["outlet"] not in have]

@@ -123,10 +123,26 @@ def words(t: str) -> set[str]:
     return {stem(w) for w in WORDS.findall(t.lower()) if w not in STOP and not w.isdigit()}
 
 
+def page_key(url: str) -> tuple[str, str]:
+    """An outlet's story by its own address, without the section path: Queen City News files one story under two
+    sections (/news/heartwarming-news/<slug>/ and /news/u-s/north-carolina/kannapolis/<slug>/), each headlined
+    differently."""
+    u = urllib.parse.urlparse(url)
+    parts = [p for p in u.path.split("/") if p]
+    return (u.netloc.lower().removeprefix("www."), parts[-1] if parts else url)
+
+
 def same_story(story: dict, h: dict) -> bool:
-    """h tells the same story as any headline already in `story`: within a day, two or more words in common
+    """h tells the same story as any headline already in `story`: the same outlet's page (page_key); never another page
+    from an outlet the story already has; within a day, two or more words in common
     (outlets word the same news differently: "stabbing suspect" and "man accused of stabbing woman"); within three
     days (a weekly paper runs it later), three or more, or most of the shorter headline's words."""
+    hl = h.get("links") or [{"outlet": outlet(h["url"]), "url": h["url"]}]
+    pages = {page_key(l["url"]) for l in story["links"] if l.get("url")}
+    if any(page_key(l["url"]) in pages for l in hl if l.get("url")):
+        return True
+    if {l["outlet"] for l in story["links"]} & {l["outlet"] for l in hl}:
+        return False  # an outlet's second page is a new development ("search for suspect", then "man arrested")
     d = dt.date.fromisoformat(h["date"])
     days = min(abs((dt.date.fromisoformat(story[k]) - d).days) for k in ("date", "updated") if story.get(k))
     wh = words(h["title"])
@@ -209,7 +225,10 @@ def add_pictures(stories: list[dict]) -> None:
 def main(seed: list[dict] | None = None) -> None:
     """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
     prev = OUT / "alerts.json"
-    stories = json.loads(prev.read_text()).get("stories", []) if prev.exists() else []
+    stories = []
+    for s in json.loads(prev.read_text()).get("stories", []) if prev.exists() else []:  # one story saved twice: keep the first
+        if not any(page_key(l["url"]) == page_key(m["url"]) for t in stories for l in t["links"] for m in s["links"]):
+            stories.append(s)
     feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
     new, dropped = [], {}
     if not feed:
