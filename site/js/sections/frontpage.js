@@ -4,7 +4,7 @@
 //
 // How a story ranks (newsworthiness, all from the story's own facts):
 //   freshness   1 today, fading by about a third each day (a 2.5-day half-life-ish curve)
-//   × reach     +35% for each more kind of source (original reporting, other newsrooms, the City) and +10% for each
+//   × reach     +35% for each more kind of source (original reporting, other newsrooms, the City) and +20% for each
 //               more newsroom: four TV stations on one crime story is reach, but less than a reporter, a paper and
 //               the City all covering it
 //   + Kannapolis +0.5, original reporting +0.25, a picture +0.15 (each scaled by freshness)
@@ -27,7 +27,7 @@ export function rankStories(stories, now = today()) {
   return stories.map((s) => {
     const age = ageOf(s.updated, now), fresh = Math.exp(-age / 2.5), n = s.links.length;
     const k = s.kinds.includes.bind(s.kinds);
-    const score = fresh * (1 + 0.35 * (s.kinds.length - 1) + 0.1 * (n - 1)) + fresh * ((s.kannapolis ? 0.5 : 0) + (k("reporting") ? 0.25 : 0) + (s.image ? 0.15 : 0))
+    const score = fresh * (1 + 0.35 * (s.kinds.length - 1) + 0.2 * (n - 1)) + fresh * ((s.kannapolis ? 0.5 : 0) + (k("reporting") ? 0.25 : 0) + (s.image ? 0.15 : 0))
       + (s.service && age <= 3 ? 0.6 : 0);
     return { ...s, age, score, cityOnly: s.kinds.length === 1 && k("city") };
   }).filter((s) => s.age <= MAX_AGE || (s.cityOnly && s.age <= 60)).sort((a, b) => b.score - a.score); // City releases: the box keeps its newest few
