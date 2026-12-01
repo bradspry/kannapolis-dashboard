@@ -453,7 +453,7 @@ export const STORIES = {
     { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true, when: 30, whole: true, tab: "city" },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true, when: 30, whole: true, tab: "city" },
     // About This Site: off Home (the footer links it), never timely.
-    { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"], when: Infinity },
+    { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // City: what the City of Kannapolis does for you, from the curb to the budget. Every widget here is powered
   // at least in part by City data (sources.csv), plus the weather and community context the City tab carries.
