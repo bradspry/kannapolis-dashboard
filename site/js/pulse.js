@@ -119,6 +119,8 @@ const RULES = {
     if (days === 0 && mins < start + 150) return { score: 88, reason: mins >= start ? "Christmas Parade on now" : `Christmas Parade tonight at ${t}: West Ave closed` };
     if (days === 1) return { score: 62, reason: `Christmas Parade tomorrow at ${t}` };
     if (days > 1 && days < 7) return { score: 40, reason: `Christmas Parade ${new Date(`${p.date}T12:00`).toLocaleDateString("en-US", { weekday: "long" })} at ${t}` };
+    // Parade month (Brad, 2026-12-01: "it's December, let's put Parade tile on Home"): timely enough for Home's Out & About.
+    if (ymd(now).slice(0, 7) === p.date.slice(0, 7)) return { score: 30, reason: `Christmas Parade ${new Date(`${p.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })} at ${t}` };
     return null;
   },
   events(D, now) {
@@ -452,7 +454,7 @@ export const STORIES = {
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true, when: 30, whole: true, tab: "city" },
     { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true, when: 30, whole: true, tab: "city" },
     { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true, when: 30, whole: true, tab: "city" },
-    // About This Site: off Home (the footer links it), never timely.
+    // About This Site: last on Home, every day (the footer links it too).
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],
   // City: what the City of Kannapolis does for you, from the curb to the budget. Every widget here is powered
@@ -464,9 +466,7 @@ export const STORIES = {
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
     { id: "community", name: "Community", blurb: "Neighbors in need", ids: ["homeless"], xl: ["homeless"] },
-    // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation).
-    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss"], big: ["kcs", "ccs", "rss"], fixed: true, allLarge: true, phoneTall: true, stays: true },
-    { id: "boards", name: "School Boards", blurb: "The Kannapolis City, Cabarrus County and Rowan-Salisbury Boards of Education", ids: ["kcsboard", "ccsboard", "rssboard"], big: ["kcsboard", "ccsboard", "rssboard"], fixed: true, allLarge: true, phoneTall: true, stays: true },
+    // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation). Schools have their own tab, not here.
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
     { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true },
