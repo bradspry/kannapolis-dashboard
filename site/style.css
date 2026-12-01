@@ -3520,3 +3520,4 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .pr-gm-row > div { display: flex; flex-direction: column; min-width: 0; }
 .pr-gm-row b { font-size: 14.5px; }
 .pr-gm p + p { margin-top: 8px; }
+.job-context p + p { margin-top: 8px; }

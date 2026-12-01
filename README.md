@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-336 sources, generated from `data/manual/sources.csv`.
+338 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -312,6 +312,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [App State careers site](https://appstate.peopleadmin.com/postings/search) | App State | Web page | Job openings (N.C. Research Campus, Kannapolis), read weekly |
 | [UNC Greensboro careers site](https://spartantalent.uncg.edu/postings/search) | UNC Greensboro | Web page | Job openings (N.C. Research Campus, Kannapolis), read weekly |
 | [DHL careers site](https://careers.dhl.com/global/en/search-results?keywords=&p=ChIJPW97u5QIVIgRHdxKah_1bak&location=Kannapolis,%20NC,%20USA) | DHL | Web page | Job openings (Kannapolis, Landis & China Grove), read weekly |
+| [Google reveals plans for massive Rowan County complex (Charlotte Business Journal via WSOC; Apr. 29 2026)](https://wsoctv.com/news/local/google-reveals-plans-massive-rowan-county-complex/CKPGPZSPFNECNPMSADSDGAWXE4) | WSOC-TV / Charlotte Business Journal | Web page | Google's building is at 1894 Old Beatty Ford Road; DHL was hiring at the site |
+| [Google Unveiled As Mystery Tenant Of 723K SF Industrial Space](https://www.bisnow.com/charlotte/news/industrial/massive-google-deal-in-charlotte-area-signals-healthy-industrial-market-134306) | Bisnow | Web page | The building is KC 100 in Overlook 85 at 1894 Old Beatty Ford Road |
 | [Chewy careers site](https://careers.chewy.com/us/en/salisbury-nc-warehouse-and-fulfillment-center-jobs) | Chewy | Web page | Job openings (Salisbury fulfillment center), read weekly |
 | [Sysco careers site](https://careers.sysco.com/en/search-jobs/Concord%2C%20Cabarrus%20County%2C%20NC) | Sysco | Web page | Job openings (Concord), read weekly |
 | [Gordon Food Service careers site](https://gfs.wd5.myworkdayjobs.com/en-US/usjobs-gen-gfs/jobs) | Gordon Food Service | Web page | Job openings (Kannapolis), read weekly |

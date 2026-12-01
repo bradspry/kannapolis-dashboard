@@ -216,6 +216,27 @@
       "careers": "https://careers.dhl.com/global/en/search-results?keywords=&p=ChIJPW97u5QIVIgRHdxKah_1bak&location=Kannapolis,%20NC,%20USA",
       "logo": "photos/local/jobs/dhl.svg",
       "logo_source": "https://commons.wikimedia.org/wiki/File:DHL_Logo.svg",
+      "context": {
+        "title": "Where these jobs are",
+        "text": [
+          "DHL's China Grove postings have listed 1894 Old Beatty Ford Road in their job data (the posting pages show only the city). That's KC100, the 729,872-square-foot building in the Overlook 85 industrial park at I-85 Exit 65 that Google leased in April 2026.",
+          "The City says Google will use it for warehousing and logistics for its supply chain, with a third-party logistics provider managing the site, and that it is not a data center. WSOC, carrying the Charlotte Business Journal's report, noted that DHL was hiring at the site. None of these sources names the provider."
+        ],
+        "sources": [
+          {
+            "label": "City of Kannapolis (Apr. 28, 2026)",
+            "url": "https://www.kannapolisnc.gov/news/ID/369/Google-Facility-Planned-in-City-of-Kannapolis"
+          },
+          {
+            "label": "WSOC / Charlotte Business Journal (Apr. 29, 2026)",
+            "url": "https://wsoctv.com/news/local/google-reveals-plans-massive-rowan-county-complex/CKPGPZSPFNECNPMSADSDGAWXE4"
+          },
+          {
+            "label": "Bisnow (address and KC 100)",
+            "url": "https://www.bisnow.com/charlotte/news/industrial/massive-google-deal-in-charlotte-area-signals-healthy-industrial-market-134306"
+          }
+        ]
+      },
       "color": "#fecc00"
     },
     {
