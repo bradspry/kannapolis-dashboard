@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-334 sources, generated from `data/manual/sources.csv`.
+336 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -419,6 +419,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [OpenStreetMap: Kannapolis drivable roads and the major roads around the city (Overpass API)](https://www.openstreetmap.org/copyright) | OpenStreetMap contributors | GeoJSON (Overpass) | Road lines, names and types; miles by type; I-85, US/NC routes and main streets on the Gas Prices map |
 | [Kannapolis Christmas Parade](https://www.kannapolisnc.gov/christmasparade) | City of Kannapolis | Web page | Parade date and time, route, road closures, viewing, entries and contacts |
 | [Kannapolis Christmas Parade parking map (2026)](https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Parking/2026%20(3).png?ver=X_exondcp0e_HWLhQQSeYA%3d%3d) | City of Kannapolis | Image (PNG) | Parade route, staging area, parking, restrooms, first aid and food vendors |
+| [Kannapolis Christmas Parade Grand Marshal Announced (Nov. 30 2026)](https://www.kannapolisnc.gov/news/ID/468/Kannapolis-Christmas-Parade-Grand-Marshal-Announced) | City of Kannapolis | Web page | The Grand Marshal (retired Police Chief Terry Spry) and his career: years of service, ranks, CALEA accreditation, BRIDGE |
+| [2026 Christmas Parade Grand Marshal graphic (Facebook post)](https://www.facebook.com/share/p/1D53ZEDLFu/) | Facebook | Facebook post | The Grand Marshal's photo (a crop of the post's graphic, kept by hand) |
 | [DriveNC events API (traffic incidents, closures and roadwork)](https://www.drivenc.gov/developers/doc) | NC Department of Transportation | JSON API | Crashes, closures and roadwork around Kannapolis, every 15 minutes |
 | [NCDOT logo (Seal of the North Carolina Department of Transportation)](https://commons.wikimedia.org/wiki/File:Seal_of_the_North_Carolina_Department_of_Transportation.svg) | Government of North Carolina (public domain; via Wikimedia Commons) | SVG | Logo |
 | [Elle's Tique home page (new arrivals; Visit Us hours and address; announcements)](https://ellestique.com) | Elle's Tique | Web page | New arrivals, announcements, hours, address (read daily) |

@@ -45,6 +45,17 @@
   ],
   "amenities": "Restrooms along the route, first aid on Laureate Way by the ballpark, and food vendors near City Hall and the Research Campus.",
   "awards": "Cash awards for bands, churches, civic organizations and schools.",
+  "grand_marshal": {
+    "name": "Terry Spry",
+    "title": "Retired Kannapolis Police Chief",
+    "photo": "photos/local/parade-grand-marshal.jpg",
+    "about": [
+      "Recently retired Kannapolis Police Chief Terry Spry is this year's Grand Marshal. He retired in September after a 32-year career with the City, Chief since 2020.",
+      "He joined the Police Department in 1994 and served as a patrol officer, traffic officer, criminal investigator and patrol supervisor, then rose to Sergeant (2004), Lieutenant (2010) and Captain (2015) before becoming Chief in 2020. Under his leadership the department kept its CALEA accreditation, held by only 6% of law enforcement agencies nationwide.",
+      "He was a founding member of BRIDGE (Building Relationships through Intentional Dialogue, Grace and Empathy), which brings area pastors and City leaders together to talk about policing, education and housing."
+    ],
+    "source": "https://www.kannapolisnc.gov/news/ID/468/Kannapolis-Christmas-Parade-Grand-Marshal-Announced"
+  },
   "phone": "704-920-4343",
   "links": {
     "page": "https://www.kannapolisnc.gov/christmasparade",

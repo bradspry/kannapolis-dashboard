@@ -3515,3 +3515,8 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .card > .sd-shares { margin-top: 12px; }
 .kcs-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
 .kcs-foot .ws-finder { margin-top: 4px; }
+.pr-gm-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.pr-gm-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+.pr-gm-row > div { display: flex; flex-direction: column; min-width: 0; }
+.pr-gm-row b { font-size: 14.5px; }
+.pr-gm p + p { margin-top: 8px; }
