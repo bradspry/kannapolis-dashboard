@@ -173,7 +173,8 @@ export function renderHome() {
           h("header", { class: "chapter-head" }, h("span", { class: `chapter-dot ear-${cat}`, "aria-hidden": "true" }),
             h("h2", { class: "chapter-name" }, r.chapter.name), top // a timely reason opens its widget, like the Right now items; otherwise the chapter's blurb
               ? h("button", { type: "button", class: "chapter-lede linked", onclick: () => openWindow(top.t.opens, document.querySelector(`[data-tile="${top.t.id}"]`)) }, top.reason)
-              : h("span", { class: "chapter-lede" }, r.chapter.blurb)), grid));
+              : h("span", { class: "chapter-lede" }, r.chapter.blurb),
+            r.chapter.left && r.chapter.tab && r.chapter.tab !== tab ? h("button", { type: "button", class: "chapter-more", onclick: () => { setTab(r.chapter.tab); window.scrollTo({ top: 0 }); } }, `More in ${tabById(r.chapter.tab).name} ›`) : null), grid));
         cur = { ch: r.chapter, grid };
       }
       const tile = makeTile(r.t, r.size, r.reason);
@@ -343,16 +344,50 @@ function bandsNoSmall(n) {
  *  tiles alternate left and right from band to band. A chapter with one widget shows it full width. Blank spaces
  *  become pauses at chapter ends, spread by the golden ratio (k·φ mod 1). Phones: a full-width medium or two
  *  per chapter, then pairs of smalls. Each item gets .size and .chapter. */
+/** A chapter's widgets for today. `when`: only the widgets at least that timely, and none on a quiet day (`whole`:
+ *  true, or a list of ids, brings the rest of that group along with a timely one). `cap`: at most that many, the
+ *  timely ones first, then by score (`rotate`: the rest take turns, a new order each day). The pinned widget always
+ *  stays. Notes how many were left out (`left`) for the chapter's "More in <tab> ›". */
+function trim(c, items, day) {
+  const keep = (r) => r.t.id === pinned || r.timely >= c.when;
+  let out = items;
+  if (c.when != null) {
+    const hot = items.filter(keep);
+    const group = c.whole === true ? items.map((r) => r.t.id) : c.whole || [];
+    const along = hot.some((r) => group.includes(r.t.id)) ? items.filter((r) => group.includes(r.t.id)) : [];
+    out = items.filter((r) => hot.includes(r) || along.includes(r));
+  }
+  if (c.cap && out.length > c.cap) {
+    const hash = (id) => { let x = 0; for (const ch of day + id) x = (x * 31 + ch.charCodeAt(0)) | 0; return x; };
+    const timely = out.filter((r) => r.timely >= 30 || r.t.id === pinned).sort((a, b) => b.score - a.score);
+    const rest = out.filter((r) => !timely.includes(r)).sort((a, b) => (c.rotate ? hash(a.t.id) - hash(b.t.id) : b.score - a.score));
+    const kept = new Set([...timely, ...rest].slice(0, Math.max(c.cap, timely.length)));
+    out = out.filter((r) => kept.has(r));
+  }
+  out.left = items.length - out.length;
+  return out;
+}
+
 function story(list, blanks = []) {
   // A chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or widget list for those dates.
   const day = new Date().toLocaleDateString("en-CA");
   const chapters = STORIES[tab].map((c) => (c.during && day >= c.during.from && day <= c.during.to ? { ...c, ...c.during } : c));
   const chOf = new Map(chapters.flatMap((c) => c.ids.map((id) => [id, c])));
-  const more = { id: "more", name: "More", blurb: "Everything else", ids: [] }, work = chapters.find((c) => c.id === "work") || more;
+  const more = { id: "more", name: "More", blurb: "Everything else", ids: [], ...(tab === "home" ? { name: "Also Today", blurb: "", when: 30 } : {}) }, work = chapters.find((c) => c.id === "work") || more;
   const groups = new Map();
   for (const r of list) { const c = chOf.get(r.t.id) || (r.t.id.startsWith("job-") ? work : more); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(r); }
   const pos = (c) => (c === more ? chapters.length : chapters.indexOf(c));
-  let chs = [...groups.entries()].map(([c, items]) => ({ c, items })).sort((a, b) => pos(a.c) - pos(b.c));
+  let chs = [...groups.entries()].map(([c, items]) => ({ c, items: trim(c, items, day) })).filter((ch) => ch.items.length).sort((a, b) => pos(a.c) - pos(b.c));
+  // Timely-only chapters down to one widget each (City Hall's meetings, Safety's police) share one "Also Today"
+  // chapter, side by side, where the first of them was, rather than each running alone across the page.
+  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more));
+  if (lone.length > 1) {
+    const items = lone.flatMap((ch) => ch.items);
+    const today = { c: { id: "today", name: "Also Today", blurb: "", ids: [], noSmall: true }, items: Object.assign(items, { left: 0 }) };
+    const at = chs.indexOf(lone[0]);
+    chs = chs.filter((ch) => !lone.includes(ch));
+    chs.splice(at, 0, today);
+  }
   // A chapter with a `leads` window (Home's shops over the holiday shopping weekend) opens the tab while it's on.
   const today = new Date().toLocaleDateString("en-CA");
   const featured = chs.find((ch) => ch.c.leads && today >= ch.c.leads.from && today <= ch.c.leads.to);
@@ -379,7 +414,7 @@ function story(list, blanks = []) {
     const order = (r) => { const i = ch.c.ids.indexOf(r.t.id); return i < 0 ? 999 : i; };
     // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
-    const chapter = { ...ch.c, index: ci };
+    const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
     if (phone()) {
       const n = items.filter((r) => !r.t.spacer).length, big = n <= 2 ? n : n % 2 ? 1 : 2;
       // a `phoneTall` chapter's `big` widgets are lists of people: on a phone each gets two rows (large) to show them all
