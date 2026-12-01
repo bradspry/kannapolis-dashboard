@@ -22,6 +22,7 @@ dates from the district's linked Google Doc (read as plain text, Google Docs' ex
 Vimeo channel feed. Agendas and minutes are on Simbli (eBoard), which blocks automated readers, so it's linked."""
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import html
 import json
@@ -301,7 +302,23 @@ def superintendents(th: Thumbs) -> dict:
         sizes = json.loads(html.unescape(photo.group(1)).replace("%22", '"'))
         url = next((x["url"] for x in sizes if x["width"] >= 512), sizes[-1]["url"]) if sizes else None
     if name:
-        out["kcs"] = {"name": text(name.group(1)), "photo": headshot(th, url), "phone": "704-938-1131", "page": f"{KCS}/our-district/superintendent"}
+        # The page's photo is a candid one (TB1_9055.jpg); while it's still up, show KCS's official portrait instead,
+        # from the district's Facebook post (https://www.facebook.com/share/p/1CB1EvrE4q/), kept by hand.
+        photo = "photos/schools/kcs-superintendent.jpg" if url and "TB1_9055" in url else headshot(th, url)
+        out["kcs"] = {"name": text(name.group(1)), "photo": photo, "phone": "704-938-1131", "page": f"{KCS}/our-district/superintendent"}
+        # Email: the staff directory's Superintendent entry (search by last name; the page writes each address reversed)
+        last = text(name.group(1)).split()[-1]
+        q = urllib.parse.urlencode({"const_search_role_ids": 1, "const_search_last_name": last})
+        try:
+            d = html.unescape(get(f"{KCS}/our-district/our-staff?{q}"))
+            m = re.search(r"Titles:\s*(?:<[^>]+>|\s)*Superintendent\b.*?insertEmail\([^,]+,\s*\"([^\"]+)\",\s*\"([^\"]+)\"", d, re.S)
+            if m:
+                out["kcs"].update(email=f"{m.group(2)[::-1]}@{m.group(1)[::-1]}",
+                                  note="Email from the district's staff directory; the phone is the district office's main number.")
+            else:
+                log("superintendents: kcs's staff directory didn't list the superintendent's email; its layout may have changed")
+        except Exception as e:  # noqa: BLE001
+            log(f"superintendents: kcs staff directory unreadable ({e})")
     page = get(f"{CCS}/5133_3")
     name = re.search(r"Superintendent:\s*((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*)?)", text(page))
     about = get(f"{CCS}/5130_3")
@@ -310,6 +327,13 @@ def superintendents(th: Thumbs) -> dict:
     if name:
         out["ccs"] = {"name": name.group(1), "photo": headshot(th, photo.group(1)) if photo else None, "phone": "704-260-5600",
                       "since": dt.datetime.strptime(f"{sworn.group(1)} {sworn.group(2)}", "%B %d %Y").date().isoformat() if sworn else None, "page": f"{CCS}/5130_3"}
+        # Email: the address behind the Office of the Superintendent page's "Contact Superintendent" form (base64 in the link)
+        mail = re.search(r'data-email="([A-Za-z0-9+/=]+)"[^>]*>\s*Contact Superintendent', page)
+        if mail:
+            out["ccs"].update(email=base64.b64decode(mail.group(1)).decode(),
+                              note="Email: the address the district's Contact Superintendent form sends to; the phone is the district office's main number.")
+        else:
+            log("superintendents: ccs's page had no Contact Superintendent address; its layout may have changed")
     page = get(f"{RSS}/superintendent")
     t = text(re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", page))
     name = re.search(r"About the Superintendent ((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){1,2})", t)

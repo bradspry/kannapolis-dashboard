@@ -99,7 +99,7 @@ export function renderSchool(K, sup) {
         h("div", { class: "gem-actions" }, sup.email ? h("a", { class: "btn-primary", href: `mailto:${sup.email}`, title: sup.email }, "✉ Email") : null,
           sup.phone ? h("a", { class: sup.email ? "pill-btn" : "btn-primary", href: `tel:${sup.phone.replace(/[^0-9]/g, "")}` }, `☎ ${sup.phone}`) : null,
           ext(sup.page, "About ↗", "pill-btn")),
-        h("p", { class: "tile-meta" }, sup.email ? "Email from the superintendent's page." : "The district office's main number; the superintendent's page lists no direct line."))) : null,
+        h("p", { class: "tile-meta" }, sup.note || (sup.email ? "Email from the superintendent's page." : "The district office's main number; the superintendent's page lists no direct line.")))) : null,
     h("section", { class: "card" }, h("h3", {}, "Coming up"),
       h("ul", { class: "kcs-list big", role: "list" }, upcoming(K, now, { n: 8, quarters: true }).map((e) => row(e, now)))),
     K.times ? h("section", { class: "card" }, h("h3", {}, "School start and end times"), times(K),
