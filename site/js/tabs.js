@@ -3,7 +3,7 @@
 export const TABS = [
   { id: "home", name: "Home" },
   { id: "city", name: "City" },
-  { id: "news", name: "News" },
+  { id: "news", name: "News", noNow: true }, // no "Right now" bar: the stories themselves are the news
   { id: "schools", name: "Schools" },
   { id: "food", name: "Food & Drink", short: "Food" },
   { id: "fun", name: "Entertainment", short: "Fun" },

@@ -428,7 +428,7 @@ function renderBrief(ranked) {
   homeKey = keyOf(ranked);
   const box = document.getElementById("now");
   if (!box) return;
-  const show = storied() && !document.body.classList.contains("editing");
+  const show = storied() && !tabById(tab).noNow && !document.body.classList.contains("editing");
   box.hidden = !show;
   if (!show) { box.replaceChildren(); return; }
   const items = ranked.filter((r) => r.timely >= 30 && r.reason).sort((a, b) => b.timely - a.timely).slice(0, phone() ? 3 : 5); // most timely first, whatever its chapter
