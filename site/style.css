@@ -3513,3 +3513,5 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .sd-facts b { color: var(--text-primary); font-weight: 600; }
 .sd-map + .sd-where { margin-top: 10px; }
 .card > .sd-shares { margin-top: 12px; }
+.kcs-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.kcs-foot .ws-finder { margin-top: 4px; }

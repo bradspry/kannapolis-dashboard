@@ -72,10 +72,11 @@ export function schoolTile(K, size, head) {
   const list = upcoming(K, now).filter((e) => e !== off);
   const items = h("ul", { class: "kcs-list", role: "list" }, list.slice(0, size === "m" ? 2 : size === "l" ? 8 : 10).map((e) => row(e, now)));
   const meta = h("p", { class: "tile-meta" }, `${K.year} calendar${K.student_days ? ` · ${K.student_days} student days` : ""}`);
+  const menus = K.menus ? h("a", { class: "ws-finder", href: K.menus, target: "_blank", rel: "noopener" }, "🍽 School menus ↗") : null;
   if (size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top kcs-xl" },
     h("div", {}, status, offLine, K.times ? [h("div", { class: "mini-head" }, "School hours"), times(K, "compact")] : null),
-    h("div", {}, h("div", { class: "mini-head" }, "Coming up"), items, meta)));
-  return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? null : meta);
+    h("div", {}, h("div", { class: "mini-head" }, "Coming up"), items, h("div", { class: "kcs-foot" }, meta, menus))));
+  return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? menus : h("div", { class: "kcs-foot" }, meta, menus));
 }
 
 export function renderSchool(K, sup) {
@@ -91,7 +92,8 @@ export function renderSchool(K, sup) {
     h("section", { class: "card kcs-hero" },
       h("p", { class: `kcs-status big ${t.state}` }, dot(t.state), t.label),
       off ? h("p", { class: "kcs-off" }, h("span", {}, "Next day off"), h("b", {}, `${off.title} · ${span(off)}`)) : null,
-      h("div", { class: "gem-actions" }, ext(K.calendar_pdf, "📅 District calendar (PDF) ↗", "btn-primary"))),
+      h("div", { class: "gem-actions" }, ext(K.calendar_pdf, "📅 District calendar (PDF) ↗", "btn-primary"),
+        K.menus ? ext(K.menus, "🍽 School menus ↗", "pill-btn") : null)),
     sup ? h("section", { class: "card lg-card sup-card" },
       sup.photo ? h("img", { class: "lg-photo", src: sup.photo, alt: sup.name, loading: "lazy" }) : null,
       h("div", {}, h("div", { class: "bb-next-label" }, "Superintendent"), h("h3", {}, sup.name),
