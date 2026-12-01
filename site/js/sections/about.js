@@ -54,6 +54,7 @@ export function datasets(D) {
     ["Kannapolis City Schools calendar", "kcs", D.kcs, "Machine-parsed, each school year", null],
     ["Cabarrus County Schools calendar", "ccs", D.ccs, "Machine-parsed, each school year", null],
     ["Rowan-Salisbury Schools calendar", "rss", D.rss, "Machine-parsed, each school year", null],
+    ["School District Map", "districts", D.districts, WEEKLY, 8],
     ["KCS Board of Education", "kcsboard", D.kcsboard, "Daily", 2],
     ["CCS Board of Education", "ccsboard", D.ccsboard, "Daily", 2],
     ["RSS Board of Education", "rssboard", D.rssboard, "Daily", 2],

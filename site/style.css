@@ -3477,3 +3477,39 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .bd-list .avatar-fallback { margin: 0; border: 0; }
 .nowrap { white-space: nowrap; }
 .bd-group img { max-height: 380px; object-fit: cover; object-position: center 30%; }
+
+/* School District Map (sections/districts.js) */
+.sd-tile { display: flex; flex-direction: column; gap: 10px; }
+.sd-tile .sd-box { flex: 1 1 auto; min-height: 120px; border-radius: 8px; overflow: hidden; background: var(--surface-2, transparent); }
+.sd-box .sd-svg { width: 100%; height: 100%; display: block; }
+.sd-fill { fill-opacity: .55; stroke: var(--surface-1); stroke-width: 3; }
+.sd-city { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-dasharray: 7 5; stroke-opacity: .7; }
+.sd-label { font: 700 40px/1 var(--font-sans, system-ui); fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 6px; stroke-linejoin: round; }
+.sd-shares { display: grid; gap: 8px; }
+.sd-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.sd-bar span { display: block; min-width: 4px; }
+.sd-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-secondary); }
+.sd-key li { display: flex; align-items: center; gap: 6px; }
+.sd-key b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.sd-shares.tight .sd-key { font-size: 12px; gap: 2px 10px; }
+.sd-swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.sd-map { margin-top: 12px; }
+.sd-where { margin: 10px 0 4px; font-size: 15px; color: var(--text-secondary); }
+.sd-where b { color: var(--text-primary); }
+.sd-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.sd-list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.sd-list li .sd-swatch { margin-top: 5px; }
+.sd-list li > div { display: grid; gap: 2px; }
+.sd-list a { font-weight: 600; }
+.sd-split { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.sd-l .sd-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+.sd-l .sd-lede, .sd-l .sd-facts { display: none; }
+.sd-split .sd-box { min-height: 0; height: 100%; }
+.sd-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; justify-content: center; }
+.sd-lede { margin: 0; font-size: 15px; color: var(--text-primary); }
+.sd-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+.sd-facts li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+.sd-facts li .sd-swatch { margin-top: 4px; }
+.sd-facts b { color: var(--text-primary); font-weight: 600; }
+.sd-map + .sd-where { margin-top: 10px; }
+.card > .sd-shares { margin-top: 12px; }

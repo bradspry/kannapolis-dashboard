@@ -28,6 +28,7 @@ import { countText as jobCount, staleNote as jobStale, careersButton as jobCaree
 import { compassTile } from "./sections/compass.js";
 import { schoolTile } from "./sections/schools.js";
 import { boardTile, BOARDS } from "./sections/boards.js";
+import { districtTile } from "./sections/districts.js";
 import { commissionersTile } from "./sections/commissioners.js";
 import { legislatorsTile, legislatorsOf, LEG_WIDGETS } from "./sections/legislators.js";
 import { federalTile, fedMembers, FED_WIDGETS } from "./sections/federal.js";
@@ -909,6 +910,7 @@ export function tileDefs(data, COLORS) {
     ...Object.entries(LEG_WIDGETS).map(([id, w]) => data.legislators && legislatorsOf(data.legislators, id).length && { id, opens: id, size: "l", label: w.title, build: (size) => legislatorsTile(id, data.legislators, size, head, data.sessions) }),
     ...Object.entries(FED_WIDGETS).map(([id, w]) => data.federal && fedMembers(data.federal, id).length && { id, opens: id, size: "m", label: w.title, build: (size) => federalTile(id, data.federal, size, head, data.sessions) }),
     data.rowan?.meetings?.length && { id: "rowan", opens: "rowan", size: "l", label: "Rowan Commissioners", build: (size) => commissionersTile("rowan", data.rowan, size, head) },
+    data.districts?.districts?.length && { id: "districts", opens: "districts", size: "xl", label: "School District Map", build: (size) => districtTile(data.districts, data.boundaries, size, head) },
     data.kcs?.events?.length && { id: "kcs", opens: "kcs", size: "l", label: "Kannapolis City Schools", build: (size) => schoolTile(data.kcs, size, supHead(data.superintendents?.kcs, size)) },
     data.ccs?.events?.length && { id: "ccs", opens: "ccs", size: "l", label: "Cabarrus County Schools", build: (size) => schoolTile(data.ccs, size, supHead(data.superintendents?.ccs, size)) },
     ...Object.entries(BOARDS).map(([k, b]) => data[k]?.members?.length && { id: k, opens: k, size: "l", label: b.title, build: (size) => boardTile(k, data[k], size, head) }),

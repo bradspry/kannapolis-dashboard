@@ -16,11 +16,11 @@ export const TABS = [
 export const DEFAULT_PINNED = { jobs: "school-bus" };
 
 export const DEFAULT_MEMBERS = {
-  city: ["waste", "utility", "drought", "water", "stormwater", "police", "fire", "news", "notices", "councilmeeting", "meetings", "council", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "commissioners", "rowan", "cabarrus-legislators", "rowan-legislators", "us-house", "us-senate", "org",
+  city: ["waste", "utility", "drought", "water", "stormwater", "police", "fire", "news", "notices", "councilmeeting", "meetings", "council", "districts", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "commissioners", "rowan", "cabarrus-legislators", "rowan-legislators", "us-house", "us-senate", "org",
     "people", "homeless", "budget", "debt-service", "growth", "g-tax-rate", "g-debt-policy", "g-debt-limit", "land", "g-owners", "about", "roads",
     // Also City-run (City of Kannapolis publishes their data): its events, parks, theaters, shuttle and jobs.
     "events", "parade", "parks", "gem", "swanee", "shuttle", "job-city"],
-  schools: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "homeless", "school-bus", "job-kcs", "job-ccs", "job-rss"], // the district calendar, its students, and work in the schools
+  schools: ["districts", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "homeless", "school-bus", "job-kcs", "job-ccs", "job-rss"], // the district calendar, its students, and work in the schools
   news: ["compass", "alerts", "news", "notices"], // local reporting first, then the City's own announcements
   food: ["bktea", "girlgrind", "whataburger", "provisions", "made", "editions", "cookcattle", "spicetea"],
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus"],

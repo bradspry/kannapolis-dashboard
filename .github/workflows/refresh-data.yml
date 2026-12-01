@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards). Blank = all."
+        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards districts). Blank = all."
         required: false
         default: ""
 
@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Pillow (shrinks hotlinked images to thumbnails; etl/common.py Thumbs) and OpenCV (finds faces for cropping; face_focus)
-        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0.95"
+        run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0.95" "shapely==2.1.2"
       - name: Run ETL
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}

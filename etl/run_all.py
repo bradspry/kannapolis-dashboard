@@ -46,6 +46,7 @@ import build_sessions
 import build_compass
 import build_schools
 import build_boards
+import build_school_districts
 import build_alerts
 import build_frontpage
 import build_notices
@@ -70,6 +71,7 @@ STEPS = [
     ("compass", build_compass.main),
     ("schools", build_schools.main),
     ("boards", build_boards.main),
+    ("districts", build_school_districts.main),
     ("commissioners", build_commissioners.main),
     ("rowan", build_rowan.main),
     ("legislators", build_legislators.main),
