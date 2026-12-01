@@ -11,9 +11,6 @@ import math
 import urllib.parse
 import urllib.request
 
-from shapely.geometry import box, mapping, shape
-from shapely.ops import transform, unary_union
-
 from common import OUT, USER_AGENT, log, write_json
 
 SERVICE = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/School/MapServer/0"
@@ -33,11 +30,13 @@ def get(url: str) -> dict:
 
 def sqmi(geom) -> float:
     """Area in square miles, by a local equal-area-enough projection (latitude-corrected degrees)."""
+    from shapely.ops import transform
     k = math.cos(math.radians(geom.centroid.y))
     return transform(lambda x, y: (x * k * 69.172, y * 68.703), geom).area
 
 
 def rounded(geom, places: int = 5) -> dict:
+    from shapely.geometry import mapping
     g = mapping(geom)
     r = lambda c: [round(c[0], places), round(c[1], places)]
     if g["type"] == "Polygon":
@@ -46,6 +45,9 @@ def rounded(geom, places: int = 5) -> dict:
 
 
 def main() -> None:
+    # shapely is imported here, not at the top: run_all imports every step, and only the data refresh installs it.
+    from shapely.geometry import box, shape
+    from shapely.ops import unary_union
     meta = get(f"{SERVICE}?f=json")
     vintage = meta.get("description", "").split(";")[-1].strip()  # "January 1, 2026 vintage"
     city = shape(next(f for f in json.loads((OUT / "boundaries.geojson").read_text())["features"]
