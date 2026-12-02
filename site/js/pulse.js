@@ -546,7 +546,7 @@ export function quiet(D, tab, now = new Date()) {
   // "Ground Beef 1lb" -> "Ground Beef", "Chicken WHOLE" -> "Whole chicken", "Barnhardt Farms Ground Lamb" -> "Ground Lamb"
   const tidy = (n) => n.replace(/\s*\d+(\.\d+)?\s*lbs?\.?$/i, "").replace(/^[A-Z][\w']+ Farms? /, "")
     .replace(/^(\w+) WHOLE$/i, (_, w) => `Whole ${w.toLowerCase()}`).replace(/\b[A-Z]{3,}\b/g, (w) => w[0] + w.slice(1).toLowerCase()).trim();
-  return { text: `${tidy(dinner[day % dinner.length].name)} from Cook Cattle Farm is for dinner`, opens: "cookcattle" };
+  return { text: `${tidy(dinner[day % dinner.length].name)} from Cook Cattle Farm is what's for dinner`, opens: "cookcattle" };
 }
 
 /** { tileId: { score, reason } } for every widget with something timely. */
