@@ -486,7 +486,16 @@ function renderBrief(ranked) {
   const show = storied() && !tabById(tab).noNow && !document.body.classList.contains("editing");
   box.hidden = !show;
   if (!show) { box.replaceChildren(); return; }
-  const items = ranked.filter((r) => r.timely >= 30 && r.reason).sort((a, b) => b.timely - a.timely).slice(0, phone() ? 3 : 5); // most timely first, whatever its chapter
+  let items = ranked.filter((r) => r.timely >= 30 && r.reason).sort((a, b) => b.timely - a.timely); // most timely first, whatever its chapter
+  // Hiring news shares one line outside the Jobs tab (Brad, Dec. 2, 2026: Work Wednesday mustn't fill Right now):
+  // "Work Wednesday: 33 new openings at 5 employers this week", opening the Jobs tab, where the jobs is.
+  const jobs = items.filter((r) => r.t.id.startsWith("job-"));
+  if (tab !== "jobs" && jobs.length > 1) {
+    const n = jobs.reduce((a, r) => a + (+(r.reason.match(/^(\d+) new/) || [])[1] || 0), 0), wed = new Date().getDay() === 3;
+    const one = { ...jobs[0], goTab: "jobs", reason: `${wed ? "Work Wednesday: " : ""}${n ? `${n} new openings` : "New openings"} at ${jobs.length} employers this week` };
+    items = items.filter((r) => !jobs.includes(r) || r === jobs[0]).map((r) => (r === jobs[0] ? one : r));
+  }
+  items = items.slice(0, phone() ? 3 : 5);
   const hr = new Date().getHours(), part = hr < 5 ? "tonight" : hr < 12 ? "this morning" : hr < 17 ? "this afternoon" : "this evening";
   const seg = (mode, label) => h("button", { type: "button", class: "now-seg", "aria-pressed": String((mode === "mine") === mineMode()),
     onclick: () => setMode(mode) }, label);
@@ -494,7 +503,7 @@ function renderBrief(ranked) {
     h("div", { class: "now-bar" },
       h("h2", { class: "now-title" }, "Right now"),
       items.length ? h("ul", { class: "now-items", role: "list" }, items.map((r) => h("li", {},
-        h("button", { type: "button", class: "now-item", onclick: () => openWindow(r.t.opens, document.querySelector(`[data-tile="${r.t.id}"]`)) },
+        h("button", { type: "button", class: "now-item", onclick: () => (r.goTab ? setTab(r.goTab) : openWindow(r.t.opens, document.querySelector(`[data-tile="${r.t.id}"]`))) },
           h("span", { class: `now-dot ear-${categoryOf(r.t.id)}${r.t.id === "weather" && r.timely >= 95 ? " alert" : ""}`, "aria-hidden": "true" }), r.reason))))
         : (() => { // a quiet moment: the tab's own suggestion if it has one (Shopping: what's for dinner), else the usual line
           let q = null;
