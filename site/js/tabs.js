@@ -17,7 +17,7 @@ export const DEFAULT_PINNED = { jobs: "school-bus" };
 
 export const DEFAULT_MEMBERS = {
   city: ["waste", "utility", "drought", "water", "stormwater", "police", "fire", "news", "notices", "councilmeeting", "meetings", "council", "commissioners", "rowan", "cabarrus-legislators", "rowan-legislators", "us-house", "us-senate", "org",
-    "people", "homeless", "budget", "debt-service", "growth", "g-tax-rate", "g-debt-policy", "g-debt-limit", "land", "g-owners", "about", "roads",
+    "people", "food", "homeless", "budget", "debt-service", "growth", "g-tax-rate", "g-debt-policy", "g-debt-limit", "land", "g-owners", "about", "roads",
     // Also City-run (City of Kannapolis publishes their data): its events, parks, theaters, shuttle and jobs.
     "events", "parade", "parks", "gem", "swanee", "shuttle", "job-city"],
   schools: ["districts", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "homeless", "school-bus", "job-kcs", "job-ccs", "job-rss"], // the district calendar, its students, and work in the schools

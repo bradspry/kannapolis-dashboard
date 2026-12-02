@@ -53,6 +53,7 @@ import build_alerts
 import build_frontpage
 import build_notices
 import build_flights
+import build_food
 import build_gas
 import build_homeless
 import build_roads
@@ -112,6 +113,7 @@ STEPS = [
     ("watersewer", build_watersewer.main),
     ("stormwater", build_stormwater.main),
     ("homeless", build_homeless.main),
+    ("food", build_food.main),  # headless Chrome + Node 22 (etl/food_hub.mjs); keeps the last copy without them
     ("parks", build_parks.main),
     ("parade", build_parade.main),
     ("zoning", build_zoning.main),

@@ -17,6 +17,7 @@ import { renderSwanee } from "./sections/swanee.js";
 import { renderParade } from "./sections/parade.js";
 import { renderIncidents, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { renderShop, SHOPS } from "./sections/shop.js";
+import { renderFood, FOOD_COLOR } from "./sections/food.js";
 import { renderPickers, PICKERS_COLOR } from "./sections/pickers.js";
 import { renderProvisions } from "./sections/provisions.js";
 import { renderBk } from "./sections/bktea.js";
@@ -108,7 +109,7 @@ function main() {
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), roads: load("roads.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
@@ -181,6 +182,7 @@ function main() {
   if (D.watersewer) win("water", { title: "City Water & Sewer", icon: "waves", color: WATER_COLOR, render: () => renderWaterSewer(D.watersewer, D.water, D.boundaries, director(/^water resources$/i)) });
   else if (D.water?.streams) win("water", { title: "Lakes & Rivers", icon: "waves", color: WATER_COLOR, render: () => renderWater(D.water, D.boundaries) });
   if (D.stormwater) win("stormwater", { title: "Stormwater & Flooding", icon: "drop", color: STORM_COLOR, render: () => renderStormwater(D.stormwater, D.water, D.boundaries, director(/^transportation/i)) });
+  if (D.food?.kannapolis) win("food", { title: "Food Resources", icon: "basket", color: FOOD_COLOR, render: () => renderFood(D.food, D.boundaries) });
   if (D.homeless?.districts) win("homeless", { title: "Homeless Students", icon: "school", color: HOMELESS_COLOR, render: () => renderHomeless(D.homeless) });
   if (D.drought) win("drought", { title: "Current Drought Conditions", icon: "drop", color: "var(--icon-1)", render: () => renderDrought(D.drought) });
   if (D.weatherMeta) win("weather", { title: "Weather", icon: "weather", color: "var(--icon-1)", render: () => renderWeather(weather(), D.boundaries) });

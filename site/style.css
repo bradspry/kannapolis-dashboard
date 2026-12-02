@@ -3532,3 +3532,31 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .lm-label small { font-size: 11px; color: var(--text-secondary); }
 .lm-label.cty { background: none; box-shadow: none; padding: 0; }
 .lm-label.cty b { font-size: 12px; font-style: italic; font-weight: 600; letter-spacing: .02em; color: var(--text-primary); text-shadow: 0 0 3px var(--surface-1), 0 0 3px var(--surface-1), 0 0 2px var(--surface-1); }
+
+/* ---------- Food Resources (food.js) ---------- */
+.fd-today { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.fd-today li { display: grid; gap: 1px; min-width: 0; }
+.fd-today li b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-today.big li b { white-space: normal; }
+.fd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fd-group > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.fd-group > summary::-webkit-details-marker { display: none; }
+.fd-group > summary h3::before { content: "▸ "; color: var(--text-muted); }
+.fd-group[open] > summary h3::before { content: "▾ "; }
+.fd-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.fd-item { padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 4px; }
+.fd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.fd-head b { font-size: 15.5px; }
+.fd-details { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.fd-locs { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.fd-today-chip { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: color-mix(in oklab, var(--good, #2e9e5b) 22%, transparent); color: var(--text-primary); }
+.fd-contacts { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.fd-map { height: 420px; border-radius: 12px; overflow: hidden; }
+@media (max-width: 720px) { .fd-map { height: 340px; } }
+.fd-marker { width: 14px; height: 14px; border-radius: 50%; background: #c2702f; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); cursor: pointer; }
+.fd-marker.open { width: 18px; height: 18px; background: #2e9e5b; }
+.fd-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 8px; }
+.fd-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #c2702f; border: 2px solid #fff; vertical-align: -1px; }
+.fd-dot.open { background: #2e9e5b; }
+.fd-pop { display: grid; gap: 2px; font-size: 13px; color: #1a1a19; }
+.fd-pop b { font-size: 14px; }

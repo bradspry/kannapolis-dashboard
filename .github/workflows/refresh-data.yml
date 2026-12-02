@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards districts legmap). Blank = all."
+        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards districts legmap food). Blank = all."
         required: false
         default: ""
 
@@ -31,6 +31,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4  # Food Resources: etl/food_hub.mjs drives the runner's Chrome over Node 22's WebSocket
+        with:
+          node-version: "22"
       - name: Install Pillow (shrinks hotlinked images to thumbnails; etl/common.py Thumbs) and OpenCV (finds faces for cropping; face_focus)
         run: pip install "pillow==11.3.0" "opencv-python-headless==5.1.0.95" "shapely==2.1.2"
       - name: Run ETL
@@ -38,7 +41,7 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
-        run: python etl/run_all.py ${{ github.event.schedule == '30 10 * * *' && 'meetings notices videos news events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards' || github.event.inputs.steps }}
+        run: python etl/run_all.py ${{ github.event.schedule == '30 10 * * *' && 'meetings notices videos news events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards food' || github.event.inputs.steps }}
       - name: Commit changed data
         if: always()
         run: |

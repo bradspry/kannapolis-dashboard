@@ -48,6 +48,7 @@ import { serviceStatus as trSvc, shuttleStatus as shStatus, statusLine as trStat
 import { levelGauge as drGauge, countyLine as drCounty, strip as drStrip } from "./sections/drought.js";
 import { sortEvents as icSort, statusLine as icStatus, updated as icUpdated, list as icList, tileMap as icMap, legend as icLegend, logo as icLogo, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { SHOPS, shopTile } from "./sections/shop.js";
+import { foodTile } from "./sections/food.js";
 import { pickersTile } from "./sections/pickers.js";
 import { provisionsTile } from "./sections/provisions.js";
 import { bkTile } from "./sections/bktea.js";
@@ -415,6 +416,7 @@ export function tileDefs(data, COLORS) {
             h("div", {}, monitor, year, h("div", { class: "mini-head" }, "Rowan County, past year"), drStrip(dr, dr.counties[1], 52))));
       },
     },
+    data.food?.kannapolis && { id: "food", opens: "food", size: "l", label: "Food Resources", build: (size) => foodTile(data.food, size, head) },
     homeless?.districts && {
       id: "homeless", opens: "homeless", size: "m", label: "Homeless Students",
       build: (size) => {
