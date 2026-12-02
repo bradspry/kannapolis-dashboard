@@ -3560,3 +3560,8 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .fd-dot.open { background: #2e9e5b; }
 .fd-pop { display: grid; gap: 2px; font-size: 13px; color: #1a1a19; }
 .fd-pop b { font-size: 14px; }
+.kfd-scanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; }
+.kfd-scanner > div { flex: 1 1 320px; min-width: 0; }
+.kfd-scanner p { margin: 4px 0 0; }
+.kfd-scanner-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.kfd-scanner-freq { flex-basis: 100%; margin: 0; font-size: 13px; }

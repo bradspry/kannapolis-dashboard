@@ -11,7 +11,7 @@ import { datasets, ago, fmtDate, byPublisher, formatCounts, fmtCount, statusDot 
 import { weather, wxIcon } from "./weather.js";
 import { alertBanner, alertDetails } from "./sections/weather.js";
 import { callButtons, activeNotices, noticeCard, crimeRows, quarterLabel } from "./sections/police.js";
-import { freeList, stationList } from "./sections/fire.js";
+import { freeList, stationList, scannerLink } from "./sections/fire.js";
 import { payButtons, feeLine } from "./sections/utility.js";
 import { parkButtons, seasonStatus, holidayStatus, trainStatus, trainButton, snowfall } from "./sections/parks.js";
 import { gemLineup, whenText as gemWhen, poster as gemPoster, rating as gemRating, ticketsButton, trailerButton, trailerPoster, tomato, countdown as gemCountdown } from "./sections/gem.js";
@@ -285,12 +285,12 @@ export function tileDefs(data, COLORS) {
         if (size === "m") return h("div", { class: "tile-body" }, headWithChief("fire", COLORS.fire, "Kannapolis Fire Dept.", chiefOf(org, /fire chief/i), "Fire Chief"),
           h("div", { class: "tile-split kpd-m" }, callButtons(fire, { compact: true }), h("div", { class: "kfd-m-free" }, freeHead, freeList(fire, 3))));
         if (size === "l") return h("div", { class: "tile-body" }, ...top, callButtons(fire, { compact: true }),
-          freeHead, freeList(fire, 2), h("div", { class: "mini-head kfd-st-head" }, "Fire stations"), stationList(fire, { compact: true }));
+          freeHead, freeList(fire, 2), h("div", { class: "mini-head kfd-st-head" }, "Fire stations"), stationList(fire, { compact: true }), scannerLink(fire));
         return h("div", { class: "tile-body" }, ...top,
           h("div", { class: "tile-split kpd-xl" },
             h("div", {}, callButtons(fire), freeHead, freeList(fire, 4)),
             h("div", {}, h("div", { class: "mini-head" }, "Fire stations"), stationList(fire, { compact: true }),
-              h("p", { class: "tile-meta" }, "ISO Class 1: the best fire-protection rating possible"))));
+              h("p", { class: "tile-meta" }, "ISO Class 1: the best fire-protection rating possible"), scannerLink(fire))));
       },
     },
     transit && {

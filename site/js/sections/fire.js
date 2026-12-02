@@ -27,6 +27,9 @@ export function stationList(fire, { compact = false } = {}) {
     compact ? null : h("a", { href: directions(s), target: "_blank", rel: "noopener", "aria-label": `Directions to ${s.name}` }, "Directions ↗"))));
 }
 
+/** "🎧 Listen to fire dispatch ↗": the scanner feed (kfd.json scanner), for the tile. */
+export const scannerLink = (fire) => (fire.scanner ? h("a", { class: "ws-finder", href: fire.scanner.url, target: "_blank", rel: "noopener" }, "🎧 Listen to fire dispatch ↗") : null);
+
 export function renderFire(fire, org) {
   const root = document.getElementById("fire-body");
   const marshal = fire.phones.find((p) => p.kind === "marshal");
@@ -56,6 +59,12 @@ export function renderFire(fire, org) {
         h("p", { class: "muted" }, "Blocked exits, locked fire doors, overcrowding or other unsafe conditions in a building.")),
       h("div", {}, h("b", {}, "Questions or programs"), " · ", h("a", { href: `mailto:${fire.outreach_email}` }, fire.outreach_email),
         h("p", { class: "muted" }, "Smoke alarms, CPR classes, station tours and safety programs."))),
+
+    fire.scanner ? h("div", { class: "card kfd-scanner" },
+      h("div", {}, h("b", {}, "🎧 Listen live: fire dispatch"), h("p", { class: "muted" }, `${fire.scanner.covers}. ${fire.scanner.note}`)),
+      h("div", { class: "kfd-scanner-btns" }, h("a", { class: "btn-primary", href: fire.scanner.url, target: "_blank", rel: "noopener" }, "Listen on Broadcastify ↗"),
+        fire.scanner.frequencies ? h("a", { class: "pill-btn", href: fire.scanner.frequencies.url, target: "_blank", rel: "noopener", title: fire.scanner.frequencies.note }, fire.scanner.frequencies.label) : null),
+      fire.scanner.frequencies ? h("p", { class: "muted kfd-scanner-freq" }, fire.scanner.frequencies.note) : null) : null,
 
     h("h3", { class: "about-h" }, "Free for residents"),
     h("div", { class: "kfd-free-cards" }, fire.free.map((x) => h("div", { class: "card kfd-free-card" },

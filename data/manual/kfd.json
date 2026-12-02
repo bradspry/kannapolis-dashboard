@@ -154,5 +154,18 @@
     "title": "Fire Marshal",
     "phone": "704-920-4281"
   },
-  "source": "https://www.kannapolisnc.gov/kfd"
+  "source": "https://www.kannapolisnc.gov/kfd",
+  "scanner": {
+    "url": "https://www.broadcastify.com/listen/feed/39593",
+    "name": "Cabarrus County, Concord, Harrisburg, and Kannapolis Fire Departments",
+    "covers": "Kannapolis Fire Dispatch and Kannapolis fire operations channels, with Concord and Harrisburg Fire and Cabarrus County Fire/EMS dispatch",
+    "note": "A listener's scanner feed on Broadcastify (feed 39593), not the City's: it can go offline, and a 15–30 second ad plays first.",
+    "_source": "The feed's Broadcastify page, read Dec. 1, 2026: its name and feed notes (Kannapolis Fire Dispatch, Kannapolis Ops 2 through 9, Concord/Harrisburg Fire Dispatch, Cabarrus County Fire Dispatch, CC FD/EMS Ops), the pre-roll ad notice. Suggested by Brad.",
+    "frequencies": {
+      "url": "https://www.radioreference.com/db/browse/ctid/1899",
+      "label": "Frequencies for your own scanner (RadioReference) ↗",
+      "note": "RadioReference's Cabarrus County database; Kannapolis's own channels there need a RadioReference Premium subscription.",
+      "_source": "Its Cabarrus County page, read Dec. 1, 2026: Cabarrus Fire Dispatch 154.340; \"All Fire and EMS communications are cross-patched to the Concord TRS\"; the Kannapolis section marked Premium Subscription Required. Suggested by Brad."
+    }
+  }
 }
