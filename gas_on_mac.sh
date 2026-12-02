@@ -12,7 +12,13 @@ export PATH="/usr/local/bin:/usr/bin:/bin"
 echo "== $(date '+%Y-%m-%d %H:%M')"
 
 cd "$ROOT"
-git fetch -q origin main
+# Just after the Mac wakes, the network may not be up yet (Dec 1, 2026: "ssh: connect to host github.com port 22"):
+# try for up to 15 minutes before giving up.
+for i in $(seq 1 30); do
+  git fetch -q origin main 2>/dev/null && break
+  [ "$i" = 30 ] && { echo "GitHub unreachable for 15 minutes; giving up."; exit 1; }
+  sleep 30
+done
 [ -d "$WT" ] || git worktree add -q --detach "$WT" origin/main
 cd "$WT"
 git checkout -q --detach origin/main
