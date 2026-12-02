@@ -52,6 +52,16 @@ export function nextOff(K, now = new Date()) {
   return K.events.filter((e) => NO_SCHOOL.has(e.kind) && e.date > d).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
 }
 
+/** The next day that changes the school day for parents (Brad, Dec. 2, 2026): no school for students, an early release
+ *  (pick-up hours earlier) or an e-learning day (children home), from tomorrow on. */
+const CHANGES = new Set([...NO_SCHOOL, "early", "elearning"]);
+export function nextChange(K, now = new Date()) {
+  const d = ymd(now);
+  return K.events.filter((e) => CHANGES.has(e.kind) && e.date > d).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+/** "Early Release Day · Fri, Dec 18 · dismissed 3 hours early" */
+const changeText = (K, e, dateText) => [e.title, dateText, e.kind === "early" && K.early_release ? K.early_release.replace(/^School is /, "") : null].filter(Boolean).join(" · ");
+
 /** Dates still ahead (or under way), soonest first; quarter ends ride along with the day they fall on. */
 export function upcoming(K, now = new Date(), { n = 99, quarters = false } = {}) {
   const d = ymd(now);
@@ -64,11 +74,11 @@ const row = (e, now) => h("li", { class: `kcs-row k-${e.kind}` }, h("b", {}, whe
 const times = (K, cls) => h("ul", { class: `kcs-times${cls ? ` ${cls}` : ""}`, role: "list" }, K.times.map((s) => h("li", {}, h("span", {}, s.school), h("b", {}, `${clock(s.start)} – ${clock(s.end)}`))));
 
 export function schoolTile(K, size, head) {
-  const now = new Date(), t = today(K, now), off = nextOff(K, now);
+  const now = new Date(), t = today(K, now), off = nextChange(K, now);
   const top = head("school", K.color, K.name);
   const status = h("p", { class: `kcs-status ${t.state}` }, dot(t.state), t.label);
-  const offLine = off ? h("p", { class: "kcs-off" }, h("span", {}, "Next day off"), h("b", {}, `${off.title} · ${off.end ? span(off) : when(off, now)}`)) : null;
-  if (size === "s") return h("div", { class: "tile-body" }, top, status, off ? h("div", { class: "tile-meta" }, `Off: ${span(off)}`) : null);
+  const offLine = off ? h("p", { class: `kcs-off${NO_SCHOOL.has(off.kind) ? "" : " change"}` }, h("span", {}, "Next schedule change"), h("b", {}, changeText(K, off, off.end ? span(off) : when(off, now)))) : null;
+  if (size === "s") return h("div", { class: "tile-body" }, top, status, off ? h("div", { class: "tile-meta" }, `Next: ${off.kind === "early" ? "early release" : off.kind === "elearning" ? "e-learning" : "off"} ${span(off)}`) : null);
   const list = upcoming(K, now).filter((e) => e !== off);
   const items = h("ul", { class: "kcs-list", role: "list" }, list.slice(0, size === "m" ? 2 : size === "l" ? 8 : 10).map((e) => row(e, now)));
   const meta = h("p", { class: "tile-meta" }, `${K.year} calendar${K.student_days ? ` · ${K.student_days} student days` : ""}`);
@@ -80,7 +90,7 @@ export function schoolTile(K, size, head) {
 }
 
 export function renderSchool(K, sup) {
-  const now = new Date(), t = today(K, now), off = nextOff(K, now), d = ymd(now);
+  const now = new Date(), t = today(K, now), off = nextChange(K, now), d = ymd(now);
   const months = new Map();
   for (const e of K.events) {
     const k = e.date.slice(0, 7);
@@ -91,7 +101,7 @@ export function renderSchool(K, sup) {
   fill(document.getElementById(`${K.id}-body`),
     h("section", { class: "card kcs-hero" },
       h("p", { class: `kcs-status big ${t.state}` }, dot(t.state), t.label),
-      off ? h("p", { class: "kcs-off" }, h("span", {}, "Next day off"), h("b", {}, `${off.title} · ${span(off)}`)) : null,
+      off ? h("p", { class: `kcs-off${NO_SCHOOL.has(off.kind) ? "" : " change"}` }, h("span", {}, "Next schedule change"), h("b", {}, changeText(K, off, span(off)))) : null,
       h("div", { class: "gem-actions" }, ext(K.calendar_pdf, "📅 District calendar (PDF) ↗", "btn-primary"),
         K.menus ? ext(K.menus, "🍽 School menus ↗", "pill-btn") : null)),
     sup ? h("section", { class: "card lg-card sup-card" },

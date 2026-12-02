@@ -3422,6 +3422,7 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .kcs-off { display: flex; flex-direction: column; margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: color-mix(in oklab, #13914a 12%, transparent); }
 .kcs-off span { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
 .kcs-off b { font-size: 14px; }
+.kcs-off.change { background: color-mix(in oklab, #d99a1e 16%, transparent); } /* school meets, but not a usual day: early release, e-learning */
 .kcs-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
 .kcs-list.big { font-size: 14.5px; gap: 6px; }
 .kcs-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 8px; align-items: baseline; }
