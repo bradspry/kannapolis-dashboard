@@ -52,6 +52,6 @@ jobs:
             echo "No data changes."
           else
             git commit -m "Refresh open data ($(date -u +%Y-%m-%d))"
-            git pull --rebase
-            git push
+            # A full run takes about half an hour and other jobs push meanwhile (gas, jobs): retry (Nov 30, 2026: a lost race lost the week's property data)
+            for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi

@@ -138,8 +138,9 @@ def main() -> None:
     try:
         import py_gasbuddy  # noqa: F401
     except ImportError as e:
-        # On GitHub the workflow installs it, so a failed import is a real problem: fail the run so it shows.
-        if prev and not os.environ.get("GITHUB_ACTIONS"):
+        # The "Refresh gas" workflow installs it, so there a failed import is a real problem: fail the run so it shows.
+        # Elsewhere (this Mac without it, the weekly "Refresh data" run, which doesn't install it) keep the last prices.
+        if prev and os.environ.get("GITHUB_WORKFLOW") != "Refresh gas":
             log(f"gas: py-gasbuddy isn't usable here ({e}); keeping the last prices (pip install py-gasbuddy==0.7.2, Python 3.13+)")
             return
         raise
