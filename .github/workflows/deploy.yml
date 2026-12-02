@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       gas_card: ${{ steps.gas.outputs.changed }}
+      home_card: ${{ steps.home.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -71,6 +72,13 @@ jobs:
           new=$(card < dist/gas/index.html || true)
           echo "live: $live"; echo "new:  $new"
           [ -n "$new" ] && [ "$new" != "$live" ] && echo "changed=true" >> "$GITHUB_OUTPUT" || true
+      - name: Has the home page's preview changed? (its title, description or picture; if so, Facebook is asked to re-read it after the deploy)
+        id: home
+        run: |
+          card() { grep -o 'og:\(title\|description\|image\)" content="[^"]*' | sort | tr '\n' '|'; }
+          live=$(curl -s --max-time 20 https://kannapolistalk.com/ | card || true)
+          new=$(card < dist/index.html || true)
+          [ -n "$new" ] && [ "$new" != "$live" ] && { echo "changed=true" >> "$GITHUB_OUTPUT"; echo "home preview changed"; } || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -93,3 +101,13 @@ jobs:
           curl -s --max-time 30 -X POST "https://graph.facebook.com/v21.0/" \
             --data-urlencode "id=https://kannapolistalk.com/gas/" --data-urlencode "scrape=true" \
             --data-urlencode "access_token=$FB_APP_TOKEN" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("Facebook:", d.get("error", {}).get("message") or d.get("image", [{}])[0].get("url", d))'
+      - name: Ask Facebook to re-read the home page (new title, description or picture)
+        if: needs.build.outputs.home_card == 'true'
+        env:
+          FB_APP_TOKEN: ${{ secrets.FB_APP_TOKEN }}
+        run: |
+          if [ -z "$FB_APP_TOKEN" ]; then echo "No FB_APP_TOKEN secret; Facebook keeps its cached preview."; exit 0; fi
+          sleep 30 # let GitHub Pages' cache pick up the new page
+          curl -s --max-time 30 -X POST "https://graph.facebook.com/v21.0/" \
+            --data-urlencode "id=https://kannapolistalk.com/" --data-urlencode "scrape=true" \
+            --data-urlencode "access_token=$FB_APP_TOKEN" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("Facebook:", d.get("error", {}).get("message") or d.get("title", d))'
