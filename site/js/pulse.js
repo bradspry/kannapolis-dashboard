@@ -500,6 +500,7 @@ export const STORIES = {
     { id: "eat", name: "Eat", blurb: "A hometown drive-in and a deli market", ids: ["whataburger", "provisions"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Local Beer", blurb: "Brewed in Kannapolis, with live music", ids: ["made"] },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
+    { id: "help", name: "Food Help", blurb: "Food pantries, free meals and food programs for anyone in need", ids: ["food"], xl: ["food"], last: true },
   ],
   // Shopping: fashion first, then the rest of downtown, then around the area.
   shopping: [

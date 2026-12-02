@@ -22,7 +22,7 @@ export const DEFAULT_MEMBERS = {
     "events", "parade", "parks", "gem", "swanee", "shuttle", "job-city"],
   schools: ["districts", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "homeless", "school-bus", "job-kcs", "job-ccs", "job-rss"], // the district calendar, its students, and work in the schools
   news: ["compass", "alerts", "news", "notices"], // local reporting first, then the City's own announcements
-  food: ["bktea", "girlgrind", "whataburger", "provisions", "made", "editions", "cookcattle", "spicetea"],
+  food: ["bktea", "girlgrind", "whataburger", "provisions", "made", "editions", "cookcattle", "spicetea", "food"], // Food Resources last: food help (also on City, Community)
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus"],
   jobs: ["school-bus", "stocks"], // plus every employer widget (job-*): see defaultMembers
   shopping: ["ellestique", "jems", "sweetest", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "oldarmormerch", "pickers"],
