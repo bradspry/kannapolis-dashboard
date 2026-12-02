@@ -29,6 +29,10 @@ SEARCHES = [  # (section, query, the word a title must have, how many to show)
 ]
 # New things (shirts, caps) count only when the title says they're old: unused vintage is listed "NOS" or "deadstock".
 OLD = re.compile(r"\b(vintage|vtg|antique|nos|deadstock|new old stock|19\d\d|\d0'?s)\b", re.I)
+# Near-identical things crowd out the finds: only the newest one or few of each kind are shown (Brad, Dec. 2, 2026: "too many
+# intimidators hats"). (what, how many, the words its title must have)
+LIMITS = [("Intimidators hats", 1, (re.compile(r"\bintimidators?\b", re.I),
+                                   re.compile(r"\b(hats?|caps?|snap ?backs?|strap ?backs?|fitted|59 ?fifty|beanies?|visors?)\b", re.I)))]
 SKIP = re.compile(r"\b(reproduction|repro|reprint|custom|replica print)\b", re.I)  # "Replica of Mt. Vernon" is a real Kannapolis building
 
 
@@ -70,7 +74,7 @@ def main() -> None:
     if not (cid and secret):
         log("pickers: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not set; no eBay listings this build")
         return
-    tok, seen, out = token(cid, secret), set(), {}
+    tok, seen, out, shown, passed = token(cid, secret), set(), {}, {}, 0
     for section, q, must, keep in SEARCHES:
         found, total, offset = [], 0, 0
         while len(found) < keep:
@@ -81,13 +85,19 @@ def main() -> None:
                 new = (i.get("condition") or "").lower().startswith("new")
                 if must in t.lower() and not SKIP.search(t) and (not new or OLD.search(t)) and i.get("legacyItemId") and i["legacyItemId"] not in seen:
                     seen.add(i["legacyItemId"])
+                    kind = next(((what, n) for what, n, words in LIMITS if all(w.search(t) for w in words)), None)
+                    if kind:
+                        shown[kind[0]] = shown.get(kind[0], 0) + 1
+                        if shown[kind[0]] > kind[1]:
+                            passed += 1
+                            continue
                     found.append(listing(i))
             offset += 200
             if offset >= total or not d.get("itemSummaries"):
                 break
         out[section] = {"total": total, "search": f"https://www.ebay.com/sch/i.html?{urllib.parse.urlencode({'_nkw': q, '_sop': 10})}", "items": found[:keep]}
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
-    log("pickers: " + "; ".join(f"{k} {len(v['items'])} shown of {v['total']}" for k, v in out.items()))
+    log("pickers: " + "; ".join(f"{k} {len(v['items'])} shown of {v['total']}" for k, v in out.items()) + f"; {passed} look-alikes passed over")
     write_json("pickers.json", {"fetched": now.isoformat().replace("+00:00", "Z"), "source": "eBay Browse API", **out})
 
 

@@ -29,7 +29,7 @@ export function pickersTile(P, size, head) {
   const lede = h("div", { class: "bb-next-label" }, "Vintage & antique Kannapolis finds");
   if (size === "s") return h("div", { class: "tile-body" }, top, lede, h("p", { class: "tile-meta" }, `${both(P).length} listings · newest: ${k[0]?.title || ""}`));
   if (size === "m") return h("div", { class: "tile-body" }, top, lede, grid(k, 2, true), meta);
-  if (size === "l") return h("div", { class: "tile-body" }, top, lede, grid(k, 4, true), meta);
+  if (size === "l") return h("div", { class: "tile-body" }, top, lede, h("ul", { class: "el-grid compact pk-five", role: "list" }, k.slice(0, 10).map((x) => card({ ...x, listed: null }, true))), meta); // two rows of five; the window has the dates
   return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-xl" },
     h("div", { class: "el-xl-side" }, lede,
       h("p", { class: "tile-meta" }, "Postcards, photos, patches, programs and keepsakes that name Kannapolis, and Cannon Mills towels, sheets and ads, for sale on eBay, newest first."),
@@ -45,8 +45,8 @@ export function renderPickers(P0) {
     grid(S.items, S.items.length, false), h("p", {}, ext(S.search, `See all ${S.total} on eBay ↗`, "pill-btn"))) : null;
   fill(body,
     h("p", { class: "gem-p" }, "Vintage and antique things that name Kannapolis, for sale on eBay right now, newest listings first: old postcards and photos, patches and pins, programs, cookbooks and keepsakes, and Cannon Mills towels, sheets and ads."),
-    section(P.kannapolis, "Kannapolis", `${P.kannapolis?.items.length} newest of ${P.kannapolis?.total} listings that name Kannapolis with a vintage word (postcard, photo, slide, a decade)`),
+    section(P.kannapolis, "Kannapolis", `${P.kannapolis?.items.length} recent finds from ${P.kannapolis?.total} listings that name Kannapolis with a vintage word (postcard, photo, slide, a decade)`),
     section(P.cannon, "Cannon Mills", `${P.cannon?.items.length} newest of ${P.cannon?.total} vintage Cannon Mills listings`),
     h("p", { class: "note" }, `Listings from eBay (eBay's Browse API), as of ${asOf(P)}; eBay's own listing is the current one, so check it before you buy. `,
-      "Reproductions, custom-made things and new merchandise (unless its title says it's old) are left out. Kannapolis Talk isn't affiliated with eBay or the sellers."));
+      "Reproductions, custom-made things and new merchandise (unless its title says it's old) are left out, and only the newest Intimidators hat is shown. Kannapolis Talk isn't affiliated with eBay or the sellers."));
 }

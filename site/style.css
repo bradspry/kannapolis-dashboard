@@ -2787,6 +2787,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .el-photo.m { height: 118px; }
 .el-photo.l { height: 118px; margin-top: 8px; }
 .el-photo.xl { height: 210px; }
+.el-photo.xl.banner, .el-photo.l.banner { height: auto; } /* a wide banner (photo_banner): shown whole */
 .el-photo.win { height: auto; max-height: 420px; }
 .el-photo-card { padding: 0; overflow: hidden; }
 .el-photo-card .el-photo { border-radius: 0; }
@@ -3566,3 +3567,5 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .kfd-scanner p { margin: 4px 0 0; }
 .kfd-scanner-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .kfd-scanner-freq { flex-basis: 100%; margin: 0; font-size: 13px; }
+@media (min-width: 721px) { .tile-w.size-l .el-grid.compact.pk-five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tile-w.size-l .pk-five .el-item.compact img { aspect-ratio: auto; height: 86px; } } /* Kannapolis Pickers, large: two rows of five */
+@media (max-width: 720px) { .tile-w[data-tile="pickers"].size-m .el-item.compact img { aspect-ratio: auto; height: 44px; } } /* room for the names and prices on a phone */

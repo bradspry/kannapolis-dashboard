@@ -6,7 +6,7 @@ import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 import { videoLine, videoCard } from "./clips.js";
 
-export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace"]; // tile and window order
 // An `online` shop (K-Town Connection Merch) has no storefront: no hours, open/closed or address, just its products.
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
@@ -98,11 +98,11 @@ export const items = (s, n, o) => h("ul", { class: `el-grid${o?.compact ? " comp
 /** "Shop online" plus, for a shop that takes phone orders (`call_button`), a Call button beside it. */
 export const shopButtons = (s, o = {}) => (s.call_button && s.phone
   ? h("div", { class: "el-btns" }, h("a", { class: `btn-primary el-call${o.compact ? " compact" : ""}`, href: `tel:${s.phone.replace(/\D/g, "")}`, "aria-label": `Call ${s.name}, ${s.phone}` }, "📞 Call"),
-    h("a", { class: `pill-btn el-shop-2${o.compact ? " compact" : ""}`, href: s.shop_url || s.site, target: "_blank", rel: "noopener" }, "Shop online ↗"),
+    h("a", { class: `pill-btn el-shop-2${o.compact ? " compact" : ""}`, href: s.shop_url || s.site, target: "_blank", rel: "noopener" }, s.site_label || "Shop online ↗"),
     ...(s.social_buttons ? (s.social || []).map((x) => h("a", { class: `pill-btn el-shop-2 el-social${o.compact ? " compact" : ""}`, href: x.url, target: "_blank", rel: "noopener", "aria-label": `${s.name} on ${x.label}` }, `${x.label} ↗`)) : []))
   : shopButton(s, o));
 
-export const shopButton = (s, { compact = false, label = "Shop online ↗" } = {}) =>
+export const shopButton = (s, { compact = false, label = s.site_label || "Shop online ↗" } = {}) =>
   h("a", { class: `btn-primary el-shop${compact ? " compact" : ""}`, href: s.shop_url || s.site, target: "_blank", rel: "noopener" }, label);
 
 /** "📍 109 West Ave · downtown" */
@@ -138,7 +138,7 @@ function shopTileBody(s, size, head) {
     hd.append(h("div", { class: `tile-chief${several ? " tile-owners" : ""}` }, h("div", { class: "tile-chief-text" }, h("b", {}, s.owner), h("span", {}, ownerWord(s))),
       several ? h("span", { class: "owner-faces" }, imgs) : imgs));
   }
-  const top = h("div", { class: "lib-tile-head" }, hd, shopLogo(s, `el-logo ${size}`));
+  const top = h("div", { class: "lib-tile-head" }, hd, s.photo_banner && size === "xl" ? null : shopLogo(s, `el-logo ${size}`)); // a banner already has the logo in it
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.kind), ownerPhotos(s).length ? null : owner(s), shopStatus(s, { compact: true }), where(s));
   if (!s.arrivals?.length && s.photo && size !== "s") return photoTile(s, size, top, info);
   const label = s.arrivals_label || "New arrivals";
@@ -166,13 +166,13 @@ function photoTile(s, size, top, info) {
   const notes = s.notes?.length ? h("ul", { class: "el-xl-notes", role: "list" }, s.notes.slice(0, 2).map((n) => h("li", {}, n))) : null;
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-m" },
     h("div", {}, info, shopButtons(s, { compact: true })), h("div", {}, photo(s, "el-photo m"))));
-  if (size === "l") return h("div", { class: "tile-body" }, top, info, photo(s, "el-photo l"),
+  if (size === "l") return h("div", { class: "tile-body" }, top, info, photo(s, `el-photo l${s.photo_banner ? " banner" : ""}`),
     coming ? [h("div", { class: "mini-head" }, "Holiday hours"), coming] : notes, shopButtons(s, { compact: true }));
   return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-xl" },
     h("div", { class: "el-xl-side" }, info, notes, h("p", { class: "tile-meta el-xl-hours" }, "🕒 ", hoursSummary(s)),
       h("div", { class: "el-chips compact" }, s.shop.slice(0, 6).map((c) => h("a", { href: c.url, target: "_blank", rel: "noopener", class: "chip" }, c.label))),
       shopButtons(s, { compact: true })),
-    h("div", { class: "el-photo-col" }, photo(s, "el-photo xl"), coming ? [h("div", { class: "mini-head" }, "Holiday hours"), coming] : null)));
+    h("div", { class: "el-photo-col" }, photo(s, `el-photo xl${s.photo_banner ? " banner" : ""}`), coming ? [h("div", { class: "mini-head" }, "Holiday hours"), coming] : null)));
 }
 
 /** K-Town Connection episodes about the shop (build_shops ktown_for): a thumbnail with a play mark, the episode, the title. */
@@ -236,7 +236,7 @@ export function renderShop(s) {
       h("section", { class: "card" }, h("h3", {}, "Hours"), s.hours?.length ? hoursTable(s) : null, s.hours_note ? h("p", { class: "tile-meta" }, s.hours_note) : null,
         specialList(s, new Date(), { days: s.no_products ? 60 : 14 }) ? [h("h3", { class: "el-special-h" }, s.no_products ? "Holiday hours" : "Special hours"), specialList(s, new Date(), { days: s.no_products ? 60 : 14 })] : null,
         s.phone ? h("p", { class: "tile-meta" }, h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, `☎ ${s.phone}`), s.email ? [" · ", h("a", { href: `mailto:${s.email}` }, `✉ ${s.email}`)] : null) : null),
-      h("section", { class: "card" }, h("h3", {}, "Shop by category"),
+      h("section", { class: "card" }, h("h3", {}, s.shop_heading || "Shop by category"),
         h("div", { class: "el-chips" }, s.shop.map((c) => ext(c.url, c.label, "chip"))),
         s.links?.length ? h("p", { class: "el-links" }, s.links.flatMap((l, i) => [i ? " · " : null, ext(l.url, l.label)])) : null)),
     ktownCard(s),
@@ -249,7 +249,7 @@ export function renderShop(s) {
       h("p", {}, s.about),
       s.social?.length ? h("p", { class: "el-links" }, "Follow along: ", s.social.flatMap((x, i) => [i ? " · " : null, ext(x.url, `${x.label} ↗`)])) : null),
     s.no_products
-      ? h("p", { class: "note" }, "Hours, holiday hours and details are read once a day from the shop's ", ext(s.page || s.site, "store page"),
+      ? s.details_from ? h("p", { class: "note" }, s.details_from, ". Hours can change: call before you go.") : h("p", { class: "note" }, "Hours, holiday hours and details are read once a day from the shop's ", ext(s.page || s.site, "store page"),
         ". Hours can change: call before you go.")
       : s.online ? h("p", { class: "note" }, `${label} is read once a day from the shop's home page, `, ext(s.site, s.site.replace(/^https?:\/\//, "")), ". Prices and what's available change: check the shop before you order.")
       : h("p", { class: "note" }, `${label} and the shop's notices are read once a day from `, ext(s.site, s.site.replace(/^https?:\/\//, "")),

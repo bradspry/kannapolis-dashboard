@@ -16,6 +16,7 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               price, picture); the brewery is at 211 West Ave
   lennon      Lennon Boutique, 143 West Ave (lennonboutique.com): the home page's New Arrivals grid (Shopify "Debut" theme);
               its collection pages answer automated clients with 429, so they aren't read
+  marketplace Marketplace on Main, 118 S Main St (118marketplaceonmain.com): a vintage mall; only its posted hours are checked
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
@@ -373,7 +374,15 @@ def parse_lennon(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, notes
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon}
+def parse_marketplace(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Marketplace on Main (a vintage mall, Wix): no products online; checks that the posted hours are still the snapshot's."""
+    m = re.search(r"Opening Hours\s*(.{0,40}?)\s*118marketplace@", text(page))
+    if not m or m.group(1).strip() != "Mon-Sun 10 to 7":
+        log(f"shops: Marketplace on Main's posted hours changed ({m.group(1) if m else 'not found'!r}); update data/manual/marketplace.json")
+    return [], []
+
+
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace}
 
 
 def ktown_for(info: dict) -> list[dict]:

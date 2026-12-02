@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-350 sources, generated from `data/manual/sources.csv`.
+351 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -444,6 +444,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Lennon Boutique home page (New Arrivals; announcement bar; collections)](https://lennonboutique.com/) | Lennon Boutique | Web page | New arrivals (name, price, picture; read daily), notices, the shop-by-category chips and the logo |
 | [Explore Cabarrus: Lennon Boutique](https://www.explorecabarrus.com/businesses/lennon-boutique/) | Explore Cabarrus (Cabarrus County Convention & Visitors Bureau) | Web page | Address and phone: 143 West Ave, (336) 406-8696 |
 | [Lennon Boutique's Facebook and Instagram pages (links from Brad, Dec. 2 2026)](https://www.instagram.com/lennonboutique) | Lennon Boutique | Web page | Social links (the pages themselves aren't read) |
+| [Marketplace on Main: home, Live Map and Vendor Application pages](https://www.118marketplaceonmain.com/) | Marketplace on Main | Web page | What the mall is (44,000 sq ft, over 200 vendors), hours (checked daily), phone, email, social links, logo and banner |
 | [Photo of owner Claire (provided to the dashboard)](https://www.spiceandtea.com/a/store-locator/kannapolis.html) | The Spice & Tea Exchange of Kannapolis | Image | Owner photo |
 | [Photo of owner Jonny in the Kannapolis store (provided to the dashboard)](https://www.thecardiacs.com) | CARDIACS Sports & Memorabilia | Image | Owner photo |
 | [Photo of owner Susan (provided to the dashboard)](https://shopsweetestbeginnings.com) | Sweetest Beginnings | Image | Owner photo |
@@ -536,7 +537,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Cabarrus County Schools: Office of the Superintendent and About Dr. Kopicki](https://www.cabarrus.k12.nc.us/5133_3) | Cabarrus County Schools | Web page | The superintendent's name, phone, email (the address behind the Contact Superintendent form), swearing-in date and photo (from /5133_3 and /5130_3, read daily) |
 | [Rowan-Salisbury Schools: About the Superintendent](https://www.rssed.org/superintendent) | Rowan-Salisbury Schools | Web page | The superintendent's name, email and headshot (read daily) |
 | [Cabarrus County Resource Hub: Food](https://resourcehub.cabarruscounty.us/#food) | Cabarrus County (Department of Human Services) | Web page | Food pantries, meals and food programs: names, categories, details, locations and hours, contacts and websites, read daily as a visitor sees the page (headless Chrome); the hub's disclaimer |
-| [Cabarrus County GIS: Addresses (OpenData/Addresses address points)](https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Addresses/MapServer/0) | Cabarrus County | ArcGIS REST service | Food Resources map: the county's point for each pantry and meal site's address (looked up once, kept in food_geo.json) |
+| [Cabarrus County GIS: Addresses (OpenData/Addresses address points)](https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Addresses/MapServer/0) | Cabarrus County | ArcGIS REST service | Food Resources map: the county's point for each pantry and meal site's address (looked up once, kept in food_geo.json); Marketplace on Main's address (118 South Main) |
 | [TIGERweb School Districts: Unified School Districts (current vintage), Kannapolis City Schools (GEOID 3702430), Cabarrus County Schools (3700530), Rowan-Salisbury Schools (3704050)](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/School/MapServer/0) | U.S. Census Bureau | ArcGIS REST | The three school district boundaries around Kannapolis, and how much of the city each covers (with the city limits) |
 | [TIGERweb: 2024 State Legislative Districts (Lower and Upper) and Counties](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Legislative/MapServer) | U.S. Census Bureau | ArcGIS REST service | District map: the NC House and Senate districts that include part of Kannapolis (2024 plan), and the Cabarrus and Rowan county lines (State_County service), read weekly |
 <!-- sources:end -->
