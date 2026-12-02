@@ -6,7 +6,7 @@ import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 import { videoLine, videoCard } from "./clips.js";
 
-export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch"]; // tile and window order
 // An `online` shop (K-Town Connection Merch) has no storefront: no hours, open/closed or address, just its products.
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
@@ -97,12 +97,12 @@ export const items = (s, n, o) => h("ul", { class: `el-grid${o?.compact ? " comp
 /** "Shop online" plus, for a shop that takes phone orders (`call_button`), a Call button beside it. */
 export const shopButtons = (s, o = {}) => (s.call_button && s.phone
   ? h("div", { class: "el-btns" }, h("a", { class: `btn-primary el-call${o.compact ? " compact" : ""}`, href: `tel:${s.phone.replace(/\D/g, "")}`, "aria-label": `Call ${s.name}, ${s.phone}` }, "📞 Call"),
-    h("a", { class: `pill-btn el-shop-2${o.compact ? " compact" : ""}`, href: s.site, target: "_blank", rel: "noopener" }, "Shop online ↗"),
+    h("a", { class: `pill-btn el-shop-2${o.compact ? " compact" : ""}`, href: s.shop_url || s.site, target: "_blank", rel: "noopener" }, "Shop online ↗"),
     ...(s.social_buttons ? (s.social || []).map((x) => h("a", { class: `pill-btn el-shop-2 el-social${o.compact ? " compact" : ""}`, href: x.url, target: "_blank", rel: "noopener", "aria-label": `${s.name} on ${x.label}` }, `${x.label} ↗`)) : []))
   : shopButton(s, o));
 
 export const shopButton = (s, { compact = false, label = "Shop online ↗" } = {}) =>
-  h("a", { class: `btn-primary el-shop${compact ? " compact" : ""}`, href: s.site, target: "_blank", rel: "noopener" }, label);
+  h("a", { class: `btn-primary el-shop${compact ? " compact" : ""}`, href: s.shop_url || s.site, target: "_blank", rel: "noopener" }, label);
 
 /** "📍 109 West Ave · downtown" */
 /** "Owned by Claire" */

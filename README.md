@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-341 sources, generated from `data/manual/sources.csv`.
+343 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -503,6 +503,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [senate.gov: Senate floor schedule](https://www.senate.gov/legislative/schedule/floor_schedule.htm) | U.S. Senate | Web page | When the Senate next convenes, and its previous meeting (read daily) |
 | [docs.house.gov: Bills This Week (floor schedule XML)](https://docs.house.gov/floor/) | U.S. House of Representatives | XML | The bills scheduled for the House floor this week, with links to their text (read daily) |
 | [K-Town Connection Merch (Fourthwall store home page)](https://ktownconnection-shop.fourthwall.com/en-usd) | K-Town Connection | Web page | Each product's name, price, picture and whether it's available (read daily); the shop's description and social links |
+| [Old Armor Beer Company: Merch (Shop)](https://www.oldarmorbeer.net/merch) | Old Armor Beer Company | Web page | Products (name, price, picture, read daily) and the shop's intro |
+| [Old Armor Beer Company logo (the site's icon)](https://static.wixstatic.com/media/74b526_e91959a9e30f4834822003fc9c1ba67b~mv2.png) | Old Armor Beer Company | PNG | Logo; widget color measured from it |
 | [Kannapolis City Schools 2026-2027 Parent/Student Calendar (approved by the Board of Education November 10, 2025)](https://resources.finalsite.net/images/v1776962741/kcsk12ncus/kcsk12ncus/ozo8svj1edeawv0fnlo2/2026-2027_Student_Calendar.pdf) | Kannapolis City Schools | PDF | First and last days, holidays, teacher work days, intersessions, exam and early release days, end of each nine weeks, graduation, inclement weather make-up days, school start and end times |
 | [Cabarrus County Schools 2026-2027 Academic Calendar (file marked approved 10/13/2025)](https://files.smartsites.parentsquare.com/3048/2026-2027_ccs_academic_calendar_approved_10132025.pdf) | Cabarrus County Schools | PDF | First and last days, holidays, workdays, breaks, high school exams, end of each quarter and early dismissals, graduations, semester day counts, hours of instruction, the inclement weather make-up rules |
 | [Cabarrus County Schools: See the cafeteria menus (district link to its public LINQ Connect menu)](https://www.cabarrus.k12.nc.us/15480_2) | Cabarrus County Schools | Web page | Linked from the widget for breakfast and lunch menus; the district's link forwards to linqconnect.com/public/menu/R6MR7B, which refuses automated requests, so not read |

@@ -1,0 +1,21 @@
+{
+  "_source": "The brewery's own merch page (oldarmorbeer.net/merch), read Dec. 1, 2026: its shop intro and the products (read daily by etl/build_shops.py). An online shop on this site (Brad, Dec. 1, 2026), so no hours; the brewery's address and taproom hours are in the Made in Kannapolis widget. It ships: Brad's screenshot of its checkout (Dec. 1, 2026) charges $5.00 delivery to an address (the Earnhardt Outdoors Glass Cup, $15.00 plus $5.00 delivery, $20.00 total). Logo: the site's icon (the Old Armor Beer Company shield, \"Estd 2017\"); color measured from it.",
+  "id": "oldarmormerch",
+  "name": "Old Armor Merch",
+  "short": "Old Armor Merch",
+  "kind": "Brewery merch · online",
+  "online": true,
+  "tagline": "Shirts, hats, tanks, cups and stickers from Old Armor Beer Company, the brewery on West Avenue",
+  "about": "Old Armor Beer Company's shop: Old Armor and Hop Bomb shirts, hats and tanks, cups and stickers, plus Earnhardt Outdoors gear and donation tees. \"Show your support for Old Armor Beer Company by repping some awesome swag,\" its merch page says; \"check back often for updated inventory.\"",
+  "site": "https://www.oldarmorbeer.net",
+  "shop_url": "https://www.oldarmorbeer.net/merch",
+  "products_path": "/merch",
+  "logo": "photos/local/old-armor-logo.png",
+  "color": "#3f6e3c",
+  "hours": [],
+  "special": [],
+  "shop": [],
+  "arrivals_label": "Merch",
+  "arrivals_url": "https://www.oldarmorbeer.net/merch",
+  "arrivals_more": "All merch ↗"
+}

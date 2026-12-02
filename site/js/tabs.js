@@ -25,7 +25,7 @@ export const DEFAULT_MEMBERS = {
   food: ["bktea", "girlgrind", "whataburger", "provisions", "made", "editions", "cookcattle", "spicetea"],
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus"],
   jobs: ["school-bus", "stocks"], // plus every employer widget (job-*): see defaultMembers
-  shopping: ["ellestique", "jems", "sweetest", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "pickers"],
+  shopping: ["ellestique", "jems", "sweetest", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "oldarmormerch", "pickers"],
   transportation: ["weather", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads"],
 };
 

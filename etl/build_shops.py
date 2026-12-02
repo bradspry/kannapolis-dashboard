@@ -12,6 +12,8 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               favorites, with whose pick it is) and the announcement bar
   ktownmerch  K-Town Connection Merch (ktownconnection-shop.fourthwall.com): the podcast's online shop on Fourthwall, its
               home page's product tiles (name, price, picture, whether it's available); online only, no hours
+  oldarmormerch Old Armor Merch (oldarmorbeer.net/merch): Old Armor Beer Company's Wix store, its product gallery (name,
+              price, picture); the brewery is at 211 West Ave
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
@@ -320,7 +322,25 @@ def parse_ktownmerch(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, []
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch}
+def parse_oldarmormerch(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """A Wix store's product gallery: each product-item-root's link, name, price, and its picture (the full-size image
+    on Wix's media server, asked for at 600 x 800 instead of the page's blurred placeholder)."""
+    out, seen = [], set()
+    for tile in page.split('data-hook="product-item-root"')[1:]:
+        a = re.search(r'href="(https?://[^"]+/product-page/[^"?#]+)"', tile)
+        name = re.search(r'data-hook="product-item-name">(.*?)</', tile, re.S)
+        price = re.search(r'data-wix-price="(\$[\d,.]+)"', tile)
+        uri = re.search(r'&quot;uri&quot;:&quot;([^&]+)&quot;', tile)
+        if not a or not name or a.group(1) in seen:
+            continue
+        seen.add(a.group(1))
+        img = f"https://static.wixstatic.com/media/{uri.group(1)}/v1/fill/w_600,h_800,al_c,q_85/{uri.group(1)}" if uri else None
+        out.append({"name": text(name.group(1)), "price": price.group(1) if price else None, "url": a.group(1), "image": img,
+                    "sold_out": "out of stock" in text(tile[:4000]).lower() or None})
+    return out, []
+
+
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch}
 
 
 def ktown_for(info: dict) -> list[dict]:
