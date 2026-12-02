@@ -6,7 +6,7 @@ import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 import { videoLine, videoCard } from "./clips.js";
 
-export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon"]; // tile and window order
 // An `online` shop (K-Town Connection Merch) has no storefront: no hours, open/closed or address, just its products.
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
@@ -60,6 +60,7 @@ export function specialList(s, now = new Date(), { days = 14, max = 99, compact 
 
 export function shopStatus(s, { compact = false } = {}) {
   if (s.online) return h("span", { class: "pk-status open" }, "● Online shop · ships to you");
+  if (!s.hours?.length) return h("span", { class: "pk-status" }, "○ ", s.phone ? h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, "Call for hours") : "Hours not posted"); // a shop that posts no hours
   const st = shopOpen(s);
   return h("span", { class: `pk-status ${st.open ? "open" : ""}` }, st.open ? "● " : "○ ", compact ? st.label.replace(/^Closed · o/, "O") : st.label);
 }
@@ -151,7 +152,7 @@ function shopTileBody(s, size, head) {
   return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-xl" },
     h("div", { class: "el-xl-side" }, info, eventLine(s, { compact: true }),
       s.notes?.length ? h("ul", { class: "el-xl-notes", role: "list" }, s.notes.slice(0, 2).map((n) => h("li", {}, n))) : null,
-      s.online ? h("p", { class: "tile-meta el-xl-hours" }, s.tagline) : h("p", { class: "tile-meta el-xl-hours" }, "🕒 ", hoursSummary(s)),
+      s.online ? h("p", { class: "tile-meta el-xl-hours" }, s.tagline) : s.hours?.length ? h("p", { class: "tile-meta el-xl-hours" }, "🕒 ", hoursSummary(s)) : null,
       h("div", { class: "el-chips compact" }, (s.shop || []).slice(0, 6).map((c) => h("a", { href: c.url, target: "_blank", rel: "noopener", class: "chip" }, c.label))),
       ktownLine(s), shopButtons(s, { compact: true })),
     h("div", {}, h("div", { class: "mini-head bb-mh" }, label), items(s, 10, { compact: true }))));
@@ -232,7 +233,7 @@ export function renderShop(s) {
     s.arrivals?.length ? h("section", { class: "card" }, h("h3", {}, label), items(s, 12),
       s.arrivals_url ? h("p", { class: "tile-meta" }, ext(s.arrivals_url, s.arrivals_more || "See more ↗")) : null) : null,
     s.online ? null : h("div", { class: "el-two" },
-      h("section", { class: "card" }, h("h3", {}, "Hours"), hoursTable(s), s.hours_note ? h("p", { class: "tile-meta" }, s.hours_note) : null,
+      h("section", { class: "card" }, h("h3", {}, "Hours"), s.hours?.length ? hoursTable(s) : null, s.hours_note ? h("p", { class: "tile-meta" }, s.hours_note) : null,
         specialList(s, new Date(), { days: s.no_products ? 60 : 14 }) ? [h("h3", { class: "el-special-h" }, s.no_products ? "Holiday hours" : "Special hours"), specialList(s, new Date(), { days: s.no_products ? 60 : 14 })] : null,
         s.phone ? h("p", { class: "tile-meta" }, h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, `☎ ${s.phone}`), s.email ? [" · ", h("a", { href: `mailto:${s.email}` }, `✉ ${s.email}`)] : null) : null),
       h("section", { class: "card" }, h("h3", {}, "Shop by category"),
@@ -252,5 +253,5 @@ export function renderShop(s) {
         ". Hours can change: call before you go.")
       : s.online ? h("p", { class: "note" }, `${label} is read once a day from the shop's home page, `, ext(s.site, s.site.replace(/^https?:\/\//, "")), ". Prices and what's available change: check the shop before you order.")
       : h("p", { class: "note" }, `${label} and the shop's notices are read once a day from `, ext(s.site, s.site.replace(/^https?:\/\//, "")),
-        "; hours and details are machine-parsed from the same site. Prices and stock change: check the shop before you go."));
+        s.details_from ? `; ${s.details_from}` : "; hours and details are machine-parsed from the same site", ". Prices and stock change: check the shop before you go."));
 }

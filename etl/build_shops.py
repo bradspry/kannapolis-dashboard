@@ -14,6 +14,8 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               home page's product tiles (name, price, picture, whether it's available); online only, no hours
   oldarmormerch Old Armor Merch (oldarmorbeer.net/merch): Old Armor Beer Company's Wix store, its product gallery (name,
               price, picture); the brewery is at 211 West Ave
+  lennon      Lennon Boutique, 143 West Ave (lennonboutique.com): the home page's New Arrivals grid (Shopify "Debut" theme);
+              its collection pages answer automated clients with 429, so they aren't read
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
@@ -340,7 +342,38 @@ def parse_oldarmormerch(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, []
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch}
+def parse_lennon(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Shopify's Debut theme: the home page's New Arrivals grid of product-card items (name, price, a struck "was"
+    price on sale, sold out, and the picture, asked for 400 px wide from Shopify's CDN); the announcement bar."""
+    out, seen = [], set()
+    sec = page.split('<h2>New Arrivals</h2>', 1)[-1] if '<h2>New Arrivals</h2>' in page else page
+    for card in sec.split('class="grid-view-item product-card')[1:]:
+        a = re.search(r'href="(/collections/[^"/]+/products/[^"?#]+|/products/[^"?#]+)"', card)
+        name = re.search(r'product-card__title[^>]*>(.*?)</div>', card, re.S)
+        if not a or not name or a.group(1) in seen:
+            continue
+        seen.add(a.group(1))
+        price = re.search(r'price-item--regular">\s*(\$[\d,.]+)', card)
+        sale = re.search(r'price-item--sale">\s*(\$[\d,.]+)', card)
+        was = re.search(r'<s class="price-item price-item--regular">\s*(\$[\d,.]+)', card)
+        dl = re.search(r'<dl class="price([^"]*)"', card)
+        flags = dl.group(1) if dl else ""
+        img = re.search(r'data-src="(//[^"]+)"', card)
+        out.append({"name": text(name.group(1)), "url": absolute(site, a.group(1)),
+                    "price": (sale.group(1) if "on-sale" in flags and sale else price.group(1) if price else None),
+                    "was": was.group(1) if "on-sale" in flags and was else None, "sold_out": "sold-out" in flags,
+                    "image": absolute(site, img.group(1).replace("{width}", "400")) if img else None})
+        if len(out) >= 24:
+            break
+    notes = []
+    for m in re.finditer(r'class="announcement-bar[^"]*"[^>]*>(.*?)</(?:div|p|a)>', page, re.S):
+        t = text(m.group(1))
+        if t and t not in notes:
+            notes.append(t[0] + t[1:].lower() if t.isupper() else t)  # "FREE SHIPPING ON ORDERS OVER $100!" -> "Free shipping on orders over $100!"
+    return out, notes
+
+
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon}
 
 
 def ktown_for(info: dict) -> list[dict]:

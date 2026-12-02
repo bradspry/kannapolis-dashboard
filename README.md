@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-347 sources, generated from `data/manual/sources.csv`.
+350 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -441,6 +441,9 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Cook Cattle Farm home and Contact pages](https://cookcattlefarm.com/contact) | Cook Cattle Farm | Web page | About, meat store hours, bulk meats, address, phone, logo |
 | [The Spice & Tea Exchange of Kannapolis store page](https://www.spiceandtea.com/a/store-locator/kannapolis.html) | The Spice & Tea Exchange | Web page | Owner, description, address, phone, email, weekly and holiday hours (read daily), storefront photo |
 | [Elle's Tique About page (owner Lauren's photo)](https://ellestique.com/pages/about) | Elle's Tique | Web page | Owner photo |
+| [Lennon Boutique home page (New Arrivals; announcement bar; collections)](https://lennonboutique.com/) | Lennon Boutique | Web page | New arrivals (name, price, picture; read daily), notices, the shop-by-category chips and the logo |
+| [Explore Cabarrus: Lennon Boutique](https://www.explorecabarrus.com/businesses/lennon-boutique/) | Explore Cabarrus (Cabarrus County Convention & Visitors Bureau) | Web page | Address and phone: 143 West Ave, (336) 406-8696 |
+| [Lennon Boutique's Facebook and Instagram pages (links from Brad, Dec. 2 2026)](https://www.instagram.com/lennonboutique) | Lennon Boutique | Web page | Social links (the pages themselves aren't read) |
 | [Photo of owner Claire (provided to the dashboard)](https://www.spiceandtea.com/a/store-locator/kannapolis.html) | The Spice & Tea Exchange of Kannapolis | Image | Owner photo |
 | [Photo of owner Jonny in the Kannapolis store (provided to the dashboard)](https://www.thecardiacs.com) | CARDIACS Sports & Memorabilia | Image | Owner photo |
 | [Photo of owner Susan (provided to the dashboard)](https://shopsweetestbeginnings.com) | Sweetest Beginnings | Image | Owner photo |

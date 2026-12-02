@@ -1,0 +1,78 @@
+{
+  "_source": "Address and phone: given by Brad and confirmed on Explore Cabarrus (the county's visitors bureau), explorecabarrus.com/businesses/lennon-boutique, read Dec. 2, 2026: 143 West Ave, Kannapolis, NC 28081; (336) 406-8696. Yahoo Local lists (704) 932-0099 instead; not used. The shop's website gives no address, phone or hours. Everything else from lennonboutique.com, read Dec. 2, 2026: its New Arrivals (home page, read daily by etl/build_shops.py; the collection pages answer automated clients with 429), its announcement bar, its collections (the chips), Facebook and Instagram: Brad, Dec. 2, 2026 (the site's footer links an older Facebook page and the theme's placeholder Instagram, instagram.com/shopify), and its logo (the page's og:image).",
+  "id": "lennon",
+  "name": "Lennon Boutique",
+  "short": "Lennon Boutique",
+  "kind": "Women's boutique",
+  "tagline": "Sweaters, dresses, tops and bottoms, jewelry, bags and shoes, baby gifts and home goods",
+  "about": "Lennon Boutique, on West Avenue downtown, sells women's clothing (sweaters, cardigans, dresses, tops and bottoms), jewelry, bags, hats and shoes, and baby and home gifts, in the shop and online.",
+  "address": "143 West Ave, Kannapolis, NC 28081",
+  "address_short": "143 West Ave",
+  "area": "downtown",
+  "area_long": "West Avenue",
+  "phone": "(336) 406-8696",
+  "map": "https://www.google.com/maps/search/?api=1&query=Lennon+Boutique+143+West+Ave+Kannapolis+NC+28081",
+  "site": "https://lennonboutique.com",
+  "logo": "photos/local/lennon-logo.png",
+  "logo_wide": true,
+  "color": "#3b3b3b",
+  "hours": [],
+  "hours_note": "Hours aren't posted on the shop's website. Call (336) 406-8696.",
+  "details_from": "the address and phone are from Explore Cabarrus, the county's visitors bureau",
+  "special": [],
+  "shop": [
+    {
+      "label": "New arrivals",
+      "url": "https://lennonboutique.com/collections/new-arrivals-1"
+    },
+    {
+      "label": "Clothing",
+      "url": "https://lennonboutique.com/collections/all-clothing"
+    },
+    {
+      "label": "Dresses",
+      "url": "https://lennonboutique.com/collections/dresses"
+    },
+    {
+      "label": "Jewelry",
+      "url": "https://lennonboutique.com/collections/all-jewelry"
+    },
+    {
+      "label": "Accessories",
+      "url": "https://lennonboutique.com/collections/all-accessories"
+    },
+    {
+      "label": "Bags & purses",
+      "url": "https://lennonboutique.com/collections/bags-purses"
+    },
+    {
+      "label": "Baby",
+      "url": "https://lennonboutique.com/collections/baby"
+    },
+    {
+      "label": "Home & gift",
+      "url": "https://lennonboutique.com/collections/home-gift"
+    },
+    {
+      "label": "Holiday",
+      "url": "https://lennonboutique.com/collections/holiday"
+    },
+    {
+      "label": "Doorbusters",
+      "url": "https://lennonboutique.com/collections/doorbusters"
+    }
+  ],
+  "social": [
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/p/Lennon-Boutique-100063509756590/"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/lennonboutique"
+    }
+  ],
+  "arrivals_label": "New arrivals",
+  "arrivals_url": "https://lennonboutique.com/collections/new-arrivals-1",
+  "arrivals_more": "All new arrivals ↗"
+}
