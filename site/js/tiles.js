@@ -1162,7 +1162,7 @@ export function tileDefs(data, COLORS) {
     },
     jobs?.school_bus && {
       // Pinned to the Jobs tab's top-right corner by default (see DEFAULT_PINNED).
-      id: "school-bus", opens: "school-bus", size: "m", label: "School Bus Drivers", home: false,
+      id: "school-bus", opens: "school-bus", size: "m", label: "School Bus Drivers", home: "timely",
       vars: { "--brand": SCHOOL_BUS_YELLOW, "--brand-ink": "#1d1d1d" },
       build: (size) => {
         const n = sbTotal(jobs), ds = sbDistricts(jobs), all = ds.flatMap((d) => d.jobs);
@@ -1178,10 +1178,10 @@ export function tileDefs(data, COLORS) {
     },
     // (jobSize below: 0–9 openings small, 10–49 medium, 50+ large; then the small employers with the most
     // openings move up to medium until the tiles fill whole rows of the 4-column grid, leaving no holes.)
-    // Jobs: one widget per employer, A to Z. They start on the Jobs tab, not Home (home: false).
+    // Jobs: one widget per employer, A to Z. They live on the Jobs tab; Home shows one only while it has new openings this week (home: "timely").
     ...(jobs ? [...jobs.employers].sort((a, b) => a.name.localeCompare(b.name)).map((emp) => ({
       // Size follows how much is posted: 0–9 openings small, 10–49 medium, 50+ large (a saved size wins).
-      id: `job-${emp.slug}`, opens: `job-${emp.slug}`, size: jobSize.get(emp.slug), label: emp.name, home: false,
+      id: `job-${emp.slug}`, opens: `job-${emp.slug}`, size: jobSize.get(emp.slug), label: emp.name, home: "timely",
       // No openings this week (and the check didn't fail): a dimmed, dashed "empty folder".
       kind: !emp.jobs.length && !emp.error ? "jobs-none" : undefined,
       vars: brandVars(emp), // the employer's color, measured from its logo

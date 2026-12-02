@@ -1,4 +1,4 @@
-// Jobs tab: one widget per employer, from the weekly kannapolis-jobs harvest (data/generated/jobs.json).
+// Jobs tab: one widget per employer, from the kannapolis-jobs harvest (data/generated/jobs.json): daily, or weekly for the employers marked `weekly`.
 // Every listing links to the employer's own posting.
 import { h, fill, inkOn } from "../ui.js";
 import { chip } from "../os.js";
@@ -41,7 +41,7 @@ export const countText = (n) => (n ? `${n} opening${n === 1 ? "" : "s"}` : "No o
 export function staleNote(emp, { compact = false } = {}) {
   if (!emp.error) return null;
   return h("p", { class: `job-stale${compact ? " compact" : ""}` },
-    emp.fetched ? `From ${fmtDay(emp.fetched)}: this week's check of the careers site failed.` : "Couldn't read the careers site this week.");
+    emp.fetched ? `From ${fmtDay(emp.fetched)}: the latest check of the careers site failed.` : "Couldn't read the careers site yet.");
 }
 
 export function careersButton(emp, { compact = false, label } = {}) {
@@ -91,14 +91,14 @@ export function renderEmployer(jobs, emp) {
       h("div", { class: "job-hero-text" },
         h("div", { class: "bb-next-label" }, [sector, emp.where].filter(Boolean).join(" · ")),
         h("div", { class: "job-count" }, h("b", {}, emp.jobs.length || "No"), ` opening${emp.jobs.length === 1 ? "" : "s"}${emp.jobs.length ? "" : " posted"}`),
-        h("p", { class: "tile-meta" }, emp.fetched ? `Checked ${fmtDay(emp.fetched, { month: "long", day: "numeric", year: "numeric" })}; updated weekly.` : "Not checked yet."),
+        h("p", { class: "tile-meta" }, emp.fetched ? `Checked ${fmtDay(emp.fetched, { month: "long", day: "numeric", year: "numeric" })}; updated ${emp.weekly ? "weekly" : "daily"}.` : "Not checked yet."),
         staleNote(emp)),
       h("div", { class: "job-hero-actions" }, careersButton(emp, { label: `${emp.name} careers ↗` }), h("small", { class: "tile-meta" }, hostOf(emp.careers)))),
     emp.context ? h("section", { class: "card job-context" }, h("h3", {}, emp.context.title),
       emp.context.text.map((t) => h("p", {}, t)),
       h("p", { class: "tile-meta" }, "Sources: ", emp.context.sources.flatMap((x, i) => [i ? " · " : "", ext(x.url, x.label)]))) : null,
     emp.jobs.length ? h("section", { class: "card" }, h("div", { class: "job-tools" }, search, chips), list) : null,
-    h("p", { class: "note" }, `Openings are read once a week from ${possessive(emp.name)} careers site (${hostOf(emp.careers)}) with the `,
+    h("p", { class: "note" }, `Openings are read ${emp.weekly ? "once a week" : "daily"} from ${possessive(emp.name)} careers site (${hostOf(emp.careers)}) with the `,
       ext(jobs.repo, "kannapolis-jobs"), ` scrapers (jobs in: ${emp.where}). Postings change daily: check the employer's site before you apply. `,
       "“Part-time” and “Evening” come from the job titles."));
   draw();

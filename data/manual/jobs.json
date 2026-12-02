@@ -43,6 +43,7 @@
   "employers": [
     {
       "slug": "city",
+      "weekly": true,
       "name": "City of Kannapolis",
       "sector": "government",
       "scraper": "city.CityOfKannapolisScraper",
@@ -65,6 +66,7 @@
     },
     {
       "slug": "cabarrus",
+      "weekly": true,
       "name": "Cabarrus County Government",
       "sector": "government",
       "scraper": "cabarrus.CabarrusCountyScraper",
@@ -142,6 +144,7 @@
     },
     {
       "slug": "rccc",
+      "weekly": true,
       "name": "Rowan-Cabarrus Community College",
       "sector": "colleges",
       "scraper": "rccc.RCCCScraper",
@@ -154,6 +157,7 @@
     },
     {
       "slug": "uncc",
+      "weekly": true,
       "name": "UNC Charlotte",
       "sector": "colleges",
       "scraper": "uncc.UNCCScraper",
@@ -165,6 +169,7 @@
     },
     {
       "slug": "unc",
+      "weekly": true,
       "name": "UNC Chapel Hill",
       "sector": "colleges",
       "scraper": "unc.UNCScraper",
@@ -176,6 +181,7 @@
     },
     {
       "slug": "ncstate",
+      "weekly": true,
       "name": "NC State",
       "sector": "colleges",
       "scraper": "ncstate.NCStateScraper",
@@ -187,6 +193,7 @@
     },
     {
       "slug": "appstate",
+      "weekly": true,
       "name": "App State",
       "sector": "colleges",
       "scraper": "appstate.AppStateScraper",
@@ -198,6 +205,7 @@
     },
     {
       "slug": "uncg",
+      "weekly": true,
       "name": "UNC Greensboro",
       "sector": "colleges",
       "scraper": "uncg.UNCGScraper",
@@ -318,6 +326,7 @@
     },
     {
       "slug": "standardprocess",
+      "weekly": true,
       "name": "Standard Process",
       "sector": "manufacturing",
       "scraper": "standardprocess.StandardProcessScraper",

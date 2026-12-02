@@ -448,12 +448,14 @@ export const STORIES = {
     { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools" },
     { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city" },
-    { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, tab: "city" },
+    { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"], when: 30 },
-    { id: "work", name: "Work & Money", blurb: "Jobs and local companies", ids: ["stocks", "school-bus"], when: 30, tab: "jobs" },
+    { id: "work", name: "Work & Money", blurb: "New job openings this week, and local companies", ids: ["stocks", "school-bus"], when: 30, cap: 4, strictCap: true, tab: "jobs",
+      // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new
+      weekday: { 3: { name: "Work Wednesday", blurb: "Who's hiring in and around Kannapolis", ids: ["school-bus"], when: null, leads: true, allJobs: true, cap: 12, noHero: true, noLarge: true } } }, // more employers, in medium and small tiles (no large: Brad, Dec. 2, 2026) // employers with new openings join (job-*): the 4 with the most new; competes for the top like the rest (Brad, Dec. 2, 2026)
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true, when: 30, whole: true, tab: "city" },
-    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true, when: 30, whole: true, tab: "city" },
-    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true, when: 30, whole: true, tab: "city" },
+    { id: "state", name: "State", blurb: "Kannapolis's members of the NC House and Senate, by county", ids: ["cabarrus-legislators", "rowan-legislators"], big: ["cabarrus-legislators", "rowan-legislators"], fixed: true, phoneTall: true, when: Infinity, whole: true, tab: "city" }, // not on Home (Brad, Dec. 2, 2026): sessions make them timely most days; they're on City
+    { id: "federal", name: "Federal", blurb: "Kannapolis's members of Congress", ids: ["us-house", "us-senate"], fixed: true, when: Infinity, whole: true, tab: "city" },
     // About This Site: last on Home, every day (the footer links it too).
     { id: "site", name: "About This Site", blurb: "Where every number comes from", ids: ["about"], last: true, xl: ["about"] },
   ],

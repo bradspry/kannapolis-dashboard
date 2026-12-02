@@ -6,6 +6,7 @@ name: Refresh jobs
 on:
   schedule:
     - cron: "0 11 * * 1" # Mondays 11:00 UTC (7 a.m. Eastern in summer, 6 a.m. in winter)
+    - cron: "0 11 * * 0,2-6" # the other days: every employer not marked "weekly" (data/manual/jobs.json; the nine whose robots.txt asks automated clients not to fetch stay Mondays-only)
   workflow_dispatch:
     inputs:
       employers:
@@ -38,7 +39,7 @@ jobs:
           pip install requests playwright
           python -m playwright install --with-deps chromium
       - name: Harvest openings
-        run: python etl/build_jobs.py ${{ github.event.inputs.employers }}
+        run: python etl/build_jobs.py ${{ github.event.schedule == '0 11 * * 0,2-6' && '--daily' || github.event.inputs.employers }}
       - name: Commit changed data
         if: always()
         run: |

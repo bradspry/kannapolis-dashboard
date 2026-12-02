@@ -75,7 +75,7 @@ function ordered(defs) {
   if (!order) return auto() ? defs.filter((d) => d.home !== false) : [];
   const idx = new Map(order.map((id, i) => [id, i]));
   return [...defs.filter((d) => idx.has(d.id)).sort((a, b) => idx.get(a.id) - idx.get(b.id)),
-    ...(auto() ? defs.filter((d) => !idx.has(d.id) && d.home !== false) : [])]; // home: false = added to Home only by hand
+    ...(auto() ? defs.filter((d) => !idx.has(d.id) && d.home !== false && d.home !== "timely") : [])]; // home: false = added to Home only by hand; "timely" = shown by Smart only while timely
 }
 
 /** Take a widget off this tab (Home: hide it, so it doesn't come back as "new"). */
@@ -284,12 +284,15 @@ function rank(defs) {
   const saved = ordered(currentDefs).map((d) => d.id), at = new Map(saved.map((id, i) => [id, i]));
   // Home: every widget (new ones too). Other tabs: the tab's own widgets plus every widget in its story.
   const inStory = new Set(STORIES[tab].flatMap((c) => c.ids));
-  const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? t.home !== false || at.has(t.id) : at.has(t.id) || inStory.has(t.id)));
+  // home: false never joins Home on its own; home: "timely" (job widgets) joins only while it's timely (new openings this week).
+  const everyJob = tab === "home" && storyToday("home").some((c) => c.allJobs); // Work Wednesday: every employer may compete for its slots
+  const onHome = (t) => (t.home === "timely" ? everyJob || (timely[t.id]?.score || 0) >= 30 : t.home !== false);
+  const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? onHome(t) || at.has(t.id) : at.has(t.id) || inStory.has(t.id)));
   const list = pool.map((t) => {
     const p = timely[t.id], n = opens[t.opens] || 0;
     const used = n ? Math.min(22, 7 * Math.log2(1 + n)) : 0;
     const place = at.has(t.id) ? 10 * (1 - at.get(t.id) / Math.max(1, saved.length)) : 0;
-    const off = tab === "home" ? hidden.has(t.id) || !at.has(t.id) : false;
+    const off = tab === "home" ? hidden.has(t.id) || (!at.has(t.id) && !(everyJob && t.home === "timely")) : false; // Work Wednesday: every employer competes
     const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
     return { t, reason, timely: p?.score || 0, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
@@ -329,6 +332,14 @@ function bandsFor(n, lead) {
 }
 /** Bands for a chapter that shows no small tiles (`noSmall`, e.g. Shopping): two large side by side, then rows of
  *  mediums; three is one large and two mediums. Different sizes, every tile with room for its content. */
+/** Rows of medium and small tiles only, no large ones (a chapter's `noLarge`): a medium and two smalls per row, a pair
+ *  of mediums or one medium to finish. */
+function bandsRows(n) {
+  const out = [];
+  while (n > 0) { if (n === 1) { out.push("M1"); n = 0; } else if (n === 2 || n === 4) { out.push("R1"); n -= 2; } else { out.push("R2"); n -= 3; } }
+  return out;
+}
+
 function bandsNoSmall(n) {
   if (n <= 1) return n ? ["M1"] : [];
   if (n === 3) return ["B3"];
@@ -361,17 +372,26 @@ function trim(c, items, day) {
     const hash = (id) => { let x = 0; for (const ch of day + id) x = (x * 31 + ch.charCodeAt(0)) | 0; return x; };
     const timely = out.filter((r) => r.timely >= 30 || r.t.id === pinned).sort((a, b) => b.score - a.score);
     const rest = out.filter((r) => !timely.includes(r)).sort((a, b) => (c.rotate ? hash(a.t.id) - hash(b.t.id) : b.score - a.score));
-    const kept = new Set([...timely, ...rest].slice(0, Math.max(c.cap, timely.length)));
+    const kept = new Set([...timely, ...rest].slice(0, c.strictCap ? c.cap : Math.max(c.cap, timely.length))); // strictCap: even timely ones past the cap wait their turn
     out = out.filter((r) => kept.has(r));
   }
   out.left = items.length - out.length;
   return out;
 }
 
+/** A tab's chapters as they are today: a chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or
+ *  widget list for those dates; its `weekday` ({ 3: { ...changes } }) does the same on that day of the week (Home's
+ *  Work Wednesday). */
+function storyToday(tab, now = new Date()) {
+  const day = now.toLocaleDateString("en-CA");
+  return STORIES[tab].map((c) => (c.during && day >= c.during.from && day <= c.during.to ? { ...c, ...c.during } : c))
+    .map((c) => (c.weekday?.[now.getDay()] ? { ...c, ...c.weekday[now.getDay()] } : c));
+}
+
 function story(list, blanks = []) {
   // A chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or widget list for those dates.
   const day = new Date().toLocaleDateString("en-CA");
-  const chapters = STORIES[tab].map((c) => (c.during && day >= c.during.from && day <= c.during.to ? { ...c, ...c.during } : c));
+  const chapters = storyToday(tab);
   const chOf = new Map(chapters.flatMap((c) => c.ids.map((id) => [id, c])));
   const more = { id: "more", name: "More", blurb: "Everything else", ids: [], ...(tab === "home" ? { name: "Also Today", blurb: "", when: 30 } : {}) }, work = chapters.find((c) => c.id === "work") || more;
   const groups = new Map();
@@ -390,7 +410,7 @@ function story(list, blanks = []) {
   }
   // A chapter with a `leads` window (Home's shops over the holiday shopping weekend) opens the tab while it's on.
   const today = new Date().toLocaleDateString("en-CA");
-  const featured = chs.find((ch) => ch.c.leads && today >= ch.c.leads.from && today <= ch.c.leads.to);
+  const featured = chs.find((ch) => ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
   const lead = featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
@@ -428,8 +448,8 @@ function story(list, blanks = []) {
     // Some of the chapter's widgets are `xl` (City Services: City Roads): each takes the full width after the others.
     const wides = items.filter((r) => wide.has(r.t.id));
     items = items.filter((r) => !wide.has(r.t.id));
-    const hero = ci === 0 && items[0].timely >= 95;
-    const bands = (k, lead) => (ch.c.noSmall ? bandsNoSmall(k) : bandsFor(k, lead));
+    const hero = ci === 0 && items[0].timely >= 95 && !ch.c.noHero; // noHero: no full-width lead (Work Wednesday: more, smaller tiles)
+    const bands = (k, lead) => (ch.c.noLarge ? bandsRows(k) : ch.c.noSmall ? bandsNoSmall(k) : bandsFor(k, lead)); // noLarge: medium and small only (Work Wednesday)
     let names = [...(hero ? ["X"] : []), ...bands(items.length - (hero ? 1 : 0), ci === 0 && !hero)];
     const larges = names.reduce((n, nm) => n + BANDS[nm].sizes.filter((x) => x === "l").length, 0);
     if (larges < items.filter((r) => isBig(r) > 0).length && items.length - (hero ? 1 : 0) >= 2) // room for every `big` widget: open with two large

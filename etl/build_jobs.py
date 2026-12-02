@@ -8,6 +8,7 @@ it on its own. Locally:
     git clone https://github.com/bradspry/kannapolis-jobs .kannapolis-jobs
     python3 etl/build_jobs.py              # every employer
     python3 etl/build_jobs.py kcs atrium   # just these (the rest keep last week's results)
+    python3 etl/build_jobs.py --daily      # every employer not marked "weekly" (the daily run)
 
 Employers, sectors and careers pages are machine-parsed into data/manual/jobs.json. An employer whose
 harvest fails keeps its previous results, marked with the date they're from.
@@ -16,7 +17,8 @@ title and location when there's no URL), carried forward from the previous jobs.
 when tracking began (tracking_since) have no first_seen, so the first run doesn't call everything new.
 Note: the robots.txt of governmentjobs.com (City of Kannapolis, Cabarrus County), PeopleAdmin (UNC
 Charlotte, RCCC, UNC, NC State, App State, UNCG) and UltiPro (Standard Process) asks automated
-clients not to fetch; they're harvested anyway, once a week, by the owner's decision (Nov 2026)."""
+clients not to fetch; they're harvested anyway, once a week, by the owner's decision (Nov 2026): those nine are
+marked "weekly" in data/manual/jobs.json and left out of the daily run (Dec 2026: everyone else daily)."""
 from __future__ import annotations
 
 import ast
@@ -117,7 +119,7 @@ def stamp(jobs: list[dict], old_jobs: list[dict], today: str, baseline: bool) ->
         j["first_seen"] = before[k] if k in before else (None if baseline else today)
 
 
-def main(only: list[str] | None = None) -> None:
+def main(only: list[str] | None = None, daily: bool = False) -> None:
     if not (KJ / "scrapers" / "base.py").exists():
         raise SystemExit(f"jobs: no kannapolis-jobs checkout at {KJ} (git clone https://github.com/bradspry/kannapolis-jobs {KJ})")
     sys.path.insert(0, str(KJ))
@@ -130,7 +132,7 @@ def main(only: list[str] | None = None) -> None:
     out, failed = [], []
     for emp in info["employers"]:
         slug = emp["slug"]
-        if only and slug not in only:
+        if (only and slug not in only) or (daily and emp.get("weekly")):
             if slug in prev:
                 out.append({**emp, **{k: prev[slug][k] for k in ("jobs", "fetched", "error") if k in prev[slug]}})
             continue
@@ -161,4 +163,5 @@ def main(only: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or None)
+    args = [a for a in sys.argv[1:] if a != "--daily"]
+    main(args or None, daily="--daily" in sys.argv[1:])
