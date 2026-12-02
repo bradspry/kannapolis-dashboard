@@ -137,6 +137,9 @@ def main(only: list[str] | None = None) -> None:
         t0 = time.time()
         try:
             jobs = harvest(emp["scraper"])
+            had = len(prev.get(slug, {}).get("jobs", []))
+            if not jobs and had >= 3:  # a sudden zero is a scraper that read the page wrong (Dec 2, 2026: KCS on GitHub's servers), not every job filled
+                raise RuntimeError(f"0 openings found, {had} last time: keeping the last list")
             # An employer harvested for the first time since tracking began is its own baseline too.
             stamp(jobs, prev.get(slug, {}).get("jobs", []), today, baseline=tracking_since == today or slug not in prev)
             out.append({**emp, "jobs": jobs, "fetched": today})
