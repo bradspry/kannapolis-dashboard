@@ -97,7 +97,7 @@ STEPS = [
     ("shops", build_shops.main),
     ("provisions", build_provisions.main),  # Provisions on Main: events and deli menu  # Shopping tab: Elle's Tique, Sweetest Beginnings
     ("incidents", build_incidents.main),  # needs DRIVENC_API_KEY; the Deploy workflow runs it every 15 minutes
-    ("pickers", build_pickers.main),  # needs EBAY_CLIENT_ID/SECRET; the Deploy workflow runs it when its last copy is 5+ hours old
+    ("pickers", build_pickers.main),  # needs EBAY_CLIENT_ID/SECRET; the Deploy workflow runs it when its last copy is 30+ minutes old
     ("stocks", build_stocks.main),
     ("weather", build_weather.main),
     ("news", build_news.main),

@@ -64,7 +64,7 @@ export function datasets(D) {
     ["Legislative district map", "cabarrus-legislators", D.legmap, WEEKLY, 9],
     ["Members of Congress", "us-house", D.federal, DAILY, 2],
     ["Food Resources (Cabarrus County Resource Hub)", "food", D.food, DAILY, 2],
-    ["Kannapolis Pickers (eBay listings)", "pickers", D.pickers, "Every 5 hours", 1],
+    ["Kannapolis Pickers (eBay listings)", "pickers", D.pickers, "With every site rebuild", 1],
     ["Old Armor Merch", "oldarmormerch", D.oldarmormerch, DAILY, 2],
     ["K-Town Connection Merch", "ktownmerch", D.ktownmerch, DAILY, 2],
     ["Stormwater", "stormwater", D.stormwater, WEEKLY, 9],
