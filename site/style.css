@@ -2139,7 +2139,7 @@ body::before {
 .tile-w[data-tile^="job-"] .chip-icon { box-shadow: 0 0 0 1.5px var(--brand-ring, transparent), 0 4px 12px -4px var(--chip); }
 .tile-w[data-tile^="job-"] .job-btn, .job-hero .job-btn { background: var(--brand, var(--accent)); color: var(--brand-ink, #fff); box-shadow: 0 0 0 1px var(--brand-ring, transparent); }
 .job-head { position: relative; flex-shrink: 0; }
-.job-head .tile-head { padding-right: 104px; }
+.job-head .tile-head { padding-right: 122px; } /* the logo badge (96px) and its 18px inset, plus a gap: long names ("Cabarrus County Schools") wrap instead of running under it */
 .job-head-s .tile-head { padding-right: 0; }
 .job-logo { position: absolute; top: -6px; right: 18px; display: grid; place-items: center; width: 92px; height: 42px; padding: 5px 8px; border-radius: 11px;
   background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .25); pointer-events: none; }

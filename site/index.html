@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light" />
   <!-- Apply the theme before first paint (dark unless the visitor chose light). -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("kdash-theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
-  <title>Kannapolis Talk · Civic Dashboard</title>
+  <title>Kannapolis Talk · Kannapolis, NC Civic Dashboard</title>
   <!-- Google Analytics (G-WD0E0MXCJ0). Not loaded on the local preview (./serve.sh, localhost or the LAN),
        so testing doesn't count as visits. -->
   <script>
@@ -19,12 +19,13 @@
       gtag('config', 'G-WD0E0MXCJ0'); // sends the page view
     }
   </script>
-  <meta name="description" content="An open-data look at Kannapolis, NC: who lives here, how the city is growing, how land is zoned, and how the city budget and debt work." />
+  <meta name="description" content="Kannapolis, NC in one place: school calendars, council meetings, local news, jobs, gas prices, events, trash pickup and food help, from public sources, updated daily." />
+  <link rel="canonical" href="https://kannapolistalk.com/" />
   <!-- Link previews (Facebook, etc.). The Jobs tab has its own page with its own preview: /jobs/ (etl/build_site.py). -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kannapolis Talk" />
-  <meta property="og:title" content="Kannapolis Talk · Civic Dashboard" />
-  <meta property="og:description" content="Weather, trash pickup, events, meetings, jobs and more for Kannapolis, NC, from 200 official sources. Updated daily." />
+  <meta property="og:title" content="Kannapolis Talk · Kannapolis, NC Civic Dashboard" />
+  <meta property="og:description" content="Kannapolis, NC in one place: school calendars, council meetings, local news, jobs, gas prices, events, trash pickup and food help, from public sources, updated daily." />
   <meta property="og:url" content="https://kannapolistalk.com/" />
   <meta property="og:image" content="https://kannapolistalk.com/share/home.jpg" />
   <meta property="og:image:width" content="1200" />
