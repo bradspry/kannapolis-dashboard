@@ -48,6 +48,7 @@ import { serviceStatus as trSvc, shuttleStatus as shStatus, statusLine as trStat
 import { levelGauge as drGauge, countyLine as drCounty, strip as drStrip } from "./sections/drought.js";
 import { sortEvents as icSort, statusLine as icStatus, updated as icUpdated, list as icList, tileMap as icMap, legend as icLegend, logo as icLogo, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { SHOPS, shopTile } from "./sections/shop.js";
+import { pickersTile } from "./sections/pickers.js";
 import { provisionsTile } from "./sections/provisions.js";
 import { bkTile } from "./sections/bktea.js";
 import { putthausTile } from "./sections/putthaus.js";
@@ -588,6 +589,7 @@ export function tileDefs(data, COLORS) {
       },
     },
     // Shopping: one widget per local shop (shop.js), in SHOPS order.
+    data.pickers && { id: "pickers", opens: "pickers", size: "xl", label: "Kannapolis Pickers", build: (size) => pickersTile(data.pickers, size, head) },
     ...SHOPS.filter((id) => data[id]).map((id) => ({ id, opens: id, size: "m", label: data[id].short || data[id].name, build: (size) => shopTile(data[id], size, head) })),
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },

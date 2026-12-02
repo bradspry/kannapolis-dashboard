@@ -34,6 +34,30 @@ jobs:
           node-version: "22"
       - name: Font for the share-card pictures (Inter, close to the system font on Apple devices)
         run: sudo apt-get install -y --no-install-recommends fonts-inter
+      # Kannapolis Pickers (eBay listings): eBay's API License allows listings no more than 6 hours old, and they're
+      # never committed. The last copy rides in the Actions cache; it's fetched anew only once it's 5+ hours old
+      # (about five times a day), so the every-15-minute builds don't each ask eBay.
+      - name: Restore the last eBay listings
+        uses: actions/cache/restore@v4
+        with:
+          path: data/generated/pickers.json
+          key: pickers-${{ github.run_id }}
+          restore-keys: pickers-
+      - name: Fetch eBay listings if 5+ hours old (Kannapolis Pickers)
+        id: pickers
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: |
+          age=$(python -c "import json,datetime as d;f=json.load(open('data/generated/pickers.json'))['fetched'];print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(f.replace('Z','+00:00'))).total_seconds()))" 2>/dev/null || echo 999999)
+          echo "last eBay fetch: ${age}s ago"
+          if [ "$age" -ge 18000 ]; then python etl/run_all.py pickers && echo "fresh=true" >> "$GITHUB_OUTPUT" || echo "eBay fetch failed; the widget hides listings past 6 hours"; fi
+      - name: Save the new eBay listings
+        if: steps.pickers.outputs.fresh == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: data/generated/pickers.json
+          key: pickers-${{ github.run_id }}
       - name: Fetch NCDOT incidents (DriveNC) and build the single-file dashboard
         env:
           DRIVENC_API_KEY: ${{ secrets.DRIVENC_API_KEY }}

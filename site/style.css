@@ -1740,7 +1740,8 @@ body.editing .tile-w:first-child .tile-top { opacity: .4; }
 .wx-radar-legend img { width: 100%; max-width: 500px; height: auto; border-radius: 6px; }
 @media (max-width: 720px) { .wx-radar-map { height: 320px; } .wx-radar-time { min-width: 0; font-size: 13px; } }
 
-/* ---------- Background: a vintage bedsheet (Brad's photo): a navy grid on white with squares split corner to corner
+/* ---------- Background: an original Cannon Mills sheet design, from a vintage twin flat sheet listed on eBay (item 294347688961;
+   its label: "Made by Cannon Mills—U.S.A., Division of Fieldcrest Cannon"; sources.csv cannon_sheet): a navy grid on white with squares split corner to corner
    in two colors (green and blue, blue and yellow, yellow and red, red and green) on a staggered diagonal, and the
    faint squares that show through from the back. One SVG tile of 8 x 8 cells, 28 px each (224 px), squares at fixed
    cells. Dark (the default): faint light lines and muted squares; light: navy lines, as on the sheet.

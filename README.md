@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-339 sources, generated from `data/manual/sources.csv`.
+341 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -231,6 +231,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Fire Educational Program Request](https://www.kannapolisnc.gov/Government-Departments/Fire/Educational-Program-Request) | City of Kannapolis | Web page | Smoke alarms, visits, safety programs |
 | [Fire Department Staff Directory](https://www.kannapolisnc.gov/Government-Departments/Fire/Staff-Directory) | City of Kannapolis | Web page | Fire Marshal and department contacts |
 | [OpenFreeMap basemap tiles (map data © OpenStreetMap contributors)](https://openfreemap.org/) | OpenFreeMap / OpenStreetMap | Map tiles | Background maps |
+| [Vintage 80s Cannon Stranger Things Netflix Twin Graph Geometric Flat Sheet (eBay item 294347688961, listed Aug. 20 2021; read Dec. 1 2026 from the saved page and eBay's Browse API)](https://www.ebay.com/itm/294347688961) | eBay seller Back In The Past | Web page | The page background's design: the sheet's grid and two-color squares, from the listing's photos; its label reads "Made by Cannon Mills—U.S.A., Division of Fieldcrest Cannon" (brand Cannon, country of origin United States, per the listing) |
+| [eBay Browse API (item_summary/search)](https://developer.ebay.com/api-docs/buy/browse/resources/item_summary/methods/search) | eBay | JSON API | Kannapolis Pickers: vintage and antique listings that name Kannapolis or Cannon Mills, newest first, fetched every 5 hours at build time (eBay API License: no more than 6 hours old; never stored) |
 | [Parks & Recreation (parks, shelters, volunteering, accreditation)](https://www.kannapolisnc.gov/parksandrec) | City of Kannapolis | Web page | Parks & Recreation |
 | [Parks: every park's address, hours and amenities](https://www.kannapolisnc.gov/Government-Departments/Parks-Recreation/Parks) | City of Kannapolis | Web page | Park finder |
 | [Greenways](https://www.kannapolisnc.gov/Government-Departments/Parks-Recreation/Greenways) | City of Kannapolis | Web page | Greenways and parking |

@@ -17,6 +17,7 @@ import { renderSwanee } from "./sections/swanee.js";
 import { renderParade } from "./sections/parade.js";
 import { renderIncidents, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { renderShop, SHOPS } from "./sections/shop.js";
+import { renderPickers, PICKERS_COLOR } from "./sections/pickers.js";
 import { renderProvisions } from "./sections/provisions.js";
 import { renderBk } from "./sections/bktea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
@@ -97,7 +98,7 @@ function main() {
     grid: load("value_grid.geojson", { optional: true }),
     zoning: load("zoning.json", { optional: true }), zoningGeo: load("zoning.geojson", { optional: true }),
     council: load("council.json", { optional: true }), org: load("org.json", { optional: true }),
-    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), kcs: load("kcs.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
+    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), kcs: load("kcs.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), pickers: load("pickers.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
     events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), utility: load("utility.json", { optional: true }),
@@ -169,6 +170,7 @@ function main() {
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
   if (D.bktea) win("bktea", { title: "B&K Tea Cafe", icon: "cup", color: D.bktea.color, render: () => renderBk(D.bktea) });
   if (D.provisions) win("provisions", { title: "Provisions on Main Market & Deli", icon: "basket", color: D.provisions.color, render: () => renderProvisions(D.provisions) });
+  if (D.pickers) win("pickers", { title: "Kannapolis Pickers", icon: "bag", color: PICKERS_COLOR, render: () => renderPickers(D.pickers) });
   for (const id of SHOPS) if (D[id]) win(id, { title: D[id].name, icon: "bag", color: D[id].color, render: () => renderShop(D[id]) });
   if (D.incidents?.events) win("incidents", { title: "NCDOT Incidents", icon: "cone", color: INCIDENTS_COLOR, render: () => renderIncidents(D.incidents) });
   if (D.roads?.lines) win("roads", { title: "City Roads", icon: "road", color: ROADS_COLOR, render: () => renderRoads(D.roads) });
