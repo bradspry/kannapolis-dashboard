@@ -3521,3 +3521,11 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .pr-gm-row b { font-size: 14.5px; }
 .pr-gm p + p { margin-top: 8px; }
 .job-context p + p { margin-top: 8px; }
+.lm-switch { margin: 4px 0 10px; }
+.lm-switch .pill-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lm-key { margin-top: 10px; }
+.lm-label { pointer-events: none; display: flex; flex-direction: column; align-items: center; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--surface-1) 88%, transparent); color: var(--text-primary); box-shadow: 0 1px 4px rgb(0 0 0 / .25); line-height: 1.15; white-space: nowrap; }
+.lm-label b { font-size: 13px; }
+.lm-label small { font-size: 11px; color: var(--text-secondary); }
+.lm-label.cty { background: none; box-shadow: none; padding: 0; }
+.lm-label.cty b { font-size: 12px; font-style: italic; font-weight: 600; letter-spacing: .02em; color: var(--text-primary); text-shadow: 0 0 3px var(--surface-1), 0 0 3px var(--surface-1), 0 0 2px var(--surface-1); }

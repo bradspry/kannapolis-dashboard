@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-338 sources, generated from `data/manual/sources.csv`.
+339 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -527,6 +527,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Cabarrus County Schools: Office of the Superintendent and About Dr. Kopicki](https://www.cabarrus.k12.nc.us/5133_3) | Cabarrus County Schools | Web page | The superintendent's name, phone, email (the address behind the Contact Superintendent form), swearing-in date and photo (from /5133_3 and /5130_3, read daily) |
 | [Rowan-Salisbury Schools: About the Superintendent](https://www.rssed.org/superintendent) | Rowan-Salisbury Schools | Web page | The superintendent's name, email and headshot (read daily) |
 | [TIGERweb School Districts: Unified School Districts (current vintage), Kannapolis City Schools (GEOID 3702430), Cabarrus County Schools (3700530), Rowan-Salisbury Schools (3704050)](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/School/MapServer/0) | U.S. Census Bureau | ArcGIS REST | The three school district boundaries around Kannapolis, and how much of the city each covers (with the city limits) |
+| [TIGERweb: 2024 State Legislative Districts (Lower and Upper) and Counties](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Legislative/MapServer) | U.S. Census Bureau | ArcGIS REST service | District map: the NC House and Senate districts that include part of Kannapolis (2024 plan), and the Cabarrus and Rowan county lines (State_County service), read weekly |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

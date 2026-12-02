@@ -41,6 +41,7 @@ import build_ktown
 import build_commissioners
 import build_rowan
 import build_legislators
+import build_legislative_map
 import build_federal
 import build_sessions
 import build_compass
@@ -75,6 +76,7 @@ STEPS = [
     ("commissioners", build_commissioners.main),
     ("rowan", build_rowan.main),
     ("legislators", build_legislators.main),
+    ("legmap", build_legislative_map.main),
     ("federal", build_federal.main),
     ("sessions", build_sessions.main),
     ("alerts", build_alerts.main),
