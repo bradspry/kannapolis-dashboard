@@ -7,6 +7,8 @@ import { nextCouncil, dayWord, clockText } from "./sections/councilmeeting.js";
 import { splitMeetings } from "./sections/commissioners.js";
 import { today as schoolToday } from "./sections/schools.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
+import { homeschoolNext } from "./sections/foxfire.js";
+import { nextSession } from "./sections/skateland.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -62,6 +64,23 @@ const RULES = {
   cookcattle: (D, now) => shopPulse(D.cookcattle, now),
   spicetea: (D, now) => shopPulse(D.spicetea, now),
   putthaus: (D, now) => shopPulse(D.putthaus, now),
+  skateland(D, now) {
+    // A notice from the rink first (a closing), then a public session still to come today.
+    const s = D.skateland; if (!s) return null;
+    if (s.notes?.length) return { score: 38, reason: clip(s.notes[0], 60) };
+    const n = nextSession(s, now);
+    return n?.days === 0 && !n.holiday ? { score: 28, reason: `Skating ${n.on ? "now" : n.open >= "17:00" ? "tonight" : "today"} at Skateland: $${n.price}` } : null;
+  },
+  foxfire(D, now) {
+    // Closed for a holiday or the New Year's Eve party; then Homeschool Friday (the first of the month), Saturday's light show, and report cards.
+    const f = D.foxfire; if (!f) return null;
+    const found = [shopPulse(f, now)].filter(Boolean), today = ymd(now), next = homeschoolNext(now), hs = next && !f.call_days?.[ymd(next)] ? next : null, hr = now.getHours();
+    if (hs && ymd(hs) === today) found.push({ score: 60, reason: `Homeschool Friday at Foxfire Lanes: ${f.homeschool.price}, 11 to 3` });
+    else if (hs && ymd(hs) === ymd(addDays(now, 1))) found.push({ score: 44, reason: `Tomorrow: Homeschool Friday at Foxfire Lanes, ${f.homeschool.price}` });
+    if (now.getDay() === 6 && hr >= 12) found.push({ score: 34, reason: "Tonight at 10: light & sound show at Foxfire Lanes" });
+    if ((D.kcs?.events || []).some((e) => e.kind === "quarter" && e.date <= today && e.date >= ymd(addDays(now, -21)))) found.push({ score: 26, reason: "Foxfire Lanes: a free game for every A on your report card" });
+    return found.sort((a, b) => b.score - a.score)[0] || null;
+  },
   venividivici: (D, now) => shopPulse(D.venividivici, now),
   provisions(D, now) {
     // The POM: an event today or tomorrow (live music, karaoke, the Grinch), then Wine Down Wednesday / Sunday Ticket.
@@ -427,7 +446,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, marketplace: 12, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, marketplace: 12, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -453,7 +472,7 @@ export const STORIES = {
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger"], noSmall: true, cap: 6, rotate: true, tab: "shopping",
       during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 } },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, tab: "transportation" },
-    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library"], big: ["gem"], noSmall: true, cap: 6, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
+    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem"], noSmall: true, cap: 6, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40, tab: "news" },
@@ -506,7 +525,7 @@ export const STORIES = {
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
     { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee"], big: ["gem"] },
-    { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games and indoor mini golf", ids: ["parks", "baseball", "putthaus"] },
+    { id: "outside", name: "Games & Getting Out", blurb: "Parks, Cannon Ballers games, bowling, roller skating and indoor mini golf", ids: ["parks", "baseball", "foxfire", "skateland", "putthaus"], big: ["foxfire", "skateland"], noSmall: true },
     { id: "read", name: "Read, Watch & Listen", blurb: "The library, a bookstore and a local podcast", ids: ["library", "editions", "ktown"] },
   ],
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.

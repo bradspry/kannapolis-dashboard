@@ -280,6 +280,20 @@ bktea_order,B&K Tea Cafe online ordering (Square),B&K Tea Cafe,Web page,https://
 bktea_cabarrus,B&K Tea Cafe Kannapolis on Explore Cabarrus,Cabarrus County Convention & Visitors Bureau,Web page,https://www.explorecabarrus.com/businesses/bk-tea-cafe-kannapolis/,Address and phone,bktea
 putthaus_site,Putthaus home page,Putthaus LLC,Web page,https://www.putthaus.net,"Rates, games, hours, address, phone, logo and photos",putthaus
 putthaus_booking,Putthaus simulator booking (Booked Bays),Putthaus LLC,Web page,https://bookedbays.com/client/putthaus,Book a simulator,putthaus
+foxfire_site,Foxfire Lanes home page,Foxfire Lanes,Web page,https://www.foxfirelanes.com/,"Address, phone, hours and league times (checked daily), the free games for A's offer, holiday closings, January league starts, logo and holiday fox picture",foxfire
+foxfire_prices,Foxfire Lanes: Hours & Prices,Foxfire Lanes,Web page,https://www.foxfirelanes.com/Basic-Info/Hours-Prices,"Price per game by day and time, shoe rental (checked daily); packages and booking terms",foxfire
+foxfire_bundles,"Foxfire Lanes: Bundles, and Deals",Foxfire Lanes,Web page,https://www.foxfirelanes.com/Parties/Bundles,"Lane prices for 1, 2 and 3 hours; Family Pack",foxfire
+foxfire_show,Foxfire Lanes: Light & Sound Shows,Foxfire Lanes,Web page,https://www.foxfirelanes.com/Basic-Info/Saturday-LIGHT-SOUND-SHOW,"Foxfire to the Max, Saturday nights",foxfire
+foxfire_homeschool,Foxfire Lanes: Homeschool Fridays,Foxfire Lanes,Web page,https://www.foxfirelanes.com/Basic-Info/Homeschool-Fridays,"First Friday price and times; the report card offer's rules",foxfire
+foxfire_about,Foxfire Lanes: About Us,Foxfire Lanes,Web page,https://www.foxfirelanes.com/Basic-Info/About-Us,"What it has, the kitchen's menu, storefront photo",foxfire
+foxfire_leagues,Foxfire Lanes: Leagues (2026/27 flyer),Foxfire Lanes,Web page,https://www.foxfirelanes.com/Leagues,"Leagues by day and time, who they're for",foxfire
+foxfire_lockins,Foxfire Lanes: After Hours Lock-ins,Foxfire Lanes,Web page,https://www.foxfirelanes.com/Parties/After-Hours-Lock-ins,Lock-in price and minimum,foxfire
+skateland_site,Skateland of Kannapolis home page,Skateland of Kannapolis,Web page,https://skatekann.com/,"Address, phone, the floor, skates and sizes, snack bar, arcade, toddler price, private party price, logo",skateland
+skateland_schedule,Skateland: Hours/Schedule,Skateland of Kannapolis,Web page,https://skatekann.com/hoursschedule/,"Public sessions, admission, skate rental and posted notices (checked daily)",skateland
+skateland_about,Skateland: About Us,Skateland of Kannapolis,Web page,https://skatekann.com/about-us/,"Family-owned since 1974; the all-skate rule",skateland
+skateland_party,Skateland: Party Information,Skateland of Kannapolis,Web page,https://skatekann.com/party-information/,"Birthday party price, what it includes and its rules",skateland
+skateland_lessons,Skateland: Lessons,Skateland of Kannapolis,Web page,https://skatekann.com/lessons/,"That lessons aren't offered now, and where it sends people",skateland
+skateland_photos,Skateland: Photos,Skateland of Kannapolis,Image,https://skatekann.com/photos/,"Photos of the rink, arcade and party table",skateland
 venividivici_site,"Veni Vidi Vici Cafe website (home, About; older menu pages)",Veni Vidi Vici Cafe,Web page,https://www.venividivicicafe.com/,"Address, phone, hours (checked daily), what it serves, its story, photos and logo; drink names from its older menu pages",venividivici
 venividivici_joe,joe coffee: Veni Vidi Vici Cafe,joe coffee,Web page,https://joe.coffee/locations/nc/kannapolis/veni-vidi-vici-cafe-kannapolis/,"Confirms the address, phone and hours; lists Thursday from 8:30 AM instead of noon",venividivici
 venividivici_social,Veni Vidi Vici Cafe's Facebook and Instagram pages,Veni Vidi Vici Cafe,Web page,https://www.instagram.com/3vcafe/,Social links (the pages themselves aren't read),venividivici

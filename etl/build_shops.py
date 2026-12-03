@@ -20,10 +20,14 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
   halfmoon    Half-Moon Outfitters, 119 West Ave (halfmoonoutfitters.com): the home page's featured products and announcement
               bar, for all the chain's stores; its Locations page, to check the Kannapolis store's posted hours
   venividivici Veni Vidi Vici Cafe, 804 N Main St (venividivicicafe.com): only its posted hours and address are checked
+  foxfire     Foxfire Lanes, 225 Security St (foxfirelanes.com; an Entertainment widget): its posted hours, prices per game and
+              free-games offer are checked against the snapshot (the home and Hours & Prices pages)
+  skateland   Skateland of Kannapolis, 311 Brookdale St (skatekann.com; an Entertainment widget): its sessions and prices are
+              checked against the snapshot, and any notice on its schedule page is passed on (the home and Hours/Schedule pages)
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
-Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page too) (robots.txt allows it), with the kdash User-Agent.
+Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page and Foxfire's Hours & Prices page and Skateland's Hours/Schedule page too) (robots.txt allows it), with the kdash User-Agent.
 Both are Shopify stores whose products.json and collection pages answer automated clients with "429", so those
 aren't used. If a page can't be read, that shop's last products are kept."""
 from __future__ import annotations
@@ -32,6 +36,7 @@ import html
 import itertools
 import json
 import re
+import time
 import urllib.request
 
 from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
@@ -432,7 +437,52 @@ def parse_venividivici(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], []
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
+FOXFIRE_HOURS = ("Sunday 1pm-10:30pm (no lanes due to league 5:15pm-8:30pm) Monday 11am-10pm (limited lanes due to league 5:15pm-9:15pm.) "
+                 "Tuesday 9am-10pm (No lanes due to league 5:15-8:30) Wednesday 11am-10pm (limited lanes due to league 6:15-9:30) "
+                 "Thursday 11 am-10pm (No lanes due to league 5:15pm - 8:30pm) Friday 9 am-12 am Saturday 9 am-12 am")
+
+
+def parse_foxfire(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Foxfire Lanes (DNN): checks that the home page's hours and the free-games offer, and the Hours & Prices page's price
+    per game, are still the snapshot's. A change puts a note on the widget until data/manual/foxfire.json is updated."""
+    t, changed = text(page), []
+    if FOXFIRE_HOURS.lower() not in t.lower():
+        changed.append("hours")
+    if 'ONE FREE GAME OF BOWLING, FOR EACH "A" LISTED' not in t.upper():
+        changed.append("free games for A's")
+    time.sleep(3)
+    p = text(fetch(site, "/Basic-Info/Hours-Prices"))
+    found = [float(x) for x in re.findall(r"\$(\d+\.\d\d)", p[p.find("SUNDAY"):p.find("SHOE RENTAL IS")])]
+    snap = json.loads((MANUAL / "foxfire.json").read_text())
+    if found != [r[k] for day in "0123456" for r in snap["prices"][day] for k in ("adult", "kid", "league")] or "SHOE RENTAL IS $5.00" not in p:
+        changed.append("prices")
+    if changed:
+        log(f"shops: Foxfire Lanes changed its {', '.join(changed)}; update data/manual/foxfire.json")
+    return [], [f"Foxfire has changed its {' and '.join(changed)} since this was read. Check its website or call."] if changed else []
+
+
+def parse_skateland(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Skateland (WordPress; its markup splits words, "S kate rental"): checks the Hours/Schedule page's sessions, admission and skate rental against the snapshot, and
+    passes on any notice posted there (a holiday closing) except the old one the snapshot names."""
+    snap = json.loads((MANUAL / "skateland.json").read_text())
+    time.sleep(3)
+    t = text(fetch(site, "/hoursschedule/"))
+    days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    clock = lambda h, m, ap: f"{int(h) % 12 + (12 if ap.lower() == 'p' else 0):02d}:{m}"  # noqa: E731
+    found = []
+    for m in re.finditer(r"(\w+day):?\s+(\d+):\s*(\d\d) ([ap])m\s*[–-]\s*(\d+):\s*(\d\d) ([ap])m\s+Adm\. \$([\d.]+)", t, re.I):
+        found.append({"day": days.index(m[1]), "open": clock(m[2], m[3], m[4]), "close": clock(m[5], m[6], m[7]), "price": float(m[8])})
+    notes = []
+    if found != snap["sessions"] or not re.search(rf"S\s*kate rental is\s*\$\s*{snap['rental']}\.00", t, re.I):
+        log(f"shops: Skateland changed its sessions or prices ({found}); update data/manual/skateland.json")
+        notes.append("Skateland has changed its schedule or prices since this was read. Check its website or call.")
+    n = re.search(r"No exceptions\s*\.\s*(.*?)\s*S\s*kate rental", t, re.I)
+    if n and n.group(1) and snap["ignore_notice"] not in n.group(1):
+        notes.append(f"Skateland says: {n.group(1)[:300]}")
+    return [], notes
+
+
+PARSERS = {"skateland": parse_skateland, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
 
 
 def ktown_for(info: dict) -> list[dict]:

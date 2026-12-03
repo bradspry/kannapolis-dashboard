@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-366 sources, generated from `data/manual/sources.csv`.
+380 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -470,6 +470,20 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [B&K Tea Cafe Kannapolis on Explore Cabarrus](https://www.explorecabarrus.com/businesses/bk-tea-cafe-kannapolis/) | Cabarrus County Convention & Visitors Bureau | Web page | Address and phone |
 | [Putthaus home page](https://www.putthaus.net) | Putthaus LLC | Web page | Rates, games, hours, address, phone, logo and photos |
 | [Putthaus simulator booking (Booked Bays)](https://bookedbays.com/client/putthaus) | Putthaus LLC | Web page | Book a simulator |
+| [Foxfire Lanes home page](https://www.foxfirelanes.com/) | Foxfire Lanes | Web page | Address, phone, hours and league times (checked daily), the free games for A's offer, holiday closings, January league starts, logo and holiday fox picture |
+| [Foxfire Lanes: Hours & Prices](https://www.foxfirelanes.com/Basic-Info/Hours-Prices) | Foxfire Lanes | Web page | Price per game by day and time, shoe rental (checked daily); packages and booking terms |
+| [Foxfire Lanes: Bundles, and Deals](https://www.foxfirelanes.com/Parties/Bundles) | Foxfire Lanes | Web page | Lane prices for 1, 2 and 3 hours; Family Pack |
+| [Foxfire Lanes: Light & Sound Shows](https://www.foxfirelanes.com/Basic-Info/Saturday-LIGHT-SOUND-SHOW) | Foxfire Lanes | Web page | Foxfire to the Max, Saturday nights |
+| [Foxfire Lanes: Homeschool Fridays](https://www.foxfirelanes.com/Basic-Info/Homeschool-Fridays) | Foxfire Lanes | Web page | First Friday price and times; the report card offer's rules |
+| [Foxfire Lanes: About Us](https://www.foxfirelanes.com/Basic-Info/About-Us) | Foxfire Lanes | Web page | What it has, the kitchen's menu, storefront photo |
+| [Foxfire Lanes: Leagues (2026/27 flyer)](https://www.foxfirelanes.com/Leagues) | Foxfire Lanes | Web page | Leagues by day and time, who they're for |
+| [Foxfire Lanes: After Hours Lock-ins](https://www.foxfirelanes.com/Parties/After-Hours-Lock-ins) | Foxfire Lanes | Web page | Lock-in price and minimum |
+| [Skateland of Kannapolis home page](https://skatekann.com/) | Skateland of Kannapolis | Web page | Address, phone, the floor, skates and sizes, snack bar, arcade, toddler price, private party price, logo |
+| [Skateland: Hours/Schedule](https://skatekann.com/hoursschedule/) | Skateland of Kannapolis | Web page | Public sessions, admission, skate rental and posted notices (checked daily) |
+| [Skateland: About Us](https://skatekann.com/about-us/) | Skateland of Kannapolis | Web page | Family-owned since 1974; the all-skate rule |
+| [Skateland: Party Information](https://skatekann.com/party-information/) | Skateland of Kannapolis | Web page | Birthday party price, what it includes and its rules |
+| [Skateland: Lessons](https://skatekann.com/lessons/) | Skateland of Kannapolis | Web page | That lessons aren't offered now, and where it sends people |
+| [Skateland: Photos](https://skatekann.com/photos/) | Skateland of Kannapolis | Image | Photos of the rink, arcade and party table |
 | [Veni Vidi Vici Cafe website (home, About; older menu pages)](https://www.venividivicicafe.com/) | Veni Vidi Vici Cafe | Web page | Address, phone, hours (checked daily), what it serves, its story, photos and logo; drink names from its older menu pages |
 | [joe coffee: Veni Vidi Vici Cafe](https://joe.coffee/locations/nc/kannapolis/veni-vidi-vici-cafe-kannapolis/) | joe coffee | Web page | Confirms the address, phone and hours; lists Thursday from 8:30 AM instead of noon |
 | [Veni Vidi Vici Cafe's Facebook and Instagram pages](https://www.instagram.com/3vcafe/) | Veni Vidi Vici Cafe | Web page | Social links (the pages themselves aren't read) |
