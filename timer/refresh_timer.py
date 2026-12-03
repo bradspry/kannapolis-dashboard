@@ -31,6 +31,35 @@ JOBS = [
     ("deploy.yml", 25, {}),                                 # every 30 minutes: traffic incidents, eBay listings
 ]
 
+# Refresh data, by the clock (UTC): everything, Mondays from 09:00 (4 a.m. Eastern, 5 in summer), or by Tuesday night if the
+# server was down; and the daily steps, every day from 10:30 unless everything ran that morning. Each once. The runs are told
+# apart by name (refresh-data.yml's run-name).
+DATA, EVERYTHING, DAILY = "refresh-data.yml", "Refresh data: everything", "Refresh data: daily"
+
+
+def due(now):
+    """What the clock calls for now: (the name to start, its steps, the names that already cover it, since when)."""
+    nine = now.replace(hour=9, minute=0, second=0, microsecond=0)
+    nine -= dt.timedelta(days=now < nine)
+    monday = nine - dt.timedelta(days=nine.weekday())
+    if now < monday + dt.timedelta(days=1, hours=15):
+        yield EVERYTHING, "", (EVERYTHING,), monday
+    if now >= nine + dt.timedelta(minutes=90):
+        yield DAILY, "daily", (EVERYTHING, DAILY), nine
+
+
+def data(tok: str, now, dry: bool) -> None:
+    for name, steps, covers, since in due(now):
+        runs = call(tok, f"{DATA}/runs?per_page=50&created=%3E%3D{since:%Y-%m-%dT%H:%M:%SZ}")["workflow_runs"]
+        if any(r["display_title"] in covers and r["conclusion"] != "cancelled" for r in runs):
+            if dry:
+                say(f"{name}: already started")
+            continue
+        if not dry:
+            call(tok, f"{DATA}/dispatches", {"ref": "main", "inputs": {"steps": steps} if steps else {}})
+        say(f"{name}: {'due' if dry else 'started'}")
+        return
+
 
 def token() -> str:
     t = os.environ.get("KDASH_GITHUB_TOKEN", "").strip()
@@ -69,6 +98,11 @@ def main() -> int:
     except (OSError, subprocess.CalledProcessError) as e:
         say(f"no GitHub token ({type(e).__name__})")
         return 1
+    try:
+        data(tok, now, dry)
+    except (OSError, KeyError, ValueError) as e:
+        bad = 1
+        say(f"{DATA}: {type(e).__name__}: {e}")
     for wf, minutes, inputs in JOBS:
         try:
             runs = [r for r in call(tok, f"{wf}/runs?per_page=10")["workflow_runs"] if r["conclusion"] != "cancelled"]

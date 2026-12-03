@@ -1,25 +1,52 @@
 name: Refresh data
+# timer/refresh_timer.py and the check job below look for "everything" and "daily" in the run's name
+run-name: "Refresh data: ${{ github.event.schedule == '30 10 * * *' && 'daily' || github.event.inputs.steps || 'everything' }}"
 
 on:
   schedule:
-    - cron: "0 9 * * 1" # Mondays 09:00 UTC: everything
-    - cron: "30 10 * * *" # daily 10:30 UTC: meetings, news, events, weather, Gem, Swanee (time-sensitive)
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC: everything. GitHub starts it hours late, so timer/refresh_timer.py starts it on time, and this one is a backup
+    - cron: "30 10 * * *" # daily 10:30 UTC: meetings, news, events, weather, Gem, Swanee (time-sensitive). Also a backup for refresh_timer.py
   workflow_dispatch:
     inputs:
       steps:
-        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards districts legmap food gaelicalley). Blank = all."
+        description: "Steps to run (space-separated: budget census council meetings notices news events weather gem swanee editions videos drought org zoning property train transit flights ktown compass alerts frontpage stocks water homeless roads commissioners rowan legislators federal sessions schools boards districts legmap food gaelicalley). Blank = all; daily = the daily ones."
         required: false
         default: ""
 
 permissions:
   contents: write
+  actions: read # the check job lists this workflow's runs
 
 concurrency:
   group: refresh-data
   cancel-in-progress: false
 
 jobs:
+  check: # GitHub's own late runs stop here if the server already started the week's full run, or the day's
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.look.outputs.needed }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          needed=yes; names=""
+          if [ "$CRON" = "0 9 * * 1" ]; then
+            names='["Refresh data: everything"]'; since=$(date -u -d '2 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          elif [ "$CRON" = "30 10 * * *" ]; then # since the last 09:00 UTC
+            names='["Refresh data: everything", "Refresh data: daily"]'; since=$(date -u -d '9 hours ago' +%Y-%m-%dT09:00:00Z)
+          fi
+          if [ -n "$names" ]; then
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/refresh-data.yml/runs?per_page=50&created=%3E%3D$since" \
+              --jq "[.workflow_runs[] | select((.display_title | IN($names[])) and .conclusion != \"cancelled\" and .id != $GITHUB_RUN_ID)] | length") || n=0
+            if [ "$n" -gt 0 ]; then needed=no; echo "Already started since $since."; fi
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
   refresh:
+    needs: check
+    if: needs.check.outputs.needed == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -41,7 +68,7 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
-        run: python etl/run_all.py ${{ github.event.schedule == '30 10 * * *' && 'gaelicalley meetings notices videos news events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards food' || github.event.inputs.steps }}
+        run: python etl/run_all.py ${{ (github.event.schedule == '30 10 * * *' || github.event.inputs.steps == 'daily') && 'gaelicalley meetings notices videos news events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards food' || github.event.inputs.steps }}
       - name: Commit changed data
         if: always()
         run: |

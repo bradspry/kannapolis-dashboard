@@ -585,7 +585,7 @@ In the repository, open **Settings → Pages** and set **Source: GitHub Actions*
 - **Refresh data** runs weekly for everything, and daily for the time-sensitive widgets (meetings, Council videos, news, events, weather, the Gem, the Swanee, Editions, drought, lake levels and KANDEX); it commits new data and triggers a redeploy.
 - **Refresh jobs** runs weekly and daily, and installs the one package it needs.
 - **Refresh gas** commits the prices a small server reads at 9:00 and noon (`timer/gas_prices.py`), because GasBuddy refuses GitHub's servers. `etl/accept_gas.py` checks every value first.
-- GitHub runs its own schedules hours late, so the same server also starts **Deploy site**, **Refresh news** and **Refresh jobs** when they're due (`timer/refresh_timer.py`).
+- GitHub runs its own schedules hours late, so the same server also starts **Deploy site**, **Refresh news**, **Refresh jobs** and **Refresh data** when they're due (`timer/refresh_timer.py`).
 - **Deploy site** also runs every 15 minutes and fetches NCDOT incidents fresh at build time, so they're never more than about a quarter hour old (GitHub can start scheduled runs a few minutes late). They aren't committed, so there's no history churn. Without the `DRIVENC_API_KEY` secret it keeps the last committed snapshot, and after two hours the widget says it has no recent check instead of "All clear".
 
 Add `KDASH_CONTACT` (and `CENSUS_API_KEY` and `DRIVENC_API_KEY`, if used) under **Settings → Secrets and variables → Actions**.
