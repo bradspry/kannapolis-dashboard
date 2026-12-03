@@ -533,15 +533,16 @@ export const STORIES = {
   ],
 };
 
-/** Jobs' story, built from the employers in jobs.json: one chapter per kind of employer, in this order. Industry
- *  also carries the KANDEX (the area's publicly traded employers). School Bus Drivers stays pinned top-right. */
+/** Jobs' story, built from the employers in jobs.json: one chapter per kind of employer, in this order. The
+ *  KANDEX (the area's publicly traded employers) closes the tab in a chapter of its own, extra-large (Brad, Dec. 2, 2026). School Bus Drivers stays pinned top-right. */
 const JOB_CHAPTERS = [
   { id: "public", name: "Public Service", blurb: "City and county government", sectors: ["government"] },
   { id: "schools", name: "Schools", blurb: "Teachers, staff and drivers in three districts", sectors: ["schools"] },
   { id: "health", name: "Health Care", blurb: "Hospitals, public health and behavioral care", sectors: ["health"] },
   { id: "colleges", name: "Colleges & Universities", blurb: "Community college and the UNC System", sectors: ["colleges"] },
-  { id: "industry", name: "Industry", blurb: "Plants, warehouses and the KANDEX", sectors: ["manufacturing", "distribution"], extra: ["stocks"] },
+  { id: "industry", name: "Industry", blurb: "Plants and warehouses", sectors: ["manufacturing", "distribution"] },
   { id: "retail", name: "Retail & More", blurb: "Stores, the Speedway and more", sectors: ["retail", "sports", "other"] },
+  { id: "kandex", name: "KANDEX", blurb: "The Kannapolis-Area Index: how ten companies with a big presence here are doing on the stock market", sectors: [], extra: ["stocks"], xl: ["stocks"], big: ["stocks"], phoneTall: true, last: true },
 ];
 export function jobsStory(jobs) {
   const emps = jobs?.employers || [];

@@ -180,7 +180,7 @@ const shortDate = (d) => d.toLocaleDateString("en-US", { month: "short", day: "n
 
 export function tileDefs(data, COLORS) {
   const { census, budget, property, zoning, council, org, meetings, news, events, parade, incidents, police, fire, baseball, utility, parks, gem, swanee, made, editions, whataburger, videos, waste, drought, library, train, jobs, transit, flights, ktown, stocks, gas, water, watersewer, stormwater, homeless, roads, boundaries } = data;
-  const jobSize = jobSizes(jobs, stocks?.companies?.length ? 2 : 0); // KANDEX (medium) is on the Jobs tab too
+  const jobSize = jobSizes(jobs);
   const t = tokens();
   const geo = census.geographies;
   const k = geo.Kannapolis, nc = geo["North Carolina"], cab = geo["Cabarrus County"], us = geo["United States"];
@@ -1148,7 +1148,7 @@ export function tileDefs(data, COLORS) {
       },
     },
     stocks?.companies?.length && {
-      id: "stocks", opens: "stocks", size: "m", label: "KANDEX",
+      id: "stocks", opens: "stocks", size: "xl", label: "KANDEX",
       build: (size) => {
         const s = stocks, top = head("growth", "var(--icon-3)", "KANDEX");
         const line = sparkline(s.index.slice(-66), tokens().series[0]); // about three months of trading days
@@ -1219,12 +1219,12 @@ export function tileDefs(data, COLORS) {
 }
 
 /** Default size of each employer's Jobs widget: by openings, then whole rows (see tileDefs). */
-function jobSizes(jobs, extraCells = 0) {
+function jobSizes(jobs) {
   const sizes = new Map(), cells = { s: 1, m: 2, l: 4 };
   if (!jobs) return sizes;
   for (const e of jobs.employers) sizes.set(e.slug, e.jobs.length >= 50 ? "l" : e.jobs.length >= 10 ? "m" : "s");
-  // The School Bus Drivers widget (medium, pinned) and KANDEX (medium) share the Jobs tab, so count their cells too.
-  let total = [...sizes.values()].reduce((n, s) => n + cells[s], 0) + (jobs.school_bus ? cells.m : 0) + extraCells;
+  // The School Bus Drivers widget (medium, pinned) shares the Jobs tab, so count its cells too (KANDEX, extra-large, fills whole rows).
+  let total = [...sizes.values()].reduce((n, s) => n + cells[s], 0) + (jobs.school_bus ? cells.m : 0);
   const promote = jobs.employers.filter((e) => sizes.get(e.slug) === "s" && e.jobs.length).sort((a, b) => b.jobs.length - a.jobs.length);
   while (total % 4 && promote.length) { sizes.set(promote.shift().slug, "m"); total += 1; }
   return sizes;
