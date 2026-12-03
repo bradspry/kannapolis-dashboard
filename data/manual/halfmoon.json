@@ -1,0 +1,111 @@
+{
+  "_source": "Read Dec. 2, 2026. Address, hours, phone, email and storefront photo: halfmoonoutfitters.com/pages/locations (Kannapolis, North Carolina; the hours are checked daily by etl/build_shops.py); address and phone also on Explore Cabarrus. Founded in Charleston in 1993: its About page. Shoe Show's purchase (March 2023), and that Shoe Show was founded in Kannapolis in 1960 and is based in Concord: Footwear Insight, March 8, 2023. First NC store, opened in late November 2023: Independent Tribune, Nov. 30, 2023 (its summary and photo captions; the rest is for subscribers and wasn't used). Products, notices, categories, social links and logo: the home page. The website is for all of the chain's stores, so what it features may not be in the Kannapolis store.",
+  "id": "halfmoon",
+  "name": "Half-Moon Outfitters",
+  "short": "Half-Moon Outfitters",
+  "kind": "Outdoor clothing & gear",
+  "tagline": "Outdoor clothing and footwear for men, women and kids, and gear for camping, hiking, paddling and travel",
+  "about": "Half-Moon Outfitters started in downtown Charleston, South Carolina, in 1993. Shoe Show, the shoe store company founded in Kannapolis in 1960 and now based in Concord, bought it in 2023, and that November Half-Moon opened its first North Carolina store here, on West Avenue.",
+  "address": "119 West Ave, Kannapolis, NC 28081",
+  "address_short": "119 West Ave",
+  "area": "downtown",
+  "area_long": "West Avenue",
+  "phone": "(704) 647-7701",
+  "email": "kannapolis@halfmoonoutfitters.com",
+  "map": "https://www.google.com/maps/search/?api=1&query=Half-Moon+Outfitters+119+West+Ave+Kannapolis+NC+28081",
+  "site": "https://www.halfmoonoutfitters.com",
+  "logo": "photos/local/halfmoon-logo.png",
+  "logo_half": true,
+  "color": "#b07d12",
+  "hours": [
+    {
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "open": "10:00",
+      "close": "21:00"
+    },
+    {
+      "days": [
+        0
+      ],
+      "open": "11:00",
+      "close": "18:00"
+    }
+  ],
+  "special": [],
+  "details_from": "the address, hours and phone are from its Locations page. The website is for all of Half-Moon's stores, so call to see whether the Kannapolis store has an item",
+  "family_photo": {
+    "src": "photos/local/halfmoon-front.jpg",
+    "alt": "The Half-Moon Outfitters store in Kannapolis: a two-story brick corner building with a kayak hanging over the window",
+    "caption": "The Kannapolis store, on West Avenue. Photo: Half-Moon Outfitters"
+  },
+  "shop": [
+    {
+      "label": "Men's",
+      "url": "https://www.halfmoonoutfitters.com/collections/mens"
+    },
+    {
+      "label": "Women's",
+      "url": "https://www.halfmoonoutfitters.com/collections/womens"
+    },
+    {
+      "label": "Kids'",
+      "url": "https://www.halfmoonoutfitters.com/collections/kids"
+    },
+    {
+      "label": "Footwear",
+      "url": "https://www.halfmoonoutfitters.com/collections/footwear"
+    },
+    {
+      "label": "Gear",
+      "url": "https://www.halfmoonoutfitters.com/collections/gear"
+    },
+    {
+      "label": "Backpacks & bags",
+      "url": "https://www.halfmoonoutfitters.com/collections/backpacks"
+    },
+    {
+      "label": "Camping & shelter",
+      "url": "https://www.halfmoonoutfitters.com/collections/camping-shelter"
+    },
+    {
+      "label": "Paddling & water sports",
+      "url": "https://www.halfmoonoutfitters.com/collections/paddling-water-sports"
+    },
+    {
+      "label": "Staff picks",
+      "url": "https://www.halfmoonoutfitters.com/collections/staff-picks"
+    },
+    {
+      "label": "Gifts under $50",
+      "url": "https://www.halfmoonoutfitters.com/collections/gifts-under-50"
+    },
+    {
+      "label": "Gift cards",
+      "url": "https://www.halfmoonoutfitters.com/collections/half-moon-gift-cards"
+    },
+    {
+      "label": "Sale",
+      "url": "https://www.halfmoonoutfitters.com/collections/sale"
+    }
+  ],
+  "social": [
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/hmoutfitters/"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/halfmoonoutfitters/"
+    }
+  ],
+  "arrivals_label": "Featured products",
+  "arrivals_url": "https://www.halfmoonoutfitters.com",
+  "arrivals_more": "More at Half-Moon Outfitters ↗"
+}

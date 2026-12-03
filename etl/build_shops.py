@@ -17,15 +17,18 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
   lennon      Lennon Boutique, 143 West Ave (lennonboutique.com): the home page's New Arrivals grid (Shopify "Debut" theme);
               its collection pages answer automated clients with 429, so they aren't read
   marketplace Marketplace on Main, 118 S Main St (118marketplaceonmain.com): a vintage mall; only its posted hours are checked
+  halfmoon    Half-Moon Outfitters, 119 West Ave (halfmoonoutfitters.com): the home page's featured products and announcement
+              bar, for all the chain's stores; its Locations page, to check the Kannapolis store's posted hours
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
-Politeness: one request a day per shop, for one page (the home page, or a shop's store page) (robots.txt allows it), with the kdash User-Agent.
+Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page too) (robots.txt allows it), with the kdash User-Agent.
 Both are Shopify stores whose products.json and collection pages answer automated clients with "429", so those
 aren't used. If a page can't be read, that shop's last products are kept."""
 from __future__ import annotations
 
 import html
+import itertools
 import json
 import re
 import urllib.request
@@ -382,7 +385,44 @@ def parse_marketplace(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], []
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace}
+def parse_halfmoon(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """The home page's featured collections (grid-product cards), one from each in turn so a small tile shows a mix;
+    the announcement bar; and the Kannapolis hours on the Locations page, checked against the snapshot's."""
+    groups, seen = [], set()
+    for sec in page.split('data-section-type="collection-template"')[1:]:
+        group = []
+        for card in sec.split('<div class="grid-product__content">')[1:]:
+            a = re.search(r'<a href="([^"?#]*/products/[^"?#]+)', card)
+            name = re.search(r'grid-product__title[^"]*">(.*?)</div>', card, re.S)
+            if not a or not name or a.group(1) in seen:
+                continue
+            seen.add(a.group(1))
+            block = re.search(r'grid-product__price">(.*?)</div>', card, re.S)
+            p = text(re.sub(r'<span class="grid-product__price--original">.*?</span>', " ", block.group(1), flags=re.S)) if block else ""
+            price = re.search(r"(?:from )?\$[\d,.]+", p, re.I)
+            was = re.search(r'grid-product__price--original">\s*(\$[\d,.]+)', card)
+            img = re.search(r"(//\S+_540x\.\S+)", card)
+            group.append({"name": text(name.group(1)), "url": absolute(site, a.group(1)), "price": price.group(0).replace(".00", "") if price else None,
+                          "was": was.group(1).replace(".00", "") if was else None, "sold_out": bool(re.search(r">\s*Sold out\s*<", card, re.I)),
+                          "image": absolute(site, img.group(1)) if img else None})
+        groups.append(group)
+    out = [x for row in itertools.zip_longest(*groups) for x in row if x]
+    notes = []
+    for m in re.finditer(r'class="announcement-text">(.*?)</span>(?:\s*<span class="announcement-link-text">(.*?)</span>)?', page, re.S):
+        a, b = text(m.group(1)).replace("FREE STANDARD SHIPPING", "Free standard shipping").replace("FREE", "free"), text(m.group(2) or "")
+        t = f"{a} · {b.rstrip('.')}" if b else a
+        if t and t not in notes:
+            notes.append(t)
+    try:
+        m = re.search(r"KANNAPOLIS, NORTH CAROLINA\s*(.*?)\s*Get Directions", text(fetch(site, "/pages/locations")), re.I)
+        if not m or m.group(1) != "Hours of Operation: Monday-Saturday: 10am-9pm Sunday: 11am-6pm 119 West Avenue Kannapolis, NC 28081 kannapolis@halfmoonoutfitters.com 704-647-7701":
+            log(f"shops: Half-Moon Outfitters' Kannapolis details changed ({m.group(1) if m else 'not found'!r}); update data/manual/halfmoon.json")
+    except Exception as e:
+        log(f"shops: couldn't check Half-Moon Outfitters' Locations page ({e})")
+    return out, notes
+
+
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon}
 
 
 def ktown_for(info: dict) -> list[dict]:

@@ -23,6 +23,7 @@ export function datasets(D) {
     ["Elle's Tique new arrivals", "ellestique", D.ellestique, DAILY, 2],
     ["3 Jems Boutique sisters' picks", "jems", D.jems, DAILY, 2],
     ["Sweetest Beginnings products", "sweetest", D.sweetest, DAILY, 2],
+    ["Half-Moon Outfitters products", "halfmoon", D.halfmoon, DAILY, 2],
     ["CARDIACS new releases", "cardiacs", D.cardiacs, DAILY, 2],
     ["Cook Cattle Farm store", "cookcattle", D.cookcattle, DAILY, 2],
     ["The Spice & Tea Exchange hours", "spicetea", D.spicetea, DAILY, 2],

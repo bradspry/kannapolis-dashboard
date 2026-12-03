@@ -58,6 +58,7 @@ const RULES = {
   jems: (D, now) => shopPulse(D.jems, now),
   sweetest: (D, now) => shopPulse(D.sweetest, now),
   cardiacs: (D, now) => shopPulse(D.cardiacs, now),
+  halfmoon: (D, now) => shopPulse(D.halfmoon, now),
   cookcattle: (D, now) => shopPulse(D.cookcattle, now),
   spicetea: (D, now) => shopPulse(D.spicetea, now),
   putthaus: (D, now) => shopPulse(D.putthaus, now),
@@ -425,7 +426,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, marketplace: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, marketplace: 12, halfmoon: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -518,7 +519,7 @@ export const STORIES = {
   // Shopping: fashion first, then the rest of downtown, then around the area.
   shopping: [
     { id: "fashion", name: "Fashion", blurb: "Three women's boutiques on West Avenue, and women's clothes and accessories at a mama & baby shop in Concord", ids: ["ellestique", "jems", "lennon", "sweetest"], noSmall: true },
-    { id: "downtown", name: "Downtown Kannapolis", blurb: "Books, collectibles, spices and tea a few doors apart", ids: ["cardiacs", "spicetea", "editions", "bktea"], noSmall: true },
+    { id: "downtown", name: "Downtown Kannapolis", blurb: "Outdoor gear, books, collectibles, spices and tea a few doors apart", ids: ["halfmoon", "cardiacs", "spicetea", "editions", "bktea"], noSmall: true },
     { id: "around", name: "Around the Area", blurb: "A Midway market and drive-thru, and a family farm a short drive away", ids: ["provisions", "girlgrind", "cookcattle"], noSmall: true },
     { id: "pickers", name: "Kannapolis Antiquing", blurb: "A vintage mall on Main Street, and Kannapolis finds for sale on eBay", ids: ["marketplace", "pickers"], big: ["marketplace", "pickers"], allLarge: true, fixed: true },
     { id: "merch", name: "Local Merch", blurb: "Shirts, hats and cups from Old Armor Beer Company and K-Town Connection, the Kannapolis brewery and podcast", ids: ["oldarmormerch", "ktownmerch"], big: ["oldarmormerch", "ktownmerch"], allLarge: true, fixed: true },

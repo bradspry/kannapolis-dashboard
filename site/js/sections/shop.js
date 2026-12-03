@@ -6,7 +6,7 @@ import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 import { videoLine, videoCard } from "./clips.js";
 
-export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace", "halfmoon"]; // tile and window order
 // An `online` shop (K-Town Connection Merch) has no storefront: no hours, open/closed or address, just its products.
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };

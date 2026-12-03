@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-355 sources, generated from `data/manual/sources.csv`.
+361 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -446,6 +446,12 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Lennon Boutique home page (New Arrivals; announcement bar; collections)](https://lennonboutique.com/) | Lennon Boutique | Web page | New arrivals (name, price, picture; read daily), notices, the shop-by-category chips and the logo |
 | [Explore Cabarrus: Lennon Boutique](https://www.explorecabarrus.com/businesses/lennon-boutique/) | Explore Cabarrus (Cabarrus County Convention & Visitors Bureau) | Web page | Address and phone: 143 West Ave, (336) 406-8696 |
 | [Lennon Boutique's Facebook and Instagram pages (links from Brad, Dec. 2 2026)](https://www.instagram.com/lennonboutique) | Lennon Boutique | Web page | Social links (the pages themselves aren't read) |
+| [Half-Moon Outfitters Locations page (Kannapolis)](https://www.halfmoonoutfitters.com/pages/locations) | Half-Moon Outfitters | Web page | Kannapolis store address, hours (checked daily), phone, email and storefront photo |
+| [Half-Moon Outfitters home page](https://www.halfmoonoutfitters.com/) | Half-Moon Outfitters | Web page | Featured products (name, price, picture; read daily), notices, shop categories, social links and logo |
+| [Half-Moon Outfitters About Us page](https://www.halfmoonoutfitters.com/pages/about-us) | Half-Moon Outfitters | Web page | Founded in downtown Charleston in 1993 |
+| [Explore Cabarrus: Half-Moon Outfitters](https://www.explorecabarrus.com/businesses/half-moon-outfitters/) | Explore Cabarrus (Cabarrus County Convention & Visitors Bureau) | Web page | Confirms the address and phone: 119 West Ave, (704) 647-7701 |
+| [Shoe Show Acquires Half-Moon Outfitters (March 8, 2023)](https://www.formula4media.com/articles/shoe-show-acquires-half-moon-outfitters) | Footwear Insight | News article | Shoe Show bought Half-Moon; Shoe Show was founded in Kannapolis in 1960 and is based in Concord |
+| [Outdoor retailer Half-Moon Outfitters opens first NC location in Kannapolis (Nov. 30, 2023)](https://independenttribune.com/news/local/outdoor-retailer-half-moon-outfitters-opens-first-nc-location-in-kannapolis/article_95e682e4-8f0b-11ee-a19d-8346ae570053.html) | Independent Tribune | News article | Half-Moon's first North Carolina store opened in downtown Kannapolis in November 2023 (summary and captions only; the rest is for subscribers) |
 | [Marketplace on Main: home, Live Map and Vendor Application pages](https://www.118marketplaceonmain.com/) | Marketplace on Main | Web page | What the mall is (44,000 sq ft, over 200 vendors), hours (checked daily), phone, email, social links, logo and banner |
 | [Photo of owner Claire (provided to the dashboard)](https://www.spiceandtea.com/a/store-locator/kannapolis.html) | The Spice & Tea Exchange of Kannapolis | Image | Owner photo |
 | [Photo of owner Jonny in the Kannapolis store (provided to the dashboard)](https://www.thecardiacs.com) | CARDIACS Sports & Memorabilia | Image | Owner photo |
