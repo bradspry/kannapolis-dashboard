@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Every 30 minutes while this Mac is awake, asks GitHub to refresh the site (timer/refresh_timer.py, which also says
-     how to move this to a server). Install:
+<!-- Not in use: a server has run timer/refresh_timer.py since Dec. 3, 2026. This is the spare, for a Mac: every 30
+     minutes while it's awake, asks GitHub to refresh the site. Install:
      cp mac/com.kannapolistalk.refresh.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.kannapolistalk.refresh.plist
      Log: .scratch/refresh_timer.log -->
 <plist version="1.0">

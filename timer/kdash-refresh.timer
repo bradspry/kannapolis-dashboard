@@ -1,0 +1,10 @@
+# Every 30 minutes, and soon after the server starts if a turn was missed.
+[Unit]
+Description=Every 30 minutes: refresh kannapolistalk.com
+
+[Timer]
+OnCalendar=*:0/30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

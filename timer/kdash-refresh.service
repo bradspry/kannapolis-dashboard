@@ -1,0 +1,11 @@
+# Runs refresh_timer.py once; kdash-refresh.timer starts it. Log: journalctl -u kdash-refresh
+[Unit]
+Description=Ask GitHub to refresh kannapolistalk.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+ExecStart=/usr/bin/python3 /home/ec2-user/kdash/refresh_timer.py
+TimeoutStartSec=10min

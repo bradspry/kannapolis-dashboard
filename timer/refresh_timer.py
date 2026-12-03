@@ -4,14 +4,14 @@ deploy ran 5 to 19 hours apart), but starts a run promptly when asked. Run this 
 workflow last ran and starts only the ones that are due, so missed turns (a sleeping computer), pushes and GitHub's own
 schedules never double up. The work itself happens on GitHub: nothing is fetched or built here.
 
-One file, Python 3.8+, no packages.
-  This Mac   mac/com.kannapolistalk.refresh.plist (launchd), signed in through the `gh` command.
-  A server   1. Copy this file there.
-             2. Make a fine-grained GitHub token: only the kannapolis-dashboard repository, Actions: read and write.
-                Put it in ~/.config/kdash/github_token and `chmod 600` that file.
-             3. crontab -e:  */30 * * * * /usr/bin/python3 /path/to/refresh_timer.py >> $HOME/refresh_timer.log 2>&1
-             4. On the Mac:  launchctl bootout gui/$(id -u)/com.kannapolistalk.refresh
-                and delete ~/Library/LaunchAgents/com.kannapolistalk.refresh.plist
+One file, Python 3.8+, no packages. It runs on Brad's server (Amazon Linux, systemd; since Dec. 3, 2026):
+  1. Copy this file to ~/kdash/ there, and kdash-refresh.service and kdash-refresh.timer to /etc/systemd/system/.
+  2. Make a fine-grained GitHub token: only the kannapolis-dashboard repository, Actions: read and write.
+     Put it in ~/.config/kdash/github_token and `chmod 600` that file. When it expires, replace it the same way.
+  3. sudo systemctl daemon-reload && sudo systemctl enable --now kdash-refresh.timer
+  Log: journalctl -u kdash-refresh. After changing this file, copy it to the server again.
+If the server is ever down, mac/com.kannapolistalk.refresh.plist (launchd) runs the same file on a Mac, signed in
+through the `gh` command.
 `--dry-run` says what's due without starting anything. (Gas prices are separate: gas_on_mac.sh.)"""
 import datetime as dt
 import json
