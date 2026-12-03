@@ -8,7 +8,7 @@ on:
     types: [completed]
   workflow_dispatch:
   schedule:
-    - cron: "7,22,37,52 * * * *" # every 15 minutes, off the hour (GitHub's busiest minute): NCDOT incidents (DriveNC) are fetched fresh at every build
+    - cron: "7,22,37,52 * * * *" # asks for every 15 minutes, but GitHub runs it hours apart, so timer/refresh_timer.py starts the builds: NCDOT incidents (DriveNC) are fetched fresh at every build
 
 permissions:
   contents: read

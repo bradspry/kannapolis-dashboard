@@ -5,7 +5,7 @@ GitHub Actions secret. The key is a query parameter, so it never goes in a log l
 The feed is statewide; this keeps events inside a box around the city limits (the same box as kannapolis-spider:
 I-85 from Kannapolis Pkwy, exit 54, to Old Beatty Ford Rd, exit 65, and the Rowan County side of the city), plus
 any that name Kannapolis. Incidents change by the minute: the Deploy workflow runs this step on every build
-(every 15 minutes), so the site is never more than about a quarter hour behind DriveNC."""
+(about every half hour while timer/refresh_timer.py runs; GitHub's own schedule alone is hours apart)."""
 from __future__ import annotations
 
 import datetime as dt

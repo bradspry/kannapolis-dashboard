@@ -2,8 +2,8 @@ name: Refresh news
 
 # Every two hours: the News tab's sources (the Cabarrus Compass, Local Headlines from the Google Alert, City News,
 # City Notices with the meetings they come from) and the front page built from them, so a story reaches the site
-# within hours instead of waiting for the daily run. GitHub starts scheduled runs late when it's busy, so the spacing
-# varies. The daily "Refresh data" run reads the same sources too.
+# within hours instead of waiting for the daily run. GitHub really runs the schedule about once a day, so
+# timer/refresh_timer.py starts it. The daily "Refresh data" run reads the same sources too.
 on:
   schedule:
     - cron: "17 */2 * * *" # every two hours, off the hour

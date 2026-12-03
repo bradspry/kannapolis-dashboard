@@ -1106,7 +1106,7 @@ export function tileDefs(data, COLORS) {
       },
     },
     incidents?.events && {
-      // NCDOT DriveNC: crashes, closures and roadwork around Kannapolis, as of the last deploy (every 15 minutes).
+      // NCDOT DriveNC: crashes, closures and roadwork around Kannapolis, as of the last deploy.
       id: "incidents", opens: "incidents", size: "m", label: "NCDOT Incidents",
       build: (size) => {
         const now = new Date(), { now: on, soon } = icSort(incidents, now);

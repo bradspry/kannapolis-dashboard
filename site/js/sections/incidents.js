@@ -1,5 +1,5 @@
 // NCDOT Incidents: crashes, closures and roadwork in and around Kannapolis, from NCDOT's DriveNC events feed
-// (data/generated/incidents.json, refreshed with every deploy: every 15 minutes).
+// (data/generated/incidents.json, refreshed with every deploy: about every half hour while timer/refresh_timer.py runs).
 import { h, fill } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
 
@@ -60,7 +60,7 @@ export function sortEvents(inc, now = new Date()) {
   return { now: live.filter((e) => !e.start || new Date(e.start) <= now), soon: live.filter((e) => e.start && new Date(e.start) > now) };
 }
 
-/** More than 2 hours since the last DriveNC check (the deploy runs every 15 minutes): don't claim "All clear". */
+/** More than 2 hours since the last DriveNC check (deploys are about half an hour apart by day, hours apart overnight): don't claim "All clear". */
 export const stale = (inc, now = new Date()) => !inc?.fetched || now - new Date(inc.fetched) > 2 * 3600e3;
 
 /** The headline: { tone: "bad"|"warn"|"ok", text }. */
@@ -132,7 +132,7 @@ export function renderIncidents(inc) {
   const mapBox = h("div", { class: "map ic-live", id: "ic-live-map", role: "img", "aria-label": `Map of ${on.length + soon.length} traffic events around Kannapolis` });
   fill(root,
     h("section", { class: "card ic-hero" }, logo(inc, "ic-logo lg"),
-      h("div", { class: "ic-hero-text" }, statusLine(inc, now), h("p", { class: "tile-meta" }, `${updated(inc, now)} · checked every 15 minutes`)),
+      h("div", { class: "ic-hero-text" }, statusLine(inc, now), h("p", { class: "tile-meta" }, updated(inc, now))),
       ext("https://www.drivenc.gov/", "Live map on DriveNC ↗", "btn-primary")),
     h("section", { class: "card" }, h("h3", {}, "Around Kannapolis"), mapBox, legend(),
       h("p", { class: "tile-meta" }, "I-85 from Kannapolis Parkway (exit 54) to Old Beatty Ford Road (exit 65), and the streets in and around the city.")),
@@ -140,6 +140,6 @@ export function renderIncidents(inc) {
       on.length ? list(on, on.length, { now }) : h("p", { class: "tile-meta" }, "No crashes, closures or work zones reported around Kannapolis.")),
     soon.length ? h("section", { class: "card" }, h("h3", {}, "Coming up"), list(soon, soon.length, { now })) : null,
     h("p", { class: "note" }, "From NCDOT's ", ext("https://www.drivenc.gov/developers/doc", "DriveNC events feed"),
-      ", the same reports as the DriveNC.gov map: crashes, closures and roadwork. The site checks it every 15 minutes, so a new crash can take a few minutes to show. Call 911 for an emergency, or *HP (*47) for the Highway Patrol."));
+      ", the same reports as the DriveNC.gov map: crashes, closures and roadwork. The site checks it each time it's rebuilt: usually every half hour during the day, less often overnight. The time of the last check is at the top; for a crash right now, use the live map. Call 911 for an emergency, or *HP (*47) for the Highway Patrol."));
   incidentMap(mapBox, inc, [...on, ...soon]);
 }

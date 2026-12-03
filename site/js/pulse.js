@@ -278,7 +278,7 @@ const RULES = {
     return n ? { score: 34, reason: clip(n.title, 52) } : null;
   },
   incidents(D, now) {
-    // DriveNC, checked every 15 minutes: a crash or closure around Kannapolis right now leads the Smart tabs.
+    // DriveNC, as of the last deploy: a crash or closure around Kannapolis right now leads the Smart tabs.
     const inc = D.incidents;
     if (!inc?.fetched || now - new Date(inc.fetched) > 2 * 3600e3) return null; // stale: say nothing
     const on = (inc.events || []).filter((e) => (!e.start || new Date(e.start) <= now) && (!e.end || new Date(e.end) >= now));
