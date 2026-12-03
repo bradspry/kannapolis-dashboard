@@ -2585,12 +2585,13 @@ body::before {
 .rd-stat small { grid-column: 2; color: var(--text-muted); font-size: 12px; }
 .rd-head.compact { flex-direction: column; align-items: flex-start; }
 .rd-head.compact .rd-stat b { font-size: 24px; }
+.rd-m .rd-head.compact { flex-flow: row nowrap; gap: 14px; } .rd-m .rd-stat :is(b, small) { white-space: nowrap; } /* medium: side by side, leaving room for both buttons */
 .rd-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
 .rd-list li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--border); }
 .rd-list li:last-child { border-bottom: 0; }
 .rd-list span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
 .rd-list b { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.rd-m { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.rd-m { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .rd-l { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .rd-xl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .rd-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -2738,7 +2739,7 @@ body::before {
 .tile-w.size-l .el-item.compact img { height: 126px; } /* leaves the Shop online button clear of the bottom edge */
 .el-xl .el-item.compact img { height: 170px; }
 @media (max-width: 720px) { .tile-w.size-l .el-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile-w.size-l .el-item.compact img { height: 110px; } }
-.el-m .el-item.compact img { height: 88px; }
+.el-m .el-item.compact img { height: 76px; } .el-m .el-item.compact:has(.el-pick) img { height: 62px; }
 .el-event { margin: 4px 0 0; font-size: 13px; line-height: 1.35; padding: 6px 9px; border-radius: 9px; background: color-mix(in oklab, var(--series-5) 14%, var(--surface-1)); }
 .el-event b { color: var(--series-5); }
 .el-event.compact .el-event-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2949,6 +2950,7 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .bk-sec li.fav span { font-weight: 650; } .bk-sec li i { color: #e8191c; font-style: normal; }
 @media (max-width: 720px) { .bk-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile-w.size-l .bk-favs.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tile-w.size-l .bk-favs.compact img { aspect-ratio: auto; height: 112px; }
+.el-m .bk-favs.compact { margin-top: 10px; } .el-m .bk-favs.compact img { aspect-ratio: auto; height: 90px; } /* medium: room for the drink names */
 
 /* ---------- Putthaus ---------- */
 .ph-logo { padding: 2px; }
@@ -3672,3 +3674,4 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 @media (prefers-reduced-motion: reduce) { .sk-skate, .sk-skate i, .sk-light { animation: none; } .sk-skate { transform: translateX(calc(50cqw - 14px)); } }
 @media (max-width: 720px) { .sk-m, .sk-xl, .sk-party { grid-template-columns: minmax(0, 1fr); } .tile-w.size-m .sk-m > :last-child { display: none; } .sk-photos { grid-template-columns: minmax(0, 1fr); } .sk-photos img:not(:first-child) { display: none; } .sk-week { gap: 5px; } .sk-week span { font-size: 12px; } .sk-party > img { height: 180px; } }
 .sk-status:not(.open) { color: var(--text-primary); }
+@media (max-width: 1100px) { .tile-w.size-m .sk-m .el-shop-2 { display: none; } }
