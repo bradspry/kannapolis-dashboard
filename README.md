@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-353 sources, generated from `data/manual/sources.csv`.
+355 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -465,6 +465,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Putthaus home page](https://www.putthaus.net) | Putthaus LLC | Web page | Rates, games, hours, address, phone, logo and photos |
 | [Putthaus simulator booking (Booked Bays)](https://bookedbays.com/client/putthaus) | Putthaus LLC | Web page | Book a simulator |
 | [Girl Grind Beverage Co. website (home; about; menu boards; November signature drinks)](https://swansoncreate.wixstudio.com/girlgrind) | Girl Grind Beverage Co. | Web page | Address, phone, best sellers and photos, menu, monthly drinks, vendor market, logo |
+| [Gaelic Alley Irish Pub website (home, Drinks, Food, Contact)](https://gaelicalley.com/) | Gaelic Alley Irish Pub | Web page | Hours, address, phone, Irish beers on draft, beer combinations, food, history, logo and photos; seasonal cocktails (read daily) |
+| [Gaelic Alley Irish Pub event calendar (iCalendar feed)](https://gaelicalley.com/calendar/?ical=1) | Gaelic Alley Irish Pub | iCalendar | Upcoming events (read daily); its calendar page also lists past ones (live music, bourbon tastings, Halloween) |
 | [Photo of owner Dawn (provided to the dashboard)](https://www.editionsbookstore.com) | Editions Coffee Shop & Bookstore | Image | Owner photo |
 | [Photos of Old Armor owners Kyle and Stefan (provided to the dashboard)](https://www.oldarmorbeer.net) | Old Armor Beer Company | Image | Owner photo |
 | [Old Armor Beer Company: Beers that Salute Military Personnel](https://www.youtube.com/watch?v=08Iga4Lp_RA) | North Carolina Weekend on PBS NC (YouTube) | Video | TV feature with interviews and a tour: title, channel, date (Jul 25, 2022), length, summary from its description |

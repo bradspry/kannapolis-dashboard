@@ -3569,3 +3569,19 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .kfd-scanner-freq { flex-basis: 100%; margin: 0; font-size: 13px; }
 @media (min-width: 721px) { .tile-w.size-l .el-grid.compact.pk-five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tile-w.size-l .pk-five .el-item.compact img { aspect-ratio: auto; height: 86px; } } /* Kannapolis Pickers, large: two rows of five */
 @media (max-width: 720px) { .tile-w[data-tile="pickers"].size-m .el-item.compact img { aspect-ratio: auto; height: 44px; } } /* room for the names and prices on a phone */
+
+/* ---------- Gaelic Alley (gaelic.js) ---------- */
+.ga-logo { background: #fff; padding: 2px; }
+.ga-hero { border-top: 4px solid #0b6b3a; }
+.el-photo.ga-bar { height: 92px; margin-top: 4px; flex: none; object-position: center 55%; }
+.ga-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .ga-two .mini-head { margin-top: 2px; } .ga-two .ga-drafts { gap: 0; margin-top: 2px; }
+.ga-drafts, .ga-cocktails, .ga-combos, .ga-events { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.ga-drafts li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpd .ga-drafts, .kpd .ga-combos, .kpd .ga-events { font-size: 14.5px; gap: 7px; }
+.ga-combos li { display: flex; justify-content: space-between; gap: 12px; } .ga-combos span { color: var(--text-secondary); text-align: right; }
+.ga-events li { display: grid; gap: 1px; min-width: 0; } .ga-events b { font-size: 12px; color: var(--text-secondary); }
+.kpd .ga-cocktails { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; font-size: 14.5px; }
+.ga-cocktails p { margin: 1px 0 0; font-size: 13px; color: var(--text-secondary); }
+.ga-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.ga-photos img { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; }
+@media (max-width: 720px) { .ga-photos { grid-template-columns: minmax(0, 1fr); } }

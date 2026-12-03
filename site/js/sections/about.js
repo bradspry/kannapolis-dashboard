@@ -19,6 +19,7 @@ export function datasets(D) {
     ["Swanee Theatre shows", "swanee", D.swanee, DAILY, 2],
     ["Editions books & events", "editions", D.editions, DAILY, 2],
     ["Old Armor live music", "made", D.made, DAILY, 2],
+    ["Gaelic Alley cocktails & events", "gaelicalley", D.gaelicalley, DAILY, 2],
     ["Elle's Tique new arrivals", "ellestique", D.ellestique, DAILY, 2],
     ["3 Jems Boutique sisters' picks", "jems", D.jems, DAILY, 2],
     ["Sweetest Beginnings products", "sweetest", D.sweetest, DAILY, 2],

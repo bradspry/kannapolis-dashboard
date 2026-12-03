@@ -54,6 +54,7 @@ import { provisionsTile } from "./sections/provisions.js";
 import { bkTile } from "./sections/bktea.js";
 import { putthausTile } from "./sections/putthaus.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
+import { gaelicTile } from "./sections/gaelic.js";
 import { prepGames, nextHome, homeStands, standLabel, nextGameCard, fmtDay as bbDay, fmtTime as bbTime } from "./sections/baseball.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -593,6 +594,7 @@ export function tileDefs(data, COLORS) {
     // Shopping: one widget per local shop (shop.js), in SHOPS order.
     pickersFresh(data.pickers) && { id: "pickers", opens: "pickers", size: "xl", label: "Kannapolis Pickers", build: (size) => pickersTile(data.pickers, size, head) },
     ...SHOPS.filter((id) => data[id]).map((id) => ({ id, opens: id, size: "m", label: data[id].short || data[id].name, build: (size) => shopTile(data[id], size, head) })),
+    data.gaelicalley && { id: "gaelicalley", opens: "gaelicalley", size: "l", label: "Gaelic Alley", build: (size) => gaelicTile(data.gaelicalley, size, head) },
     data.girlgrind && { id: "girlgrind", opens: "girlgrind", size: "l", label: "Girl Grind", build: (size) => girlGrindTile(data.girlgrind, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },
     data.bktea && { id: "bktea", opens: "bktea", size: "l", label: "B&K Tea Cafe", build: (size) => bkTile(data.bktea, size, head) },

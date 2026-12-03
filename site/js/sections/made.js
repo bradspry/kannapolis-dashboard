@@ -11,7 +11,8 @@ export const featuredMaker = (made) => made.makers.find((m) => m.id === made.fea
 
 /** "3 PM", "12 PM", "midnight". */
 export function fmtClock(s) {
-  const t = mins(s);
+  let t = mins(s);
+  if (t > 1440) t -= 1440; // "25:00": 1 AM the next morning
   if (t === 0 || t === 1440) return "midnight";
   const hh = Math.floor(t / 60), mm = t % 60, ap = hh >= 12 ? "PM" : "AM", h12 = hh % 12 || 12;
   return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${ap}`;
@@ -24,6 +25,8 @@ export const hoursText = (r) => (r ? `${fmtClock(r.open)} – ${fmtClock(r.close
 export function openStatus(m, now = cardNow()) {
   const t = now.getHours() * 60 + now.getMinutes(), today = hoursFor(m, now.getDay());
   if (CARD) return today ? { open: true, label: `Open ${hoursText(today)} today` } : { open: false, label: "Closed today" }; // a share picture: the day's hours, not the moment
+  const late = hoursFor(m, (now.getDay() + 6) % 7); // last night's hours, if they run past midnight
+  if (late && t < mins(late.close) - 1440) return { open: true, label: mins(late.close) - 1440 - t <= 60 ? `Open, closes soon (${fmtClock(late.close)})` : `Open until ${fmtClock(late.close)}` };
   if (today && t >= mins(today.open) && t < mins(today.close)) {
     const left = mins(today.close) - t;
     return { open: true, label: left <= 60 ? `Open, closes soon (${fmtClock(today.close)})` : `Open until ${fmtClock(today.close)}` };
