@@ -62,6 +62,7 @@ const RULES = {
   cookcattle: (D, now) => shopPulse(D.cookcattle, now),
   spicetea: (D, now) => shopPulse(D.spicetea, now),
   putthaus: (D, now) => shopPulse(D.putthaus, now),
+  venividivici: (D, now) => shopPulse(D.venividivici, now),
   provisions(D, now) {
     // The POM: an event today or tomorrow (live music, karaoke, the Grinch), then Wine Down Wednesday / Sunday Ticket.
     const p = D.provisions; if (!p) return null;
@@ -426,7 +427,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, marketplace: 12, halfmoon: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, marketplace: 12, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -510,7 +511,7 @@ export const STORIES = {
   ],
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [
-    { id: "coffee", name: "Coffee & Tea", blurb: "Bubble tea, coffee and fizzy drinks, and a bookstore coffee bar", ids: ["bktea", "girlgrind", "editions"], noSmall: true },
+    { id: "coffee", name: "Coffee & Tea", blurb: "Bubble tea, coffee and fizzy drinks, a cozy cafe on North Main, and a bookstore coffee bar", ids: ["bktea", "girlgrind", "venividivici", "editions"], noSmall: true },
     { id: "eat", name: "Eat", blurb: "A hometown drive-in and a deli market", ids: ["whataburger", "provisions"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Brewery & Pub", blurb: "Beer brewed in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley"], big: ["made", "gaelicalley"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },

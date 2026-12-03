@@ -1,5 +1,5 @@
 {
-  "_source": "Gaelic Alley Irish Pub's own site, gaelicalley.com, read Dec. 2, 2026: home page (what it is, Located at 114 South Main Street, its history and the Tar Heel Lunch sign, hours, phone), Drinks (Irish beers on draft, beer combinations, seasonal cocktails), Food (pub snacks, bring your own), Contact (manager's email), Musician and Food Truck Submissions; logo (\"Est. 2022\") and photos from its pages. The site's age check is a pop-up over pages served to everyone; nothing was entered in it. Seasonal cocktails and the event calendar are read daily by etl/build_gaelicalley.py, which also checks the posted hours.",
+  "_source": "Gaelic Alley Irish Pub's own site, gaelicalley.com, read Dec. 2, 2026: home page (what it is, Located at 114 South Main Street, its history and the Tar Heel Lunch sign, hours, phone), Drinks (Irish beers on draft, beer combinations, seasonal cocktails), Food (pub snacks, bring your own), Contact (manager's email), Musician and Food Truck Submissions; logo (\"Est. 2022\") and photos from its pages. The site's age check is a pop-up over pages served to everyone; nothing was entered in it. Seasonal cocktails and the event calendar are read daily by etl/build_gaelicalley.py, which also checks the posted hours. Owner's name and photo: given by Brad, Dec. 2, 2026 (cropped to the owner).",
   "id": "gaelicalley",
   "name": "Gaelic Alley Irish Pub",
   "short": "Gaelic Alley",
@@ -113,5 +113,7 @@
       "url": "https://www.instagram.com/gaelicalley/"
     }
   ],
-  "logo": "photos/local/gaelic-logo.png"
+  "logo": "photos/local/gaelic-logo.png",
+  "owner": "Kelly",
+  "owner_photo": "photos/local/gaelic-owner.jpg"
 }

@@ -20,8 +20,19 @@ const cocktails = (g, n = 99) => h("ul", { class: "ga-cocktails", role: "list" }
 const buttons = (g, compact) => h("div", { class: "el-btns" }, ext(g.menu_url, "Drinks menu ↗", `btn-primary el-shop${compact ? " compact" : ""}`),
   ext(g.map, "Directions ↗", `pill-btn el-shop-2${compact ? " compact" : ""}`));
 
+/** The owner at the right of the header (medium and up), like the other shops. */
+function headWithOwner(g, size, head) {
+  const hd = head("mug", g.color, "Gaelic Alley");
+  if (g.owner_photo && size !== "s") {
+    hd.classList.add("tile-head-chief");
+    hd.append(h("div", { class: "tile-chief" }, h("div", { class: "tile-chief-text" }, h("b", {}, g.owner), h("span", {}, "Owner")),
+      h("img", { src: g.owner_photo, alt: `${g.owner}, owner`, loading: "lazy" })));
+  }
+  return hd;
+}
+
 export function gaelicTile(g, size, head) {
-  const ev = pubEvents(g), top = h("div", { class: "lib-tile-head" }, head("mug", g.color, "Gaelic Alley"), logo(g, size));
+  const ev = pubEvents(g), top = h("div", { class: "lib-tile-head" }, headWithOwner(g, size, head), logo(g, size));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, `Irish pub · Est. ${g.est}`), statusLine(g, "", { compact: true }),
     h("p", { class: "tile-meta el-where" }, "📍 ", g.address_short, " · downtown"));
   const next = ev.length ? [h("div", { class: "mini-head" }, "Coming up"), eventList(ev.slice(0, size === "xl" ? 4 : 2))] : null;
@@ -50,7 +61,10 @@ export function renderGaelic(g) {
         h("h3", { class: "el-special-h" }, "Beer combinations"), h("ul", { class: "ga-combos", role: "list" }, g.combos.map(([n, w]) => h("li", {}, h("b", {}, n), h("span", {}, w))))),
       h("section", { class: "card" }, h("h3", {}, "Hours"), hoursTable(g), h("h3", { class: "el-special-h" }, "Food"), h("p", {}, g.food))),
     g.cocktails?.length ? h("section", { class: "card" }, h("h3", {}, "Seasonal cocktails"), cocktails(g), h("p", { class: "tile-meta" }, ext(g.menu_url, "The whole drinks menu, with the Irish whiskeys, bourbons and mocktails ↗"))) : null,
-    h("section", { class: "card" }, h("h3", {}, "About the pub"), h("div", { class: "ga-photos" }, pic(g.photo, ""), ...g.photos.map((p) => pic(p, ""))), h("p", {}, g.history),
+    h("section", { class: "card" }, h("h3", {}, "About the pub"),
+      g.owner_photo ? h("div", { class: "el-owner-card" }, h("img", { src: g.owner_photo, alt: `${g.owner}, owner of Gaelic Alley`, loading: "lazy" }),
+        h("div", {}, h("b", {}, g.owner), h("span", {}, "Owner, Gaelic Alley Irish Pub"))) : null,
+      h("div", { class: "ga-photos" }, pic(g.photo, ""), ...g.photos.map((p) => pic(p, ""))), h("p", {}, g.history),
       ev.length ? null : h("p", { class: "tile-meta" }, "Nothing is on its ", ext(g.events_url, "event calendar"), " right now; it has held live music, bourbon tastings and a St. Patrick's Day block party."),
       h("p", { class: "el-links" }, ext(g.submit_url, "Musicians and food trucks: get in touch ↗"), " · ", h("a", { href: `mailto:${g.email}` }, `✉ ${g.email}`)),
       h("p", { class: "el-links" }, "Follow along: ", g.social.flatMap((s, i) => [i ? " · " : null, ext(s.url, `${s.label} ↗`)]))),

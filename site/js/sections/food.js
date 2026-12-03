@@ -8,6 +8,8 @@ import { cityRings } from "../minimap.js";
 import { tokens } from "../theme.js";
 
 export const FOOD_COLOR = "#c2702f";
+// The county's logo (the one its jobs widget shows): every listing here is from its Resource Hub.
+const countyLogo = (F, cls) => F.logo && h("span", { class: `el-logo ${cls} fd-logo` }, h("img", { src: F.logo, alt: "Cabarrus County logo" }));
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 
 const WD = { sun: 0, sunday: 0, su: 0, mon: 1, monday: 1, m: 1, mo: 1, tue: 2, tues: 2, tuesday: 2, tu: 2, wed: 3, wednesday: 3, w: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, th: 4,
@@ -82,7 +84,7 @@ const todayRow = ({ r, loc, text, more }) => h("li", {}, h("b", {}, r.name), h("
   [loc.label && !/^\d/.test(loc.label) ? loc.label.replace(/\s*\(.*\)$/, "") : null, loc.address.split(",")[0], text, more ? `+${more} more location${more > 1 ? "s" : ""}` : null].filter(Boolean).join(" · ")));
 
 export function foodTile(F, size, head) {
-  const top = head("basket", FOOD_COLOR, "Food Resources");
+  const top = h("div", { class: "lib-tile-head" }, head("basket", FOOD_COLOR, "Food Resources"), countyLogo(F, size));
   const now = new Date(), today = openToday(F, now), dayName = now.toLocaleDateString("en-US", { weekday: "long" });
   const k = F.kannapolis?.length || 0;
   const lede = h("div", { class: "bb-next-label" }, today.length ? `Open today in Kannapolis (${dayName})` : `Food help in Kannapolis`);
@@ -156,9 +158,9 @@ export function renderFood(F, boundaries) {
     h("summary", {}, h("h3", {}, `${title} (${rs.length})`), blurb ? h("span", { class: "tile-meta" }, blurb) : null),
     h("ul", { class: "fd-list", role: "list" }, rs.map((r) => resource(r, now, here)))) : null;
   fill(document.getElementById("food-body"),
-    h("section", { class: "card" },
+    h("section", { class: "card fd-intro" }, countyLogo(F, "lg"), h("div", {},
       h("p", { class: "gem-p" }, "Food pantries, free meals and food programs for anyone who needs them, from Cabarrus County's Resource Hub: programs and phone lines, the places in Kannapolis, and the few nearby whose listings say they serve Kannapolis. Many ask you to call first or bring an ID: read each one's notes."),
-      h("div", { class: "fd-actions" }, ext(F.apply, "Apply for food stamps (ePASS) ↗", "btn-primary"), ext(F.source, "Cabarrus County Resource Hub ↗", "pill-btn"))),
+      h("div", { class: "fd-actions" }, ext(F.apply, "Apply for food stamps (ePASS) ↗", "btn-primary"), ext(F.source, "Cabarrus County Resource Hub ↗", "pill-btn")))),
     h("section", { class: "card" }, h("h3", {}, `Open today in Kannapolis (${dayName})`),
       today.length ? h("ul", { class: "fd-today big", role: "list" }, today.map(todayRow))
         : h("p", { class: "tile-meta" }, `No Kannapolis pantry or meal lists hours for ${dayName}. See the programs and the places below.`),

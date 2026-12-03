@@ -2977,6 +2977,18 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 @media (max-width: 720px) { .tile-w.size-m .ph-rate ~ * .el-shop-2, .tile-w.size-m .el-m .el-btns .el-shop-2 { display: none; } }
 
 /* ---------- Girl Grind Beverage Co. ---------- */
+.vv-logo { background: #feeedd; padding: 0; }
+.vv-hero { border-top: 4px solid #8f5230; }
+.vv-motto { margin: 4px 0 8px; font-family: Georgia, serif; font-style: italic; font-size: 19px; color: var(--text-primary); }
+.vv-chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.vv-chips li { padding: 4px 11px; border-radius: 999px; font-size: 13px; color: var(--text-primary); background: color-mix(in srgb, #8f5230 22%, transparent); }
+.vv-chips.compact { margin-top: 4px; gap: 5px; } .vv-chips.compact li { padding: 2px 9px; font-size: 11.5px; }
+.vv-pics { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+.vv-pics img { display: block; width: 100%; height: 128px; object-fit: cover; border-radius: 12px; }
+.vv-pics.win { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .vv-pics.win img { height: 230px; }
+.el-photo.vv-food { object-position: center 80%; margin-top: 10px; height: 112px; }
+.vv-pics img:first-child { object-position: 100% 50%; }
+@media (max-width: 720px) { .vv-pics.win { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vv-pics.win img { height: 150px; } }
 .gg-logo { padding: 2px; }
 .gg-best { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .gg-best.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -3540,6 +3552,9 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .fd-today li { display: grid; gap: 1px; min-width: 0; }
 .fd-today li b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-today.big li b { white-space: normal; }
+.fd-intro { display: flex; align-items: center; gap: 18px; } .fd-intro > div { min-width: 0; }
+.fd-logo img { transform: scale(1.12); }
+@media (max-width: 720px) { .tile-w .fd-logo { width: 38px; height: 38px; } .fd-intro { display: block; } .fd-intro .el-logo.lg { float: right; width: 64px; height: 64px; border-radius: 12px; margin: 0 0 6px 12px; } }
 .fd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .fd-group > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .fd-group > summary::-webkit-details-marker { display: none; }

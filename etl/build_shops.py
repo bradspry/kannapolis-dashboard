@@ -19,6 +19,7 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
   marketplace Marketplace on Main, 118 S Main St (118marketplaceonmain.com): a vintage mall; only its posted hours are checked
   halfmoon    Half-Moon Outfitters, 119 West Ave (halfmoonoutfitters.com): the home page's featured products and announcement
               bar, for all the chain's stores; its Locations page, to check the Kannapolis store's posted hours
+  venividivici Veni Vidi Vici Cafe, 804 N Main St (venividivicicafe.com): only its posted hours and address are checked
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
@@ -422,7 +423,16 @@ def parse_halfmoon(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, notes
 
 
-PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon}
+def parse_venividivici(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Veni Vidi Vici Cafe (Weebly): no products online; checks that the posted hours and address are still the snapshot's."""
+    t = re.sub(r"\s+", " ", text(page).replace("\u200b", " "))
+    m = re.search(r"Business Hours (.*?) Contact Info Location: (.*?) USA", t)
+    if not m or m.group(1) != "Monday - Wednesday 8:30 AM - 5:00 PM Thursday 12:00 PM - 5:00 PM Friday 8:30 AM - 5:00 PM Saturday 8:00 AM - 4:00 PM Sunday Closed" or m.group(2) != "804 N Main Street Kannapolis, NC 28081":
+        log(f"shops: Veni Vidi Vici Cafe's posted hours or address changed ({m.groups() if m else 'not found'!r}); update data/manual/venividivici.json")
+    return [], []
+
+
+PARSERS = {"ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
 
 
 def ktown_for(info: dict) -> list[dict]:

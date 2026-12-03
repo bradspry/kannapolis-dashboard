@@ -167,7 +167,8 @@ def main() -> None:
     log(f"food: {len(page['resources'])} resources on the hub; Kannapolis {len(groups['kannapolis'])}, serving Kannapolis from nearby "
         f"{len(groups['serves'])}, programs {len(groups['programs'])}; {len(page['resources']) - kept} elsewhere left out")
     write_json("food.json", {"source": HUB, "disclaimer": DISCLAIMER, "total": len(page["resources"]), **groups,
-                             "apply": "https://epass.nc.gov/", "read": dt.date.today().isoformat()})
+                             "apply": "https://epass.nc.gov/", "logo": "photos/local/jobs/cabarrus.png",  # the county's, also on its jobs widget
+                             "read": dt.date.today().isoformat()})
 
 
 if __name__ == "__main__":
