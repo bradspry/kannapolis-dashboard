@@ -1,14 +1,19 @@
 name: Refresh gas
 
-# Daily: the Gas Prices widget, from bradspry/kannapolis-gas's rules (gas_prices.py). Kept apart from
-# "Refresh data" because GasBuddy is read through the py-gasbuddy package; the rest of the pipeline is
-# standard-library Python. If GasBuddy refuses the runner, etl/build_gas.py keeps the last good prices. Since
-# Nov 28, 2026 GasBuddy's Cloudflare check refuses GitHub's runners, so gas_on_mac.sh reads them from Brad's Mac
-# each morning; this run stays as a fallback.
+# The Gas Prices widget, from bradspry/kannapolis-gas's rules (gas_prices.py). Since Nov 28, 2026 GasBuddy refuses
+# GitHub's runners, so Brad's server reads the prices at 9:00 and noon (timer/gas_prices.py) and starts this workflow
+# with them; etl/accept_gas.py checks every value before they're committed. Backups, each only when today's prices
+# aren't in yet: gas_on_mac.sh at 9:30, and the scheduled run here, which tries GasBuddy itself and, if refused, keeps
+# the last good prices, marked with their date.
 on:
   schedule:
-    - cron: "15 11 * * *" # daily 11:15 UTC (7:15 a.m. Eastern in summer, 6:15 in winter)
+    - cron: "30 17 * * *" # 17:30 UTC (1:30 p.m. Eastern in summer, 12:30 in winter), after the server's noon run
   workflow_dispatch:
+    inputs:
+      prices:
+        description: "gas.json as the server read it (leave empty to try GasBuddy from here)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -26,9 +31,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13" # py-gasbuddy 0.7 needs 3.13+; on 3.12 pip falls back to a broken 0.4.2
+      - name: Take the server's prices
+        if: inputs.prices != ''
+        env:
+          GAS_PRICES: ${{ inputs.prices }}
+        run: python etl/accept_gas.py
+      - name: Are today's prices already in?
+        id: have
+        if: inputs.prices == ''
+        run: if python etl/accept_gas.py --have-today; then echo "today=yes" >> "$GITHUB_OUTPUT"; else echo "today=no" >> "$GITHUB_OUTPUT"; fi
       - name: Install py-gasbuddy
+        if: steps.have.outputs.today == 'no'
         run: pip install "py-gasbuddy==0.7.2" # the version etl/build_gas.py is written for
       - name: Read gas prices
+        if: steps.have.outputs.today == 'no'
         env:
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
         run: python etl/run_all.py gas

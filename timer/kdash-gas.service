@@ -1,0 +1,11 @@
+# Reads gas prices once and hands them to GitHub; kdash-gas.timer starts it. Log: journalctl -u kdash-gas
+[Unit]
+Description=Gas prices for kannapolistalk.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+ExecStart=/home/ec2-user/kdash/gas-venv/bin/python /home/ec2-user/kdash/gas_prices.py
+TimeoutStartSec=45min

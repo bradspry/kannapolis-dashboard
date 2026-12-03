@@ -12,7 +12,7 @@ One file, Python 3.8+, no packages. It runs on Brad's server (Amazon Linux, syst
   Log: journalctl -u kdash-refresh. After changing this file, copy it to the server again.
 If the server is ever down, mac/com.kannapolistalk.refresh.plist (launchd) runs the same file on a Mac, signed in
 through the `gh` command.
-`--dry-run` says what's due without starting anything. (Gas prices are separate: gas_on_mac.sh.)"""
+`--dry-run` says what's due without starting anything. (Gas prices are separate: gas_prices.py.)"""
 import datetime as dt
 import json
 import os

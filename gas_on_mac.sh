@@ -1,9 +1,8 @@
 #!/bin/sh
-# Gas prices from this Mac. Since Nov 28, 2026 GasBuddy's Cloudflare check turns away GitHub's servers
-# ("Missing Token"), while the same lookup works from a home connection. launchd runs this each morning
-# (mac/com.kannapolistalk.gas.plist); it reads gas prices in its own worktree of origin/main (so work in
-# progress here is never touched) and pushes data/generated/gas.json only when both lists are fresh.
-# The "Refresh gas" workflow stays on as a fallback: when GasBuddy refuses it, it keeps the last good list.
+# Gas prices from this Mac: the backup for Brad's server (timer/gas_prices.py), which reads them at 9:00 and noon.
+# launchd runs this at 9:30 (mac/com.kannapolistalk.gas.plist); it stops if today's prices are already in. Otherwise it
+# reads them in its own worktree of origin/main (so work in progress here is never touched) and pushes
+# data/generated/gas.json only when both lists are fresh. To be removed if the server does well through Dec 10, 2026.
 set -eu
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 WT="$ROOT/.scratch/gas-worktree"
@@ -25,6 +24,7 @@ git checkout -q --detach origin/main
 git reset -q --hard origin/main
 [ -e .env ] || ln -s "$ROOT/.env" .env # KDASH_CONTACT for the request headers
 
+if "$PY" etl/accept_gas.py --have-today; then echo "Today's prices are already in."; exit 0; fi
 "$PY" etl/run_all.py gas
 
 if git diff --quiet -- data/generated/gas.json; then echo "No gas changes."; exit 0; fi

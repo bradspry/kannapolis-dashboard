@@ -95,7 +95,7 @@ export function renderGas(g, boundaries, roads) {
   fill(root,
     h("div", { class: "share-row" }, h("span", { class: "share-label" }, "Share today's prices"),
       shareBar("gas", { title: `Gas in Kannapolis: $${reg.stations[0].price.toFixed(2)} at ${reg.stations[0].name}`, text: "Today's cheapest gas in Kannapolis" })),
-    stale ? h("p", { class: "note" }, `GasBuddy didn't answer this morning; these are the prices from ${dayText(stale.checked, { month: "long", day: "numeric" })}.`) : null,
+    stale ? h("p", { class: "note" }, `GasBuddy didn't answer today; these are the prices from ${dayText(stale.checked, { month: "long", day: "numeric" })}.`) : null,
     (() => { const n = activeNotice(g); return n ? h("section", { class: "card gs-notice-card" }, h("h3", {}, `⚠ ${n.title}`, h("span", { class: "gs-notice-left" }, ` · ${n.left}`)),
       h("p", {}, n.detail), h("p", { class: "tile-meta" }, n.note), h("p", {}, h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.link_label))) : null; })(),
     h("section", { class: "card gs-hero" },

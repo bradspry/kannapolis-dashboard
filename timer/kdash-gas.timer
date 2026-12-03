@@ -1,0 +1,10 @@
+# 9:00 and noon, Kannapolis time: few prices have been reported by 9, more by noon.
+[Unit]
+Description=9:00 and noon: gas prices for kannapolistalk.com
+
+[Timer]
+OnCalendar=*-*-* 09,12:00:00 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
