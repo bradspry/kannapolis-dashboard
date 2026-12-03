@@ -1,14 +1,13 @@
 """School boards and superintendents for the Schools tab: the Kannapolis City, Cabarrus County and Rowan-Salisbury Boards of Education.
-Read daily from each district's own website, waiting 5 seconds between requests to a site (each site's robots.txt
+Cabarrus County and Rowan-Salisbury are read daily from each district's own website, waiting 5 seconds between requests to a site (each site's robots.txt
 Crawl-delay). Each board: its members (name, office, and where the district gives them: email, phone, photo, the year
 they began serving), its meetings (date, time, kind, place), minutes, recordings, how to address the board, and its
 policy manual. Each district's superintendent from its superintendent page (name, photo, contact), for the district's
 calendar widget.
 
-Kannapolis City Schools (kcs.k12.nc.us/board-of-education and its Meeting Dates, Meeting Minutes and Public Comment
-pages): members with photos, emails, phones and first year; the next five meetings the Meeting Dates page lists
-(meetings already read are kept); every meeting's minutes, linked (the PDFs are under /fs/, which robots.txt keeps
-crawlers out of, so they're linked, never fetched). The district's YouTube channel carries no board meetings.
+Kannapolis City Schools: its site's Cloudflare check refuses automated readers (GitHub's servers and
+Brad's, Dec. 3, 2026), so nothing is requested there. Its board and superintendent are in data/manual/boards.json, as
+read Nov. 30 and Dec. 1, 2026, and updated by hand after a look in a browser.
 
 Cabarrus County Schools (cabarrus.k12.nc.us/boe and /minutesarchive): members with photos, emails and the phone each
 is listed with (the Education Center's main number); minutes through
@@ -79,83 +78,6 @@ def keep_meetings(prev: dict, fresh: list[dict]) -> list[dict]:
 def ordered(members: list[dict]) -> list[dict]:
     rank = lambda t: 0 if re.search(r"^(Board )?Chair", t) else 1 if re.search(r"Vice", t) else 2  # noqa: E731
     return sorted(members, key=lambda m: (rank(m["title"]), m["name"].split()[-1]))
-
-
-# ---------- Kannapolis City Schools ----------
-KCS = "https://www.kcs.k12.nc.us"
-KCS_BOARD = f"{KCS}/board-of-education"
-
-
-def kcs_main(page: str) -> str:
-    i = page.find('<main id="fsPageContent"')
-    j = page.find("</main>", i)
-    if i < 0 or j < 0:
-        raise RuntimeError("kcs board: no main content; the page layout may have changed")
-    return page[i:j]
-
-
-def kcs(prev: dict, th: Thumbs) -> dict:
-    page = kcs_main(get(KCS_BOARD))
-    members, staff = [], None
-    for block in re.split(r'<div class="fsElement fsLayout fsTwoColumnLayout', page)[1:]:
-        name = re.search(r"<h2>\s*((?:Mr|Mrs|Ms|Dr)\.?\s+[^<]+?)\s*</h2>", block)
-        email = re.search(r"Email:\s*</strong>\s*([\w.+-]+@[\w.-]+)", block)
-        if not (name and email):
-            continue
-        phone = re.search(r"Phone:\s*</strong>\s*([\d-]{12})", block)
-        role = re.search(r"<strong>\s*([^<]*?(?:Chair|Member|Specialist)[^<]*?)\s*</strong>", block)
-        since = re.search(r"Began serving in (\d{4})", block)
-        photo = re.search(r'data-image-sizes="([^"]+)"', block)
-        photo_url = None
-        if photo:
-            sizes = json.loads(html.unescape(photo.group(1)).replace("%22", '"'))
-            photo_url = next((s["url"] for s in sizes if s["width"] >= 256), sizes[-1]["url"]) if sizes else None
-        m = {"name": re.sub(r"^(Mr|Mrs|Ms|Dr)\.?\s+", "", name.group(1)).strip(), "title": role.group(1).strip() if role else "Board Member",
-             "since": int(since.group(1)) if since else None, "email": email.group(1), "phone": phone.group(1) if phone else None,
-             "photo": th.get(photo_url) if photo_url else None}
-        if "Specialist" in m["title"]:
-            staff = m
-        else:
-            members.append(m)
-    if len(members) < 3:
-        raise RuntimeError(f"kcs board: only {len(members)} members read from {KCS_BOARD}; its layout may have changed")
-
-    t = text(kcs_main(get(f"{KCS_BOARD}/meeting-dates")))
-    day = r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), [A-Z][a-z]+ \d{1,2}, \d{4}"
-    meetings = []
-    for m in re.finditer(rf"({day}) about .*?(?={day} about|Load More|$)", t):
-        seg = m.group(0)
-        closed, regular = re.search(r"Closed Session: ([\d:]+ [ap]\.m\.)", seg), re.search(r"Regular Session: ([\d:]+ [ap]\.m\.)", seg)
-        where = re.search(r"Location: (.+?)$", seg)
-        meetings.append({"date": dt.datetime.strptime(m.group(1).split(", ", 1)[1], "%B %d, %Y").date().isoformat(), "kind": "Regular Meeting",
-                         "time": clock(regular.group(1)) if regular else None, "closed": clock(closed.group(1)) if closed else None,
-                         "place": where.group(1).strip() if where else None})
-    if not meetings:
-        raise RuntimeError("kcs board: no meeting dates read; the page layout may have changed")
-
-    page = kcs_main(get(f"{KCS_BOARD}/meeting-minutes"))
-    minutes = []
-    for panel in re.split(r'<section class="fsElement fsPanel', page)[1:]:
-        for href, label in re.findall(r'<a [^>]*href="(/fs/resource-manager/view/[0-9a-f-]+)"[^>]*>(.*?)</a>', panel, re.S):
-            d = re.match(r"([A-Z][a-z]+ \d{1,2}, \d{4})(.*)", text(label))
-            if d:
-                minutes.append({"date": dt.datetime.strptime(d.group(1), "%B %d, %Y").date().isoformat(), "title": d.group(2).strip() or None, "url": KCS + href})
-    minutes.sort(key=lambda m: m["date"], reverse=True)
-
-    try:
-        page = kcs_main(get(f"{KCS_BOARD}/public-comment"))
-        policy = re.search(r'<a [^>]*href="([^"]+)"[^>]*>\s*Policy 2310', page)
-        comment = {"paragraphs": [p for p in (text(x) for x in re.findall(r"<p>(.*?)</p>", page, re.S)) if len(p) > 40],
-                   "policy": html.unescape(policy.group(1)) if policy else None, "source": f"{KCS_BOARD}/public-comment"}
-    except Exception as e:  # noqa: BLE001 - the rest still shows
-        log(f"kcs board: public comment page unreadable ({e}); keeping the last copy")
-        comment = prev.get("public_comment")
-    return {"id": "kcsboard", "district": "Kannapolis City Schools", "name": "Kannapolis City Board of Education", "short": "KCS Board of Education",
-            "members": ordered(members), "staff": staff, "meetings": keep_meetings(prev, meetings), "minutes": minutes[:40],
-            "minutes_link": f"{KCS_BOARD}/meeting-minutes", "dates_link": f"{KCS_BOARD}/meeting-dates", "public_comment": comment,
-            "place": "KCS Administrative Office, 100 Denver Street, Kannapolis", "phone": "704-938-1131",
-            "policy_manual": "https://www.boardpolicyonline.com/bl/?b=kannapolis_cs", "source": KCS_BOARD,
-            "videos": [], "video_note": "The district doesn't post board meeting recordings."}
 
 
 # ---------- Cabarrus County Schools ----------
@@ -294,31 +216,6 @@ def superintendents(th: Thumbs) -> dict:
     """Each district's superintendent, from the district's own superintendent page: name, photo (a face crop), when
     sworn in where the page says, a phone or email the page gives (else the district office's main number)."""
     out = {}
-    page = kcs_main(get(f"{KCS}/our-district/superintendent"))
-    name = re.search(r"((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.]*(?:\s+[A-Z][\w.'-]*){1,3})\s*(?:&nbsp;|\s|<[^>]+>)*Superintendent\s*-\s*Kannapolis City Schools", html.unescape(page))
-    photo = re.search(r'data-image-sizes="([^"]+)"', page)
-    url = None
-    if photo:
-        sizes = json.loads(html.unescape(photo.group(1)).replace("%22", '"'))
-        url = next((x["url"] for x in sizes if x["width"] >= 512), sizes[-1]["url"]) if sizes else None
-    if name:
-        # The page's photo is a candid one (TB1_9055.jpg); while it's still up, show KCS's official portrait instead,
-        # from the district's Facebook post (https://www.facebook.com/share/p/1CB1EvrE4q/), kept by hand.
-        photo = "photos/schools/kcs-superintendent.jpg" if url and "TB1_9055" in url else headshot(th, url)
-        out["kcs"] = {"name": text(name.group(1)), "photo": photo, "phone": "704-938-1131", "page": f"{KCS}/our-district/superintendent"}
-        # Email: the staff directory's Superintendent entry (search by last name; the page writes each address reversed)
-        last = text(name.group(1)).split()[-1]
-        q = urllib.parse.urlencode({"const_search_role_ids": 1, "const_search_last_name": last})
-        try:
-            d = html.unescape(get(f"{KCS}/our-district/our-staff?{q}"))
-            m = re.search(r"Titles:\s*(?:<[^>]+>|\s)*Superintendent\b.*?insertEmail\([^,]+,\s*\"([^\"]+)\",\s*\"([^\"]+)\"", d, re.S)
-            if m:
-                out["kcs"].update(email=f"{m.group(2)[::-1]}@{m.group(1)[::-1]}",
-                                  note="Email from the district's staff directory; the phone is the district office's main number.")
-            else:
-                log("superintendents: kcs's staff directory didn't list the superintendent's email; its layout may have changed")
-        except Exception as e:  # noqa: BLE001
-            log(f"superintendents: kcs staff directory unreadable ({e})")
     page = get(f"{CCS}/5133_3")
     name = re.search(r"Superintendent:\s*((?:Dr|Mr|Mrs|Ms)\.\s+[A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*)?)", text(page))
     about = get(f"{CCS}/5130_3")
@@ -342,7 +239,7 @@ def superintendents(th: Thumbs) -> dict:
     if name:
         out["rss"] = {"name": name.group(1), "photo": headshot(th, html.unescape(photo.group(1))) if photo else None,
                       "email": email.group(1) if email else None, "page": f"{RSS}/superintendent"}
-    for k in ("kcs", "ccs", "rss"):
+    for k in ("ccs", "rss"):
         if k not in out:
             log(f"superintendents: {k}'s page didn't name one; its layout may have changed")
     return out
@@ -350,12 +247,14 @@ def superintendents(th: Thumbs) -> dict:
 
 def main() -> None:
     hand = json.loads((MANUAL / "boards.json").read_text())
-    for slug, fn in (("kcsboard", kcs), ("ccsboard", ccs), ("rssboard", rss)):
+    b = hand["kcsboard"]  # kept by hand; "generated" is the day it was last read
+    write_json("kcsboard.json", {"generated": b["checked"], **b})
+    for slug, fn in (("ccsboard", ccs), ("rssboard", rss)):
         prev_file = OUT / f"{slug}.json"
         prev = json.loads(prev_file.read_text()) if prev_file.exists() else {}
         th = Thumbs(slug, width=240)
         try:
-            b = fn(prev, th) if slug == "kcsboard" else fn(prev, th, hand[slug])
+            b = fn(prev, th, hand[slug])
         except Exception as e:  # noqa: BLE001 - one district's site changing leaves the others (and keeps its last copy)
             log(f"{slug}: FAILED ({type(e).__name__}: {e}); keeping the last copy")
             continue
@@ -377,6 +276,7 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         log(f"superintendents: FAILED ({type(e).__name__}: {e}); keeping the last copy")
         sup = {}
+    sup["kcs"] = {k: v for k, v in hand["kcs_superintendent"].items() if k != "checked"}
     sup = {k: sup.get(k) or prev.get(k) for k in ("kcs", "ccs", "rss") if sup.get(k) or prev.get(k)}
     log("superintendents: " + "; ".join(f"{k} {v['name']}" for k, v in sup.items()))
     write_json("superintendents.json", sup)

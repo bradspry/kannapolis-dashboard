@@ -71,7 +71,7 @@ export function datasets(D) {
     ["Old Armor Merch", "oldarmormerch", D.oldarmormerch, DAILY, 2],
     ["K-Town Connection Merch", "ktownmerch", D.ktownmerch, DAILY, 2],
     ["Stormwater", "stormwater", D.stormwater, WEEKLY, 9],
-    ["KCS Board of Education", "kcsboard", D.kcsboard, "Daily", 2],
+    ["KCS Board of Education", "kcsboard", D.kcsboard, "Updated by hand", null],
     ["CCS Board of Education", "ccsboard", D.ccsboard, "Daily", 2],
     ["RSS Board of Education", "rssboard", D.rssboard, "Daily", 2],
     ["Christmas Parade", "parade", D.parade, "Machine-parsed, each year", null],

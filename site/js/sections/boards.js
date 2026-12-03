@@ -1,5 +1,5 @@
 // School boards (etl/build_boards.py): the Kannapolis City, Cabarrus County and Rowan-Salisbury Boards of Education,
-// read daily from each district's website. The next meeting, the members (with email, phone and photo where the
+// read daily from each district's website (Kannapolis City's is checked by hand). The next meeting, the members (with email, phone and photo where the
 // district gives them), recordings, minutes, and how to speak at a meeting.
 import { h, fill } from "../ui.js";
 
@@ -101,6 +101,6 @@ export function renderBoard(id, B) {
       h("div", { class: "gem-actions" }, ext(B.minutes_link, B.minutes?.length ? "All minutes ↗" : "Agendas & minutes ↗", "pill-btn"), ext(B.policy_manual, "Policy manual ↗", "pill-btn"))),
     h("p", { class: "note" }, `From ${B.district}' own pages: `, ext(B.source, "the board's page"), B.dates_link ? [", ", ext(B.dates_link, "meeting dates")] : null,
       B.minutes_link ? [", ", ext(B.minutes_link, "minutes")] : null, B.video_link ? [", ", ext(B.video_link, "recordings")] : null,
-      `. Read daily (updated ${B.generated}).`, id === "ccsboard" ? " The meeting schedule and speaking rules are on the district's meeting portal, which asks automated readers to stay out, so they're copied by hand and checked each school year." : "",
+      id === "kcsboard" ? `. Last read ${md(B.generated, { month: "long", day: "numeric", year: "numeric" })}. The district's site turns away automated readers, so this is updated by hand; see those pages for anything newer.` : `. Read daily (updated ${B.generated}).`, id === "ccsboard" ? " The meeting schedule and speaking rules are on the district's meeting portal, which asks automated readers to stay out, so they're copied by hand and checked each school year." : "",
       id === "rssboard" ? [" Members as the board page names them; their phones, emails, photos, seats, areas and terms, the board clerk, and when public comment is heard are from the board's ", ext(B.simbli, "Simbli page"), ", which blocks automated readers, so they're copied by hand."] : ""));
 }
