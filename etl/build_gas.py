@@ -49,6 +49,22 @@ def fmt_address(a: str) -> str:
     return re.sub(r"\b(Ne|Nw|Se|Sw|Nc)\b", lambda m: m.group().upper(), a.title())
 
 
+# While prices move fast, a low price is often just an old report: count only recent ones until this day (Brad, Dec. 2,
+# 2026: NC's 41-cent tax came back Dec 1 and the cheapest listings were the least recently reported).
+FAST = {"until": "2026-12-15", "hours": 8, "at_least": 3}
+
+
+def recent(stations: list[dict], today: str) -> tuple[list[dict], bool]:
+    """The stations reported within FAST's hours while it's on, and whether that rule applied. With fewer than
+    `at_least` of those (early in the day), all of them, as usual."""
+    if today > FAST["until"]:
+        return stations, False
+    now = dt.datetime.now(dt.timezone.utc)
+    new = [s for s in stations if not s["updated"]
+           or (now - dt.datetime.fromisoformat(s["updated"].replace("Z", "+00:00"))).total_seconds() / 3600 <= FAST["hours"]]
+    return (new, True) if len(new) >= FAST["at_least"] else (stations, False)
+
+
 async def gasbuddy(cfg: dict, field: str) -> tuple[list[dict], list[dict]]:
     from py_gasbuddy import GasBuddy  # third-party: pip install py-gasbuddy
 
@@ -151,11 +167,14 @@ def main() -> None:
         try:
             gb, area = asyncio.run(gasbuddy(cfg, g["field"]))
             trend_area = trend_area or area
+            gb, fast = recent(gb, today)
+            log(f"gas: {key}: prices reported in the last {FAST['hours'] if fast else cfg['MAX_PRICE_AGE_HOURS']} hours")
             stations = rank(gb + pinned(cfg, g["pinned_label"]), cfg)
             if not stations:
                 raise RuntimeError("no fresh prices")
             avg = round(sum(s["price"] for s in stations) / len(stations), 3)
-            grades[key] = {"label": g["label"], "stations": stations, "average": avg, "checked": today, "stale": False}
+            grades[key] = {"label": g["label"], "stations": stations, "average": avg, "checked": today, "stale": False,
+                           "max_age_hours": FAST["hours"] if fast else cfg["MAX_PRICE_AGE_HOURS"]}
         except Exception as e:  # noqa: BLE001 - keep last good list
             old = (prev.get("grades") or {}).get(key)
             if not old:

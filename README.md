@@ -185,7 +185,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-351 sources, generated from `data/manual/sources.csv`.
+353 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -406,6 +406,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Dash In, 970 Vinehaven Drive NE: store page](https://locations.dashin.com/l/nc/970-vinehaven-drive-northeast-28025/6266057) | Dash In | Web page | Regular and diesel prices and map position (not on GasBuddy) |
 | [AirNav: Concord-Padgett Regional Airport (KJQF) FBO fuel prices](https://www.airnav.com/airport/KJQF) | AirNav | Web page | 100LL and Jet A prices |
 | [AirNav: Mid-Carolina Regional Airport (KRUQ) FBO fuel prices](https://www.airnav.com/airport/KRUQ) | AirNav | Web page | 100LL and Jet A prices |
+| [Important Notice: Temporary Suspension of Motor Fuel Excise Tax and Dyed Diesel Enforcement (Oct. 12 2026)](https://www.ncdor.gov/important-notice-temporary-suspension-motor-fuel-excise-tax-and-dyed-diesel-enforcement) | NC Department of Revenue | Web page | Gas tax notice: suspended October 10 through November 30 2026 on gasoline and diesel (Session Law 2026-62) |
+| [North Carolina's gas tax suspension ends, driving prices higher for motorists (Nov. 30 2026)](https://www.newsfromthestates.com/article/north-carolinas-gas-tax-suspension-ends-driving-prices-higher-motorists) | NC Newsline (States Newsroom) | Web page | Gas tax notice: the 41-cent tax returns December 1; stations raise prices as they pay it on new deliveries |
 | [kannapolis-water-levels: water_map.py](https://github.com/bradspry/kannapolis-water-levels) | Brad Spry (GitHub) | Python (GitHub) | Lakes, gauges and coordinates; Kannapolis water-supply sources and MGD (from the City's supply projection and FY2026-36 Water & Sewer CIP) |
 | [Lake Level Data (Lake Howell/Coddle Creek, Lake Fisher, Lake Concord)](https://concordnc.gov/Departments/Water-Resources/Lake-Level-Data) | City of Concord | Web page | City lake levels below full pond |
 | [USGS instantaneous streamflow and daily statistics (Second Creek near Barber 02120780, Yadkin River at Yadkin College 02116500)](https://waterservices.usgs.gov/) | U.S. Geological Survey | JSON API | Stream flow now and its rank among the same day's history |

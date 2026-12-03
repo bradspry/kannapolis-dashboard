@@ -1,7 +1,7 @@
 {
   "_source": "Airport names and coordinates from OurAirports (airports.csv), Nov 24 2026. Everything else comes from bradspry/kannapolis-gas (gas_prices.py) and the live sources it reads; see etl/build_gas.py.",
   "title": "Gas Prices",
-  "note": "Prices are crowd-sourced on GasBuddy and change through the day; a listing older than 24 hours is left out.",
+  "note": "Prices are crowd-sourced on GasBuddy and change through the day; a listing older than 24 hours is left out (older than 8 hours through December 15, 2026, when enough stations have newer reports, while prices adjust to the returning state tax).",
   "airports": {
     "KJQF": {
       "airport_name": "Concord-Padgett Regional Airport",
@@ -15,6 +15,18 @@
     }
   },
   "notices": [
+    {
+      "id": "nc-gas-tax-back",
+      "show_from": "2026-12-01",
+      "until": "2026-12-15",
+      "left": "since Dec 1",
+      "short": "NC's 41¢ gas tax is back",
+      "title": "North Carolina's 41¢ gas tax is back",
+      "detail": "The state's 41-cent-per-gallon tax on gas and diesel returned December 1, 2026. Session Law 2026-62 had suspended it from October 10 through November 30.",
+      "note": "Stations pay the tax when they buy fuel, so prices can keep rising for several days as they sell what they bought before December 1. Low prices may be out of date: check the report time.",
+      "url": "https://www.newsfromthestates.com/article/north-carolinas-gas-tax-suspension-ends-driving-prices-higher-motorists",
+      "link_label": "NC Newsline: the gas tax suspension ends ↗"
+    },
     {
       "id": "nc-gas-tax",
       "show_from": "2026-10-09",

@@ -81,7 +81,7 @@ export function activeNotice(g, now = new Date()) {
   const n = (g.notices || []).find((x) => today >= (x.show_from || "") && today <= x.until);
   if (!n) return null;
   const days = Math.round((new Date(`${n.until}T12:00`) - new Date(`${today}T12:00`)) / 864e5);
-  return { ...n, days, left: days === 0 ? "ends today" : days === 1 ? "ends tomorrow" : `${days} days left` };
+  return { ...n, days, left: n.left || (days === 0 ? "ends today" : days === 1 ? "ends tomorrow" : `${days} days left`) }; // `left`: its own words, for news that isn't a countdown
 }
 export function noticeLine(g, { compact = false } = {}) {
   const n = activeNotice(g);
