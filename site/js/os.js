@@ -436,9 +436,12 @@ function story(list, blanks = []) {
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
     const chapter = { ...ch.c, index: ci, left: ch.items.left || 0 };
     if (phone()) {
+      // `phoneTall` as a list (Home's Out & About): just those get two rows, for their animations; the rest are sized as if alone
+      const tall = Array.isArray(ch.c.phoneTall) ? ch.c.phoneTall : null;
+      if (tall) { items.filter((r) => tall.includes(r.t.id)).forEach((r) => out.push({ ...r, size: "l", chapter })); items = items.filter((r) => !tall.includes(r.t.id)); }
       const n = items.filter((r) => !r.t.spacer).length, big = n <= 2 ? n : n % 2 ? 1 : 2;
       // a `phoneTall` chapter's `big` widgets are lists of people: on a phone each gets two rows (large) to show them all
-      items.filter((r) => !r.t.spacer).forEach((r, i) => out.push({ ...r, size: ch.c.phoneTall && isBig(r) > 0 ? "l" : i < big ? "m" : "s", chapter }));
+      items.filter((r) => !r.t.spacer).forEach((r, i) => out.push({ ...r, size: ch.c.phoneTall && !tall && isBig(r) > 0 ? "l" : i < big ? "m" : "s", chapter }));
       return;
     }
     // `allLarge`: every widget large, side by side in pairs; an odd one out (the first) runs full width on top

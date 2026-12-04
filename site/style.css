@@ -3675,3 +3675,13 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 @media (max-width: 720px) { .sk-m, .sk-xl, .sk-party { grid-template-columns: minmax(0, 1fr); } .tile-w.size-m .sk-m > :last-child { display: none; } .sk-photos { grid-template-columns: minmax(0, 1fr); } .sk-photos img:not(:first-child) { display: none; } .sk-week { gap: 5px; } .sk-week span { font-size: 12px; } .sk-party > img { height: 180px; } }
 .sk-status:not(.open) { color: var(--text-primary); }
 @media (max-width: 1100px) { .tile-w.size-m .sk-m .el-shop-2 { display: none; } }
+/* Foxfire and Skateland large on a phone (Home's Out & About): tighter, so the words stay clear of the lane and the floor */
+@media (max-width: 720px) {
+  .tile-w.size-l .fx-big { gap: 10px 12px; margin-top: 0; } .tile-w.size-l .fx-now { gap: 6px; align-content: start; } .tile-w.size-l .fx-now .bb-next-label { display: none; }
+  .tile-w.size-l .fx-now .pk-status { font-size: 14.5px; } .tile-w.size-l .fx-cost p, .tile-w.size-l .fx-now .fx-lanes, .tile-w.size-l .sk-rule { font-size: 13px; }
+  .tile-w.size-l .fx-big .fx-pic { height: 136px; } .tile-w.size-l .fx-big .fx-more { gap: 12px; } .tile-w.size-l .fx-big .fx-more b, .tile-w.size-l .fx-big .fx-more span { font-size: 13px; }
+}
+@media (max-width: 380px) { .tile-w.size-l .fx-big .fx-more, .tile-w.size-l .sk-rule { display: none; } }
+@media (max-width: 340px) { .tile-w.size-l .fx-big { grid-template-columns: minmax(0, 1fr); } .tile-w.size-l .fx-big .fx-pic { display: none; } }
+@media (min-width: 721px) and (max-width: 900px) { .tile-w.size-l .fx-big { gap: 10px 14px; margin-top: 0; } .tile-w.size-l .fx-big .fx-pic { height: 156px; } .tile-w.size-l .fx-now { gap: 6px; } }
+@media (min-width: 721px) and (max-width: 790px) { .tile-w.size-l .fx-big .fx-more, .tile-w.size-l .sk-rule { display: none; } }
