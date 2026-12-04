@@ -21,6 +21,7 @@ import { renderFood, FOOD_COLOR } from "./sections/food.js";
 import { renderPickers, PICKERS_COLOR } from "./sections/pickers.js";
 import { renderProvisions } from "./sections/provisions.js";
 import { renderBk } from "./sections/bktea.js";
+import { renderTea } from "./sections/southerntea.js";
 import { renderPutthaus } from "./sections/putthaus.js";
 import { renderFoxfire } from "./sections/foxfire.js";
 import { renderSkateland } from "./sections/skateland.js";
@@ -104,7 +105,7 @@ function main() {
     zoning: load("zoning.json", { optional: true }), zoningGeo: load("zoning.geojson", { optional: true }),
     council: load("council.json", { optional: true }), org: load("org.json", { optional: true }),
     meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), kcs: load("kcs.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), pickers: load("pickers.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
-    events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
+    southerntea: load("southerntea.json", { optional: true }), events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
@@ -177,6 +178,7 @@ function main() {
   if (D.skateland) win("skateland", { title: "Skateland", icon: "skate", color: D.skateland.color, render: () => renderSkateland(D.skateland) });
   if (D.foxfire) win("foxfire", { title: "Foxfire Lanes", icon: "bowling", color: D.foxfire.color, render: () => renderFoxfire(D.foxfire, D.kcs) });
   if (D.putthaus) win("putthaus", { title: "Putthaus", icon: "flag", color: D.putthaus.color, render: () => renderPutthaus(D.putthaus) });
+  if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });
   if (D.bktea) win("bktea", { title: "B&K Tea Cafe", icon: "cup", color: D.bktea.color, render: () => renderBk(D.bktea) });
   if (D.provisions) win("provisions", { title: "Provisions on Main Market & Deli", icon: "basket", color: D.provisions.color, render: () => renderProvisions(D.provisions) });
   if (D.pickers) win("pickers", { title: "Kannapolis Pickers", icon: "bag", color: PICKERS_COLOR, render: () => renderPickers(D.pickers) });

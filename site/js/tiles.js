@@ -52,6 +52,7 @@ import { foodTile } from "./sections/food.js";
 import { pickersTile, fresh as pickersFresh } from "./sections/pickers.js";
 import { provisionsTile } from "./sections/provisions.js";
 import { bkTile } from "./sections/bktea.js";
+import { teaTile } from "./sections/southerntea.js";
 import { putthausTile } from "./sections/putthaus.js";
 import { foxfireTile } from "./sections/foxfire.js";
 import { skatelandTile } from "./sections/skateland.js";
@@ -603,6 +604,7 @@ export function tileDefs(data, COLORS) {
     data.foxfire && { id: "foxfire", opens: "foxfire", size: "l", label: "Foxfire Lanes", build: (size) => foxfireTile(data.foxfire, data.kcs, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },
     data.venividivici && { id: "venividivici", opens: "venividivici", size: "l", label: "Veni Vidi Vici", build: (size) => vvTile(data.venividivici, size, head) },
+    data.southerntea && { id: "southerntea", opens: "southerntea", size: "l", label: "Spilling the Southern Tea", build: (size) => teaTile(data.southerntea, size, head) },
     data.bktea && { id: "bktea", opens: "bktea", size: "l", label: "B&K Tea Cafe", build: (size) => bkTile(data.bktea, size, head) },
     data.provisions && { id: "provisions", opens: "provisions", size: "l", label: "Provisions on Main", build: (size) => provisionsTile(data.provisions, size, head) },
     made && {

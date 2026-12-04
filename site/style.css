@@ -3688,3 +3688,31 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 @media (max-width: 340px) { .tile-w.size-l .fx-big { grid-template-columns: minmax(0, 1fr); } .tile-w.size-l .fx-big .fx-pic { display: none; } }
 @media (min-width: 721px) and (max-width: 900px) { .tile-w.size-l .fx-big { gap: 10px 14px; margin-top: 0; } .tile-w.size-l .fx-big .fx-pic { height: 156px; } .tile-w.size-l .fx-now { gap: 6px; } }
 @media (min-width: 721px) and (max-width: 790px) { .tile-w.size-l .fx-big .fx-more, .tile-w.size-l .sk-rule { display: none; } }
+
+/* Spilling the Southern Tea: a teapot overfills a glass (transform and opacity only); TikTok's profile frame in the window */
+.st-logo { padding: 0; background: #f0eadf; } .st-logo img { object-fit: cover; }
+.st-art { color: #949c87; min-width: 0; } .st-art svg { display: block; width: 100%; max-height: 130px; } .st-art.big svg { max-height: 196px; } .st-art.small svg { max-height: 104px; }
+.st-glass { fill: rgb(255 255 255 / .1); stroke: var(--text-secondary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.st-stream { fill: #b8641c; transform-origin: 172px 91px; animation: st-stream 10s linear infinite; }
+.st-tea { animation: st-fill 10s linear infinite; } .st-puddle { fill: #b8641c; transform-origin: 182px 191px; animation: st-puddle 10s ease-out infinite; }
+.st-pot { transform-origin: 173px 91px; animation: st-tilt 10s ease-in-out infinite; }
+.st-drop { opacity: 0; animation: st-drop 10s ease-in infinite; } .st-drop.b { animation-delay: .35s; } .st-drop.c { animation-delay: .2s; }
+@keyframes st-tilt { 0%, 6% { transform: rotate(-15deg); } 15%, 60% { transform: rotate(0); } 70%, 100% { transform: rotate(-15deg); } }
+@keyframes st-stream { 0%, 14% { transform: scaleY(0); opacity: 1; } 18%, 59% { transform: scaleY(1); opacity: 1; } 62%, 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes st-fill { 0%, 17% { transform: translateY(62px); opacity: 1; } 54%, 92% { transform: translateY(-6px); opacity: 1; } 98% { transform: translateY(-6px); opacity: 0; } 100% { transform: translateY(62px); opacity: 0; } }
+@keyframes st-drop { 0%, 52% { transform: translateY(0); opacity: 0; } 53% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(62px); opacity: 1; } 61%, 100% { transform: translateY(62px); opacity: 0; } }
+@keyframes st-puddle { 0%, 57% { transform: scaleX(0); opacity: .85; } 66%, 92% { transform: scaleX(1); opacity: .85; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .st-pot, .st-tea, .st-stream, .st-puddle, .st-drop { animation: none; } .st-stream { opacity: 0; } .st-tea { transform: translateY(-6px); } }
+.st-links { display: grid; justify-items: start; gap: 6px; } .st-watch { font-size: 14px; } .st-srcs .pill-btn { gap: 5px; } .st-links.compact .pill-btn { gap: 3px; } .st-srcs { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-links.compact { margin-top: 6px; gap: 5px; } .st-links.compact .st-watch { font-size: 13px; } .st-links.compact .pill-btn { padding: 5px 10px; font-size: 12.5px; white-space: nowrap; } .st-links.compact .btn-primary { margin-top: 3px; }
+.st-m { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: center; flex: 1; }
+.st-quote { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
+.st-hero { border-top: 4px solid #6f8a76; } .st-promote { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; } .st-promote p { margin: 4px 0 0; } .st-contact { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; } .st-contact a { overflow-wrap: anywhere; }
+.st-box { margin-top: 10px; display: grid; justify-items: center; }
+.st-show { display: grid; justify-items: center; gap: 10px; width: 100%; max-width: 780px; padding: 18px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; color: inherit; background: color-mix(in oklab, #6f8a76 16%, var(--surface-1)); }
+.st-show .st-art { width: min(100%, 280px); } .st-show small { color: var(--text-muted); }
+.st-frame { width: 100%; max-width: 780px; height: 490px; border: 0; border-radius: 12px; background: #fff; color-scheme: light; }
+.st-m:not(.xl) { grid-template-columns: max-content minmax(0, 1fr); } .st-m:not(.xl) .st-srcs { flex-wrap: nowrap; gap: 5px; } .st-m:not(.xl) .st-srcs .pill-btn { padding: 5px 9px; }
+@media (max-width: 900px) { .st-m:not(.xl) { gap: 8px; } .st-m:not(.xl) .bb-next-label { display: none; } .st-m:not(.xl) .st-srcs { gap: 4px; } .st-m:not(.xl) .st-srcs .pill-btn { padding: 5px 7px; font-size: 12px; } }
+@media (max-width: 720px) { .st-m:not(.xl) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .st-m:not(.xl) .st-srcs { flex-wrap: wrap; } .st-m:not(.xl) .st-srcs .pill-btn span { display: none; }
+  .st-hero .st-srcs { gap: 5px; } .st-hero .st-srcs .pill-btn { padding-left: 9px; padding-right: 9px; font-size: 13px; } }
