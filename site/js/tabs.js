@@ -13,7 +13,7 @@ export const TABS = [
 ];
 
 /** Widgets pinned to a tab's top-right corner until someone unpins them (one per tab). */
-export const DEFAULT_PINNED = { jobs: "school-bus" };
+export const DEFAULT_PINNED = { jobs: "school-bus", food: "southerntea" };
 
 export const DEFAULT_MEMBERS = {
   city: ["waste", "utility", "drought", "water", "stormwater", "police", "fire", "news", "notices", "councilmeeting", "meetings", "council", "commissioners", "rowan", "cabarrus-legislators", "rowan-legislators", "us-house", "us-senate", "org",

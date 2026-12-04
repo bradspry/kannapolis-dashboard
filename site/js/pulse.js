@@ -532,7 +532,7 @@ export const STORIES = {
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [
     { id: "coffee", name: "Coffee & Tea", blurb: "Bubble tea, coffee and fizzy drinks, a cozy cafe on North Main, and a bookstore coffee bar", ids: ["bktea", "girlgrind", "venividivici", "editions"], noSmall: true },
-    { id: "eat", name: "Eat", blurb: "A hometown drive-in, a deli market, and a local's videos of where to eat", ids: ["whataburger", "provisions", "southerntea"], big: ["provisions"], noSmall: true },
+    { id: "eat", name: "Eat", blurb: "A hometown drive-in and a deli market", ids: ["whataburger", "provisions", "southerntea"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Brewery & Pub", blurb: "Beer brewed in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley"], big: ["made", "gaelicalley"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
     { id: "help", name: "Food Help", blurb: "Food pantries, free meals and food programs for anyone in need", ids: ["food"], xl: ["food"], last: true },

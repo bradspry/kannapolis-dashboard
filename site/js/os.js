@@ -445,18 +445,24 @@ function story(list, blanks = []) {
       return;
     }
     // `allLarge`: every widget large, side by side in pairs; an odd one out (the first) runs full width on top
+    const pinned1 = items.find((r) => r.pin);
+    if (ch.c.allLarge && pinned1) { // with the tab's pinned widget: it's large too, top-right beside the first; an odd one out runs full width at the end
+      const others = items.filter((r) => !r.t.spacer && r !== pinned1), real = [others[0], pinned1, ...others.slice(1)].filter(Boolean);
+      real.forEach((r, i) => out.push({ ...r, size: real.length % 2 && i === real.length - 1 ? "xl" : "l", chapter })); return;
+    }
     if (ch.c.allLarge) { const real = items.filter((r) => !r.t.spacer); real.forEach((r, i) => out.push({ ...r, size: real.length % 2 && i === 0 ? "xl" : "l", chapter })); return; }
     const wide = new Set(ch.c.xl || []);
     if (items.length && (items.every((r) => wide.has(r.t.id)) || items.filter((r) => !r.t.spacer).length === 1)) { items.forEach((r) => out.push({ ...r, size: phone() ? "m" : "xl", chapter })); return; }
     // Some of the chapter's widgets are `xl` (City Services: City Roads): each takes the full width after the others.
     const wides = items.filter((r) => wide.has(r.t.id));
     items = items.filter((r) => !wide.has(r.t.id));
-    const hero = ci === 0 && items[0].timely >= 95 && !ch.c.noHero; // noHero: no full-width lead (Work Wednesday: more, smaller tiles)
+    const hero = ci === 0 && items[0].timely >= 95 && !ch.c.noHero && !pinned1; // noHero: no full-width lead (Work Wednesday: more, smaller tiles)
     const bands = (k, lead) => (ch.c.noLarge ? bandsRows(k) : ch.c.noSmall ? bandsNoSmall(k) : bandsFor(k, lead)); // noLarge: medium and small only (Work Wednesday)
     let names = [...(hero ? ["X"] : []), ...bands(items.length - (hero ? 1 : 0), ci === 0 && !hero)];
     const larges = names.reduce((n, nm) => n + BANDS[nm].sizes.filter((x) => x === "l").length, 0);
     if (larges < items.filter((r) => isBig(r) > 0).length && items.length - (hero ? 1 : 0) >= 2) // room for every `big` widget: open with two large
       names = [...(hero ? ["X"] : []), "B1", ...bands(items.length - (hero ? 1 : 0) - 2, false)];
+    if (pinned1) { const i = names.findIndex((nm) => BANDS[nm].sizes.includes("m")); if (i > 0) names.unshift(...names.splice(i, 1)); } // the pin's medium slot is top-right: its band opens
     const slots = names.flatMap((nm, b) => BANDS[nm].sizes.map((size, k) => ({ b, k, size })));
     const pinItem = items.find((r) => r.pin), pinSlot = pinItem && (slots.find((x) => x.size === "m") || slots.at(-1));
     if (pinSlot) pinSlot.r = pinItem;

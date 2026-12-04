@@ -1381,6 +1381,7 @@ body.editing .tile-top { display: grid; }
 .tile-pin[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in oklab, var(--accent) 18%, var(--surface-1)); }
 body.editing .tile-pin { display: grid; }
 .home-grid > .tile-w.pinned { grid-row-start: 1; grid-column-end: -1; }
+.home-grid > .tile-w.pinned.size-l, .home-grid > .tile-w.pinned.size-xl { grid-row-end: span 2; } /* row-start replaced their span */
 body.editing .tile-w:first-child .tile-top { opacity: .4; }
 
 /* every window ends with its sources */
@@ -3691,7 +3692,7 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 
 /* Spilling the Southern Tea: a teapot overfills a glass (transform and opacity only); TikTok's profile frame in the window */
 .st-logo { padding: 0; background: #f0eadf; } .st-logo img { object-fit: cover; }
-.st-art { color: #949c87; min-width: 0; } .st-art svg { display: block; width: 100%; max-height: 130px; } .st-art.big svg { max-height: 196px; } .st-art.small svg { max-height: 104px; }
+.st-art { color: #949c87; min-width: 0; } .st-art svg { display: block; width: 100%; max-height: 130px; } .st-art.big svg { max-height: 196px; } .st-art.small svg { max-height: 104px; } .tile-w.size-l .st-art.big svg { max-height: 146px; }
 .st-glass { fill: rgb(255 255 255 / .1); stroke: var(--text-secondary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .st-stream { fill: #b8641c; transform-origin: 172px 91px; animation: st-stream 10s linear infinite; }
 .st-tea { animation: st-fill 10s linear infinite; } .st-puddle { fill: #b8641c; transform-origin: 182px 191px; animation: st-puddle 10s ease-out infinite; }
