@@ -483,6 +483,7 @@ export const STORIES = {
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"], when: 30 },
     { id: "work", name: "Work & Money", blurb: "New job openings this week, and local companies", ids: ["stocks", "school-bus"], when: 30, cap: 4, strictCap: true, tab: "jobs",
+      during: { from: "2026-12-04", to: "2026-12-04", stays: true }, // in its own place, low on Home, for one day (Brad, Dec. 4, 2026)
       // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new
       weekday: { 3: { name: "Work Wednesday", blurb: "Who's hiring in and around Kannapolis", ids: ["school-bus"], when: null, leads: true, allJobs: true, cap: 12, noHero: true, noLarge: true } } }, // more employers, in medium and small tiles (no large: Brad, Dec. 2, 2026) // employers with new openings join (job-*): the 4 with the most new; competes for the top like the rest (Brad, Dec. 2, 2026)
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true, when: 30, whole: true, tab: "city" },
