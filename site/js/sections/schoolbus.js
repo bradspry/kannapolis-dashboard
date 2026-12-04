@@ -43,7 +43,7 @@ export function renderSchoolBus(jobs) {
         h("div", { class: "bb-next-label" }, "Kannapolis City, Cabarrus County and Rowan-Salisbury Schools"),
         h("div", { class: "job-count" }, h("b", {}, n || "No"), ` school bus driving opening${n === 1 ? "" : "s"}${n ? "" : " posted"}`),
         h("p", { class: "tile-meta" }, "School bus, field trip, exceptional-children (EC) and substitute van drivers."),
-        h("p", { class: "tile-meta" }, checked ? `Checked ${fmtDay(checked, { month: "long", day: "numeric", year: "numeric" })}; updated weekly.` : "Not checked yet."))),
+        h("p", { class: "tile-meta" }, checked ? `Checked ${fmtDay(checked, { month: "long", day: "numeric", year: "numeric" })}; updated daily.` : "Not checked yet."))),
     h("div", { class: "grid sb-grid" }, ds.map((d) => h("section", { class: "card sb-district" },
       h("div", { class: "sb-dhead" }, h("h3", {}, d.name), h("span", { class: "sb-count" }, d.jobs.length)),
       d.error ? h("p", { class: "tile-meta" }, "This week's check failed; these are last week's openings.") : null,

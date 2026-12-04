@@ -1201,6 +1201,10 @@ export function tileDefs(data, COLORS) {
             h("p", { class: "job-none" }, "No openings this week"), h("p", { class: "tile-meta job-where" }, emp.where),
             size === "s" ? null : h("div", { class: "job-actions" }, jobCareers(emp, { compact: true, label: "Careers site ↗" })));
         }
+        if (!n) { // the check failed and there's no earlier list: don't say there are no openings
+          return h("div", { class: "tile-body job-tile" }, top, jobStale(emp, { compact: true }), h("p", { class: "tile-meta job-where" }, emp.where),
+            h("div", { class: "job-actions" }, jobCareers(emp, { compact: true, label: "Careers site ↗" })));
+        }
         const count = h("div", { class: "job-tile-count" }, h("b", {}, n || "0"), h("span", {}, n === 1 ? "opening" : "openings"));
         const where = h("p", { class: "tile-meta job-where" }, emp.where);
         const stale = jobStale(emp, { compact: true });

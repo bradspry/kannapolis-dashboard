@@ -136,8 +136,8 @@
       "name": "Monarch",
       "sector": "health",
       "scraper": "monarch.MonarchScraper",
-      "where": "Concord & Kannapolis",
-      "careers": "https://monarch.wd5.myworkdayjobs.com/en-US/Monarch",
+      "where": "Concord",
+      "careers": "https://monarch.wd5.myworkdayjobs.com/en-US/Monarch/jobs?locations=8e87b040b5ea012a1daffb06f70184b6",
       "logo": "photos/local/jobs/monarch.png",
       "logo_source": "https://monarchnc.org/wp-content/themes/monarch-refresh/dist/images/monarch-logo.png?ver=1781798351",
       "color": "#094977"
@@ -375,7 +375,7 @@
       "sector": "retail",
       "scraper": "lowesfoods.LowesFoodsScraper",
       "where": "Kannapolis",
-      "careers": "https://apply.appcast.io/l/lowes-foods-careers",
+      "careers": "https://careers-lowesfoods.icims.com/jobs/search?ss=1&searchLocation=12781-12817-Kannapolis",
       "logo": "photos/local/jobs/lowesfoods.svg",
       "logo_source": "https://commons.wikimedia.org/wiki/File:Lowesfoods.svg",
       "color": "#145b1f"

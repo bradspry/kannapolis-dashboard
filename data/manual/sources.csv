@@ -118,7 +118,7 @@ job_rowancounty,Rowan County Government careers site,Rowan County Government,Web
 job_rss,Rowan-Salisbury Schools careers site,Rowan-Salisbury Schools,Web page,https://rssk12.schoolspring.com/,"Job openings (Rowan County), read weekly",job-rss school-bus
 job_atrium,Atrium Health careers site,Atrium Health,Web page,https://careers.advocatehealth.org/,"Job openings (Kannapolis), read weekly",job-atrium
 job_cha,Cabarrus Health Alliance careers site,Cabarrus Health Alliance,Web page,https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=c25f2dd9-f40c-43eb-98d8-7e82e7033050&ccId=19000101_000001,"Job openings (Cabarrus County), read weekly",job-cha
-job_monarch,Monarch careers site,Monarch,Web page,https://monarch.wd5.myworkdayjobs.com/en-US/Monarch,"Job openings (Concord & Kannapolis), read weekly",job-monarch
+job_monarch,Monarch careers site,Monarch,Web page,https://monarch.wd5.myworkdayjobs.com/en-US/Monarch/jobs?locations=8e87b040b5ea012a1daffb06f70184b6,"Job openings (Concord), read daily",job-monarch
 job_rccc,Rowan-Cabarrus Community College careers site,Rowan-Cabarrus Community College,Web page,https://rcccjobs.com/postings/search,"Job openings (Rowan & Cabarrus counties), read weekly",job-rccc
 job_uncc,UNC Charlotte careers site,UNC Charlotte,Web page,https://jobs.charlotte.edu/postings/search,"Job openings (Charlotte), read weekly",job-uncc
 job_unc,UNC Chapel Hill careers site,UNC Chapel Hill,Web page,https://unc.peopleadmin.com/postings/search,"Job openings (N.C. Research Campus, Kannapolis), read weekly",job-unc
@@ -139,7 +139,7 @@ job_standardprocess,Standard Process careers site,Standard Process,Web page,http
 job_momentec,Momentec careers site,Momentec,Web page,https://www.paycomonline.net/v4/ats/web.php/portal/666553572663EC7F7F3472C2CF94B117/career-page,"Job openings (Kannapolis), read weekly",job-momentec
 job_westrock,Westrock Coffee careers site,Westrock Coffee,Web page,https://myjobs.adp.com/westrockcoffeeexternaljobs/cx,"Job openings (Concord), read weekly",job-westrock
 job_foodlion,Food Lion careers site,Food Lion,Web page,https://foodlion.careerswithus.com/,"Job openings (Kannapolis), read weekly",job-foodlion
-job_lowesfoods,Lowes Foods careers site,Lowes Foods,Web page,https://apply.appcast.io/l/lowes-foods-careers,"Job openings (Kannapolis), read weekly",job-lowesfoods
+job_lowesfoods,Lowes Foods careers site,Lowes Foods,Web page,https://careers-lowesfoods.icims.com/jobs/search?ss=1&searchLocation=12781-12817-Kannapolis,"Job openings (Kannapolis), read daily",job-lowesfoods
 job_shoeshow,Shoe Show careers site,Shoe Show,Web page,https://careers.shoeshow.com/careers,"Job openings (Kannapolis area), read weekly",job-shoeshow
 job_speedway,Speedway Motorsports careers site,Speedway Motorsports,Web page,https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=d180c324-e784-463d-a355-61b3275338b9&ccId=19000101_000001,"Job openings (Concord & Harrisburg), read weekly",job-speedway
 job_rebel,REBEL careers site,REBEL,Web page,https://rebel.bamboohr.com/careers,"Job openings (Kannapolis & remote), read weekly",job-rebel
