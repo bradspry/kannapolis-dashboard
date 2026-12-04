@@ -66,7 +66,8 @@ def harvest(scraper_path: str) -> list[dict]:
             continue
         seen.add(url)
         jobs.append({"title": title, "location": re.sub(r"\s+", " ", j.location or "").strip(), "url": url,
-                     "part_time": bool(PART_TIME_RE.search(title)), "evening": bool(EVENING_RE.search(title))})
+                     "part_time": bool(PART_TIME_RE.search(title)), "evening": bool(EVENING_RE.search(title)),
+                     **({"department": dept} if (dept := re.sub(r"\s+", " ", getattr(j, "department", "") or "").strip()) else {})})
     jobs.sort(key=lambda x: x["title"].lower())
     return jobs
 

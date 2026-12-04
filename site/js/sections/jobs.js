@@ -54,11 +54,12 @@ export const isNew = (j) => !!j.first_seen && (Date.now() - new Date(`${j.first_
 const tags = (j) => [isNew(j) ? h("span", { class: "job-tag new" }, "New") : null,
   j.part_time ? h("span", { class: "job-tag" }, "Part-time") : null, j.evening ? h("span", { class: "job-tag eve" }, "Evening") : null];
 
-/** One listing: title (linked to the posting), location, part-time/evening tags. */
+/** One listing: title (linked to the posting), department (UNC Charlotte) and location, part-time/evening tags. A compact row has room for one: the department. */
 export function jobRow(j, { compact = false, location = true } = {}) {
+  const place = compact ? j.department || (location && j.location) : [j.department, location && j.location].filter(Boolean).join(" · ");
   return h("li", { class: `job-row${compact ? " compact" : ""}` },
     h("a", { class: "job-title", href: j.url, target: "_blank", rel: "noopener" }, j.title),
-    h("span", { class: "job-meta" }, ...tags(j), location && j.location ? h("small", {}, j.location) : null));
+    h("span", { class: "job-meta" }, ...tags(j), place ? h("small", {}, place) : null));
 }
 
 export const jobList = (jobs, n, o) => h("ul", { class: "job-list", role: "list" }, jobs.slice(0, n).map((j) => jobRow(j, o)));
@@ -67,11 +68,17 @@ const filters = new Map(); // employer slug -> { kind, q }
 
 export function renderEmployer(jobs, emp) {
   const root = document.getElementById(`job-${emp.slug}-body`);
-  const f = filters.get(emp.slug) || { kind: "all", q: "" };
+  const f = filters.get(emp.slug) || { kind: "all", q: "", dept: "" };
   filters.set(emp.slug, f);
   const pt = emp.jobs.filter((j) => j.part_time).length, eve = emp.jobs.filter((j) => j.evening).length, nw = emp.jobs.filter(isNew).length;
+  const perDept = new Map();
+  for (const j of emp.jobs) if (j.department) perDept.set(j.department, (perDept.get(j.department) || 0) + 1);
+  const depts = [...perDept].sort((a, b) => a[0].localeCompare(b[0]));
+  if (!depts.some(([name]) => name === f.dept)) f.dept = "";
+  const pick = depts.length > 1 ? h("select", { class: "job-dept", "aria-label": "Department", onchange: (e) => { f.dept = e.target.value; draw(); } },
+    h("option", { value: "" }, `Any department (${depts.length})`), depts.map(([name, n]) => h("option", { value: name, selected: name === f.dept }, `${name} (${n})`))) : null;
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Show" });
-  const search = h("input", { type: "search", class: "wab-search job-search", placeholder: "Search these openings", "aria-label": `Search openings at ${emp.name}`, value: f.q });
+  const search = h("input", { type: "search", class: "wab-search job-search", placeholder: depts.length ? "Search titles and departments" : "Search these openings", "aria-label": `Search openings at ${emp.name}`, value: f.q });
   const list = h("div", {});
   const draw = () => {
     const count = { new: nw, part_time: pt, evening: eve };
@@ -79,7 +86,7 @@ export function renderEmployer(jobs, emp) {
       .filter(([k]) => k === "all" || count[k])
       .map(([k, label]) => h("button", { class: "chip", type: "button", "aria-pressed": String(f.kind === k), onclick: () => { f.kind = k; draw(); } }, label)));
     const q = f.q.trim().toLowerCase();
-    const shown = emp.jobs.filter((j) => (f.kind === "all" || (f.kind === "new" ? isNew(j) : j[f.kind])) && (!q || `${j.title} ${j.location}`.toLowerCase().includes(q)));
+    const shown = emp.jobs.filter((j) => (f.kind === "all" || (f.kind === "new" ? isNew(j) : j[f.kind])) && (!f.dept || j.department === f.dept) && (!q || `${j.title} ${j.department || ""} ${j.location}`.toLowerCase().includes(q)));
     list.replaceChildren(shown.length ? jobList(shown, shown.length) : h("p", { class: "tile-meta" }, emp.jobs.length ? "No openings match." : "No openings are posted right now."));
   };
   search.addEventListener("input", () => { f.q = search.value; draw(); });
@@ -97,7 +104,7 @@ export function renderEmployer(jobs, emp) {
     emp.context ? h("section", { class: "card job-context" }, h("h3", {}, emp.context.title),
       emp.context.text.map((t) => h("p", {}, t)),
       h("p", { class: "tile-meta" }, "Sources: ", emp.context.sources.flatMap((x, i) => [i ? " · " : "", ext(x.url, x.label)]))) : null,
-    emp.jobs.length ? h("section", { class: "card" }, h("div", { class: "job-tools" }, search, chips), list) : null,
+    emp.jobs.length ? h("section", { class: "card" }, h("div", { class: "job-tools" }, search, pick, chips), list) : null,
     h("p", { class: "note" }, `Openings are read ${emp.weekly ? "once a week" : "daily"} from ${possessive(emp.name)} careers site (${hostOf(emp.careers)}) with the `,
       ext(jobs.repo, "kannapolis-jobs"), ` scrapers (jobs in: ${emp.where}). Postings change daily: check the employer's site before you apply. `,
       "“Part-time” and “Evening” come from the job titles."));

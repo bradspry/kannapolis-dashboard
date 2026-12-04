@@ -2128,6 +2128,9 @@ body::before {
 .job-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
 .job-search { flex: 1 1 240px; }
 .job-tools .chips { margin: 0; }
+.job-tools .job-search { margin: 0; }
+.job-dept { flex: 0 1 260px; font-size: 14px; min-width: 0; max-width: 100%; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+@media (max-width: 720px) { .job-dept { flex-basis: 100%; font-size: 16px; } }
 @media (max-width: 720px) { .job-hero-actions { align-items: flex-start; } }
 /* Employer with no openings this week: dimmed, dashed, back to full on hover/focus */
 .tile-w.kind-jobs-none { border-style: dashed; background: color-mix(in oklab, var(--surface-1) 55%, transparent); box-shadow: none; }
