@@ -141,6 +141,7 @@ job_westrock,Westrock Coffee careers site,Westrock Coffee,Web page,https://myjob
 job_foodlion,Food Lion careers site,Food Lion,Web page,https://foodlion.careerswithus.com/,"Job openings (Kannapolis), read weekly",job-foodlion
 job_lowesfoods,Lowes Foods careers site,Lowes Foods,Web page,https://careers-lowesfoods.icims.com/jobs/search?ss=1&searchLocation=12781-12817-Kannapolis,"Job openings (Kannapolis), read daily",job-lowesfoods
 job_shoeshow,Shoe Show careers site,Shoe Show,Web page,https://careers.shoeshow.com/careers,"Job openings (Kannapolis area), read weekly",job-shoeshow
+job_target,Target careers site,Target,Web page,https://corporate.target.com/careers/job-search?currentPage=1&lat=35.49108&lon=-80.58092&location=28083%20Kannapolis%2C%20NC&jobAddress=6150%20Bayfield%20Pkwy%2C%20Concord%2C%20NC,"Job openings (Concord, 6150 Bayfield Pkwy), read daily",job-target
 job_speedway,Speedway Motorsports careers site,Speedway Motorsports,Web page,https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=d180c324-e784-463d-a355-61b3275338b9&ccId=19000101_000001,"Job openings (Concord & Harrisburg), read weekly",job-speedway
 job_rebel,REBEL careers site,REBEL,Web page,https://rebel.bamboohr.com/careers,"Job openings (Kannapolis & remote), read weekly",job-rebel
 job_city_logo,City of Kannapolis logo,City of Kannapolis,PNG,https://www.kannapolisnc.gov/Portals/_default/skins/kannapolis/images/logo.png,Logo; widget color measured from it,job-city
@@ -172,6 +173,7 @@ job_westrock_logo,Westrock Coffee logo,Westrock Coffee,PNG,https://www.westrockc
 job_foodlion_logo,Food Lion logo,Food Lion,PNG (Wikimedia Commons),https://commons.wikimedia.org/wiki/File:Food_lion.png,Logo; widget color measured from it,job-foodlion
 job_lowesfoods_logo,Lowes Foods logo,Lowes Foods,SVG (Wikimedia Commons),https://commons.wikimedia.org/wiki/File:Lowesfoods.svg,Logo; widget color measured from it,job-lowesfoods
 job_shoeshow_logo,Shoe Show logo,Shoe Show,PNG,https://www.shoeshow.com/on/demandware.static/Sites-shoe-show-Site/-/default/dw3b767baf/images/favicons/shoeshow-favicon-196x196.png,Logo; widget color measured from it,job-shoeshow
+job_target_logo,Target logo,Target,SVG (Wikimedia Commons),https://commons.wikimedia.org/wiki/File:Target_Corporation_logo_(vector).svg,Logo; widget color measured from it,job-target
 job_speedway_logo,Speedway Motorsports logo,Speedway Motorsports,PNG,https://www.speedwaymotorsports.com/images/speedwaymotorsports-llc.png,Logo; widget color measured from it,job-speedway
 job_rebel_logo,REBEL logo,REBEL,JPEG,https://images7.bamboohr.com/733550/logos/cropped.jpg?v=30,Logo; widget color measured from it,job-rebel
 rider_gtfs,"Rider Transit GTFS schedule feed, published by Passio (routes, stops, schedules, route shapes)",Concord Kannapolis Area Transit,GTFS,https://passio3.com/concordKat/passioTransit/gtfs/google_transit.zip,"Routes, colors, stops, next departures, hours and frequency; route maps; the paratransit service area is drawn from these routes",rider paratransit

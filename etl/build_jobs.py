@@ -65,9 +65,11 @@ def harvest(scraper_path: str) -> list[dict]:
         if not title or url in seen:
             continue
         seen.add(url)
+        sched = getattr(j, "schedule", "") or ""  # when the source says (Target); otherwise the title tells
         jobs.append({"title": title, "location": re.sub(r"\s+", " ", j.location or "").strip(), "url": url,
-                     "part_time": bool(PART_TIME_RE.search(title)), "evening": bool(EVENING_RE.search(title)),
-                     **({"department": dept} if (dept := re.sub(r"\s+", " ", getattr(j, "department", "") or "").strip()) else {})})
+                     "part_time": bool(PART_TIME_RE.search(title)) or bool(re.match(r"part[\s-]*time", sched, re.I)), "evening": bool(EVENING_RE.search(title)),
+                     **({"department": dept} if (dept := re.sub(r"\s+", " ", getattr(j, "department", "") or "").strip()) else {}),
+                     **({"schedule": sched} if sched else {})})
     jobs.sort(key=lambda x: x["title"].lower())
     return jobs
 

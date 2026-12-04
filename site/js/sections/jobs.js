@@ -107,6 +107,6 @@ export function renderEmployer(jobs, emp) {
     emp.jobs.length ? h("section", { class: "card" }, h("div", { class: "job-tools" }, search, pick, chips), list) : null,
     h("p", { class: "note" }, `Openings are read ${emp.weekly ? "once a week" : "daily"} from ${possessive(emp.name)} careers site (${hostOf(emp.careers)}) with the `,
       ext(jobs.repo, "kannapolis-jobs"), ` scrapers (jobs in: ${emp.where}). Postings change daily: check the employer's site before you apply. `,
-      "“Part-time” and “Evening” come from the job titles."));
+      emp.jobs.some((j) => j.schedule) ? "“Part-time” comes from each posting, “Evening” from the job titles." : "“Part-time” and “Evening” come from the job titles."));
   draw();
 }

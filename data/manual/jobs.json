@@ -392,6 +392,17 @@
       "color": "#000e8a"
     },
     {
+      "slug": "target",
+      "name": "Target",
+      "sector": "retail",
+      "scraper": "target.TargetScraper",
+      "where": "6150 Bayfield Pkwy, Concord",
+      "careers": "https://corporate.target.com/careers/job-search?currentPage=1&lat=35.49108&lon=-80.58092&location=28083%20Kannapolis%2C%20NC&jobAddress=6150%20Bayfield%20Pkwy%2C%20Concord%2C%20NC",
+      "logo": "photos/local/jobs/target.svg",
+      "logo_source": "https://commons.wikimedia.org/wiki/File:Target_Corporation_logo_(vector).svg",
+      "color": "#e50024"
+    },
+    {
       "slug": "speedway",
       "name": "Speedway Motorsports",
       "sector": "sports",
