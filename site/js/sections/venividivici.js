@@ -9,7 +9,9 @@ const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
 const logo = (v, cls) => h("span", { class: `el-logo ${cls} vv-logo` }, h("img", { src: v.logo, alt: `${v.name} logo` }));
 const pic = (p, cls) => h("img", { class: cls, src: p.src, alt: p.alt, loading: "lazy" });
 const chips = (list, compact) => h("ul", { class: `vv-chips${compact ? " compact" : ""}`, role: "list" }, list.map((x) => h("li", {}, x)));
-const short = (v) => v.friendly.map((f) => f.replace(" friendly", ""));
+/** The cafe's "friendly" list as who it's friendly to, to follow the tile's "Friendly to" heading ("Kid friendly" is "Kids"). */
+const WHO = { "Gluten-free": "Gluten-free eaters", Vegan: "Vegans", Dog: "Dogs", Kid: "Kids", "Work-from-home": "Remote workers" };
+const short = (v) => v.friendly.map((f) => f.replace(" friendly", "")).map((f) => WHO[f] || f);
 const buttons = (v, compact) => h("div", { class: "el-btns" }, h("a", { class: `btn-primary el-call${compact ? " compact" : ""}`, href: tel(v.phone), "aria-label": `Call ${v.name}, ${v.phone}` }, "📞 Call"),
   ext(v.map, "Directions ↗", `pill-btn el-shop-2${compact ? " compact" : ""}`));
 
