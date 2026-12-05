@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-394 sources, generated from `data/manual/sources.csv`.
+399 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -579,12 +579,17 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Photo of creator Erin (provided to the dashboard)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Image | Creator photo |
 | [Spilling the Southern Tea logo (provided to the dashboard)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Image | Logo |
 | [K-Town Connection team picture (provided to the dashboard)](https://ktownconnection.com) | K-Town Connection | Image | Host photos: Chris, Ryan, David and Chuck |
-| [Surcee Scents home page (the Candle Studio; local shops that carry them)](https://www.surceescents.com) | Surcee Scents | Web page | The studio's appointments and candle parties, where else they're sold, the logo |
+| [Surcee Scents home page (the Candle Studio; local shops that carry them; social links)](https://www.surceescents.com) | Surcee Scents | Web page | The studio's appointments and candle parties, the four shops that carry the candles, the Instagram and Facebook links |
 | [Surcee Scents: All Products](https://www.surceescents.com/category/all-products) | Surcee Scents | Web page | Every product: candles, gift sets, home fragrance, accessories (name, scent notes, price and sale price, picture; read daily) |
 | [Surcee Scents: About and FAQ](https://www.surceescents.com/about) | Surcee Scents | Web page | Stacy and Shannon, what a surcee is, the coconut-soy wax |
 | [Surcee Scents: Appointments (the studio's business location)](https://www.surceescents.com/appointments) | Surcee Scents | Web page | The studio's address, 818 South Main Street, Kannapolis; booking |
 | [Photo of co-owner Shannon pointing to the new downtown location, and the announcement of the move (provided to the dashboard, Dec. 5, 2026)](https://www.surceescents.com/about) | Surcee Scents | Image | Co-owner photo; the move to downtown Kannapolis on January 1, 2027 |
 | [Explore Cabarrus events (the county visitors bureau): Kannapolis listings](https://www.explorecabarrus.com/events/) | Cabarrus County Convention & Visitors Bureau (Explore Cabarrus) | Web page | Kannapolis events the City's calendar doesn't list, and non-game events at the ballpark: date, time, venue, admission, description (events sitemap and pages, read daily) |
+| [Surcee Scents logo (the site's share image)](https://static.wixstatic.com/media/e95f57_37409fd239794d10891525a0d13a4b32~mv2.png) | Surcee Scents | PNG | Logo |
+| [Surcee Scents: Wholesale (custom scents for shops)](https://www.surceescents.com/wholesale) | Surcee Scents | Web page | That shops can have a custom scent of their own; link |
+| [Surcee Scents: Candle Care](https://www.surceescents.com/candle-care) | Surcee Scents | Web page | The vessel's shape (a curved glass hurricane), for the burning-candle drawing; link |
+| [Spilling the Southern Tea on Instagram (link from Brad)](https://www.instagram.com/spillingthesoutherntea/) | Spilling the Southern Tea | Web page | Link (the page itself isn't read) |
+| [Spilling the Southern Tea: phone, email, and that Erin helps businesses promote themselves (provided to the dashboard, Dec. 5, 2026)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Personal communication | Promote Your Business: phone and email (the phone is also on her Facebook page) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
