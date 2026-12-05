@@ -5,8 +5,9 @@
 import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 import { videoLine, videoCard } from "./clips.js";
+import { candle, featuredCandle } from "./candle.js";
 
-export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace", "halfmoon"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace", "halfmoon", "surcee"]; // tile and window order
 // An `online` shop (K-Town Connection Merch) has no storefront: no hours, open/closed or address, just its products.
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
@@ -19,7 +20,9 @@ const ymd = (d) => d.toLocaleDateString("en-CA");
  *  whose isn't claimed, so there are no per-owner name cards. */
 const ownerPhotos = (s) => s.owner_photos || (s.owner_photo ? [s.owner_photo] : []);
 const ownerImgs = (s, alt) => ownerPhotos(s).map((src, i) => h("img", { src, alt: i ? "" : alt, loading: "lazy" }));
-const ownerWord = (s) => (ownerPhotos(s).length > 1 ? "Owners" : "Owner");
+const ownerWord = (s) => (s.owner_photo_who ? "Co-owner" : ownerPhotos(s).length > 1 ? "Owners" : "Owner");
+/** Who the photo shows: the owner(s), or one of several owners (`owner_photo_who`: Surcee Scents' Shannon, of Stacy & Shannon). */
+const pictured = (s) => s.owner_photo_who || s.owner;
 
 export const shopLogo = (s, cls = "el-logo") => (s.logo ? h("span", { class: `${cls}${s.logo_wide ? " wide" : ""}${s.logo_half ? " half" : ""}` }, h("img", { src: s.logo, alt: `${s.name} logo` })) : null);
 
@@ -60,6 +63,7 @@ export function specialList(s, now = new Date(), { days = 14, max = 99, compact 
 
 export function shopStatus(s, { compact = false } = {}) {
   if (s.online) return h("span", { class: "pk-status open" }, "● Online shop · ships to you");
+  if (!s.hours?.length && s.appointment) return h("span", { class: "pk-status" }, "○ ", h("a", { href: s.appointment.url, target: "_blank", rel: "noopener" }, s.appointment.label)); // a studio open by appointment (Surcee Scents)
   if (!s.hours?.length) return h("span", { class: "pk-status" }, "○ ", s.phone ? h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, "Call for hours") : "Hours not posted"); // a shop that posts no hours
   const st = shopOpen(s);
   return h("span", { class: `pk-status ${st.open ? "open" : ""}` }, st.open ? "● " : "○ ", compact ? st.label.replace(/^Closed · o/, "O") : st.label);
@@ -134,17 +138,23 @@ function shopTileBody(s, size, head) {
   const hd = head("bag", s.color, s.short || s.name);
   if (ownerPhotos(s).length) {
     hd.classList.add("tile-head-chief");
-    const several = ownerPhotos(s).length > 1, imgs = ownerImgs(s, `${s.owner}, ${ownerWord(s).toLowerCase()}`);
-    hd.append(h("div", { class: `tile-chief${several ? " tile-owners" : ""}` }, h("div", { class: "tile-chief-text" }, h("b", {}, s.owner), h("span", {}, ownerWord(s))),
+    const several = ownerPhotos(s).length > 1, imgs = ownerImgs(s, `${pictured(s)}, ${ownerWord(s).toLowerCase()}`);
+    hd.append(h("div", { class: `tile-chief${several ? " tile-owners" : ""}` }, h("div", { class: "tile-chief-text" }, h("b", {}, pictured(s)), h("span", {}, ownerWord(s))),
       several ? h("span", { class: "owner-faces" }, imgs) : imgs));
   }
   const top = h("div", { class: "lib-tile-head" }, hd, s.photo_banner && size === "xl" ? null : shopLogo(s, `el-logo ${size}`)); // a banner already has the logo in it
-  const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.kind), ownerPhotos(s).length ? null : owner(s), shopStatus(s, { compact: true }), where(s));
+  // `owner_photo_who` (one of several owners pictured): the "Owned by" line too, except on a medium tile, where the photo has to do
+  const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, s.kind), ownerPhotos(s).length && (!s.owner_photo_who || size === "m") ? null : owner(s), shopStatus(s, { compact: true }), where(s));
   if (!s.arrivals?.length && s.photo && size !== "s") return photoTile(s, size, top, info);
   const label = s.arrivals_label || "New arrivals";
-  if (size === "s") return h("div", { class: "tile-body" }, top, info, eventLine(s, { compact: true }));
-  if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-m" },
-    h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })), h("div", {}, items(s, 2, { compact: true }))));
+  // `tile_art: "candle"` (Surcee Scents): their candle burning, labeled with the one featured: in the corner of a small tile,
+  // in place of products on a medium one, beside the details on a large one
+  const art = s.tile_art === "candle" && size !== "xl" ? candle(s) : null;
+  if (size === "s") return h("div", { class: "tile-body" }, top, info, eventLine(s, { compact: true }), art ? h("div", { class: "cd-s" }, art) : null);
+  if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top el-m${art ? " cd-m" : ""}` },
+    h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })), h("div", {}, art || items(s, 2, { compact: true }))));
+  if (size === "l" && art) return h("div", { class: "tile-body" }, top, h("div", { class: "el-l-cd" }, h("div", {}, info, shopButton(s, { compact: true })), art),
+    h("div", { class: "mini-head" }, label), items({ ...s, arrivals: s.arrivals.filter((x) => x.url !== featuredCandle(s)?.url) }, 3, { compact: true })); // not the candle drawn above
   if (size === "l") return h("div", { class: "tile-body" }, top, info, eventLine(s, { compact: true }),
     h("div", { class: "mini-head" }, label), items(s, 4, { compact: true }), shopButton(s, { compact: true }));
   // Extra-large: the shop's story on the left (event, notices, the week's hours, categories), and two rows of
@@ -213,6 +223,17 @@ export function hoursSummary(s) {
   return parts.join(" · ");
 }
 
+/** Other shops that sell this one's goods (Surcee Scents' candles at Lennon Boutique and three more): a box each, as the
+ *  maker's site shows them; one with a widget here (`widget`) opens it. */
+function stockistsCard(s) {
+  if (!s.stockists?.length) return null;
+  return h("section", { class: "card" }, h("h3", {}, s.stockists_heading || "Also sold at"),
+    h("ul", { class: "el-stockists", role: "list" }, s.stockists.map((x) => h("li", {}, x.widget
+      ? h("a", { href: `#${x.widget}`, "aria-label": `${x.name}, ${x.where}: open its widget` }, h("span", { "aria-hidden": "true" }, "🛍️"), h("b", {}, x.name), h("small", {}, x.where), h("em", {}, "Open widget ›"))
+      : [h("span", { "aria-hidden": "true" }, "🛍️"), h("b", {}, x.name), h("small", {}, x.where)]))),
+    s.stockists_note ? h("p", { class: "tile-meta" }, s.stockists_note) : null);
+}
+
 export function renderShop(s) {
   const root = document.getElementById(`${s.id}-body`);
   root.style.setProperty("--el-color", s.color);
@@ -235,17 +256,19 @@ export function renderShop(s) {
     s.online ? null : h("div", { class: "el-two" },
       h("section", { class: "card" }, h("h3", {}, "Hours"), s.hours?.length ? hoursTable(s) : null, s.hours_note ? h("p", { class: "tile-meta" }, s.hours_note) : null,
         specialList(s, new Date(), { days: s.no_products ? 60 : 14 }) ? [h("h3", { class: "el-special-h" }, s.no_products ? "Holiday hours" : "Special hours"), specialList(s, new Date(), { days: s.no_products ? 60 : 14 })] : null,
-        s.phone ? h("p", { class: "tile-meta" }, h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, `☎ ${s.phone}`), s.email ? [" · ", h("a", { href: `mailto:${s.email}` }, `✉ ${s.email}`)] : null) : null),
+        s.phone ? h("p", { class: "tile-meta" }, h("a", { href: `tel:${s.phone.replace(/\D/g, "")}` }, `☎ ${s.phone}`), s.email ? [" · ", h("a", { href: `mailto:${s.email}` }, `✉ ${s.email}`)] : null)
+          : s.email ? h("p", { class: "tile-meta" }, h("a", { href: `mailto:${s.email}` }, `✉ ${s.email}`)) : null),
       h("section", { class: "card" }, h("h3", {}, s.shop_heading || "Shop by category"),
         h("div", { class: "el-chips" }, s.shop.map((c) => ext(c.url, c.label, "chip"))),
         s.links?.length ? h("p", { class: "el-links" }, s.links.flatMap((l, i) => [i ? " · " : null, ext(l.url, l.label)])) : null)),
+    stockistsCard(s),
     ktownCard(s),
     videoCard(s),
     h("section", { class: "card" }, h("h3", {}, "About the shop"),
-      s.family_photo ? h("figure", { class: "el-family" }, h("img", { src: s.family_photo.src, alt: s.family_photo.alt, loading: "lazy" }),
+      s.family_photo ? h("figure", { class: `el-family${s.family_photo.whole ? " whole" : ""}` }, h("img", { src: s.family_photo.src, alt: s.family_photo.alt, loading: "lazy" }),
         s.family_photo.caption ? h("figcaption", {}, s.family_photo.caption) : null) : null,
-      ownerPhotos(s).length ? h("div", { class: "el-owner-card" }, h("span", { class: "owner-faces" }, ownerImgs(s, `${s.owner}, ${ownerWord(s).toLowerCase()} of ${s.name}`)),
-        h("div", {}, h("b", {}, s.owner), h("span", {}, `${ownerWord(s)}, ${s.short || s.name}`))) : null,
+      ownerPhotos(s).length ? h("div", { class: "el-owner-card" }, h("span", { class: "owner-faces" }, ownerImgs(s, `${pictured(s)}, ${ownerWord(s).toLowerCase()} of ${s.name}`)),
+        h("div", {}, h("b", {}, pictured(s)), h("span", {}, `${ownerWord(s)}, ${s.short || s.name}`))) : null,
       h("p", {}, s.about),
       s.social?.length ? h("p", { class: "el-links" }, "Follow along: ", s.social.flatMap((x, i) => [i ? " · " : null, ext(x.url, `${x.label} ↗`)])) : null),
     s.no_products

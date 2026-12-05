@@ -358,7 +358,7 @@ function bandsNoSmall(n) {
 /** A chapter's widgets for today. `when`: only the widgets at least that timely, and none on a quiet day (`whole`:
  *  true, or a list of ids, brings the rest of that group along with a timely one). `cap`: at most that many, the
  *  timely ones first, then by score (`rotate`: the rest take turns, a new order each day). The pinned widget always
- *  stays. Notes how many were left out (`left`) for the chapter's "More in <tab> ›". */
+ *  stays, and so do a chapter's `always` widgets. Notes how many were left out (`left`) for the chapter's "More in <tab> ›". */
 function trim(c, items, day) {
   const keep = (r) => r.t.id === pinned || r.timely >= c.when;
   let out = items;
@@ -370,7 +370,7 @@ function trim(c, items, day) {
   }
   if (c.cap && out.length > c.cap) {
     const hash = (id) => { let x = 0; for (const ch of day + id) x = (x * 31 + ch.charCodeAt(0)) | 0; return x; };
-    const timely = out.filter((r) => r.timely >= 30 || r.t.id === pinned).sort((a, b) => b.score - a.score);
+    const timely = out.filter((r) => r.timely >= 30 || r.t.id === pinned || c.always?.includes(r.t.id)).sort((a, b) => b.score - a.score); // `always`: never rotated out (Home's Surcee Scents)
     const rest = out.filter((r) => !timely.includes(r)).sort((a, b) => (c.rotate ? hash(a.t.id) - hash(b.t.id) : b.score - a.score));
     const kept = new Set([...timely, ...rest].slice(0, c.strictCap ? c.cap : Math.max(c.cap, timely.length))); // strictCap: even timely ones past the cap wait their turn
     out = out.filter((r) => kept.has(r));

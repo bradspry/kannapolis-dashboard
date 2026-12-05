@@ -1,0 +1,145 @@
+{
+  "_source": "surceescents.com, read Dec. 5, 2026: the All Products pages (every product, read daily), the home page ( the Candle Studio's private shopping appointments and candle parties; the local shops that carry them; the logo), About (Stacy and Shannon, what a surcee is), FAQ (coconut-soy wax), the Appointments page (the studio, the business location: 818 South Main Street, Kannapolis), Instagram captions on the home page (\"hand poured right here in Kannapolis NC\", \"my studio in Kannapolis at Midway\"). No phone or hours are posted: the studio is by appointment. Shannon's photo: provided to the dashboard, Dec. 5, 2026, cropped to her face. The move downtown (from January 1, 2027) and the photo of Shannon pointing to the new location: an announcement shared by Brad, Dec. 5, 2026.",
+  "id": "surcee",
+  "name": "Surcee Scents",
+  "short": "Surcee Scents",
+  "kind": "Hand-poured candles",
+  "tagline": "Hand-poured coconut-soy candles, holiday and signature scents, wax melts, diffusers and gift sets",
+  "about": "Surcee Scents is a hand-poured candle business started in 2024 by two Southern moms, Stacy and Shannon, who met when their youngest daughters landed in the same 2nd-grade class. A surcee, they explain, is a thoughtful and unexpected gift, a word passed down through generations in the Carolinas. The candles are a coconut and soy wax blend, poured in their studio in Midway.",
+  "owner": "Stacy & Shannon",
+  "owner_photo": "photos/local/surcee-owner-shannon.jpg",
+  "owner_photo_who": "Shannon",
+  "address": "818 S Main St, Kannapolis, NC 28081",
+  "address_short": "818 S Main St",
+  "area": "Midway",
+  "area_long": "South Main Street, Midway",
+  "email": "info@surceescents.com",
+  "map": "https://www.google.com/maps/search/?api=1&query=818+S+Main+St+Kannapolis+NC+28081",
+  "site": "https://www.surceescents.com",
+  "site_label": "🕯️ Shop online ↗",
+  "logo": "photos/local/surcee-logo.png",
+  "tile_art": "candle",
+  "color": "#a07850",
+  "hours": [],
+  "appointment": {
+    "label": "Studio by appointment",
+    "url": "https://www.surceescents.com/appointments"
+  },
+  "hours_note": "The Candle Studio is open by appointment: book a private shopping appointment, or a candle party where you pour and blend your own scent. Email info@surceescents.com for more.",
+  "details_from": "the studio's address is from the site's Appointments page",
+  "notes_static": [
+    "Moving to downtown Kannapolis on January 1, 2027.",
+    "Book the Candle Studio for private shopping or a candle party: pour, blend and make your own signature scent."
+  ],
+  "stockists_heading": "Find the candles in local shops",
+  "stockists": [
+    {
+      "name": "Lennon Boutique",
+      "where": "Downtown Kannapolis",
+      "widget": "lennon"
+    },
+    {
+      "name": "Rachel Joyce Skin",
+      "where": "Salisbury"
+    },
+    {
+      "name": "The Medicine Shoppe Pharmacy",
+      "where": "Salisbury"
+    },
+    {
+      "name": "Hair From Alyssa",
+      "where": "Mooresville"
+    }
+  ],
+  "stockists_note": "Shops can ask for a custom scent of their own: see Surcee Scents' wholesale page.",
+  "special": [],
+  "shop_heading": "Shop by category",
+  "shop": [
+    {
+      "label": "All products",
+      "url": "https://www.surceescents.com/category/all-products"
+    },
+    {
+      "label": "Holiday collection",
+      "url": "https://www.surceescents.com/category/holiday-collection"
+    },
+    {
+      "label": "Signature scents",
+      "url": "https://www.surceescents.com/category/signature-scent"
+    },
+    {
+      "label": "Top sellers",
+      "url": "https://www.surceescents.com/category/top-sellers"
+    },
+    {
+      "label": "Wax melts",
+      "url": "https://www.surceescents.com/category/wax-melts"
+    },
+    {
+      "label": "Car diffusers",
+      "url": "https://www.surceescents.com/category/car-diffusers"
+    },
+    {
+      "label": "Reed diffusers",
+      "url": "https://www.surceescents.com/category/reed-diffuser"
+    },
+    {
+      "label": "Linen spray",
+      "url": "https://www.surceescents.com/category/sprays"
+    },
+    {
+      "label": "Travel tins",
+      "url": "https://www.surceescents.com/category/travel-tin"
+    },
+    {
+      "label": "Candle flights",
+      "url": "https://www.surceescents.com/category/flights"
+    },
+    {
+      "label": "Gift sets",
+      "url": "https://www.surceescents.com/customsurceesets"
+    },
+    {
+      "label": "Wedding favors",
+      "url": "https://www.surceescents.com/category/wedding"
+    },
+    {
+      "label": "Gift card",
+      "url": "https://www.surceescents.com/gift-card"
+    }
+  ],
+  "links": [
+    {
+      "label": "Book an appointment ↗",
+      "url": "https://www.surceescents.com/appointments"
+    },
+    {
+      "label": "Candle care ↗",
+      "url": "https://www.surceescents.com/candle-care"
+    },
+    {
+      "label": "Wholesale & custom scents ↗",
+      "url": "https://www.surceescents.com/wholesale"
+    }
+  ],
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/surceescents"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/SurceeScents"
+    }
+  ],
+  "arrivals_label": "From the shop",
+  "arrivals_url": "https://www.surceescents.com/category/all-products",
+  "arrivals_more": "All products ↗",
+  "products_path": "/category/all-products",
+  "family_photo": {
+    "src": "photos/local/surcee-moving-downtown.jpg",
+    "whole": true,
+    "alt": "Shannon, in sunglasses, smiling and pointing up at a storefront window in a two-story brick building with a white iron balcony, downtown",
+    "caption": "Shannon points to Surcee Scents' new home: the shop moves to downtown Kannapolis on January 1, 2027."
+  }
+}

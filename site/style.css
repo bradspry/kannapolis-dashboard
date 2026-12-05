@@ -3719,3 +3719,35 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
   .st-hero .st-srcs { gap: 5px; } .st-hero .st-srcs .pill-btn { padding-left: 9px; padding-right: 9px; font-size: 13px; } }
 .kt-team { gap: 8px 22px; } .kt-team .el-owner-card { margin: 0; gap: 10px; } .kt-team .el-owner-card img { width: 62px; height: 62px; } .kt-team .el-owner-card b { font-size: 15px; }
 @media (max-width: 1000px) { .kt-hosts .tile-chief-text { display: none; } }
+.el-family.whole img { max-height: none; width: min(100%, 420px); object-fit: contain; } /* the whole picture (Surcee Scents: Shannon pointing to the new shop) */
+@media (min-width: 721px) { .el-family.whole { float: left; width: 360px; margin: 4px 24px 8px 0; } .el-family.whole img { width: 100%; } .card:has(> .el-family.whole)::after { content: ""; display: block; clear: both; } }
+.el-stockists { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.el-stockists li > a, .el-stockists li:not(:has(> a)) { display: grid; justify-items: center; align-content: start; gap: 4px; height: 100%; box-sizing: border-box; padding: 14px 10px; border-radius: 12px; text-align: center; background: var(--surface-2, rgb(255 255 255 / .05)); border: 1px solid var(--border); color: inherit; text-decoration: none; }
+.el-stockists span { font-size: 26px; } .el-stockists b { font-size: 14px; line-height: 1.25; } .el-stockists small { color: var(--text-muted); font-size: 12.5px; } .el-stockists em { font-style: normal; font-size: 12.5px; color: var(--accent, #3b82f6); }
+.el-stockists li > a:hover b { text-decoration: underline; }
+
+/* Surcee Scents' candle, burning (sections/candle.js): the flame flickers about its base, the glow breathes; transform and opacity only */
+.cd-link { display: grid; justify-items: center; gap: 2px; text-decoration: none; color: inherit; min-width: 0; }
+.cd-art { display: block; width: 100%; } .cd-art svg { display: block; width: 100%; max-height: 132px; overflow: visible; }
+.cd-cap { font-size: 12px; font-weight: 600; text-align: center; } .cd-cap small { font-weight: 400; color: var(--text-muted); }
+.cd-link:hover .cd-cap { text-decoration: underline; }
+.cd-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: cd-flicker 2.6s ease-in-out infinite; }
+.cd-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: cd-glow 2.6s ease-in-out infinite; }
+@keyframes cd-flicker { 0%, 100% { transform: scale(1, 1) rotate(0); } 18% { transform: scale(.94, 1.08) rotate(-2.5deg); } 34% { transform: scale(1.04, .95) rotate(1.5deg); } 52% { transform: scale(.97, 1.05) rotate(3deg); } 70% { transform: scale(1.02, .97) rotate(-1.5deg); } 86% { transform: scale(.96, 1.06) rotate(1deg); } }
+@keyframes cd-glow { 0%, 100% { opacity: .85; transform: scale(1); } 30% { opacity: 1; transform: scale(1.05); } 55% { opacity: .75; transform: scale(.97); } 80% { opacity: .95; transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .cd-flame, .cd-glow { animation: none; } }
+.el-m.cd-m { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; }
+.el-l-cd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; } .el-l-cd .cd-art svg { max-height: 168px; } .el-l-cd .cd-cap { font-size: 13px; }
+@media (max-width: 720px) { .size-m .el-m.cd-m > :last-child { display: block; } .el-m.cd-m { grid-template-columns: minmax(0, 1fr) 96px; } .el-m.cd-m .cd-cap { display: none; } } /* phones: the candle stays (products don't fit) */
+.el-l-cd .el-shop { margin-top: 8px; }
+.cd-s { margin-top: auto; align-self: flex-end; width: 56px; } .cd-s .cd-cap { display: none; } /* a small tile: the candle in the bottom corner */
+.tile-w.size-l .el-l-cd ~ .el-grid .el-item.compact img { height: 76px; } .tile-w.size-l .el-l-cd ~ .mini-head { margin-top: 4px; }
+.el-m.cd-m .cd-art svg { max-height: 100px; }
+.el-l-cd { align-items: start; } .el-l-cd .cd-art svg { max-height: 150px; } .el-l-cd .cd-cap { font-size: 12.5px; }
+.tile-w.size-l .el-l-cd ~ .el-grid .el-item.compact img { height: 68px; }
+.tile-w.size-l .el-l-cd ~ .mini-head { display: none; } .tile-w.size-l .el-l-cd ~ .el-grid { margin-top: 10px; }
+.el-m.cd-m .cd-art svg { max-height: 84px; }
+.tile-w.size-s:has(.cd-s) { position: relative; } .cd-s { position: absolute; right: 10px; bottom: 8px; width: 40px; margin: 0; }
+@media (max-width: 360px) { .cd-s { display: none; } }
+.tile-w.size-l .el-l-cd ~ .el-grid .el-item-note { display: none; } /* the candle tile: no room for the kind tags; a sale shows by its struck price */
+@media (max-width: 720px) { .size-m .tile-split.top.el-m.cd-m { grid-template-columns: minmax(0, 1fr) 84px; } .el-m.cd-m .cd-art svg { max-height: 96px; } } /* phones: the candle beside the details, not under them */

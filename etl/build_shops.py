@@ -24,8 +24,13 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               free-games offer are checked against the snapshot (the home and Hours & Prices pages)
   skateland   Skateland of Kannapolis, 311 Brookdale St (skatekann.com; an Entertainment widget): its sessions and prices are
               checked against the snapshot, and any notice on its schedule page is passed on (the home and Hours/Schedule pages)
+  surcee      Surcee Scents, 818 S Main St (surceescents.com; a candle studio, by appointment): its Wix store's All Products
+              pages (up to 4, 12 products each: candles, gift sets, home fragrance, accessories; price and sale price),
+              shown as a mix of kinds
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
+
+Sold-out products are left out: a shop shows only what can be bought now.
 
 Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page and Foxfire's Hours & Prices page and Skateland's Hours/Schedule page too) (robots.txt allows it), with the kdash User-Agent.
 Both are Shopify stores whose products.json and collection pages answer automated clients with "429", so those
@@ -352,6 +357,53 @@ def parse_oldarmormerch(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, []
 
 
+def parse_surcee(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Surcee Scents' Wix store, its All Products category (12 to a page, so up to 4 pages, a second apart): every product
+    with its sale price and the price before ("was"). Then a mix, one of each kind in turn (candles, gift sets, home
+    fragrance, candles on sale, accessories and favors), so a tile shows more than candles (Brad, Dec. 5, 2026). Candles
+    named for home lead theirs (Cannon, Santal 704, My Hometown, Mistletoe On Main)."""
+    out, seen, n = [], set(), 1
+    total = int((re.search(r'"totalCount":(\d+)', page) or [0, 48])[1])
+    while True:
+        for tile in page.split('data-hook="product-item-root"')[1:]:
+            a = re.search(r'href="(https?://[^"]+/product-page/[^"?#]+)"', tile)
+            name = re.search(r'data-hook="product-item-name">(.*?)</', tile, re.S)
+            if not a or not name or a.group(1) in seen:
+                continue
+            seen.add(a.group(1))
+            price = re.search(r'data-wix-price="(\$[\d,.]+)"', tile)
+            was = re.search(r'data-wix-original-price="(\$[\d,.]+)"', tile)
+            uri = re.search(r'&quot;uri&quot;:&quot;([^&]+)&quot;', tile)
+            out.append({"name": text(name.group(1)), "price": price.group(1) if price else None, "url": a.group(1),
+                        "was": was.group(1) if was and price and was.group(1) != price.group(1) else None,
+                        "image": f"https://static.wixstatic.com/media/{uri.group(1)}/v1/fill/w_600,h_800,al_c,q_85/{uri.group(1)}" if uri else None,
+                        "sold_out": "out of stock" in text(tile[:4000]).lower() or None})
+        n += 1
+        if len(out) >= total or n > 4:
+            break
+        time.sleep(1)
+        page = fetch(site, f"/category/all-products?page={n}")
+
+    def kind(x: dict) -> tuple[int, str | None]:
+        nm, cost = x["name"], float((x["price"] or "$0").strip("$").replace(",", ""))
+        if re.search(r"trimmer|packaging|wedding", nm, re.I):
+            return 4, "Wedding favors" if "wedding" in nm.lower() else "Accessory"
+        if re.search(r"diffuser|spray|wax melt", nm, re.I):
+            return 2, "Home fragrance"
+        if "(" not in nm and cost >= 40:
+            return 1, "Gift set"
+        return (3, "On sale") if x["was"] else (0, None)
+    home = ("Cannon", "Santal 704", "My Hometown", "Mistletoe On Main")
+    groups: dict[int, list[dict]] = {}
+    for x in sorted(out, key=lambda x: next((i for i, w in enumerate(home) if x["name"].startswith(w)), len(home))):
+        k, note = kind(x)
+        groups.setdefault(k, []).append({**x, "note": note} if note else x)
+    if 4 in groups:  # favors and the wick trimmer before a $4 gift tube
+        groups[4].sort(key=lambda x: -float((x["price"] or "$0").strip("$").replace(",", "")))
+    mix = [x for row in itertools.zip_longest(*(groups[k] for k in sorted(groups))) for x in row if x]
+    return mix, []
+
+
 def parse_lennon(page: str, site: str) -> tuple[list[dict], list[str]]:
     """Shopify's Debut theme: the home page's New Arrivals grid of product-card items (name, price, a struck "was"
     price on sale, sold out, and the picture, asked for 400 px wide from Shopify's CDN); the announcement bar."""
@@ -482,7 +534,7 @@ def parse_skateland(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], notes
 
 
-PARSERS = {"skateland": parse_skateland, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
+PARSERS = {"skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
 
 
 def ktown_for(info: dict) -> list[dict]:
@@ -515,6 +567,10 @@ def main() -> None:
             special = rest[0] if rest else None
             if not items and not info.get("no_products"):
                 raise RuntimeError("no products found on the home page (did the theme change?)")
+            gone = sum(bool(a.get("sold_out")) for a in items)
+            items = [a for a in items if not a.get("sold_out")]  # sold out: not shown at all (Brad, Dec. 5, 2026)
+            if gone:
+                log(f"shops: {info['name']}: {gone} sold out, left out")
             log(f"shops: {info['name']}: {len(items)} products, {len(notes)} notices")
         except Exception as e:  # keep yesterday's
             prev = OUT / f"{sid}.json"

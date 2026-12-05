@@ -13,7 +13,7 @@ export const TABS = [
 ];
 
 /** Widgets pinned to a tab's top-right corner until someone unpins them (one per tab). */
-export const DEFAULT_PINNED = { jobs: "school-bus", food: "southerntea" };
+export const DEFAULT_PINNED = { jobs: "school-bus", food: "southerntea", shopping: "surcee" };
 
 export const DEFAULT_MEMBERS = {
   city: ["waste", "utility", "drought", "water", "stormwater", "police", "fire", "news", "notices", "councilmeeting", "meetings", "council", "commissioners", "rowan", "cabarrus-legislators", "rowan-legislators", "us-house", "us-senate", "org",
@@ -25,7 +25,7 @@ export const DEFAULT_MEMBERS = {
   food: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "editions", "cookcattle", "spicetea", "food"], // Food Resources last: food help (also on City, Community)
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus", "foxfire", "skateland"],
   jobs: ["school-bus", "stocks"], // plus every employer widget (job-*): see defaultMembers
-  shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "oldarmormerch", "marketplace", "pickers"],
+  shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee"],
   transportation: ["weather", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads"],
 };
 

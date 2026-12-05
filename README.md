@@ -41,7 +41,7 @@ The home screen is a grid of widget tiles. **Tap a tile to open the full widget 
 - **Rearrange** tiles by dragging. On a phone, drag the ⠿ handle; with a keyboard, focus the handle and use the arrow keys.
 - **Add or remove** tiles: any widget can go on any tab (Home, City, Entertainment, Jobs, Transportation); “–” takes it off the current tab, and **Add a widget** lists everything not on it, by subject.
 - **Add blank space**: an invisible tile, resizable and draggable like the others, for leaving gaps in the layout. Its “–” deletes it.
-- **Pin**: the pin button holds a widget in the top-right corner of the tab; the others flow around it. One pin per tab; press it again to unpin. The Jobs tab starts with School Bus Drivers pinned, Food & Drink with Spilling the Southern Tea.
+- **Pin**: the pin button holds a widget in the top-right corner of the tab; the others flow around it. One pin per tab; press it again to unpin. The Jobs tab starts with School Bus Drivers pinned, Food & Drink with Spilling the Southern Tea, Shopping with Surcee Scents (also always in Home's shops chapter, large).
 
 The dashboard is a set of color-coded folder tabs, each with its own layout (`?tab=city` links straight to one). Home shows every widget unless it's removed, so new widgets appear there by themselves; the other tabs show only the widgets put on them. Your layouts are saved in your browser, one per tab. While `./serve.sh` is running, **Save as default (all tabs)** writes every tab to `data/manual/home_layout.json`, the default for every visitor once committed. **Reset** returns the current tab to its default.
 
@@ -74,7 +74,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 | Entertainment | Shows & Events · Games & Getting Out · Read, Watch & Listen |
 | Jobs | Built from the employer list (`jobsStory`): Public Service · Schools · Health Care · Colleges & Universities · Industry (with the KANDEX) · Retail & More |
 | Transportation | Driving · Buses & Shuttles · Trains & Planes |
-| Shopping | Fashion · Downtown Kannapolis · Around the Area |
+| Shopping | Fashion · Downtown Kannapolis · Around the Area (Midway and nearby) |
 
 - **City** carries every widget powered by City of Kannapolis data (per `sources.csv`), including City-run events, parks, the Gem and Swanee theaters, West Avenue Express and City jobs.
 - **About This Site** always comes last (`last`).
@@ -145,6 +145,7 @@ Every fact on the dashboard is cited and verified. The rules:
 | Spilling the Southern Tea (Food & Drink) | Erin's videos of local restaurants, businesses and events, and how to ask Erin to promote a business (phone, email): [TikTok's creator profile embed](https://developers.tiktok.com/doc/embed-creator-profiles) (her newest, up to ten), loaded only after a press; her videos aren't read or stored. Snapshot in `data/manual/southerntea.json` |
 | B&K Tea Cafe (Shopping, Entertainment, Home) | The bubble tea cafe at 103 West Ave (est. 2020): its four most popular drinks with photos, the full menu with small and large prices and customer favorites (milk tea, fruit tea, special teas, matcha, Vietnamese cream coffees), sugar and ice levels, toppings and mochi, from [bkteacafe.com](https://www.bkteacafe.com) and its menu boards, plus a pickup order button for its [Square store](https://bk-tea-and-coffee-company.square.site/?location=LM70TE8CHMHC2). Address and phone from Explore Cabarrus; hours aren't posted, so the widget says to call | **Machine-parsed** (`data/manual/bktea.json`; the menu is on images on the cafe's site) |
 | Putthaus (Entertainment, Home) | "Putts & Pints", indoor 18-hole mini golf and golf simulators at 239 West Ave: open now (daily 10–10), today's mini golf rate (weekday or weekend; 3 and under free), the challenge hole, ways to play, course and simulator photos, simulator booking ([Booked Bays](https://bookedbays.com/client/putthaus)) and the party request form, from [putthaus.net](https://www.putthaus.net) | **Machine-parsed** (`data/manual/putthaus.json`) |
+| Surcee Scents (Shopping, Home) | Stacy and Shannon's hand-poured coconut-soy candles, from their Candle Studio at 818 S Main St in Midway (by appointment; candle parties): a mix of candles, gift sets, home fragrance, sale candles and accessories with prices and pictures from the [All Products](https://www.surceescents.com/category/all-products) pages of surceescents.com (read daily), shop-by-category links, and where else they're sold |
 | Girl Grind Beverage Co. (Shopping, Entertainment, Home) | The walk-in and drive-thru drink shop at 806 S Main St (corner of Bethpage Road): best sellers with photos, the month's signature drinks (espresso or chai, energy, fizzy), coffee, milkshakes and smoothies, build-your-own fizzy and the monthly vendor market, from its [website](https://swansoncreate.wixstudio.com/girlgrind) and menu boards. Hours aren't posted, so the widget says to call; once the month passes, the signature drinks are labeled as the last posted | **Machine-parsed** (`data/manual/girlgrind.json`; the menus are images on the shop's site) |
 | K-Town Connection | The Kannapolis podcast's newest episodes: its [YouTube channel](https://www.youtube.com/@KTownConnection/videos) feed matched by episode number to its [podcast feed](https://feed.podbean.com/ktownconnection/feed.xml) (Podbean, the one [Apple Podcasts](https://podcasts.apple.com/us/podcast/k-town-connection/id6819690593) lists); watch in place, listen, or open either app | Episodes: automatic, daily. Show details: **machine-parsed** (`data/manual/ktown.json`) |
 | Editions | [Editions Coffee Shop & Bookstore](https://www.editionsbookstore.com): [new arrivals](https://www.editionsbookstore.com/page/NewArrivals), [events](https://www.editionsbookstore.com/page/events), [coffee](https://www.editionsbookstore.com/page/CoffeeShop), [yarn](https://www.editionsbookstore.com/page/yarn); store and drive-thru open-now (on device) | Books, events: automatic, daily (10 s between requests, per the site's robots.txt). Coffee, yarn, hours: **machine-parsed** (`data/manual/editions.json`) |
@@ -186,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-387 sources, generated from `data/manual/sources.csv`.
+392 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -577,6 +578,11 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Photo of creator Erin (provided to the dashboard)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Image | Creator photo |
 | [Spilling the Southern Tea logo (provided to the dashboard)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Image | Logo |
 | [K-Town Connection team picture (provided to the dashboard)](https://ktownconnection.com) | K-Town Connection | Image | Host photos: Chris, Ryan, David and Chuck |
+| [Surcee Scents home page (the Candle Studio; local shops that carry them)](https://www.surceescents.com) | Surcee Scents | Web page | The studio's appointments and candle parties, where else they're sold, the logo |
+| [Surcee Scents: All Products](https://www.surceescents.com/category/all-products) | Surcee Scents | Web page | Every product: candles, gift sets, home fragrance, accessories (name, scent notes, price and sale price, picture; read daily) |
+| [Surcee Scents: About and FAQ](https://www.surceescents.com/about) | Surcee Scents | Web page | Stacy and Shannon, what a surcee is, the coconut-soy wax |
+| [Surcee Scents: Appointments (the studio's business location)](https://www.surceescents.com/appointments) | Surcee Scents | Web page | The studio's address, 818 South Main Street, Kannapolis; booking |
+| [Photo of co-owner Shannon pointing to the new downtown location, and the announcement of the move (provided to the dashboard, Dec. 5, 2026)](https://www.surceescents.com/about) | Surcee Scents | Image | Co-owner photo; the move to downtown Kannapolis on January 1, 2027 |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
