@@ -242,6 +242,12 @@ const RULES = {
   },
   baseball(D, now) {
     const today = ymd(now);
+    // A non-game event at the ballpark (build_ballpark.py): today, until it ends (62); tomorrow (34)
+    const ev = (D.ballpark?.events || []).find((e) => e.start <= ymd(new Date(now.getTime() + 864e5)) && (e.end > today || (e.end === today && (!e.to || e.to > now.toTimeString().slice(0, 5)))));
+    if (ev) {
+      const name = ev.title.replace(/\s+(presented by|with) the (kannapolis )?cannon ballers$/i, ""), on = ev.start <= today;
+      return { score: on ? 62 : 34, reason: `${on ? (ev.from >= "16:00" ? "Tonight" : "Today") : "Tomorrow"} at the ballpark: ${clip(name, 48)}${ev.from ? `, ${clock(ev.from)}` : ""}` };
+    }
     const g = (D.baseball?.games || []).find((x) => x.date >= today);
     if (!g) return null;
     const team = D.baseball.teams?.[g.opp] || g.opp, days = Math.round(daysAgo(g.date, now) * -1);

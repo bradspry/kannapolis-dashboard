@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-393 sources, generated from `data/manual/sources.csv`.
+394 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -584,6 +584,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Surcee Scents: About and FAQ](https://www.surceescents.com/about) | Surcee Scents | Web page | Stacy and Shannon, what a surcee is, the coconut-soy wax |
 | [Surcee Scents: Appointments (the studio's business location)](https://www.surceescents.com/appointments) | Surcee Scents | Web page | The studio's address, 818 South Main Street, Kannapolis; booking |
 | [Photo of co-owner Shannon pointing to the new downtown location, and the announcement of the move (provided to the dashboard, Dec. 5, 2026)](https://www.surceescents.com/about) | Surcee Scents | Image | Co-owner photo; the move to downtown Kannapolis on January 1, 2027 |
+| [Explore Cabarrus events (the county visitors bureau): listings at Atrium Health Ballpark](https://www.explorecabarrus.com/events/) | Cabarrus County Convention & Visitors Bureau (Explore Cabarrus) | Web page | Non-game events at the ballpark: date, time, admission, description (events sitemap and pages, read daily) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

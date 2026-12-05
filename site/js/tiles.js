@@ -59,7 +59,7 @@ import { skatelandTile } from "./sections/skateland.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
 import { vvTile } from "./sections/venividivici.js";
 import { gaelicTile } from "./sections/gaelic.js";
-import { prepGames, nextHome, homeStands, standLabel, nextGameCard, fmtDay as bbDay, fmtTime as bbTime } from "./sections/baseball.js";
+import { prepGames, nextHome, homeStands, standLabel, nextGameCard, ballparkEvents, ballparkCard, fmtDay as bbDay, fmtTime as bbTime } from "./sections/baseball.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const svgEl = (tag, attrs = {}) => {
@@ -760,6 +760,13 @@ export function tileDefs(data, COLORS) {
           h("li", {}, h("span", { class: "mini-date" }, bbDay(x._d, { month: "short", day: "numeric" })), h("span", {}, `vs ${x.opp} · ${bbTime(x.time)}`))));
         const standList = (n) => h("ul", { class: "bb-stands compact", role: "list" }, stands.slice(0, n).map((s) =>
           h("li", {}, h("span", { class: "bb-stand-dates" }, standLabel(s)), h("b", {}, `vs ${s.name}`), h("small", {}, `${s.games.length}`))));
+        // A non-game event at the ballpark in the next three weeks (tree lighting, holiday market) shows first, beside the next game
+        const ev = ballparkEvents(data.ballpark).find((e) => (new Date(`${e.start}T00:00`) - today0) / 864e5 <= 21);
+        if (ev && size === "s") return h("div", { class: "tile-body" }, ...top, ballparkCard(ev, { compact: true }));
+        if (ev && size === "m") return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top" }, ballparkCard(ev, { compact: true }), nextGameCard(baseball, games, { compact: true })));
+        if (ev && size === "l") return h("div", { class: "tile-body" }, ...top, ballparkCard(ev), ev.about ? h("p", { class: "tile-meta bb-ev-about" }, ev.about) : null, nextGameCard(baseball, games, { compact: true }));
+        if (ev) return h("div", { class: "tile-body" }, ...top, h("div", { class: "tile-split top" }, h("div", {}, ballparkCard(ev), ev.about ? h("p", { class: "tile-meta bb-ev-about" }, ev.about) : null),
+          h("div", {}, nextGameCard(baseball, games), h("div", { class: "mini-head" }, "Upcoming home stands"), standList(4))));
         if (!g) return h("div", { class: "tile-body" }, ...top, nextGameCard(baseball, games, { compact: true }));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nextGameCard(baseball, games, { compact: true }));
         if (size === "m") return h("div", { class: "tile-body" }, ...top,

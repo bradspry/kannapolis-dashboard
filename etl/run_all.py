@@ -7,6 +7,7 @@ import time
 import traceback
 
 import build_baseball
+import build_ballpark
 import build_budget
 import build_census
 import build_council
@@ -108,6 +109,7 @@ STEPS = [
     ("police", build_police.main),
     ("fire", build_fire.main),
     ("baseball", build_baseball.main),
+    ("ballpark", build_ballpark.main),  # non-game events at Atrium Health Ballpark, from Explore Cabarrus
     ("utility", build_utility.main),
     ("waste", build_waste.main),
     ("drought", build_drought.main),

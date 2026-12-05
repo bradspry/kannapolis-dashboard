@@ -25,6 +25,26 @@ export const standLabel = (s) => (s.start.getMonth() === s.end.getMonth()
   ? `${fmtDay(s.start, { month: "short", day: "numeric" })}–${s.end.getDate()}`
   : `${fmtDay(s.start, { month: "short", day: "numeric" })}–${fmtDay(s.end, { month: "short", day: "numeric" })}`);
 
+/** Non-game events at the ballpark (build_ballpark.py: Explore Cabarrus' listings): the next ones not yet over. */
+export function ballparkEvents(bp, now = new Date()) {
+  const day = now.toLocaleDateString("en-CA"), hm = now.toTimeString().slice(0, 5);
+  return (bp?.events || []).filter((e) => e.end > day || (e.end === day && (!e.to || e.to > hm)));
+}
+/** "Downtown Kannapolis Tree Lighting" (the listing adds "Presented by the Kannapolis Cannon Ballers"). */
+export const eventName = (e) => e.title.replace(/\s+(presented by|with) the (kannapolis )?cannon ballers$/i, "");
+const eventWhen = (e) => [e.from ? `${fmtTime(e.from)}${e.to ? `–${fmtTime(e.to)}` : ""}` : null, e.admission].filter(Boolean).join(" · ");
+
+/** The next event at the ballpark, like the next game: its date, "At the ballpark · Tonight", the name, the time and admission. */
+export function ballparkCard(e, { compact = false } = {}) {
+  const d = parseDay(e.start), u = untilText(d);
+  return h("a", { class: `bb-next bb-event${compact ? " compact" : ""}`, href: e.url, target: "_blank", rel: "noopener", "aria-label": `${eventName(e)}, ${fmtDay(d, { weekday: "long", month: "long", day: "numeric" })}${e.from ? `, ${fmtTime(e.from)}` : ""}` },
+    h("div", { class: "date-block bb-date" }, h("span", {}, fmtDay(d, { month: "short" })), h("b", {}, d.getDate())),
+    h("div", {},
+      h("div", { class: "bb-next-label" }, `At the ballpark${u === "Today" ? (e.from >= "16:00" ? " · Tonight" : " · Today") : u ? ` · ${u}` : ""}`),
+      h("div", { class: "bb-next-title" }, eventName(e)),
+      h("div", { class: "tile-meta" }, eventWhen(e))));
+}
+
 export function untilText(d) {
   const days = Math.round((d - today()) / DAY_MS);
   return days === 0 ? "Today" : days === 1 ? "Tomorrow" : days < 0 ? "" : `In ${days} days`;
@@ -66,9 +86,25 @@ export function nextGameCard(bb, games, { compact = false } = {}) {
       preseason && !compact ? h("div", { class: "tile-meta" }, `Season opens ${fmtDay(opening._d, { weekday: "short", month: "short", day: "numeric" })} at ${opening.name}`) : null));
 }
 
+/** The window's "At the ballpark": every upcoming non-game event, with what it is and a link to its listing. */
+function ballparkSection(bp) {
+  const list = ballparkEvents(bp);
+  if (!list.length) return null;
+  return h("section", { class: "card bb-events" }, h("h3", {}, "At the ballpark"),
+    h("ul", { role: "list" }, list.map((e) => { const d = parseDay(e.start), last = parseDay(e.end); return h("li", {},
+      h("div", { class: "date-block bb-date" }, h("span", {}, fmtDay(d, { month: "short" })), h("b", {}, d.getDate())),
+      h("div", {}, h("b", {}, eventName(e)),
+        h("div", { class: "tile-meta" }, fmtDay(d, { weekday: "long", month: "long", day: "numeric" }), e.end !== e.start ? `–${fmtDay(last, { month: "long", day: "numeric" })}` : "", eventWhen(e) ? ` · ${eventWhen(e)}` : ""),
+        e.about ? h("p", {}, e.about) : null,
+        h("p", { class: "tile-meta" }, h("a", { href: e.url, target: "_blank", rel: "noopener" }, "Details on Explore Cabarrus ↗"),
+          e.website ? [" · ", h("a", { href: e.website, target: "_blank", rel: "noopener" }, "Event website ↗")] : null))); })),
+    h("p", { class: "tile-meta" }, "Movie nights, markets and holiday events at Atrium Health Ballpark, from the listings of ",
+      h("a", { href: bp.source, target: "_blank", rel: "noopener" }, "Explore Cabarrus"), ", the county's visitors bureau (the team posts them on social media), read daily."));
+}
+
 let filter = "all", selected = null;
 
-export function renderBaseball(bb) {
+export function renderBaseball(bb, bp) {
   const root = document.getElementById("baseball-body");
   const games = prepGames(bb);
   const home = games.filter((g) => g.home);
@@ -130,6 +166,7 @@ export function renderBaseball(bb) {
     h("div", { class: "bb-key" }, chips,
       h("span", { class: "bb-legend" }, h("span", { class: "bb-swatch home" }), "Home (vs)", h("span", { class: "bb-swatch away" }), "Away (@)"),
       h("span", { class: "tile-meta" }, "Tap a game for details.")),
+    ballparkSection(bp),
     detail, cals,
     h("div", { class: "card bb-facts" },
       h("div", {}, h("h3", {}, "2027 season"),
