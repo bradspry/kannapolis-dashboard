@@ -9,6 +9,7 @@ import { today as schoolToday } from "./sections/schools.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { nextSession } from "./sections/skateland.js";
+import { VENUE_WIDGET, evTitle } from "./sections/events.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -145,15 +146,16 @@ const RULES = {
     return null;
   },
   events(D, now) {
-    const list = (D.events?.events || []).filter((e) => !e.canceled);
+    // An Explore Cabarrus event at a venue with its own widget (the ballpark, the Swanee, the Gem) is that widget's to announce
+    const list = (D.events?.events || []).filter((e) => !e.canceled && !(e.source === "explore" && VENUE_WIDGET[(e.location || "").toLowerCase()]));
     const today = ymd(now), tom = ymd(addDays(now, 1));
     const on = (e, day) => (e.dates || [e.start?.slice(0, 10)]).includes(day);
     const mins = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return 60 * h + m; };
     const nowMin = 60 * now.getHours() + now.getMinutes();
     const t = list.find((e) => on(e, today) && (!e.time || nowMin < mins(e.time) + (e.duration_min || 60))); // not over yet
-    if (t) return { score: isWeekend(now) ? 80 : 70, reason: `${t.time >= "15:00" ? "Tonight" : "Today"}: ${clip(t.title)}` };
+    if (t) return { score: isWeekend(now) ? 80 : 70, reason: `${t.time >= "15:00" ? "Tonight" : "Today"}: ${clip(evTitle(t))}` };
     const m = list.find((e) => on(e, tom));
-    if (m) return { score: 45, reason: `Tomorrow: ${clip(m.title)}` };
+    if (m) return { score: 45, reason: `Tomorrow: ${clip(evTitle(m))}` };
     return null;
   },
   councilmeeting(D, now) {
@@ -242,7 +244,7 @@ const RULES = {
   },
   baseball(D, now) {
     const today = ymd(now);
-    // A non-game event at the ballpark (build_ballpark.py): today, until it ends (62); tomorrow (34)
+    // A non-game event at the ballpark (build_explore.py): today, until it ends (62); tomorrow (34)
     const ev = (D.ballpark?.events || []).find((e) => e.start <= ymd(new Date(now.getTime() + 864e5)) && (e.end > today || (e.end === today && (!e.to || e.to > now.toTimeString().slice(0, 5)))));
     if (ev) {
       const name = ev.title.replace(/\s+(presented by|with) the (kannapolis )?cannon ballers$/i, ""), on = ev.start <= today;

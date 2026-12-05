@@ -1,4 +1,5 @@
-"""City of Kannapolis "Upcoming Events" calendar, from its public RSS feed (no key).
+"""City of Kannapolis "Upcoming Events" calendar, from its public RSS feed (no key), plus the Kannapolis events Explore
+Cabarrus (the county's visitors bureau) lists that the City's calendar doesn't (build_explore.py; Brad, Dec. 5, 2026).
 
 https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56
 
@@ -15,7 +16,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from common import MANUAL, USER_AGENT, log, write_json
+from common import MANUAL, OUT, USER_AGENT, log, write_json
 
 FEED = "https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56"
 CALENDAR = "https://www.kannapolisnc.gov/Community/Calendar"
@@ -103,6 +104,42 @@ def summarize(dates: list[dt.date], evening: bool) -> str:
     return f"{len(dates)} dates, {span}"
 
 
+STOP = {"the", "a", "an", "of", "and", "at", "in", "on", "with", "kannapolis", "presented", "by", "presents", "2026", "2027"}
+
+
+def words(t: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", t.lower())) - STOP
+
+
+def explore_events(city: list[dict]) -> list[dict]:
+    """Kannapolis events from Explore Cabarrus (build_explore.py, which runs first), as this calendar's entries, tagged
+    `source: "explore"`. One the City lists too (a City event on the same day whose title shares most of its words:
+    "Kannapolis Christmas Parade" and "Christmas Parade") is left to the City's listing."""
+    path = OUT / "explore.json"
+    if not path.exists():
+        return []
+    out = []
+    for e in json.loads(path.read_text()).get("events", []):
+        start, end = dt.date.fromisoformat(e["start"]), dt.date.fromisoformat(e["end"])
+        dates = [start + dt.timedelta(days=k) for k in range(min((end - start).days, 90) + 1)]
+        w = words(e["title"])
+        if any(set(c["dates"]) & {d.isoformat() for d in dates} and w and len(w & words(c["title"])) / min(len(w), len(words(c["title"])) or 1) >= 0.6
+               for c in city):
+            continue
+        dur = None
+        if e.get("from") and e.get("to"):
+            a, b = (int(x[:2]) * 60 + int(x[3:]) for x in (e["from"], e["to"]))
+            dur = b - a if b > a else None
+        ev = {"title": e["title"], "category": "Events", "location": e["venue"], "time": e.get("from"), "duration_min": dur,
+              "start": f"{e['start']}T{e.get('from') or '00:00'}", "end": f"{e['end']}T{e.get('from') or '00:00'}",
+              "dates": [d.isoformat() for d in dates], "count": len(dates), "canceled": False, "url": e["url"], "source": "explore",
+              "admission": e.get("admission")}
+        if len(dates) > 1:
+            ev["recurrence"] = summarize(dates, evening=(e.get("from") or "") >= "17:00")
+        out.append(ev)
+    return out
+
+
 def main() -> None:
     occ = occurrences(fetch())
     if not occ:
@@ -153,10 +190,13 @@ def main() -> None:
                 ev["weather_closed"] = [{"date": c["date"], "why": c["why"]} for c in shut]
                 if len(ev["dates"]) > 1:
                     ev["recurrence"] = summarize([dt.date.fromisoformat(d) for d in ev["dates"]], evening=(ev["time"] or "") >= "17:00")
+    city = len(events)
+    events += explore_events(events)
     events.sort(key=lambda e: e["start"])
     merged = sum(1 for e in events if e["count"] > 1)
-    log(f"events: {len(occ)} feed items -> {len(events)} events ({merged} repeating series)")
-    write_json("events.json", {"source": FEED, "calendar": CALENDAR, "feed_items": len(occ), "events": events})
+    log(f"events: {len(occ)} feed items -> {city} City events ({merged} repeating series), plus {len(events) - city} from Explore Cabarrus")
+    write_json("events.json", {"source": FEED, "calendar": CALENDAR, "feed_items": len(occ), "explore": "https://www.explorecabarrus.com/events/",
+                               "explore_count": len(events) - city, "events": events})
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-// Events widget: the City's official "Upcoming Events" calendar. Repeating events arrive merged into
+// Events widget: the City's official "Upcoming Events" calendar, plus Kannapolis events from Explore Cabarrus. Repeating events arrive merged into
 // one series (etl/build_events.py), so a 40-night light show is one entry, not forty.
 import { h, fill, CARD } from "../ui.js";
 
@@ -37,6 +37,14 @@ export function whenLabel(e) {
   return null;
 }
 
+/** A venue with its own widget here: the event's place opens it (the Swanee's show, the Gem's matinee, Old Armor's open mic). */
+export const VENUE_WIDGET = { "the swanee theatre": "swanee", "swanee theatre": "swanee", "gem theatre": "gem", "the gem theatre": "gem", "old armor beer company": "made",
+  "atrium health ballpark": "baseball", "village park": "parks", "kannapolis train station": "train", "editions": "editions", "gaelic alley": "gaelicalley",
+  "provisions on main": "provisions", "foxfire lanes": "foxfire", "skateland": "skateland", "putthaus": "putthaus" };
+const place = (loc) => { const id = loc && VENUE_WIDGET[loc.toLowerCase()]; return id && document.getElementById(id) ? h("a", { href: `#${id}` }, loc) : loc; };
+/** Explore Cabarrus titles name the host twice ("… Presented by the Kannapolis Cannon Ballers"). */
+export const evTitle = (e) => e.title.replace(/\s+(presented by|with) the (kannapolis )?cannon ballers$/i, "").replace(/^the swanee theatre presents:\s*/i, "");
+
 let filter = "all";
 
 export function renderEvents(data) {
@@ -61,10 +69,11 @@ export function renderEvents(data) {
             : [h("span", {}, fmtDay(e._next, { month: "short" })), h("b", {}, e._next.getDate()), h("small", {}, fmtDay(e._next, { weekday: "short" }))]),
         h("div", { class: "ev-body" },
           h("div", { class: "ev-title" },
-            h("a", { href: e.url, target: "_blank", rel: "noopener" }, e.title),
+            h("a", { href: e.url, target: "_blank", rel: "noopener" }, evTitle(e)),
             when ? h("span", { class: "mtg-badge soon" }, when) : null,
             e.category === "Meetings" ? h("span", { class: "ev-tag" }, "Meeting") : null),
-          h("div", { class: "ev-meta" }, [fmtTime(e.time), e.location].filter(Boolean).join(" · ")),
+          h("div", { class: "ev-meta" }, ...[fmtTime(e.time), place(e.location), e.admission && e.admission !== "See Website" ? e.admission : null].filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x])),
+            e.source === "explore" ? h("span", { class: "ev-src" }, " · via Explore Cabarrus") : null),
           series ? h("div", { class: "ev-recur" },
             h("span", { class: "ev-count" }, `${e.count} dates`), e.recurrence,
             e._onNow ? ` · ${e._left} left` : "") : null));
@@ -77,6 +86,9 @@ export function renderEvents(data) {
     h("p", { class: "note" },
       "From the City's official ",
       h("a", { href: data.calendar, target: "_blank", rel: "noopener" }, "events calendar"),
-      ` (${data.feed_items} listings, with repeats merged). For agendas, open the `,
+      ` (${data.feed_items} listings, with repeats merged)`,
+      data.explore_count ? [", plus ", String(data.explore_count), " Kannapolis events from ", h("a", { href: data.explore, target: "_blank", rel: "noopener" }, "Explore Cabarrus"),
+        ", the county's visitors bureau (one the City also lists is shown once)"] : null,
+      `. For agendas, open the `,
       h("a", { href: "#meetings" }, "Public meetings"), ` widget. Updated ${data.generated}.`));
 }

@@ -5,7 +5,7 @@ import { gauge } from "./gauge.js";
 import { chip } from "./os.js";
 import { nextCouncil, councilTile } from "./sections/councilmeeting.js";
 import { fy, num, pct, usd, usdCompact } from "./format.js";
-import { upcomingEvents, whenLabel, fmtTime } from "./sections/events.js";
+import { upcomingEvents, whenLabel, fmtTime, evTitle } from "./sections/events.js";
 import { paradeStatus, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime } from "./sections/parade.js";
 import { datasets, ago, fmtDate, byPublisher, formatCounts, fmtCount, statusDot } from "./sections/about.js";
 import { weather, wxIcon } from "./weather.js";
@@ -851,13 +851,13 @@ export function tileDefs(data, COLORS) {
             h("span", { class: `ev-chip${series && e._onNow ? " now" : ""}` },
               series && e._onNow ? "On now" : shortDate(e._next)),
             h("div", {},
-              h("div", { class: "ev-mini-title" }, e.title),
+              h("div", { class: "ev-mini-title" }, evTitle(e)),
               h("div", { class: "tile-meta" }, series ? `${e._closed ? `${when} · ` : ""}${e.recurrence.split(",")[0]} to ${shortDate(e._dates.at(-1))}${e._closed ? "" : ` · ${fmtTime(e.time)}`}`
                 : [when, fmtTime(e.time), size !== "m" ? e.location : null].filter(Boolean).join(" · "))));
         };
         return h("div", { class: "tile-body" }, head("events", COLORS.events, "Upcoming Events"),
           up.length ? h("ul", { class: `ev-mini-list ${size === "s" ? "solo" : ""} ${size === "xl" ? "cols-2" : ""}` }, up.slice(0, n).map(row))
-            : h("p", { class: "tile-meta" }, "Nothing on the City calendar right now."));
+            : h("p", { class: "tile-meta" }, "Nothing on the calendar right now."));
       },
     },
     // City Council Meeting: only while the next meeting's agenda and live stream are both posted (councilmeeting.js).

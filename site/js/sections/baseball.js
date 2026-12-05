@@ -25,7 +25,7 @@ export const standLabel = (s) => (s.start.getMonth() === s.end.getMonth()
   ? `${fmtDay(s.start, { month: "short", day: "numeric" })}–${s.end.getDate()}`
   : `${fmtDay(s.start, { month: "short", day: "numeric" })}–${fmtDay(s.end, { month: "short", day: "numeric" })}`);
 
-/** Non-game events at the ballpark (build_ballpark.py: Explore Cabarrus' listings): the next ones not yet over. */
+/** Non-game events at the ballpark (build_explore.py: Explore Cabarrus' listings): the next ones not yet over. */
 export function ballparkEvents(bp, now = new Date()) {
   const day = now.toLocaleDateString("en-CA"), hm = now.toTimeString().slice(0, 5);
   return (bp?.events || []).filter((e) => e.end > day || (e.end === day && (!e.to || e.to > hm)));

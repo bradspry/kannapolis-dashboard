@@ -7,13 +7,13 @@ import time
 import traceback
 
 import build_baseball
-import build_ballpark
 import build_budget
 import build_census
 import build_council
 import build_drought
 import build_editions
 import build_events
+import build_explore
 import build_fire
 import build_gem
 import build_made
@@ -84,7 +84,8 @@ STEPS = [
     ("federal", build_federal.main),
     ("sessions", build_sessions.main),
     ("alerts", build_alerts.main),
-    ("events", build_events.main),
+    ("explore", build_explore.main),  # Explore Cabarrus: Kannapolis events (for events) and the ballpark's (for baseball)
+    ("events", build_events.main),  # after explore: merges its Kannapolis events
     ("gem", build_gem.main),
     ("swanee", build_swanee.main),
     ("made", build_made.main),
@@ -109,7 +110,6 @@ STEPS = [
     ("police", build_police.main),
     ("fire", build_fire.main),
     ("baseball", build_baseball.main),
-    ("ballpark", build_ballpark.main),  # non-game events at Atrium Health Ballpark, from Explore Cabarrus
     ("utility", build_utility.main),
     ("waste", build_waste.main),
     ("drought", build_drought.main),

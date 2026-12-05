@@ -3753,9 +3753,10 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 @media (max-width: 720px) { .size-m .tile-split.top.el-m.cd-m { grid-template-columns: minmax(0, 1fr) 84px; } .el-m.cd-m .cd-art svg { max-height: 96px; } } /* phones: the candle beside the details, not under them */
 @media (min-width: 721px) and (max-width: 1000px) { .home-grid > .tile-w.pinned { grid-column: 1 / -1; } } /* three columns: a two-wide pin in the corner leaves a hole beside it, so it takes the whole first row */
 
-/* Cannon Ballers: non-game events at the ballpark (build_ballpark.py) */
+/* Cannon Ballers: non-game events at the ballpark (build_explore.py) */
 a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-title { text-decoration: underline; }
 .bb-ev-about { margin: 8px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bb-events ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 14px; }
 .bb-events li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
 .bb-events li p { margin: 4px 0 0; }
+.ev-src { color: var(--text-muted); font-size: .92em; }
