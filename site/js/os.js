@@ -381,11 +381,12 @@ function trim(c, items, day) {
 
 /** A tab's chapters as they are today: a chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or
  *  widget list for those dates; its `weekday` ({ 3: { ...changes } }) does the same on that day of the week (Home's
- *  Work Wednesday). */
+ *  Work Wednesday, and the weekend's Out & About, Eat & Drink, Shop Local). */
 function storyToday(tab, now = new Date()) {
   const day = now.toLocaleDateString("en-CA");
   return STORIES[tab].map((c) => (c.during && day >= c.during.from && day <= c.during.to ? { ...c, ...c.during } : c))
-    .map((c) => (c.weekday?.[now.getDay()] ? { ...c, ...c.weekday[now.getDay()] } : c));
+    .map((c) => (c.weekday?.[now.getDay()] ? { ...c, ...c.weekday[now.getDay()] } : c))
+    .map((c, i) => [c, c.weekend ?? 100 + i]).sort((a, b) => a[1] - b[1]).map(([c]) => c); // `weekend` chapters (Saturday and Sunday) open the story, in that order
 }
 
 function story(list, blanks = []) {

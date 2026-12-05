@@ -459,6 +459,10 @@ export const BASE = {
 /** Home's holiday shopping days: Thanksgiving through Cyber Monday. */
 const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 
+/** Weekends are for fun (Brad, Dec. 5, 2026): on Saturday and Sunday Home opens with things to do, then places to eat
+ *  and drink, then shops (`weekend`: their order at the top; the rest keep theirs below). */
+const WEEKEND = (changes) => ({ 6: changes, 0: changes });
+
 export const STORIES = {
   // Home: the guides that change your day, six widgets at most per chapter (`cap`, the most timely first, then the
   // most used; `rotate` takes turns among the rest day to day), each with "More in <tab> ›". Chapters with `when`
@@ -470,9 +474,13 @@ export const STORIES = {
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Out & About until it's over (`during`, below).
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger"], noSmall: true, cap: 6, rotate: true, tab: "shopping",
-      during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 } },
+      during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 },
+      weekday: WEEKEND({ name: "Shop Local", blurb: "Boutiques, gifts, books, collectibles and a 200-vendor market", ids: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "spicetea", "editions", "cookcattle", "marketplace", "ktownmerch", "oldarmormerch"], weekend: 3 }) },
+    // Weekends only: the Food & Drink tab's places, after Out & About (the rest of the week they share Shop & Eat Local).
+    { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
+      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "southerntea"], weekend: 2 }) },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, tab: "transportation" },
-    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] } },
+    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: WEEKEND({ leads: true, weekend: 1 }) },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40, tab: "news" },
@@ -483,7 +491,6 @@ export const STORIES = {
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"], when: 30 },
     { id: "work", name: "Work & Money", blurb: "New job openings this week, and local companies", ids: ["stocks", "school-bus"], when: 30, cap: 4, strictCap: true, tab: "jobs",
-      during: { from: "2026-12-04", to: "2026-12-04", stays: true }, // in its own place, low on Home, for one day (Brad, Dec. 4, 2026)
       // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new
       weekday: { 3: { name: "Work Wednesday", blurb: "Who's hiring in and around Kannapolis", ids: ["school-bus"], when: null, leads: true, allJobs: true, cap: 12, noHero: true, noLarge: true } } }, // more employers, in medium and small tiles (no large: Brad, Dec. 2, 2026) // employers with new openings join (job-*): the 4 with the most new; competes for the top like the rest (Brad, Dec. 2, 2026)
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true, when: 30, whole: true, tab: "city" },

@@ -67,7 +67,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 
 | Tab | Chapters |
 |---|---|
-| Home | At Home · Shop & Eat Local · Getting Around · Out & About · News · City Hall · Safety · Community · Work & Money · About This Site |
+| Home | Weekends (Saturday and Sunday) open with Out & About · Eat & Drink · Shop Local, then the rest. Weekdays: At Home · Shop & Eat Local · Getting Around · Out & About · News · City Hall · Safety · Community · Work & Money · About This Site |
 | City | City Services · Public Safety · City Hall · Downtown & Parks · Budget & Taxes · People & Growth · Community · About This Site |
 | News | In Smart mode, a newspaper front page (`site/js/sections/frontpage.js`, stories merged by `etl/build_frontpage.py`): the lead, three stories under it, In Brief, From City Hall, Columns, More News, ranked by freshness, how many kinds of source covered a story, Kannapolis, original reporting and pictures. Pictures crop around the faces in them, found at build time by OpenCV's YuNet face detector (`etl/models/`, MIT; `face_focus` in `etl/common.py`). Mine and Edit show its tiles: Local Reporting · Local TV & Papers · From the City |
 | Food & Drink | Coffee & Tea · Eat · Local Beer · From the Farm & Pantry |
