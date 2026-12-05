@@ -463,9 +463,11 @@ function story(list, blanks = []) {
     const larges = names.reduce((n, nm) => n + BANDS[nm].sizes.filter((x) => x === "l").length, 0);
     if (larges < items.filter((r) => isBig(r) > 0).length && items.length - (hero ? 1 : 0) >= 2) // room for every `big` widget: open with two large
       names = [...(hero ? ["X"] : []), "B1", ...bands(items.length - (hero ? 1 : 0) - 2, false)];
-    if (pinned1) { const i = names.findIndex((nm) => BANDS[nm].sizes.includes("m")); if (i > 0) names.unshift(...names.splice(i, 1)); } // the pin's medium slot is top-right: its band opens
+    // The pin takes a medium slot, or a large one when the tab's layout sizes it large (Shopping's Surcee Scents); top-right, so its band opens
+    const pinSize = pinned1 && sizes[pinned1.t.id] === "l" ? "l" : "m";
+    if (pinned1) { const i = names.findIndex((nm) => BANDS[nm].sizes.includes(pinSize)); if (i > 0) names.unshift(...names.splice(i, 1)); }
     const slots = names.flatMap((nm, b) => BANDS[nm].sizes.map((size, k) => ({ b, k, size })));
-    const pinItem = items.find((r) => r.pin), pinSlot = pinItem && (slots.find((x) => x.size === "m") || slots.at(-1));
+    const pinItem = items.find((r) => r.pin), pinSlot = pinItem && (slots.find((x) => x.size === pinSize) || slots.find((x) => x.size === "m") || slots.at(-1));
     if (pinSlot) pinSlot.r = pinItem;
     const rest = items.filter((r) => !r.pin);
     slots.filter((x) => x !== pinSlot).sort((x, y) => WEIGHT[y.size] - WEIGHT[x.size]).forEach((slot, i) => { slot.r = rest[i]; });

@@ -3751,3 +3751,4 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 @media (max-width: 360px) { .cd-s { display: none; } }
 .tile-w.size-l .el-l-cd ~ .el-grid .el-item-note { display: none; } /* the candle tile: no room for the kind tags; a sale shows by its struck price */
 @media (max-width: 720px) { .size-m .tile-split.top.el-m.cd-m { grid-template-columns: minmax(0, 1fr) 84px; } .el-m.cd-m .cd-art svg { max-height: 96px; } } /* phones: the candle beside the details, not under them */
+@media (min-width: 721px) and (max-width: 1000px) { .home-grid > .tile-w.pinned { grid-column: 1 / -1; } } /* three columns: a two-wide pin in the corner leaves a hole beside it, so it takes the whole first row */
