@@ -34,7 +34,7 @@ import { legislatorsTile, legislatorsOf, LEG_WIDGETS } from "./sections/legislat
 import { federalTile, fedMembers, FED_WIDGETS } from "./sections/federal.js";
 import { alertsTile } from "./sections/alerts.js";
 import { noticesTile } from "./sections/notices.js";
-import { latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
+import { hostsChief as ktHosts, latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
 import { noticeLine, bigPrice as gsBig, list as gsList, avList as gsAv, stationMap as gsMap, trendText as gsTrend, areaLine as gsArea, usd as gsUsd, GAS_COLOR } from "./sections/gas.js";
 import { qualityBadges as wsBadges, resultBars as wsResults, overflowRows as wsOverflows, callButton as wsCall, typicalBill as wsTypical } from "./sections/watersewer.js";
@@ -581,7 +581,9 @@ export function tileDefs(data, COLORS) {
       id: "ktown", opens: "ktown", size: "m", label: "K-Town Connection",
       build: (size) => {
         const k = ktown, e = ktLatest(k);
-        const top = h("div", { class: "lib-tile-head" }, head("mic", k.color, "K-Town Connection"), ktLogo(k, "kt-logo-badge"));
+        const bar = head("mic", k.color, "K-Town Connection"), chief = size !== "s" && ktHosts(k);
+        if (chief) bar.classList.add("tile-head-chief"), bar.append(chief);
+        const top = h("div", { class: "lib-tile-head" }, bar, ktLogo(k, "kt-logo-badge"));
         const title = h("div", { class: "gem-tile-title kt-title" }, e.title);
         const sub = h("p", { class: "tile-meta" }, ktMeta(e));
         if (size === "s") return h("div", { class: "tile-body" }, top, h("div", { class: "bb-next-label" }, ktEp(e)), title);

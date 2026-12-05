@@ -11,6 +11,13 @@ const isNew = (e) => (Date.now() - new Date(e.published + "T12:00:00")) / 864e5 
 
 export const latest = (k) => k.episodes[0];
 
+/** The hosts' faces at the right of a tile's header, like a shop's owners (the team picture, Dec. 5, 2026). */
+export function hostsChief(k) {
+  if (!k.team?.length) return null;
+  return h("div", { class: "tile-chief tile-owners kt-hosts" }, h("div", { class: "tile-chief-text" }, h("b", {}, "Hosts")),
+    h("span", { class: "owner-faces" }, k.team.map((p, i) => h("img", { src: p.photo, alt: i ? "" : `${k.team.map((x) => x.name).join(", ").replace(/, ([^,]*)$/, " and $1")}, the hosts`, loading: "lazy" }))));
+}
+
 export function logo(k, cls = "kt-logo") {
   return h("span", { class: cls }, h("img", { src: k.logo, alt: "K-Town Connection" }));
 }
@@ -53,6 +60,8 @@ export function renderKtown(k) {
         h("div", { class: "bb-next-label" }, "Kannapolis podcast · video and audio"),
         h("p", { class: "gem-p" }, k.about),
         h("div", { class: "kt-actions" }, ext(L.subscribe, "▶ Subscribe on YouTube ↗", "btn-primary kt-btn"), ext(L.apple, "🎙 Apple Podcasts ↗", "pill-btn kt-btn"), ext(L.podbean, "🎧 Podbean ↗", "pill-btn kt-btn")),
+        k.team?.length ? h("div", { class: "owner-cards kt-team" }, k.team.map((p) => h("div", { class: "el-owner-card" }, h("img", { src: p.photo, alt: p.name, loading: "lazy" }),
+          h("div", {}, h("b", {}, p.name), h("span", {}, "Host"))))) : null,
         h("div", { class: "pk-links" }, ext(L.website, "ktownconnection.com ↗"), ext(L.facebook, "Facebook ↗"), ext(L.instagram, "Instagram ↗"), ext(L.shop, "Merch shop ↗")))),
     h("section", { class: "card kt-latest" },
       h("div", { class: "kt-latest-grid" }, player,

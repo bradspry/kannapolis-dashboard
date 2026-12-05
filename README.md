@@ -186,7 +186,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-386 sources, generated from `data/manual/sources.csv`.
+387 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -576,6 +576,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Spilling the Southern Tea on Facebook (Page Plugin)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Embed | Her description of the page; phone; link |
 | [Photo of creator Erin (provided to the dashboard)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Image | Creator photo |
 | [Spilling the Southern Tea logo (provided to the dashboard)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Image | Logo |
+| [K-Town Connection team picture (provided to the dashboard)](https://ktownconnection.com) | K-Town Connection | Image | Host photos: Chris, Ryan, David and Chuck |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
