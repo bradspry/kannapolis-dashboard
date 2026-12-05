@@ -2,8 +2,9 @@
 links, the About blurb and any dated event are a machine-parsed snapshot in data/manual/<id>.json.
 
   ellestique  Elle's Tique, 109 West Ave (ellestique.com): the New Arrivals carousel and the announcement bar
-  sweetest    Sweetest Beginnings, 349-B Copperfield Blvd, Concord (shopsweetestbeginnings.com): the featured
-              product cards (women's apparel, Quincy Mae, goat milk soaps)
+  sweetest    Sweetest Beginnings, 349-B Copperfield Blvd, Concord (shopsweetestbeginnings.com): the home page's featured
+              product cards, then a mix from its collections (new arrivals, baby, women's, for mom, gifts, books, for
+              dad; Christmas in November and December), one page each
   cardiacs    CARDIACS Sports & Memorabilia, 133 West Ave (thecardiacs.com): Just Released, notices, and any posted
               holiday hours (which become the shop's special hours)
   cookcattle  Cook Cattle Farm, 1331 Old Concord/Salisbury Rd, Concord (cookcattlefarm.com): its GrazeCart store page
@@ -33,8 +34,9 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
 Sold-out products are left out: a shop shows only what can be bought now.
 
 Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page and Foxfire's Hours & Prices page and Skateland's Hours/Schedule page too) (robots.txt allows it), with the kdash User-Agent.
-Both are Shopify stores whose products.json and collection pages answer automated clients with "429", so those
-aren't used. If a page can't be read, that shop's last products are kept."""
+Lennon's and the Spice & Tea Exchange's products.json and collection pages answer automated clients with "429", so
+those aren't used; Sweetest Beginnings' collection pages answered 429 on Nov. 25, 2026 but normally since, so they're
+read gently (one page each, 3 seconds apart, and none more that day after a 429). If a page can't be read, that shop's last products are kept."""
 from __future__ import annotations
 
 import html
@@ -42,6 +44,7 @@ import itertools
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 
 from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
@@ -135,10 +138,10 @@ def parse_sweetest(page: str, site: str) -> tuple[list[dict], list[str]]:
     out, seen = [], set()
     for block in page.split('class="product-card ')[1:]:
         block = block.split("</product-card>")[0]
-        a = re.search(r'<a href="(/products/[^"]+)"[^>]*class="product-card-title"[^>]*>(.*?)</a>', block, re.S)
+        a = re.search(r'<a href="((?:/collections/[^"/]+)?/products/[^"]+)"[^>]*class="product-card-title"[^>]*>(.*?)</a>', block, re.S)
         if not a:
             continue
-        url = absolute(site, a.group(1))
+        url = absolute(site, re.sub(r"^/collections/[^/]+", "", a.group(1)))  # a collection's link, as the product's own
         if url in seen:
             continue
         seen.add(url)
@@ -159,6 +162,48 @@ def parse_sweetest(page: str, site: str) -> tuple[list[dict], list[str]]:
         log(f"shops: Sweetest Beginnings' posted address changed ({m.group(2)!r}); update data/manual/sweetest.json")
     if m and m.group(1).strip() != "Monday to Saturday 10a - 6p":
         log(f"shops: Sweetest Beginnings' posted hours changed ({m.group(1).strip()!r}); update data/manual/sweetest.json")
+    return out, notes
+
+
+SWEETEST_MIX = [  # (collection, tag): one of each in turn, after the home page's featured products (Brad, Dec. 5, 2026: "more product variety")
+    ("new-arrivals", "New"), ("baby-clothing", "Baby"), ("maternity-clothes", "Women's"), ("for-mom", "For mom"),
+    ("gifts", "Gift"), ("christmas", "Christmas"), ("books-for-littles", "Book"), ("for-dad", "For dad")]
+
+
+def parse_sweetest_mix(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Sweetest Beginnings, for variety: the home page's featured products (and its notices), then its collections, one
+    page each, 3 seconds apart, stopping for the day at a 429 (robots.txt allows collection pages; they answered 429 on
+    Nov. 25, 2026, and normally on Dec. 5), mixed one from each in turn and tagged. Christmas only
+    in November and December. A product shows once, and only the first of near-twins ("Bamboo Pajama Set - Darling
+    Bows" and "- Hedgehog Patchwork")."""
+    featured_, notes = parse_sweetest(page, site)
+    month = time.localtime().tm_mon
+    groups = [featured_]
+    for handle, tag in SWEETEST_MIX:
+        if handle == "christmas" and month not in (11, 12):
+            continue
+        time.sleep(3)
+        try:
+            found, _ = parse_sweetest(fetch(site, f"/collections/{handle}"), site)
+        except urllib.error.HTTPError as e:
+            log(f"shops: Sweetest Beginnings: /collections/{handle} answered {e.code}" + ("; asked to slow down, so no more collections today" if e.code == 429 else ""))
+            if e.code == 429:  # rate limited (as these pages were on Nov. 25, 2026): stop, don't retry
+                break
+            continue
+        except Exception as e:  # one collection missing doesn't cost the rest
+            log(f"shops: Sweetest Beginnings: couldn't read /collections/{handle} ({e})")
+            continue
+        groups.append([{**x, "note": tag} for x in found])
+    seen, kinds, out = set(), set(), []
+    for row in itertools.zip_longest(*groups):
+        for x in row:
+            if not x or x["url"] in seen:
+                continue
+            words = re.sub(r"\(.*?\)|[^a-z ]", " ", x["name"].lower()).split()
+            keys = {x["name"].split(" - ")[0].strip().lower(), " ".join(words[:4])}  # what it is, before its color or print
+            if keys & kinds:
+                continue
+            seen.add(x["url"]); kinds |= keys; out.append(x)
     return out, notes
 
 
@@ -534,7 +579,7 @@ def parse_skateland(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], notes
 
 
-PARSERS = {"skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
+PARSERS = {"skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest_mix, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
 
 
 def ktown_for(info: dict) -> list[dict]:

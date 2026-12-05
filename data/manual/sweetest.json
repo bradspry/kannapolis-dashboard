@@ -27,9 +27,9 @@
     }
   ],
   "hours_note": "Closed Sundays",
-  "arrivals_label": "Featured",
-  "arrivals_url": "https://shopsweetestbeginnings.com/collections/new-arrivals",
-  "arrivals_more": "New arrivals (updated weekly) ↗",
+  "arrivals_label": "From the shop",
+  "arrivals_url": "https://shopsweetestbeginnings.com/collections/all",
+  "arrivals_more": "Everything in the shop ↗",
   "shop": [
     {
       "label": "New arrivals",
