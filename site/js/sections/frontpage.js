@@ -20,6 +20,7 @@
 import { h } from "../ui.js";
 import { current as currentNotices } from "./notices.js";
 import { gradeCard } from "./inspections.js";
+import { moonSvg } from "./sky.js";
 
 const DAY = 864e5;
 const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
@@ -158,6 +159,24 @@ export function frontPage(D, { open }) {
       h("div", {}, ext(o.url, o.name, "fp-h4"),
         h("p", { class: "fp-credit small" }, [o.age != null ? String(o.age) : null, o.town, `died ${shortDate(o.died)}`].filter(Boolean).join(" · ")))))),
     sectionLink("Obituaries and services", "obits")) : null;
+  // Tonight's Sky: a band above Around Cabarrus (Brad, Dec. 6, 2026): the moon and clouds, the planets, the next Space
+  // Station pass and a meteor shower's peak, from the Tonight's Sky widget
+  const sky = D.sky;
+  const hm = (x) => { if (!x) return ""; const [H, M] = x.split(":").map(Number); return `${H % 12 || 12}:${String(M).padStart(2, "0")} ${H < 12 ? "AM" : "PM"}`; };
+  const pass = sky?.passes?.[0], meteor = sky?.meteors?.[0];
+  const skyCol = (kicker, title, line) => h("li", {}, h("div", { class: "fp-kicker" }, kicker), h("span", { class: "fp-h4" }, title), line ? h("p", { class: "fp-credit small" }, line) : null);
+  const skyEl = sky?.moon ? h("section", { class: "fp-morebox fp-sky" }, h("h3", { class: "fp-section" }, "Tonight's Sky"),
+    h("ul", { class: "fp-sky-row", role: "list" },
+      h("li", { class: "fp-sky-moon" }, moonSvg(sky.moon.phase, sky.moon.lit, 54),
+        h("div", {}, h("div", { class: "fp-kicker" }, "The moon"), h("span", { class: "fp-h4" }, `${sky.moon.phase}, ${sky.moon.lit} lit`),
+          h("p", { class: "fp-credit small" }, [sky.dark ? `Dark by ${hm(sky.dark)}` : null, sky.clouds ? `${sky.clouds.label.toLowerCase()} tonight` : null].filter(Boolean).join(" · ")))),
+      sky.aurora ? skyCol("Aurora possible", `Strong storm forecast (Kp ${sky.aurora.kp})`, "Look low in the north after dark") : null,
+      meteor ? skyCol("Meteor shower", `${meteor.name} peak ${meteor.peak_label}`, meteor.moon ? `Moon ${meteor.moon} lit` : null) : null,
+      pass ? skyCol("Space Station", new Date(pass.start).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+        `${pass.minutes} min, ${pass.from} to ${pass.to}, ${pass.max}° high`) : null,
+      sky.evening_planets?.length || sky.morning_planets?.length ? skyCol("Planets", [sky.evening_planets?.length ? `Evening: ${sky.evening_planets.map((p) => p.name).join(", ")}` : null,
+        sky.morning_planets?.length ? `Before dawn: ${sky.morning_planets.map((p) => p.name).join(", ")}` : null].filter(Boolean).join(" · ")) : null),
+    sectionLink("Tonight's Sky", "sky")) : null;
   const moreEl = more.length ? h("section", { class: "fp-morebox" }, h("h3", { class: "fp-section" }, "More News"),
     h("ul", { class: "fp-cols", role: "list" }, more.map((s) => h("li", { "data-id": s.id }, head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true }))))) : null;
 
@@ -168,6 +187,7 @@ export function frontPage(D, { open }) {
     h("div", { class: "fp-boxes" }, cityEl, noticesEl, colEl, gradesEl),
     obitEl,
     moreEl,
+    skyEl,
     aroundEl,
     h("p", { class: "fp-note" }, "Headlines, summaries and pictures are the newsrooms' own; each links to the full story. ",
       "This page arranges itself, with no editor: Kannapolis stories fill the front, ranked by how recent they are, how much they're about Kannapolis, how many newsrooms covered them, original reporting and pictures, with City notices about closures, water and roads moved up; the county's and other towns' stories are in Around Cabarrus. ",

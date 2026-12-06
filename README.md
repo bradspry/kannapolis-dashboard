@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-414 sources, generated from `data/manual/sources.csv`.
+422 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -605,6 +605,14 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Brown's Kannapolis Mortuary: obituary listings](https://www.brownkannapolismortuary.net/listings) | Brown's Kannapolis Mortuary | Web page | Link (the site turns away automated readers) |
 | [North Carolina public inspection lookup (CDP): Cabarrus County food and lodging inspections](https://public.cdpehs.com/NCENVPBL/ESTABLISHMENT/ShowESTABLISHMENTTablePage.aspx?ESTTST_CTY=13) | NC Department of Health and Human Services / Cabarrus Health Alliance | CSV | Every Kannapolis inspection of places that serve food: date, score, grade, name, address, type (the page's own CSV export, City: Kannapolis; read daily); the grade ranges |
 | [Cabarrus Health Alliance: Environmental Health (links the Sanitation Inspection Ratings Lookup)](https://www.cabarrushealth.org/8/Environmental-Health) | Cabarrus Health Alliance | Web page | That the county's inspection results are published in the state's lookup |
+| [U.S. Naval Observatory astronomy API: sun and moon rise/set and moon phases for Kannapolis](https://aa.usno.navy.mil/data/api) | U.S. Naval Observatory | API | Sunset, end of civil twilight, moonrise and moonset, the moon's phase and how much is lit, and the next four phases (read daily) |
+| [JPL: Approximate Positions of the Planets (Keplerian elements)](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA Jet Propulsion Laboratory | Web page | The orbital elements the planets' positions are computed from: which are up an hour after dark and an hour before dawn |
+| [NASA: ISS Orbit Ephemeris Message (linked from Spot the Station)](https://nasa-public-data.s3.amazonaws.com/iss-coords/current/ISS_OEM/ISS.OEM_J2K_EPH.xml) | NASA | XML | The Space Station's orbit for 15 days, from which passes over Kannapolis are computed (read daily); NASA's Spot the Station page offers it for public use |
+| [American Meteor Society: Meteor Shower Calendar](https://www.amsmeteors.org/calendar/) | American Meteor Society | Web page | Each shower's peak night, active dates and the moon on peak night (read daily) |
+| [National Weather Service forecast grid for Kannapolis (sky cover)](https://api.weather.gov/gridpoints/GSP/126) | National Weather Service | API | 77 |
+| [NOAA Space Weather Prediction Center: planetary K-index forecast and the space weather scales](https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json) | NOAA Space Weather Prediction Center | JSON | An aurora shows only for a forecast G4 storm or stronger (Kp 8+), which NOAA's scales say has been seen as far south as Alabama |
+| [d3-celestial data: stars to magnitude 6, constellation lines and names, star names (from XHIP, an extended Hipparcos compilation)](https://github.com/ofrohn/d3-celestial/tree/master/data) | Olaf Frohn (d3-celestial; BSD-3-Clause) | JSON | The star chart's stars (brighter than magnitude 5, with their colors), constellation lines and names, and the brightest stars' names (copied Dec. 6, 2026) |
+| [Astronomical Almanac: low-precision formulas for the moon's position](https://aa.usno.navy.mil/publications/asa) | U.S. Naval Observatory / HM Nautical Almanac Office | Book | The moon's place on the star chart (to about 0.3 degrees) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

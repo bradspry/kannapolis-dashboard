@@ -3843,3 +3843,81 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .fp li[hidden] { display: none !important; } /* In Brief and More News share stories: fitRail hides the extra ones */
 .fp-aroundbox { margin-top: 26px; }
 .tile-w.size-m .jw .el-item.compact img { height: 58px; } /* Falls medium: room for a two-line name and its price */
+
+/* Tonight's Sky (sections/sky.js): a night-blue tile, the moon at its phase, a few twinkling stars */
+.sk-tile { position: relative; overflow: hidden; background: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, #2b3a6b 55%, transparent), transparent 70%); border-radius: inherit; }
+.sk-stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.sk-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .25; animation: sk-twinkle 3.4s ease-in-out infinite; }
+.sk-stars i:nth-child(3n) { width: 3px; height: 3px; }
+@keyframes sk-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .85; } }
+.sk-top { display: flex; gap: 12px; align-items: center; margin-top: 6px; position: relative; }
+.sk-top > div { display: flex; flex-direction: column; min-width: 0; }
+.sk-top.big { gap: 18px; }
+.sk-moon { flex: none; filter: drop-shadow(0 0 8px rgb(255 248 220 / .25)); }
+.sk-moon-dark { fill: #2a2f45; stroke: rgb(255 255 255 / .12); stroke-width: 1; }
+.sk-moon-lit { fill: #f4ecd2; }
+.sk-phase { font-size: 14px; }
+.sk-lines { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; position: relative; font-size: 13px; line-height: 1.35; }
+.sk-lines li { overflow: hidden; text-overflow: ellipsis; }
+.sk-alert { color: #9fe6c0; }
+.sk-phases { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .sk-stars i { animation: none; opacity: .4; } }
+.sk-l { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+.sk-phase-list { margin-top: 12px; font-size: 12.5px; }
+@media (max-width: 720px) { .sk-l { grid-template-columns: minmax(0, 1fr); } }
+/* the News front page's Tonight's Sky band */
+.fp-sky { margin-top: 26px; }
+.fp-sky-row { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.fp-sky-row li { min-width: 0; }
+.fp-sky-moon { display: flex; gap: 12px; align-items: center; }
+.fp-sky-row .fp-h4 { display: block; }
+/* the star chart (sections/starchart.js) */
+.sc { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sc-canvas { width: 100%; aspect-ratio: 1 / 0.56; display: block; border-radius: 10px; cursor: grab; touch-action: pan-y; }
+.sc-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: min(100%, 640px); }
+.sc-facing { min-width: 130px; text-align: center; font-weight: 600; }
+.sc-time { min-width: 110px; font-variant-numeric: tabular-nums; }
+.sc-slider { flex: 1 1 200px; accent-color: #8aa8ff; }
+
+/* Tonight's Sky window: night-blue cards around the horizon view */
+.sk-card { background: linear-gradient(160deg, color-mix(in srgb, #1d2747 70%, var(--card, #1b1b1b)), var(--card, #1b1b1b)); border-color: color-mix(in srgb, #8aa8ff 18%, transparent); }
+.sk-hero { padding: 14px; }
+.sc-frame { position: relative; width: 100%; }
+.sc-canvas { border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); }
+.sc-turn { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  background: rgb(5 8 18 / .55); backdrop-filter: blur(6px); border: 1px solid rgb(255 255 255 / .12); border-radius: 999px; padding: 3px; }
+.sc-arrow { width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .08); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.sc-arrow:hover { background: rgb(255 255 255 / .18); }
+.sc-turn .sc-facing { min-width: 118px; font-size: 13px; color: #e7ecff; }
+.sc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; margin-top: 12px; }
+.sc-bar .sc-slider { flex: 1 1 220px; }
+.sc-hint { margin: 8px 0 0; font-size: 12px; color: var(--muted, #9aa); text-align: center; }
+.sk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+.sk-stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, #8aa8ff 18%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, #1d2747 70%, transparent), transparent); }
+.sk-stat > div { display: flex; flex-direction: column; min-width: 0; }
+.sk-stat b { font-size: 15px; } .sk-stat small { color: var(--muted, #9aa); font-size: 12px; }
+.sk-emoji { font-size: 30px; width: 46px; text-align: center; flex: none; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.sk-chips { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-chip { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 10px; border-radius: 999px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .09); }
+.sk-chip i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.sk-chip small { color: var(--muted, #9aa); font-size: 12px; }
+.sk-phases-row { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.sk-phases-row li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sk-phases-row b { font-size: 13px; } .sk-phases-row small { color: var(--muted, #9aa); font-size: 12px; }
+.sk-passes { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.sk-passes li { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid rgb(255 255 255 / .07); }
+.sk-passes li:first-child { border-top: 0; }
+.sk-when { display: flex; flex-direction: column; } .sk-when small { color: #9fb4ff; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.sk-when b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.sk-what { display: flex; flex-direction: column; min-width: 0; } .sk-what small { color: var(--muted, #9aa); font-size: 12.5px; }
+.sk-showers { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.sk-showers li { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08); }
+.sk-showers li > div:first-child { display: flex; flex-direction: column; } .sk-showers small { color: var(--muted, #9aa); font-size: 12px; }
+.sk-moonlight { display: flex; flex-direction: column; gap: 4px; }
+.sk-bar { display: block; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
+.sk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f4ecd2, #fff8e0); border-radius: 3px; }
+.sk-note { margin: 10px 0 0; font-size: 12px; color: var(--muted, #9aa); }
+.sk-sources { margin: 14px 4px 0; font-size: 11.5px; color: var(--muted, #9aa); line-height: 1.5; }
+@media (max-width: 600px) { .sk-passes li { grid-template-columns: 84px minmax(0, 1fr); } .sk-watch { grid-column: 2; justify-self: start; } .sk-phases-row { grid-template-columns: repeat(2, 1fr); } }

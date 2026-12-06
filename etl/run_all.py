@@ -21,6 +21,7 @@ import build_meetings
 import build_news
 import build_obits
 import build_inspections
+import build_sky
 import build_org
 import build_parade
 import build_incidents
@@ -109,6 +110,7 @@ STEPS = [
     ("news", build_news.main),
     ("obits", build_obits.main),
     ("inspections", build_inspections.main),
+    ("sky", build_sky.main),
     ("frontpage", build_frontpage.main),  # after compass, alerts and news: it merges them
     ("org", build_org.main),
     ("police", build_police.main),

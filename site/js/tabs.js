@@ -21,7 +21,7 @@ export const DEFAULT_MEMBERS = {
     // Also City-run (City of Kannapolis publishes their data): its events, parks, theaters, shuttle and jobs.
     "events", "parade", "parks", "gem", "swanee", "shuttle", "job-city"],
   schools: ["districts", "kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "homeless", "school-bus", "job-kcs", "job-ccs", "job-rss"], // the district calendar, its students, and work in the schools
-  news: ["compass", "alerts", "news", "notices", "obits"], // local reporting first, then the City's own announcements
+  news: ["compass", "alerts", "news", "notices", "obits", "sky"], // local reporting first, then the City's own announcements
   food: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "editions", "cookcattle", "spicetea", "inspections", "food"], // Food Resources last: food help (also on City, Community)
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus", "foxfire", "skateland"],
   jobs: ["school-bus", "stocks"], // plus every employer widget (job-*): see defaultMembers

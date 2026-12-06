@@ -31,7 +31,7 @@ jobs:
         env:
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
-        run: python etl/run_all.py meetings notices news compass alerts frontpage
+        run: python etl/run_all.py meetings notices news compass alerts frontpage sky
       - name: Commit changed news
         if: always()
         run: |

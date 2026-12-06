@@ -67,6 +67,7 @@ import { renderFederal, FED_WIDGETS } from "./sections/federal.js";
 import { renderAlerts } from "./sections/alerts.js";
 import { renderObits, OBIT_COLOR } from "./sections/obits.js";
 import { renderInspections, INSP_COLOR } from "./sections/inspections.js";
+import { renderSky, SKY_COLOR } from "./sections/sky.js";
 import { frontPage } from "./sections/frontpage.js";
 import { renderNotices } from "./sections/notices.js";
 import { renderEvents } from "./sections/events.js";
@@ -106,7 +107,7 @@ function main() {
     grid: load("value_grid.geojson", { optional: true }),
     zoning: load("zoning.json", { optional: true }), zoningGeo: load("zoning.geojson", { optional: true }),
     council: load("council.json", { optional: true }), org: load("org.json", { optional: true }),
-    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), obits: load("obits.json", { optional: true }), inspections: load("inspections.json", { optional: true }), kcs: load("kcs.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), pickers: load("pickers.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
+    meetings: load("meetings.json", { optional: true }), news: load("news.json", { optional: true }), compass: load("compass.json", { optional: true }), obits: load("obits.json", { optional: true }), inspections: load("inspections.json", { optional: true }), sky: load("sky.json", { optional: true }), starmap: load("starmap.json", { optional: true }), kcs: load("kcs.json", { optional: true }), ccs: load("ccs.json", { optional: true }), rss: load("rss.json", { optional: true }), kcsboard: load("kcsboard.json", { optional: true }), superintendents: load("superintendents.json", { optional: true }), districts: load("school_districts.json", { optional: true }), ccsboard: load("ccsboard.json", { optional: true }), rssboard: load("rssboard.json", { optional: true }), commissioners: load("commissioners.json", { optional: true }), rowan: load("rowan.json", { optional: true }), legislators: load("legislators.json", { optional: true }), pickers: load("pickers.json", { optional: true }), legmap: load("legislative_map.json", { optional: true }), federal: load("federal.json", { optional: true }), sessions: load("sessions.json", { optional: true }), alerts: load("alerts.json", { optional: true }), frontpage: load("frontpage.json", { optional: true }), notices: load("notices.json", { optional: true }),
     southerntea: load("southerntea.json", { optional: true }), events: load("events.json", { optional: true }), weatherMeta: load("weather.json", { optional: true }),
     police: load("police.json", { optional: true }), fire: load("fire.json", { optional: true }),
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
@@ -140,6 +141,7 @@ function main() {
   if (D.news) win("news", { title: "City News", icon: "news", color: "var(--icon-5)", render: () => renderNews(D.news) });
   if (D.police) win("police", { title: "Kannapolis Police", icon: "police", color: "var(--icon-1)", render: () => renderPolice(D.police, D.org) });
   if (D.fire) win("fire", { title: "Kannapolis Fire Department", icon: "fire", color: "var(--icon-2)", render: () => renderFire(D.fire, D.org) });
+  if (D.sky?.moon) win("sky", { title: "Tonight's Sky", icon: "moon", color: SKY_COLOR, render: () => renderSky(D.sky, D.starmap) });
   if (D.baseball) win("baseball", { title: "Kannapolis Cannon Ballers", icon: "baseball", color: "var(--icon-6)", render: () => renderBaseball(D.baseball, D.ballpark) });
   if (D.utility) win("utility", { title: "Pay Utility Bill", icon: "bill", color: "var(--icon-3)", render: () => renderUtility(D.utility) });
   if (D.parks) win("parks", { title: "Parks & Recreation", icon: "tree", color: "var(--icon-6)", render: () => renderParks(D.parks) });

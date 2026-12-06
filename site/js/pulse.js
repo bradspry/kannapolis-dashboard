@@ -242,6 +242,24 @@ const RULES = {
     const b = (n.bids || []).find((x) => /open/i.test(x.status) && x.due?.slice(0, 10) === today && new Date(x.due) > now);
     return b ? { score: 30, reason: `Bid due today: ${clip(b.title, 44)}` } : null;
   },
+  // Tonight's Sky (build_sky.py): an aurora in a storm strong enough to reach us (88); a meteor shower's peak night (64,
+  // the night before 30); a Space Station pass tonight or tomorrow morning (54). Clouds forecast tonight: half.
+  sky(D, now) {
+    const s = D.sky;
+    if (!s) return null;
+    const cloudy = s.clouds?.label === "Cloudy" ? 0.5 : 1, today = ymd(now);
+    if (s.aurora) return { score: 88, reason: `Aurora possible: a strong geomagnetic storm is forecast (Kp ${s.aurora.kp})` };
+    const m = s.meteors?.[0];
+    if (m && m.peak === today) return { score: Math.round(64 * cloudy), reason: `${m.name} meteor shower peaks tonight${m.moon ? `, moon ${m.moon} lit` : ""}` };
+    const p = (s.passes || []).find((x) => new Date(x.start) > now && new Date(x.start) - now < 18 * 36e5);
+    if (p) {
+      const t = new Date(p.start), at = t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      const when = t.getDate() === now.getDate() ? (t.getHours() < 12 ? "this morning" : "tonight") : (t.getHours() < 12 ? "tomorrow morning" : "tomorrow night");
+      return { score: Math.round(54 * cloudy), reason: `Space Station passes over ${when} at ${at}, ${p.max}° high` };
+    }
+    if (m && (new Date(`${m.peak}T12:00`) - now) / 864e5 < 1.5) return { score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` };
+    return null;
+  },
   baseball(D, now) {
     const today = ymd(now);
     // A non-game event at the ballpark (build_explore.py): today, until it ends (62); tomorrow (34)
@@ -454,7 +472,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
