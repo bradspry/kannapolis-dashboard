@@ -204,7 +204,8 @@ function fitRail(main, rail, moreEl) {
   const fit = () => {
     items.forEach((li) => { li.hidden = false; });
     const stacked = getComputedStyle(rail.parentElement).gridTemplateColumns.split(" ").length < 2;
-    const bottom = main.getBoundingClientRect().bottom;
+    // where the main column's content ends (its box is stretched to the rail's height by the grid, so not the box)
+    const bottom = Math.max(...[...main.children].map((el) => el.getBoundingClientRect().bottom));
     let shown = items.length;
     if (stacked) shown = Math.min(6, items.length);
     else if (main.offsetHeight) {
@@ -216,6 +217,6 @@ function fitRail(main, rail, moreEl) {
     let n = 0;
     moreItems.forEach((li) => { li.hidden = inRail.has(li.dataset.id) || ++n > 12; });
   };
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => requestAnimationFrame(fit)).observe(main);
+  if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => requestAnimationFrame(fit)); [...main.children].forEach((el) => ro.observe(el)); }
   requestAnimationFrame(fit);
 }
