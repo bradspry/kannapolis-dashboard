@@ -4,7 +4,7 @@ newsrooms merged into one (its sources all credited).
 Reads the other steps' output (compass.json, alerts.json, news.json), so it runs after them. Merging uses
 build_alerts' headline matching. Each story keeps who published it, its first source's headline, summary and
 picture, and simple facts the page ranks by (site/js/sections/frontpage.js): dates, how many newsrooms, original
-reporting, about Kannapolis, a picture, a column, a topic. No story text is written here: headlines and summaries
+reporting, how much it's about Kannapolis (`here`, `elsewhere`), a picture, a column, a topic. No story text is written here: headlines and summaries
 are the newsrooms' own.
 """
 from __future__ import annotations
@@ -26,6 +26,45 @@ TOPICS = [  # first match wins; the page shows it as the story's section label
 ]
 SERVICE = re.compile(r"\b(closed|closure|closing|delay\w*|holiday schedule|boil|outage|water|road|street|trash|recycling|weather)\b", re.I)
 COLUMN = re.compile(r"^(Friday Five)\b", re.I)
+# How much a story is about Kannapolis (Brad, Dec. 5, 2026: the News tab more Kannapolis-centric): 2 = in its headline or
+# summary (and every City release and every story the Google Alert picked, which needs Kannapolis in the headline or
+# dateline), 1 = named in the story, 0 = not named. `elsewhere`: its headline names another town and not Kannapolis.
+KANNAPOLIS = re.compile(r"\bKannapolis\b|\bK-Town\b", re.I)
+TOWNS = re.compile(r"\b(Concord|Harrisburg|Salisbury|Mount Pleasant|Mt\. Pleasant|Midland|China Grove|Landis|Locust|Charlotte|"
+                   r"Huntersville|Mooresville|Cornelius|Davidson|Rowan|Stanly|Iredell|Mecklenburg)\b")
+
+
+# An event a story announces (Brad, Dec. 5, 2026: a past event must never lead): the latest date in its headline or
+# summary that was still ahead when it was published. Weekdays ("moved to Saturday") count only with a word that looks
+# ahead (will, moved to, this weekend, tonight...), so a report of something that happened "Saturday" isn't an event.
+MONTH_NUM = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+DATED = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b")
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend|saturday|sunday|friday)|tonight|upcoming|join|ahead of|returns?)\b", re.I)
+
+
+def event_date(text: str, published: str) -> str | None:
+    import datetime as dt
+    pub = dt.date.fromisoformat(published)
+    found = []
+    for m in DATED.finditer(text):
+        mon = MONTH_NUM[m.group(1)[:3].lower()]
+        try:
+            d = dt.date(pub.year, mon, int(m.group(2)))
+        except ValueError:
+            continue
+        if d < pub - dt.timedelta(days=60):  # "Jan. 3" in a December story: next year
+            d = d.replace(year=pub.year + 1)
+        if d >= pub:
+            found.append(d)
+    if AHEAD.search(text):
+        if re.search(r"\btonight\b|\btoday\b", text, re.I):
+            found.append(pub)
+        if re.search(r"\bthis weekend\b", text, re.I):  # through that Sunday
+            found.append(pub + dt.timedelta(days=(6 - pub.weekday()) % 7))
+        for w in re.findall(r"\b(" + "|".join(WEEKDAYS) + r")\b", text, re.I):
+            found.append(pub + dt.timedelta(days=(WEEKDAYS.index(w.lower()) - pub.weekday()) % 7))
+    return max(found).isoformat() if found else None
 
 
 def topic(text: str) -> str | None:
@@ -69,6 +108,12 @@ def main() -> None:
             [{"outlet": "City of Kannapolis", "url": n["url"], "title": n["title"], "widget": "news"}])
     for i, s in enumerate(stories):
         s["id"] = f"s{i}"
+        named = s["kannapolis"] or any(KANNAPOLIS.search(x.get("title", "")) for x in s["links"])
+        s["here"] = 2 if KANNAPOLIS.search(f"{s['title']} {s['dek']}") or set(s["kinds"]) & {"press", "city"} else 1 if named else 0
+        s["elsewhere"] = bool(TOWNS.search(s["title"])) and not KANNAPOLIS.search(s["title"])
+        ev = None if s["column"] else event_date(f"{s['title']} {s['dek'][:300]}", s["date"])  # "Friday Five" isn't an event
+        if ev:
+            s["event_date"] = ev
         s["topic"] = topic(f"{s['title']} {s['dek'][:160]}")
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)

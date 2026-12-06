@@ -454,7 +454,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -537,6 +537,7 @@ export const STORIES = {
     { id: "reporting", name: "Local Reporting", blurb: "Cabarrus County news by a working journalist", ids: ["compass"], xl: ["compass"] },
     { id: "area", name: "Local TV & Papers", blurb: "Kannapolis stories from local TV, the Salisbury Post and the Charlotte Business Journal", ids: ["alerts"], xl: ["alerts"] },
     { id: "city", name: "From the City", blurb: "The City of Kannapolis's own announcements, public hearings and bids", ids: ["news", "notices"], xl: ["news"] },
+    { id: "obits", name: "Obituaries", blurb: "From Kannapolis' funeral homes, and the services coming up", ids: ["obits"], big: ["obits"] },
   ],
   // Entertainment: a night or a weekend out (where to eat and drink: Food & Drink).
   fun: [
@@ -550,6 +551,7 @@ export const STORIES = {
     { id: "eat", name: "Eat", blurb: "A hometown drive-in and a deli market", ids: ["whataburger", "provisions", "southerntea"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Brewery & Pub", blurb: "Beer brewed in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley"], big: ["made", "gaelicalley"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
+    { id: "grades", name: "Restaurant Grades", blurb: "Health inspections at Kannapolis restaurants: the newest, and every place's latest grade", ids: ["inspections"], big: ["inspections"] },
     { id: "help", name: "Food Help", blurb: "Food pantries, free meals and food programs for anyone in need", ids: ["food"], xl: ["food"], last: true },
   ],
   // Shopping: fashion first, then the rest of downtown, then around the area.

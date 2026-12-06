@@ -34,6 +34,8 @@ import { legislatorsTile, legislatorsOf, LEG_WIDGETS } from "./sections/legislat
 import { federalTile, fedMembers, FED_WIDGETS } from "./sections/federal.js";
 import { alertsTile } from "./sections/alerts.js";
 import { noticesTile } from "./sections/notices.js";
+import { obitsTile } from "./sections/obits.js";
+import { inspectionsTile } from "./sections/inspections.js";
 import { hostsChief as ktHosts, latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
 import { noticeLine, bigPrice as gsBig, list as gsList, avList as gsAv, stationMap as gsMap, trendText as gsTrend, areaLine as gsArea, usd as gsUsd, GAS_COLOR } from "./sections/gas.js";
@@ -941,6 +943,8 @@ export function tileDefs(data, COLORS) {
     ...Object.entries(BOARDS).map(([k, b]) => data[k]?.members?.length && { id: k, opens: k, size: "l", label: b.title, build: (size) => boardTile(k, data[k], size, head) }),
     data.rss?.events?.length && { id: "rss", opens: "rss", size: "l", label: "Rowan-Salisbury Schools", build: (size) => schoolTile(data.rss, size, supHead(data.superintendents?.rss, size)) },
     data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
+    data.inspections?.places?.length && { id: "inspections", opens: "inspections", size: "m", label: "Restaurant Grades", build: (size) => inspectionsTile(data.inspections, size, head) },
+    data.obits?.obits?.length && { id: "obits", opens: "obits", size: "m", home: false, label: "Obituaries", build: (size) => obitsTile(data.obits, size, head) },
     data.alerts?.stories?.length && { id: "alerts", opens: "alerts", size: "l", label: "Local Headlines", build: (size) => alertsTile(data.alerts, size, head) },
     data.notices && { id: "notices", opens: "notices", size: "m", home: false, label: "City Notices", build: (size) => noticesTile(data.notices, size, head) },
     news?.items?.length && {

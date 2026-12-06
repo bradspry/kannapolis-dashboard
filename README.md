@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-408 sources, generated from `data/manual/sources.csv`.
+414 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -599,6 +599,12 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Falls Jewelers: Ear Piercing and Permanent Jewelry](https://www.fallsjewelers.com/services/ear-piercing) | Falls Jewelers | Web page | Ear piercing: ages 4 and up, $85 with earrings and cleaning solution, walk-ins welcome; permanent jewelry (fallsjewelers.com/pages/shop-permanent-jewelry): the process, 15% off for parties of 5 or more |
 | [Falls Jewelers: Kannapolis storefront photo (home page)](https://cdn.jewelryimages.net/static/domains/fallsjewelersv6/images/store-pics/falls_homepage_kannapolis-png.webp) | Falls Jewelers | Image | The window's photo of the store at 131 West Avenue |
 | [The Spice & Tea Exchange: collections (teas, spices, seasonings & rubs, holiday blends, salts, gifts)](https://www.spiceandtea.com/collections/teas) | The Spice & Tea Exchange | Web page | A mix of products: name, price, picture, available sizes only (read daily, one page per collection, 3 seconds apart, stopping at a 429) |
+| [Whitley's Funeral Home: obituaries (sitemap and each obituary's page)](https://www.whitleysfuneralhome.com/obituaries) | Whitley's Funeral Home | Web page | Name, dates of birth and death, town, photo, and services (read daily: the 15 newest in its obituary sitemap, each page once) |
+| [Lady's Funeral Home & Crematory: obituaries (sitemap and each obituary's page)](https://www.ladysfuneralhome.com/obituaries) | Lady's Funeral Home | Web page | Name, dates of birth and death, town, photo, and services (read daily: the 15 newest in its obituary sitemap, each page once) |
+| [Clark Funeral Home: obituary listings](https://www.clarkfuneralhomeinc.com/listings) | Clark Funeral Home | Web page | Link (the site turns away automated readers) |
+| [Brown's Kannapolis Mortuary: obituary listings](https://www.brownkannapolismortuary.net/listings) | Brown's Kannapolis Mortuary | Web page | Link (the site turns away automated readers) |
+| [North Carolina public inspection lookup (CDP): Cabarrus County food and lodging inspections](https://public.cdpehs.com/NCENVPBL/ESTABLISHMENT/ShowESTABLISHMENTTablePage.aspx?ESTTST_CTY=13) | NC Department of Health and Human Services / Cabarrus Health Alliance | CSV | Every Kannapolis inspection of places that serve food: date, score, grade, name, address, type (the page's own CSV export, City: Kannapolis; read daily); the grade ranges |
+| [Cabarrus Health Alliance: Environmental Health (links the Sanitation Inspection Ratings Lookup)](https://www.cabarrushealth.org/8/Environmental-Health) | Cabarrus Health Alliance | Web page | That the county's inspection results are published in the state's lookup |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
