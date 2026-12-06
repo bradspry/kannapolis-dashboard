@@ -28,12 +28,15 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
   surcee      Surcee Scents, 818 S Main St (surceescents.com; a candle studio, by appointment): its Wix store's All Products
               pages (up to 4, 12 products each: candles, gift sets, home fragrance, accessories; price and sale price),
               shown as a mix of kinds
+  falls       Falls Jewelers, 131 West Ave (fallsjewelers.com; Punchmark): the Kannapolis store's contact page (hours check;
+              Sundays marked "Holiday Hours" become special hours), and the Falls Signature Collection's product pages
+              (schema.org Product markup; only what's in stock at the store), their addresses from the sitemap once a week
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
               which become special hours); no products (the chain's product pages answer automated clients with 429)
 
 Sold-out products are left out: a shop shows only what can be bought now.
 
-Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page and Foxfire's Hours & Prices page and Skateland's Hours/Schedule page too) (robots.txt allows it), with the kdash User-Agent.
+Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page and Foxfire's Hours & Prices page and Skateland's Hours/Schedule page too; Falls Jewelers' signature product pages, about 18, 2 seconds apart as its robots.txt asks, and its sitemap weekly) (robots.txt allows it), with the kdash User-Agent.
 Lennon's and the Spice & Tea Exchange's products.json and collection pages answer automated clients with "429", so
 those aren't used; Sweetest Beginnings' collection pages answered 429 on Nov. 25, 2026 but normally since, so they're
 read gently (one page each, 3 seconds apart, and none more that day after a 429). If a page can't be read, that shop's last products are kept."""
@@ -42,6 +45,7 @@ from __future__ import annotations
 import html
 import itertools
 import json
+import random
 import re
 import time
 import urllib.error
@@ -558,6 +562,166 @@ def parse_foxfire(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], [f"Foxfire has changed its {' and '.join(changed)} since this was read. Check its website or call."] if changed else []
 
 
+# ---------- Falls Jewelers (Punchmark: product pages carry schema.org Product markup) ----------
+
+# The store's categories (the second part of a product's address), grouped; one piece from each group a day, in this order.
+FALLS_GROUPS = [("Diamond earrings", ["diamond-earrings"]), ("Silver bracelets", ["silver-bracelets"]),
+                ("Engagement rings", ["propose-today-engagement-rings", "semi-mount-engagement-rings"]),
+                ("Gold", ["gold-chains", "gold-earrings", "gold-pendantscharms", "gold-rings"]), ("Silver charms", ["silver-pendantscharms"]),
+                ("Diamond necklaces", ["diamond-necklaces", "diamond-pendants"]), ("Colored stones", ["colored-stone-earrings", "colored-stone-rings"]),
+                ("Men's", ["mens-jewelry-and-accessories"]), ("Silver earrings", ["silver-earrings"]), ("Diamond rings", ["diamond-rings"]),
+                ("Wedding bands", ["womens-wedding-bands"]), ("Silver necklaces", ["silver-necklaces", "silver-chains"]),
+                ("Diamond bracelets", ["diamond-bracelets"]), ("Pearls", ["pearl-earrings"]), ("Silver rings", ["silver-rings"])]
+# Pieces in the stores' own cases carry their point-of-sale category as the name ("Silver Pendant/Charm", "Diamond Band"),
+# and an SKU starting 001- (the Concord store) or 002- (Kannapolis); suppliers' catalog pieces have descriptive names.
+FALLS_STORE_NAMES = set("""silver-pendantcharm silver-bracelet sterling-silver-bracelet silver-necklace sterling-silver-ring sterling-silver-earrings
+    sterling-silver-necklace sterling-silver-chain diamond-necklace diamond-pendant diamond-band diamond-bracelet diamond-earrings diamond-studs
+    diamond-hoops diamond-fashion-earrings diamond-fashion-ring diamond-engagement-ring diamond-ring diamond-semi-mount diamond-tennis-bracelet
+    diamond-bangle gold-chain gold-charm earrings chain fashion-ring mens-accessories""".split())
+
+
+FALLS_THUMBS = Thumbs("falls", width=480)  # the same copies main() makes, so each picture is fetched once
+
+
+def good_picture(thumb: str | None) -> bool:
+    """A picture worth showing (Brad, Dec. 5, 2026: not the earrings on a gray stand, not a tiny piece in a big white frame):
+    its corners white, the piece (everything not near-white) filling at least a fourteenth of it, and not in two far-apart specks. Without Pillow, or
+    without a local copy, every picture passes."""
+    if not thumb or not thumb.startswith("thumbs/"):
+        return True
+    try:
+        from PIL import Image, ImageStat
+        im = Image.open(OUT / thumb).convert("L")
+    except Exception:
+        return True
+    w, h = im.size
+    corners = [im.crop(b) for b in ((0, 0, 10, 10), (w - 10, 0, w, 10), (0, h - 10, 10, h), (w - 10, h - 10, w, h))]
+    if sum(ImageStat.Stat(c).mean[0] for c in corners) / 4 < 238:
+        return False
+    box = im.point(lambda v: 255 if v < 225 else 0).getbbox()
+    if not box or (box[2] - box[0]) * (box[3] - box[1]) < w * h / 14:  # a plain band: about a tenth; the tiny studs: 2%
+        return False
+    # and not two small earrings far apart (they span a big box but leave most of it empty): across the box, the
+    # piece shows in most columns (a good picture: 88% or more; the far-apart drops: 26%)
+    ink = im.point(lambda v: 255 if v < 225 else 0).crop(box)
+    cols = ink.resize((ink.width, 1), Image.BOX)
+    return sum(1 for x in range(cols.width) if cols.getpixel((x, 0)) > 0) >= 0.6 * cols.width
+
+
+def falls_piece(site: str, u: str, check_picture: bool = True) -> dict | None:
+    """One product page: its schema.org Product, if the piece is in a store's case ("Item is in stock"; not sold out, not
+    "Ships in ... days" from a supplier) and priced (not "Call for Price"). Every piece shown, the hand-picked ones too, is
+    read this way every day, so a sold-out piece drops off the next day. The name: the point-of-sale category plus the description, tidied."""
+    p = fetch(site, u[len(site):])
+    m = re.search(r'<script type="application/ld\+json" id="page-schema-graph">(.*?)</script>', p, re.S)
+    d = next((x for x in json.loads(m.group(1)).get("@graph", []) if x.get("@type") == "Product"), None) if m else None
+    # Sold out: the page says so ("This item is no longer in stock"), though its schema.org markup still says InStock
+    if not d or "Item is in stock" not in p or "no longer in stock" in p or not float(d["offers"]["price"] or 0):
+        return None
+    name, desc = re.sub(r"^Falls (?:Jewelers )?", "", html.unescape(d["name"])), text(re.sub(r"<br\s*/?>", " | ", d.get("description") or ""))
+    lab = re.match(r"14K([WY]) .*Lab-Grown Diamond (Semi-Mount|Wedding Band)\W+([\d.]+) CTW", name)
+    ctw = re.search(r"Weight: ([\d.]+)\s*CTW", desc)
+    metal = re.match(r"(?:Lady's|Gent's|Men's)\s+(?:(White|Yellow|Rose|Two Tone)\s+)?(\d+) Karat", desc)  # "Lady's White 18 Karat Stackable Fashion"
+    first = re.sub(r"^(?:Lady's|Gent's)\s+", "", re.sub(r"\s+(Length|Size|With|Ring Size)\b.*", "", desc.split(" | ")[0])).strip()
+    if lab:  # "14KW Falls Signature Lab-Grown Diamond Semi-Mount - 0.28 CTW" -> "0.28 ct lab-grown semi-mount, 14K white gold"
+        name = f"{lab[3]} ct lab-grown {'semi-mount' if lab[2] == 'Semi-Mount' else 'band'}, 14K {'white' if lab[1] == 'W' else 'yellow'} gold"
+    elif ctw:  # "Diamond Necklace" + "Weight: 0.13 CTW" -> "Diamond Necklace, 0.13 ct"
+        name = f"{name}, {ctw[1]} ct"
+    elif metal:  # "Fashion Ring" + "Lady's White 18 Karat ..." -> "Fashion Ring, 18K white gold"
+        name = f"{name}, {metal[2]}K {(metal[1] or 'yellow').lower()} gold".replace("two tone gold", "two-tone gold")
+    elif re.match(r"^[A-Z][\w ]*:", first):  # a spec line ("Metal: 14K white gold"): the category name, with the metal
+        metal_line = re.search(r"Metal: ([^|]+)", desc)
+        name = f"{name}, {metal_line[1].strip()}" if metal_line else name
+    elif 10 <= len(first) <= 70 and not first.islower():  # "Sterling Silver Historical Kannapolis Charm/Pendant" -> "Historical Kannapolis Charm"
+        name = re.sub(r"^Sterling Silver (?=Historical)|/Pendant$", "", first)
+    price = float(d["offers"]["price"])
+    image = (d.get("image") or [None])[0]
+    if check_picture:
+        image = FALLS_THUMBS.get(image)
+        if not good_picture(image):
+            log(f"shops: Falls Jewelers: passed over {u} (its picture: not on white, or the piece is tiny in it)")
+            return None
+    return {"name": name, "price": f"${price:,.2f}".replace(".00", ""), "url": u, "image": image,
+            "store": {"001": "Concord", "002": "Kannapolis"}.get(str(d.get("sku", ""))[:3])}
+
+
+def parse_falls(page: str, site: str) -> tuple[list[dict], list[str], list[dict]]:
+    """Falls Jewelers. `page` is the Kannapolis store's contact page: its posted hours are checked against the snapshot, and
+    while Sundays are marked "Holiday Hours" the next two Sundays become special hours. Products: the store's own cases,
+    by category (Brad, Dec. 5, 2026: variety from the store's categories). The category pages load their products by
+    script, so the addresses come from the sitemap (10 MB; read once a week, kept in falls_catalog.json), where each
+    product's address names its category. Each day, in a draw that changes daily: the hand-picked pieces (`featured_pieces`,
+    the Historical Kannapolis charm), a Falls Signature necklace and earrings (the store's own designs), then one piece
+    from each category group, up to 4 tries each, a Kannapolis-store piece first. Product pages 2 seconds apart (robots.txt's
+    Crawl-delay): about 40 a day."""
+    import datetime as dt
+    t = text(page)
+    hours = re.search(r"Store Hours\s*(.*?)\s*Call Kannapolis", t)
+    posted = hours.group(1) if hours else None
+    plain = re.sub(r"\s*\(Holiday Hours\)", "", posted or "")
+    if plain != "Sat: 10:00am - 6:00pm Sun: 12:00pm - 5:00pm Mon: Closed Tue-Fri: 10:00am - 6:00pm":
+        log(f"shops: Falls Jewelers' Kannapolis hours changed ({posted!r}); update data/manual/falls.json")
+    special, today = [], dt.date.today()
+    if posted and re.search(r"Sun: 12:00pm - 5:00pm \(Holiday Hours\)", posted):
+        sun = today + dt.timedelta(days=(6 - today.weekday()) % 7)
+        special = [{"date": (sun + dt.timedelta(weeks=w)).isoformat(), "open": "12:00", "close": "17:00", "label": "Holiday hours"} for w in range(2)]
+    if "131 West Avenue" not in t:
+        log("shops: Falls Jewelers' Kannapolis address changed; update data/manual/falls.json")
+
+    cache = OUT / "falls_catalog.json"
+    old = json.loads(cache.read_text()) if cache.exists() else {}
+    if not old.get("store") or old.get("read", "") < (today - dt.timedelta(days=7)).isoformat():
+        time.sleep(2)
+        found = re.findall(r"<loc>(https://www\.fallsjewelers\.com/jewelry-details/([^/<]+)/([^/<]+)/\d+)</loc>", fetch(site, "/sitemap.xml"))
+        store: dict[str, list[str]] = {}
+        for u, cat, slug in found:
+            if slug in FALLS_STORE_NAMES:
+                store.setdefault(cat, []).append(u)
+        old = {"source": f"{site}/sitemap.xml", "read": today.isoformat(), "store": store,
+               "signature": list(dict.fromkeys(u for u, _, slug in found if "falls" in slug and "signature" in slug))}
+        write_json("falls_catalog.json", old)
+    rng = random.Random(today.isoformat())  # a different draw each day, the same all day
+    info = json.loads((MANUAL / "falls.json").read_text())
+    skip = set(info.get("skip_pieces", []))  # pieces Brad passed over (a poor picture), never drawn
+
+    def first_in_stock(urls: list[str], tries: int, prefer_here: bool = True) -> dict | None:
+        """The first piece in stock among a few, a Kannapolis one if any of them is."""
+        got = None
+        for u in [u for u in urls if u not in skip][:tries]:
+            time.sleep(2)
+            x = falls_piece(site, u)
+            if x and (x["store"] == "Kannapolis" or not prefer_here):
+                return x
+            got = got or x
+        return got
+
+    picks = []
+    for u in info.get("featured_pieces", []):  # chosen by hand (Brad), shown first while in stock
+        time.sleep(2)
+        picks += [x for x in [falls_piece(site, u, check_picture=False)] if x]  # Brad's own picks: as they are
+    for x in picks:
+        x["note"] = "Kannapolis" if "kannapolis" in x["name"].lower() else "Featured"
+    sig = {}
+    for u in old.get("signature", []):
+        sig.setdefault(re.sub(r"/\d+$", "", u).rsplit("/", 1)[1], []).append(u)
+    signature = [x for x in (first_in_stock(sig[k], 3, False) for k in [k for k in sig if "necklace" in k] + [k for k in sig if "earrings" in k][:1]) if x]
+    for x in signature:
+        x["note"] = "Falls Signature"
+    rows = []
+    for label, cats in FALLS_GROUPS:
+        urls = [u for c in cats for u in old["store"].get(c, [])]
+        rng.shuffle(urls)
+        x = first_in_stock(urls, 6)
+        if x:
+            rows.append({**x, "note": label if x["store"] != "Concord" else f"{label} · Concord store"})
+    seen, mix = set(), []
+    for x in [*picks, *signature[:1], *rows[:3], *signature[1:], *rows[3:]]:
+        if x["url"] not in seen:
+            seen.add(x["url"])
+            mix.append({k: v for k, v in x.items() if k != "store"})
+    return mix, [], special
+
+
 def parse_skateland(page: str, site: str) -> tuple[list[dict], list[str]]:
     """Skateland (WordPress; its markup splits words, "S kate rental"): checks the Hours/Schedule page's sessions, admission and skate rental against the snapshot, and
     passes on any notice posted there (a holiday closing) except the old one the snapshot names."""
@@ -579,7 +743,7 @@ def parse_skateland(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], notes
 
 
-PARSERS = {"skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest_mix, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
+PARSERS = {"falls": parse_falls, "skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest_mix, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
 
 
 def ktown_for(info: dict) -> list[dict]:

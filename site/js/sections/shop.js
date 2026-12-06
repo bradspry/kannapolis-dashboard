@@ -6,8 +6,9 @@ import { h, fill, cardNow, CARD } from "../ui.js";
 import { hoursTable, fmtClock } from "./made.js";
 import { videoLine, videoCard } from "./clips.js";
 import { candle, featuredCandle } from "./candle.js";
+import { showcase, featuredJewel, sparkles, jewelThumb } from "./jewel.js";
 
-export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace", "halfmoon", "surcee"]; // tile and window order
+export const SHOPS = ["ellestique", "jems", "sweetest", "cardiacs", "spicetea", "cookcattle", "ktownmerch", "oldarmormerch", "lennon", "marketplace", "halfmoon", "surcee", "falls"]; // tile and window order
 // An `online` shop (K-Town Connection Merch) has no storefront: no hours, open/closed or address, just its products.
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const mins = (t) => { const [hh, mm] = t.split(":").map(Number); return hh * 60 + mm; };
@@ -86,10 +87,13 @@ export function eventLine(s, { compact = false } = {}) {
 }
 
 /** One product: picture, name, price (and the struck-through price on sale). */
-export function item(a, { compact = false } = {}) {
-  return h("li", { class: `el-item${compact ? " compact" : ""}` },
+export function item(a, { compact = false, jewel = false } = {}, n = 0) {
+  // `jewel` (Falls Jewelers' tile): the name without its carat weight and metal ("Signature Diamond Necklace"), in full,
+  // and no category beside the price (Brad); the window keeps both
+  if (jewel) a = { ...a, name: a.name.replace(/, [\d.]+ ct\b.*$|, \d+K [\w-]+ gold$/, ""), note: null };
+  return h("li", { class: `el-item${compact ? " compact" : ""}${jewel ? " jw-item" : ""}` },
     h("a", { href: a.url, target: "_blank", rel: "noopener", class: "el-item-link" },
-      a.image ? h("img", { src: a.image, alt: "", loading: "lazy" }) : h("span", { class: "el-noimg", "aria-hidden": "true" }, "🛍"),
+      a.image ? (jewel ? jewelThumb(h("img", { src: a.image, alt: "", loading: "lazy" }), n) : h("img", { src: a.image, alt: "", loading: "lazy" })) : h("span", { class: "el-noimg", "aria-hidden": "true" }, "🛍"),
       h("span", { class: "el-item-name" }, a.name),
       a.note && !compact ? h("span", { class: "el-item-note" }, a.note) : null, // compact: on the price line
       a.by && !compact ? h("span", { class: "el-item-by" }, `${a.by}'s pick`) : null, // compact: on the price line
@@ -97,7 +101,7 @@ export function item(a, { compact = false } = {}) {
         a.by && compact ? h("span", { class: "el-item-by" }, ` · ${a.by}'s pick`) : null,
         a.note && compact ? h("span", { class: "el-item-note" }, ` · ${a.note}`) : null)));
 }
-export const items = (s, n, o) => h("ul", { class: `el-grid${o?.compact ? " compact" : ""}`, role: "list" }, (s.arrivals || []).slice(0, n).map((a) => item(a, o)));
+export const items = (s, n, o) => h("ul", { class: `el-grid${o?.compact ? " compact" : ""}`, role: "list" }, (s.arrivals || []).slice(0, n).map((a, i) => item(a, o, i)));
 
 /** "Shop online" plus, for a shop that takes phone orders (`call_button`), a Call button beside it. */
 export const shopButtons = (s, o = {}) => (s.call_button && s.phone
@@ -150,6 +154,17 @@ function shopTileBody(s, size, head) {
   // `tile_art: "candle"` (Surcee Scents): their candle burning, labeled with the one featured: in the corner of a small tile,
   // in place of products on a medium one, beside the details on a large one
   const art = s.tile_art === "candle" && size !== "xl" ? candle(s) : null;
+  // `tile_art: "jewel"` (Falls Jewelers): sparkles on the edges of every piece's picture; the first piece bigger, in place of
+  // products on a medium tile and beside the details on a large one (with the shop's line and services)
+  const jewel = s.tile_art === "jewel";
+  if (jewel && size === "s") return h("div", { class: "tile-body jw" }, top, info, eventLine(s, { compact: true }), h("span", { class: "jw-s" }, "💎", sparkles([[0, 0, 11, 0.4], [70, 60, 9, 1.3], [-10, 70, 7, 2]])));
+  if (jewel && size === "m" && featuredJewel(s)) return h("div", { class: "tile-body jw" }, top, h("div", { class: "tile-split top el-m jw-m" },
+    h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })), h("div", {}, showcase(s))));
+  if (jewel && size === "l" && featuredJewel(s)) return h("div", { class: "tile-body jw" }, top, h("div", { class: "jw-l" },
+    h("div", { class: "jw-l-side" }, info, s.tile_line ? h("p", { class: "jw-line" }, s.tile_line) : null,
+      s.tile_services?.length ? h("p", { class: "jw-services" }, s.tile_services.map((x) => h("span", {}, x))) : null,
+      shopButton(s, { compact: true })), showcase(s)),
+    items({ ...s, arrivals: s.arrivals.filter((x) => x.url !== featuredJewel(s).url) }, 4, { compact: true, jewel: true })); // not the one in the case; no heading, so the labels fit (Brad)
   if (size === "s") return h("div", { class: "tile-body" }, top, info, eventLine(s, { compact: true }), art ? h("div", { class: "cd-s" }, art) : null);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top el-m${art ? " cd-m" : ""}` },
     h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })), h("div", {}, art || items(s, 2, { compact: true }))));
@@ -159,13 +174,13 @@ function shopTileBody(s, size, head) {
     h("div", { class: "mini-head" }, label), items(s, 4, { compact: true }), shopButton(s, { compact: true }));
   // Extra-large: the shop's story on the left (event, notices, the week's hours, categories), and two rows of
   // products on the right (fit.js trims the grid if a row won't fit).
-  return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-xl" },
+  return h("div", { class: `tile-body${jewel ? " jw" : ""}` }, top, h("div", { class: "tile-split top el-xl" },
     h("div", { class: "el-xl-side" }, info, eventLine(s, { compact: true }),
       s.notes?.length ? h("ul", { class: "el-xl-notes", role: "list" }, s.notes.slice(0, 2).map((n) => h("li", {}, n))) : null,
       s.online ? h("p", { class: "tile-meta el-xl-hours" }, s.tagline) : s.hours?.length ? h("p", { class: "tile-meta el-xl-hours" }, "🕒 ", hoursSummary(s)) : null,
       h("div", { class: "el-chips compact" }, (s.shop || []).slice(0, 6).map((c) => h("a", { href: c.url, target: "_blank", rel: "noopener", class: "chip" }, c.label))),
       ktownLine(s), shopButtons(s, { compact: true })),
-    h("div", {}, h("div", { class: "mini-head bb-mh" }, label), items(s, 10, { compact: true }))));
+    h("div", {}, h("div", { class: "mini-head bb-mh" }, label), items(s, 10, { compact: true, jewel }))));
 }
 
 /** A shop with no product list a page carries (its chain's catalog answers automated clients with 429): the
@@ -251,7 +266,7 @@ export function renderShop(s) {
       ev.url ? h("p", {}, ext(ev.url, "Details ↗")) : null) : null,
     s.notes?.length ? h("section", { class: "card el-notes" }, h("ul", { role: "list" }, s.notes.map((n) => h("li", {}, n)))) : null,
     !s.arrivals?.length && s.photo ? h("section", { class: "card el-photo-card" }, photo(s, "el-photo win")) : null,
-    s.arrivals?.length ? h("section", { class: "card" }, h("h3", {}, label), items(s, 12),
+    s.arrivals?.length ? h("section", { class: "card" }, h("h3", {}, label), items(s, s.window_items || 12), // Falls Jewelers: every category's piece
       s.arrivals_url ? h("p", { class: "tile-meta" }, ext(s.arrivals_url, s.arrivals_more || "See more ↗")) : null) : null,
     s.online ? null : h("div", { class: "el-two" },
       h("section", { class: "card" }, h("h3", {}, "Hours"), s.hours?.length ? hoursTable(s) : null, s.hours_note ? h("p", { class: "tile-meta" }, s.hours_note) : null,

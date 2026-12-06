@@ -3760,3 +3760,32 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .bb-events li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
 .bb-events li p { margin: 4px 0 0; }
 .ev-src { color: var(--text-muted); font-size: .92em; }
+
+/* Falls Jewelers (tile_art "jewel", sections/jewel.js): sparkles on the edges of each piece's picture */
+.jw-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.jw-l-side .el-shop { margin-top: 8px; }
+.jw-line { margin: 6px 0 0; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: #c9a66b; }
+.jw-services { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
+.jw-services span { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid color-mix(in srgb, #c9a66b 45%, transparent); color: var(--text, #e8e8e8); background: color-mix(in srgb, #c9a66b 10%, transparent); white-space: nowrap; }
+.jw-thumb { position: relative; display: block; }
+.jw-thumb > img { display: block; }
+.jw-case { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; min-width: 0; padding: 6px 6px 0; }
+.jw-thumb.big > img { width: 100%; height: 128px; object-fit: contain; border-radius: 10px; background: #fff; }
+.jw-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.jw-sparks i { position: absolute; margin: -.5em 0 0 -.5em; width: 1em; text-align: center; font-style: normal; line-height: 1; color: #fff;
+  text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 0 6px #fff, 0 0 14px rgb(255 255 255 / .7); opacity: 0; transform: scale(.3) rotate(0deg); animation: jw-twinkle 2.8s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes jw-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 70% { opacity: .15; transform: scale(.55) rotate(70deg); } }
+.jw-cap { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; line-height: 1.3; }
+.jw-cap small { color: #c9a66b; font-weight: 700; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.jw-cap b { font-weight: 600; }
+.jw-cap > span { color: var(--muted, #aaa); }
+.jw-l ~ .el-grid { margin-top: 12px; } .jw-l ~ .el-grid .el-item.compact img { height: 70px; }
+.jw .el-grid, .jw .el-item, .jw .el-item-link { overflow: visible; }
+.jw-s { position: relative; margin-top: auto; align-self: flex-end; font-size: 26px; line-height: 1; filter: drop-shadow(0 0 6px rgb(160 200 255 / .5)); }
+.jw-s .jw-sparks { inset: -2px; }
+.jw-m .jw-thumb.big > img { height: 90px; }
+.jw-m .jw-cap { flex-direction: row; align-items: baseline; gap: 6px; } .jw-m .jw-cap b { display: none; } /* medium: the picture, then "KANNAPOLIS $89.95" */
+@media (max-width: 720px) { .jw-l { gap: 10px; } .jw-l .jw-line, .jw-l .jw-services { display: none; } .jw-l .jw-thumb.big > img { height: 100px; } .jw-l .jw-cap b { font-size: 12px; }
+  .size-m .el-m.jw-m > :last-child { display: block; } .size-m .tile-split.top.el-m.jw-m { grid-template-columns: minmax(0, 1fr) 112px; } .el-m.jw-m .jw-cap { display: none; } .jw-m .jw-thumb.big > img { height: 92px; } }
+@media (prefers-reduced-motion: reduce) { .jw-sparks i { animation: none; } .jw-sparks i:nth-child(-n+2) { opacity: .85; transform: scale(.8) rotate(45deg); } }
+.el-item.compact.jw-item .el-item-name { -webkit-line-clamp: unset; display: block; overflow: visible; } /* Falls Jewelers: whole names, wrapping */

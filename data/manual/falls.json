@@ -1,0 +1,152 @@
+{
+  "_source": "fallsjewelers.com, read Dec. 5, 2026: the home page (both stores' addresses and phones, the shop-by-category links, the social links, the logo: its og:image), the Kannapolis store's contact page (/contact?location=Kannapolis: 131 West Avenue, (704) 561-6030, Store Hours: Tue-Fri 10am-6pm, Sat 10am-6pm, Sun 12pm-5pm marked Holiday Hours, Mon closed; checked daily), About Us (/pages/about-us: the family's history), Our Staff (/staff: Spencer and Caleb Falls, co-owners, and their photos), Ear Piercing (/services/ear-piercing), Permanent Jewelry (/pages/shop-permanent-jewelry), and product pages, by category, of pieces in the stores' cases (read daily by etl/build_shops.py; the addresses from the sitemap). The Historical Kannapolis charm: picked by Brad, Dec. 5, 2026. The Kannapolis storefront photo is the home page's 'Kannapolis Location' picture.",
+  "id": "falls",
+  "name": "Falls Jewelers",
+  "short": "Falls Jewelers",
+  "kind": "Family jewelers",
+  "tagline": "Engagement rings, wedding bands, diamond, gold and silver jewelry, custom design, repairs, ear piercing and permanent jewelry",
+  "about": "Falls Jewelers is a fourth-generation family jewelry store. Sam Falls' father, Don, and grandfather, Herbert, were jewelers in Kannapolis; Sam and Jane Falls opened Falls Jewelers in Cannon Village in 1990, moved it to Afton Ridge in Concord in 2010, and in May 2021 opened a second store back in downtown Kannapolis, where the family's jewelers first dug their roots. Their sons Spencer and Caleb are co-owners now. Repairs and custom work are done in-house by master bench jeweler John.",
+  "owner": "Spencer & Caleb",
+  "owner_photos": [
+    "photos/local/falls-owner-spencer.jpg",
+    "photos/local/falls-owner-caleb.jpg"
+  ],
+  "address": "131 West Ave, Kannapolis, NC 28081",
+  "address_short": "131 West Ave",
+  "area": "downtown",
+  "area_long": "West Avenue",
+  "phone": "(704) 561-6030",
+  "map": "https://www.google.com/maps/search/?api=1&query=Falls+Jewelers+131+West+Ave+Kannapolis+NC+28081",
+  "site": "https://www.fallsjewelers.com",
+  "site_label": "💍 Shop online ↗",
+  "logo": "photos/local/falls-logo.png",
+  "color": "#a8864e",
+  "tile_art": "jewel",
+  "tile_line": "Since 1990 · four generations",
+  "tile_services": [
+    "💍 Custom",
+    "🔧 Repairs",
+    "✨ Ear piercing $85",
+    "⚡ Permanent jewelry"
+  ],
+  "hours": [
+    {
+      "days": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "open": "10:00",
+      "close": "18:00"
+    }
+  ],
+  "hours_note": "Closed Mondays. During the holidays the store is also open Sundays, noon to 5. A second store is in Concord, at 6177 Bayfield Parkway in Afton Ridge: (704) 784-2424.",
+  "details_from": "the hours are the Kannapolis store's, from its page on the shop's website",
+  "notes_static": [
+    "Ear piercing for anyone 4 and up: $85, earrings (12 to choose from) and six weeks of cleaning solution included. Walk-ins welcome, appointments appreciated.",
+    "Permanent jewelry: pick a chain, they measure, and you get zapped. Parties of 5 or more get 15% off."
+  ],
+  "special": [],
+  "products_path": "/contact?location=Kannapolis",
+  "featured_pieces": [
+    "https://www.fallsjewelers.com/jewelry-details/silver-pendantscharms/silver-pendantcharm/602243"
+  ],
+  "skip_pieces": [
+    "https://www.fallsjewelers.com/jewelry-details/diamond-earrings/diamond-hoops/662143",
+    "https://www.fallsjewelers.com/jewelry-details/silver-pendantscharms/silver-pendantcharm/605487"
+  ],
+  "shop_heading": "Shop by category",
+  "shop": [
+    {
+      "label": "Engagement rings",
+      "url": "https://www.fallsjewelers.com/jewelry/engagement"
+    },
+    {
+      "label": "Wedding bands",
+      "url": "https://www.fallsjewelers.com/jewelry/wedding-bands"
+    },
+    {
+      "label": "Diamond jewelry",
+      "url": "https://www.fallsjewelers.com/jewelry/diamond-jewelry"
+    },
+    {
+      "label": "Gold jewelry",
+      "url": "https://www.fallsjewelers.com/jewelry/gold-jewelry"
+    },
+    {
+      "label": "Colored stones",
+      "url": "https://www.fallsjewelers.com/jewelry/colored-stone-jewelry"
+    },
+    {
+      "label": "Pearls",
+      "url": "https://www.fallsjewelers.com/jewelry/pearl-jewelry"
+    },
+    {
+      "label": "Silver jewelry",
+      "url": "https://www.fallsjewelers.com/jewelry/silver-jewelry"
+    },
+    {
+      "label": "Men's jewelry",
+      "url": "https://www.fallsjewelers.com/jewelry/mens-jewelry-and-accessories"
+    },
+    {
+      "label": "Watches & clocks",
+      "url": "https://www.fallsjewelers.com/jewelry/watches-and-clocks"
+    },
+    {
+      "label": "Holiday gift guide",
+      "url": "https://www.fallsjewelers.com/pages/holiday-gift-guide"
+    }
+  ],
+  "links": [
+    {
+      "label": "Make an appointment ↗",
+      "url": "https://www.fallsjewelers.com/make-an-appointment"
+    },
+    {
+      "label": "Custom design ↗",
+      "url": "https://www.fallsjewelers.com/pages/custom-jewelry-at-falls-jewelry"
+    },
+    {
+      "label": "Repairs ↗",
+      "url": "https://www.fallsjewelers.com/services/in-house-jewelry-repairs"
+    },
+    {
+      "label": "Ear piercing ↗",
+      "url": "https://www.fallsjewelers.com/services/ear-piercing"
+    },
+    {
+      "label": "Permanent jewelry ↗",
+      "url": "https://www.fallsjewelers.com/pages/shop-permanent-jewelry"
+    },
+    {
+      "label": "Events ↗",
+      "url": "https://www.fallsjewelers.com/events"
+    }
+  ],
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/fallsjewelers/"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/fallsjewelers"
+    },
+    {
+      "label": "Pinterest",
+      "url": "https://www.pinterest.com/FallsJewelers/"
+    }
+  ],
+  "arrivals_label": "In the cases",
+  "arrivals_url": "https://www.fallsjewelers.com/jewelry",
+  "arrivals_more": "Shop all jewelry ↗",
+  "window_items": 24,
+  "family_photo": {
+    "src": "photos/local/falls-kannapolis-store.jpg",
+    "alt": "Falls Jewelers' storefront at 131 West Avenue: a brick building with tall windows and a gold-and-black hanging sign with the FJ diamond logo",
+    "caption": "The Kannapolis store at 131 West Avenue, opened in May 2021, back downtown where the Falls family's jewelers started."
+  }
+}

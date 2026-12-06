@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-399 sources, generated from `data/manual/sources.csv`.
+407 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -590,6 +590,14 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Surcee Scents: Candle Care](https://www.surceescents.com/candle-care) | Surcee Scents | Web page | The vessel's shape (a curved glass hurricane), for the burning-candle drawing; link |
 | [Spilling the Southern Tea on Instagram (link from Brad)](https://www.instagram.com/spillingthesoutherntea/) | Spilling the Southern Tea | Web page | Link (the page itself isn't read) |
 | [Spilling the Southern Tea: phone, email, and that Erin helps businesses promote themselves (provided to the dashboard, Dec. 5, 2026)](https://www.facebook.com/profile.php?id=61550326653921) | Spilling the Southern Tea | Personal communication | Promote Your Business: phone and email (the phone is also on her Facebook page) |
+| [Falls Jewelers home page (both stores; shop by category; social links; logo)](https://www.fallsjewelers.com/) | Falls Jewelers | Web page | The Kannapolis and Concord stores' addresses and phones, the category links, the Instagram, Facebook and Pinterest links, and the logo (its share image) |
+| [Falls Jewelers: Kannapolis store (contact page)](https://www.fallsjewelers.com/contact?location=Kannapolis) | Falls Jewelers | Web page | 131 West Avenue, (704) 561-6030, store hours and holiday Sunday hours (checked daily) |
+| [Falls Jewelers: product pages of pieces in the stores' cases, by category, and the Falls Signature Collection (addresses from the sitemap)](https://www.fallsjewelers.com/jewelry) | Falls Jewelers | Web page | One in-stock piece from each category, a Kannapolis-store piece first, and the Signature necklace and earrings: name, price, picture (read daily, sold-out pieces left out; the sitemap weekly) |
+| [Falls Jewelers: Sterling Silver Historical Kannapolis Charm/Pendant (picked by Brad)](https://www.fallsjewelers.com/jewelry-details/silver-pendantscharms/silver-pendantcharm/602243) | Falls Jewelers | Web page | Shown first while it's in stock (checked daily) |
+| [Falls Jewelers: About Us](https://www.fallsjewelers.com/pages/about-us) | Falls Jewelers | Web page | The family's history: Herbert, Don, Sam and Jane, Cannon Village in 1990, Afton Ridge in 2010, back downtown in May 2021; Spencer and Caleb; bench jeweler John |
+| [Falls Jewelers: Our Staff (photos of co-owners Spencer and Caleb)](https://www.fallsjewelers.com/staff) | Falls Jewelers | Web page | Co-owners Spencer and Caleb, and their photos |
+| [Falls Jewelers: Ear Piercing and Permanent Jewelry](https://www.fallsjewelers.com/services/ear-piercing) | Falls Jewelers | Web page | Ear piercing: ages 4 and up, $85 with earrings and cleaning solution, walk-ins welcome; permanent jewelry (fallsjewelers.com/pages/shop-permanent-jewelry): the process, 15% off for parties of 5 or more |
+| [Falls Jewelers: Kannapolis storefront photo (home page)](https://cdn.jewelryimages.net/static/domains/fallsjewelersv6/images/store-pics/falls_homepage_kannapolis-png.webp) | Falls Jewelers | Image | The window's photo of the store at 131 West Avenue |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).
