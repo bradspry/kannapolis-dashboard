@@ -3,7 +3,8 @@
 workflow's secrets). Two searches, newest listings first: "kannapolis" with vintage words (postcards, photos, slides,
 the decades), and "cannon mills" with vintage words. A listing must name Kannapolis (or Cannon Mills) in its title;
 reproductions, custom-made things and new merchandise
-(unless its title says it's old) are left out.
+(unless its title says it's old) are left out, and so are near-twins: the same subject listed again (only the newest
+shows).
 
 eBay's API License Agreement: displayed listings may be no more than six hours older than eBay's, the page must say how
 old they are, and listings no longer on eBay must be dropped. So this runs at every build (the Deploy workflow, every
@@ -33,6 +34,34 @@ OLD = re.compile(r"\b(vintage|vtg|antique|nos|deadstock|new old stock|19\d\d|\d0
 # intimidators hats"). (what, how many, the words its title must have)
 LIMITS = [("Intimidators hats", 1, (re.compile(r"\bintimidators?\b", re.I),
                                    re.compile(r"\b(hats?|caps?|snap ?backs?|strap ?backs?|fitted|59 ?fifty|beanies?|visors?)\b", re.I)))]
+# Near-twins (Brad, Dec. 6, 2026: the same City Lake postcard four times): listings of the same subject show once, the
+# newest. A title's subject is its words less the ones every listing shares (the place, "postcard", "vintage") and
+# catalog codes ("C387"). Same kind (postcard, photo...) and at least two subject words in common that are half the
+# shorter subject: twins. Other things: twins when they share 60% of their subject words.
+COMMON = set("""kannapolis north carolina nc n.c. cannon mills mill vintage vtg antique old postcard postcards post card cards
+    photo photograph press original linen chrome unposted posted view views the of and in a an with for from to on at by
+    real rppc rare lot nos usa made inc co company""".split())
+KINDS = [("postcard", re.compile(r"\b(post ?cards?|rppc)\b", re.I)), ("photo", re.compile(r"\b(photos?|photographs?|press photo)\b", re.I)),
+         ("ad", re.compile(r"\b(print ad|ad|advertisement)\b", re.I)), ("slide", re.compile(r"\bslides?\b", re.I))]
+
+
+def subject(t: str) -> tuple[str, set[str]]:
+    kind = next((k for k, pat in KINDS if pat.search(t)), "other")
+    words = {w for w in re.findall(r"[a-z0-9']+", t.lower().replace("mt.", "mt")) if w not in COMMON and len(w) > 2
+             and not re.fullmatch(r"[a-z]?\d+[a-z]?", w)}  # "c387", "a453", sizes and years
+    return kind, words
+
+
+def twins(a: tuple[str, set[str]], b: tuple[str, set[str]]) -> bool:
+    (ka, wa), (kb, wb) = a, b
+    if not wa or not wb:
+        return False
+    both = len(wa & wb)
+    if ka == kb != "other":
+        return both >= 2 and both * 2 >= min(len(wa), len(wb))
+    return both / len(wa | wb) >= 0.6
+
+
 SKIP = re.compile(r"\b(reproduction|repro|reprint|custom|replica print)\b", re.I)  # "Replica of Mt. Vernon" is a real Kannapolis building
 
 
@@ -76,7 +105,7 @@ def main() -> None:
         return
     tok, seen, out, shown, passed = token(cid, secret), set(), {}, {}, 0
     for section, q, must, keep in SEARCHES:
-        found, total, offset = [], 0, 0
+        found, subjects, total, offset = [], [], 0, 0
         while len(found) < keep:
             d = search(tok, q, offset)
             total = d.get("total", 0)
@@ -91,6 +120,11 @@ def main() -> None:
                         if shown[kind[0]] > kind[1]:
                             passed += 1
                             continue
+                    sub = subject(t)
+                    if any(twins(sub, x) for x in subjects):  # newest first: an older twin of one already shown
+                        passed += 1
+                        continue
+                    subjects.append(sub)
                     found.append(listing(i))
             offset += 200
             if offset >= total or not d.get("itemSummaries"):
