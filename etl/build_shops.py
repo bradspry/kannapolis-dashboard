@@ -32,13 +32,15 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
               Sundays marked "Holiday Hours" become special hours), and the Falls Signature Collection's product pages
               (schema.org Product markup; only what's in stock at the store), their addresses from the sitemap once a week
   spicetea    The Spice & Tea Exchange of Kannapolis, 102 S Main St: its store-locator page (hours check, holiday hours,
-              which become special hours); no products (the chain's product pages answer automated clients with 429)
+              which become special hours), then a mix from the chain's collections (teas, spices, seasonings & rubs,
+              holiday blends in November and December, salts, gifts), one page each, read gently (they answered 429 before)
 
 Sold-out products are left out: a shop shows only what can be bought now.
 
 Politeness: one request a day per shop, for one page (the home page, or a shop's store page; Half-Moon's Locations page and Foxfire's Hours & Prices page and Skateland's Hours/Schedule page too; Falls Jewelers' signature product pages, about 18, 2 seconds apart as its robots.txt asks, and its sitemap weekly) (robots.txt allows it), with the kdash User-Agent.
-Lennon's and the Spice & Tea Exchange's products.json and collection pages answer automated clients with "429", so
-those aren't used; Sweetest Beginnings' collection pages answered 429 on Nov. 25, 2026 but normally since, so they're
+Lennon's products.json and collection pages answer automated clients with "429", so those aren't used. The Spice &
+Tea Exchange's collection pages did too, but answered normally on Dec. 5, 2026, so, like Sweetest Beginnings', they're
+read gently (one page each, 3 seconds apart, and none more that day after a 429). Sweetest Beginnings' collection pages answered 429 on Nov. 25, 2026 but normally since, so they're
 read gently (one page each, 3 seconds apart, and none more that day after a 429). If a page can't be read, that shop's last products are kept."""
 from __future__ import annotations
 
@@ -352,6 +354,30 @@ def parse_holiday_hours(t: str) -> list[dict]:
     return out
 
 
+SPICETEA_MIX = [("teas", "Tea"), ("spices", "Spice"), ("seasonings-blends-rubs", "Seasoning & rub"),
+                ("seasonings-blends-rubs-holiday-spice-blends", "Holiday blend"), ("salts", "Salt"), ("gifts", "Gift")]
+
+
+def parse_spicetea_collection(page: str, tag: str) -> list[dict]:
+    """One of the chain's Shopify collection pages: each product card's name, price, picture, and whether its shown
+    size is available (the card's selected-variant JSON); sold out is marked, and left out later."""
+    chunks, out = page.split('class="product-inner"'), []
+    for k in range(1, len(chunks)):
+        card, before = chunks[k], chunks[k - 1].rsplit("</product-form>", 1)[-1]
+        a = re.search(r'<h3 class="product-title">\s*<a href="(/products/[^"?#]+)">(.*?)</a>', card, re.S)
+        if not a:
+            continue
+        imgs = [m for m in re.findall(r'src="(//www\.spiceandtea\.com/cdn/shop/(?:files|products)/[^"?]+\.(?:jpe?g|png|webp)\?v=\d+)', before[-8000:]) if "favicon" not in m]
+        img = imgs[0] if imgs else None  # the card's own picture (not the page's favicon, before the first card)
+        price = re.search(r'price-item--regular">\s*(\$[\d,.]+)', card)
+        var = re.search(r'data-selected-variant>\s*(\{.*?\})\s*</script>', card, re.S)
+        avail = json.loads(var.group(1)).get("available") if var else None
+        out.append({"name": text(a.group(2)), "price": price.group(1) if price else None, "url": "https://www.spiceandtea.com" + a.group(1),
+                    "image": "https:" + html.unescape(img) + "&width=600" if img else None, "note": tag,
+                    "sold_out": avail is False or None})
+    return out
+
+
 def parse_spicetea(page: str, site: str) -> tuple[list[dict], list[str], list[dict]]:
     t = text(page)
     m = re.search(r"Store Operation Hours\s*(.*?)\s*×", t)
@@ -360,7 +386,32 @@ def parse_spicetea(page: str, site: str) -> tuple[list[dict], list[str], list[di
         log(f"shops: The Spice & Tea Exchange's posted hours changed ({posted!r}); update data/manual/spicetea.json")
     if "102 S. Main Street" not in t:
         log("shops: The Spice & Tea Exchange's posted address changed; update data/manual/spicetea.json")
-    return [], [], parse_holiday_hours(t)
+    # Products (Brad, Dec. 5, 2026): the chain's collections, one page each, 3 seconds apart, stopping for the day at a 429
+    # (they answered 429 before; normally on Dec. 5), one from each in turn. They're the chain's online shop: the
+    # Kannapolis store carries the same line, but which jars are on its shelves isn't posted.
+    month, groups = time.localtime().tm_mon, []
+    for handle, tag in SPICETEA_MIX:
+        if "holiday" in handle and month not in (11, 12):
+            continue
+        time.sleep(3)
+        try:
+            found = [x for x in parse_spicetea_collection(fetch(site, f"/collections/{handle}"), tag) if not x["sold_out"]]
+        except urllib.error.HTTPError as e:
+            log(f"shops: The Spice & Tea Exchange: /collections/{handle} answered {e.code}" + ("; asked to slow down, so no more today" if e.code == 429 else ""))
+            if e.code == 429:
+                break
+            continue
+        except Exception as e:
+            log(f"shops: The Spice & Tea Exchange: couldn't read /collections/{handle} ({e})")
+            continue
+        random.Random(f"{time.strftime('%Y-%m-%d')}{handle}").shuffle(found)  # a different few each day
+        groups.append(found)
+    seen, out = set(), []
+    for row in itertools.zip_longest(*groups):
+        for x in row:
+            if x and x["url"] not in seen:
+                seen.add(x["url"]); out.append(x)
+    return out[:24], [], parse_holiday_hours(t)
 
 
 # ---------- K-Town Connection Merch (a Fourthwall store: product-tile cards on its home page) ----------

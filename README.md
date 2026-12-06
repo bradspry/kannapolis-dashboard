@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-407 sources, generated from `data/manual/sources.csv`.
+408 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -598,6 +598,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Falls Jewelers: Our Staff (photos of co-owners Spencer and Caleb)](https://www.fallsjewelers.com/staff) | Falls Jewelers | Web page | Co-owners Spencer and Caleb, and their photos |
 | [Falls Jewelers: Ear Piercing and Permanent Jewelry](https://www.fallsjewelers.com/services/ear-piercing) | Falls Jewelers | Web page | Ear piercing: ages 4 and up, $85 with earrings and cleaning solution, walk-ins welcome; permanent jewelry (fallsjewelers.com/pages/shop-permanent-jewelry): the process, 15% off for parties of 5 or more |
 | [Falls Jewelers: Kannapolis storefront photo (home page)](https://cdn.jewelryimages.net/static/domains/fallsjewelersv6/images/store-pics/falls_homepage_kannapolis-png.webp) | Falls Jewelers | Image | The window's photo of the store at 131 West Avenue |
+| [The Spice & Tea Exchange: collections (teas, spices, seasonings & rubs, holiday blends, salts, gifts)](https://www.spiceandtea.com/collections/teas) | The Spice & Tea Exchange | Web page | A mix of products: name, price, picture, available sizes only (read daily, one page per collection, 3 seconds apart, stopping at a 429) |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

@@ -16,9 +16,16 @@
   "site": "https://www.spiceandtea.com",
   "page": "https://www.spiceandtea.com/a/store-locator/kannapolis.html",
   "products_path": "/a/store-locator/kannapolis.html",
-  "no_products": true,
   "photo": "photos/local/spicetea-store.jpg",
   "photo_alt": "The Spice & Tea Exchange storefront on South Main Street, with balloons by the door",
+  "family_photo": {
+    "src": "photos/local/spicetea-store.jpg",
+    "alt": "The Spice & Tea Exchange storefront on South Main Street, with balloons by the door",
+    "caption": "The Kannapolis store at 102 South Main Street."
+  },
+  "arrivals_label": "From their shop",
+  "arrivals_url": "https://www.spiceandtea.com/collections/all",
+  "arrivals_more": "Shop online ↗",
   "color": "#020643",
   "hours": [
     {
@@ -101,7 +108,7 @@
     "85+ handcrafted seasonings, hand-mixed in the store daily",
     "Phone and email orders for curbside pickup"
   ],
-  "source": "Machine-parsed from the Kannapolis store page at spiceandtea.com (owner, description, address, phone, email, weekly and holiday hours, storefront photo), November 26, 2026",
+  "source": "Machine-parsed from the Kannapolis store page at spiceandtea.com (owner, description, address, phone, email, weekly and holiday hours, storefront photo), November 26, 2026 Products: the chain's collections (teas, spices, seasonings & rubs, holiday blends, salts, gifts), read daily by etl/build_shops.py, one page each, 3 seconds apart, stopping at a 429; available sizes only.",
   "owner": "Claire",
   "owner_photo": "photos/local/spicetea-owner.jpg",
   "logo": "photos/local/spicetea-logo.jpg",
