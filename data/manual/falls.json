@@ -52,7 +52,10 @@
   "special": [],
   "products_path": "/contact?location=Kannapolis",
   "featured_pieces": [
-    "https://www.fallsjewelers.com/jewelry-details/silver-pendantscharms/silver-pendantcharm/602243"
+    {
+      "url": "https://www.fallsjewelers.com/jewelry-details/silver-pendantscharms/silver-pendantcharm/602243",
+      "image": "photos/local/falls-kannapolis-charm.jpg"
+    }
   ],
   "skip_pieces": [
     "https://www.fallsjewelers.com/jewelry-details/diamond-earrings/diamond-hoops/662143",

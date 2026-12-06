@@ -747,9 +747,10 @@ def parse_falls(page: str, site: str) -> tuple[list[dict], list[str], list[dict]
         return got
 
     picks = []
-    for u in info.get("featured_pieces", []):  # chosen by hand (Brad), shown first while in stock
+    for f in info.get("featured_pieces", []):  # chosen by hand (Brad), shown first while in stock; {url, image}: our own picture
+        u, own = (f["url"], f.get("image")) if isinstance(f, dict) else (f, None)
         time.sleep(2)
-        picks += [x for x in [falls_piece(site, u, check_picture=False)] if x]  # Brad's own picks: as they are
+        picks += [{**x, "image": own or x["image"]} for x in [falls_piece(site, u, check_picture=False)] if x]  # Brad's own picks: as they are
     for x in picks:
         x["note"] = "Kannapolis" if "kannapolis" in x["name"].lower() else "Featured"
     sig = {}

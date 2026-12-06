@@ -3789,3 +3789,5 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   .size-m .el-m.jw-m > :last-child { display: block; } .size-m .tile-split.top.el-m.jw-m { grid-template-columns: minmax(0, 1fr) 112px; } .el-m.jw-m .jw-cap { display: none; } .jw-m .jw-thumb.big > img { height: 92px; } }
 @media (prefers-reduced-motion: reduce) { .jw-sparks i { animation: none; } .jw-sparks i:nth-child(-n+2) { opacity: .85; transform: scale(.8) rotate(45deg); } }
 .el-item.compact.jw-item .el-item-name { -webkit-line-clamp: unset; display: block; overflow: visible; } /* Falls Jewelers: whole names, wrapping */
+.jw-thumb.big { width: fit-content; max-width: 100%; margin: 0 auto; } .jw-thumb.big > img { width: auto; max-width: 100%; background: none; } /* the picture at its own shape (the charm's square close-up), centered; sparkles on its edges */
+.jw-case .jw-cap { align-self: center; text-align: center; } .jw-m .jw-cap { justify-content: center; }
