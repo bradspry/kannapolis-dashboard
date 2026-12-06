@@ -128,7 +128,7 @@ STANDING = {  # slug -> (window it opens while the widget is away, title, descri
     "parade": ("events", "Kannapolis Christmas Parade",
                "The Kannapolis Christmas Parade: its date, route and road closures appear once the City announces it; meanwhile, what's on the City's events calendar, on Kannapolis Talk."),
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "index.html"}  # folders the site already uses
+RESERVED = {"share", "thumbs", "geo", "photos", "index.html", "jobs.rss"}  # folders the site already uses
 
 
 def share_pages() -> None:
@@ -194,6 +194,53 @@ def share_pages() -> None:
     log(f"site: share pages {', '.join(f'/{s}/' for s in pages)}")
 
 
+def jobs_rss() -> None:
+    """dist/jobs.rss (Brad, Dec. 6, 2026): every job the Jobs tab lists, one item each, newest first. A job is dated by
+    the day the dashboard first saw it (first_seen); jobs listed before tracking began carry the tracking date. The
+    link is the employer's own posting; nothing is added beyond what the Jobs tab shows."""
+    import datetime as dt
+    import email.utils
+    from xml.sax.saxutils import escape
+    f = OUT / "jobs.json"
+    if not f.exists():
+        return
+    d = json.loads(f.read_text())
+    since = d.get("tracking_since") or d.get("generated")
+    sectors = {k: v.get("label", k) for k, v in (d.get("sectors") or {}).items()}
+    items = []
+    for e in d.get("employers", []):
+        for j in e.get("jobs") or []:
+            day = j.get("first_seen") or since
+            notes = [x for x in (j.get("location"), j.get("department"), j.get("schedule"),
+                                 "Part-time" if j.get("part_time") else None, "Evenings" if j.get("evening") else None) if x]
+            items.append((day, e["name"], j, sectors.get(e.get("sector"), ""), notes))
+    items.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    rfc = lambda day: email.utils.format_datetime(dt.datetime.fromisoformat(f"{day}T12:00:00+00:00"))  # noqa: E731
+    now = email.utils.format_datetime(dt.datetime.now(dt.timezone.utc))
+    out = [f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Kannapolis Talk: Jobs</title>
+<link>{BASE_URL}?tab=jobs</link>
+<atom:link href="{BASE_URL}jobs.rss" rel="self" type="application/rss+xml" />
+<description>Job openings at {len(d.get("employers", []))} Kannapolis-area employers, read from each employer's own careers site. Newest first.</description>
+<language>en-us</language>
+<lastBuildDate>{now}</lastBuildDate>
+<ttl>120</ttl>"""]
+    for day, emp, j, sector, notes in items:
+        out.append(f"""<item>
+<title>{escape(j["title"])} — {escape(emp)}</title>
+<link>{escape(j["url"])}</link>
+<guid isPermaLink="true">{escape(j["url"])}</guid>
+<pubDate>{rfc(day)}</pubDate>
+<description>{escape(" · ".join([emp, *notes]))}</description>
+{f"<category>{escape(sector)}</category>" if sector else ""}
+</item>""")
+    out.append("</channel>\n</rss>\n")
+    (DIST / "jobs.rss").write_text("\n".join(out))
+    log(f"site: wrote dist/jobs.rss ({len(items)} jobs)")
+
+
 def main() -> None:
     html = build()
     DIST.mkdir(parents=True, exist_ok=True)
@@ -207,6 +254,7 @@ def main() -> None:
     out.write_text(html)
     log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024 / 1024:.1f} MB)")
     share_pages()  # after the page is written: the widget pictures are taken from it
+    jobs_rss()
     import readme_sources  # keep the README's sources table in step with data/manual/sources.csv
     readme_sources.main()
 

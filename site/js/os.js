@@ -525,8 +525,18 @@ function renderBrief(ranked) {
               h("span", { class: `now-dot ear-${categoryOf(q.opens)}`, "aria-hidden": "true" }), q.text)))
             : h("p", { class: "now-quiet" }, `Nothing out of the ordinary ${part}.`);
         })(),
+      tab === "jobs" ? rssLink() : null,
       LOCAL ? h("div", { class: "now-mode", role: "group", "aria-label": `Arrange ${tabById(tab).name}` },
         h("span", { class: "now-mode-label" }, "Arranged:"), seg("smart", "Smart"), seg("mine", "Mine")) : null));
+}
+
+/** The Jobs tab's feed (dist/jobs.rss, etl/build_site.py), with the old-fashioned orange RSS icon (Brad, Dec. 6, 2026). */
+function rssLink() {
+  const a = h("a", { class: "rss-link", href: "jobs.rss", title: "Every job on this tab, as an RSS feed", "aria-label": "Jobs RSS feed" });
+  a.innerHTML = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><rect width="16" height="16" rx="3" fill="#f78422"/>'
+    + '<circle cx="4.2" cy="11.8" r="1.6" fill="#fff"/><path d="M2.6 7.2a6.2 6.2 0 0 1 6.2 6.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>'
+    + '<path d="M2.6 3.2a10.2 10.2 0 0 1 10.2 10.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg><span>Jobs Feed</span>';
+  return a;
 }
 
 function togglePin(id, name) {
