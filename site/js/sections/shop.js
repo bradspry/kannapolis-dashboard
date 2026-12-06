@@ -139,7 +139,7 @@ export function shopTile(s, size, head) {
 
 function shopTileBody(s, size, head) {
   // An owner with a photo sits at the right of the header, like the police and fire chiefs; otherwise a line under the kind.
-  const hd = head("bag", s.color, s.short || s.name);
+  const hd = head(s.icon || "bag", s.color, s.short || s.name); // `icon`: matched to what the shop sells
   if (ownerPhotos(s).length) {
     hd.classList.add("tile-head-chief");
     const several = ownerPhotos(s).length > 1, imgs = ownerImgs(s, `${pictured(s)}, ${ownerWord(s).toLowerCase()}`);

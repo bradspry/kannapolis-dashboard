@@ -181,8 +181,8 @@ function main() {
   if (D.southerntea) win("southerntea", { title: "Spilling the Southern Tea", icon: "cup", color: D.southerntea.color, render: () => renderTea(D.southerntea) });
   if (D.bktea) win("bktea", { title: "B&K Tea Cafe", icon: "cup", color: D.bktea.color, render: () => renderBk(D.bktea) });
   if (D.provisions) win("provisions", { title: "Provisions on Main Market & Deli", icon: "basket", color: D.provisions.color, render: () => renderProvisions(D.provisions) });
-  if (D.pickers) win("pickers", { title: "Kannapolis Pickers", icon: "bag", color: PICKERS_COLOR, render: () => renderPickers(D.pickers) });
-  for (const id of SHOPS) if (D[id]) win(id, { title: D[id].name, icon: "bag", color: D[id].color, render: () => renderShop(D[id]) });
+  if (D.pickers) win("pickers", { title: "Kannapolis Pickers", icon: "tag", color: PICKERS_COLOR, render: () => renderPickers(D.pickers) });
+  for (const id of SHOPS) if (D[id]) win(id, { title: D[id].name, icon: D[id].icon || "bag", color: D[id].color, render: () => renderShop(D[id]) });
   if (D.incidents?.events) win("incidents", { title: "NCDOT Incidents", icon: "cone", color: INCIDENTS_COLOR, render: () => renderIncidents(D.incidents) });
   if (D.roads?.lines) win("roads", { title: "City Roads", icon: "road", color: ROADS_COLOR, render: () => renderRoads(D.roads) });
   if (D.flights) win("flights", { title: "Flights", icon: "plane", color: D.flights.airport.color, render: () => renderFlights(D.flights) });

@@ -24,7 +24,7 @@ const both = (P) => [...(P.kannapolis?.items || []), ...(P.cannon?.items || [])]
 export function pickersTile(P, size, head) {
   P = fresh(P);
   if (!P) return null;
-  const top = head("bag", PICKERS_COLOR, "Kannapolis Pickers");
+  const top = head("tag", PICKERS_COLOR, "Kannapolis Pickers");
   const k = P.kannapolis?.items || [], meta = h("p", { class: "tile-meta" }, `On eBay as of ${asOf(P)}`);
   const lede = h("div", { class: "bb-next-label" }, "Vintage & antique Kannapolis finds");
   if (size === "s") return h("div", { class: "tile-body" }, top, lede, h("p", { class: "tile-meta" }, `${both(P).length} listings · newest: ${k[0]?.title || ""}`));
