@@ -3842,3 +3842,4 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .fp-grades .ig-card { border-width: 1.5px; }
 .fp li[hidden] { display: none !important; } /* In Brief and More News share stories: fitRail hides the extra ones */
 .fp-aroundbox { margin-top: 26px; }
+.tile-w.size-m .jw .el-item.compact img { height: 58px; } /* Falls medium: room for a two-line name and its price */

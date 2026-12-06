@@ -67,6 +67,41 @@ def event_date(text: str, published: str) -> str | None:
     return max(found).isoformat() if found else None
 
 
+# A search that has ended (Brad, Dec. 6, 2026: "I'd rather not see the search story if the person has been captured"):
+# a story about searching for someone is superseded by a later one (within 14 days) reporting the arrest or the find,
+# for the same crime in the same town. Each story's headlines from every outlet count.
+SEARCHING = re.compile(r"\b(search\w*|wanted|manhunt|at large|on the run|sought|looking for|missing|armed and dangerous)\b", re.I)
+RESOLVED = re.compile(r"\b(arrest\w*|captur\w*|in custody|caught|turn\w* (?:him|her)self in|surrender\w*|found|located)\b", re.I)
+CRIMES = {"stab": r"stab\w*", "shoot": r"shoot\w*|shot|gunfire", "rob": r"robb\w*", "kill": r"kill\w*|murder\w*|homicide",
+          "assault": r"assault\w*", "carjack": r"carjack\w*", "kidnap": r"kidnap\w*|abduct\w*", "burglary": r"burglar\w*|break-in",
+          "missing": r"missing"}
+
+
+def heads(s: dict) -> str:
+    return " ".join([s["title"], *(x.get("title", "") for x in s["links"])])
+
+
+def superseded(stories: list[dict]) -> None:
+    import datetime as dt
+    for a in stories:
+        ha = heads(a)
+        if not SEARCHING.search(ha) or RESOLVED.search(a["title"]):
+            continue
+        crimes = {k for k, pat in CRIMES.items() if re.search(pat, ha, re.I)}
+        towns = {w.lower() for w in re.findall(r"\b(Kannapolis|Concord|Salisbury|China Grove|Landis|Harrisburg|Rowan|Cabarrus)\b", ha)}
+        if not crimes or not towns:
+            continue
+        for b in stories:
+            if b is a or not (a["date"] <= b["date"] <= (dt.date.fromisoformat(a["date"]) + dt.timedelta(days=14)).isoformat()):
+                continue
+            hb = heads(b)
+            if RESOLVED.search(hb) and crimes & {k for k, pat in CRIMES.items() if re.search(pat, hb, re.I)} \
+                    and towns & {w.lower() for w in re.findall(r"\b(Kannapolis|Concord|Salisbury|China Grove|Landis|Harrisburg|Rowan|Cabarrus)\b", hb)}:
+                a["superseded_by"] = b["id"]
+                log(f"frontpage: '{a['title']}' is superseded by '{b['title']}'")
+                break
+
+
 def topic(text: str) -> str | None:
     return next((name for name, pat in TOPICS if re.search(pat, text, re.I)), None)
 
@@ -115,6 +150,7 @@ def main() -> None:
         if ev:
             s["event_date"] = ev
         s["topic"] = topic(f"{s['title']} {s['dek'][:160]}")
+    superseded(stories)
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)
     log(f"frontpage: {len(stories)} stories ({merged} told by more than one newsroom)")

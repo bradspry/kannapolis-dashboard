@@ -10,6 +10,7 @@
 //   + Kannapolis +1 in the headline or summary, +0.3 named in the story; original reporting +0.25, a picture +0.15
 //               (each scaled by freshness)
 //   + service   +0.6 for City notices about closures, water, roads, trash or weather in the last three days
+//   superseded  a search for someone, once a later story reports the arrest or the find: not shown at all
 //   past event  a story announcing an event that has happened (its `event_date` gone by, or 8 PM that day): a tenth of
 //               its score, and never the lead, the stories under it or In Brief (Brad, Dec. 5, 2026)
 // The lead is the top story, unless a story with a picture scores at least 60% of it: a front page leads with a picture.
@@ -78,7 +79,8 @@ const pic = (s, cls) => (s.image ? ext(s.links[0].url, facePic(s.image, s.focus)
 export function frontPage(D, { open }) {
   const now = today();
   const all = rankStories(D.frontpage?.stories || [], now);
-  const news = all.filter((s) => !s.column && !s.cityOnly && s.age <= MAX_AGE);
+  // (a search that has ended, superseded by the story of the arrest or the find, isn't shown: build_frontpage.py)
+  const news = all.filter((s) => !s.column && !s.cityOnly && s.age <= MAX_AGE && !s.superseded_by);
   const local = (s) => s.here == null ? true : s.here >= 1 && !s.elsewhere; // data from before `here`: as before
   const main = news.filter((s) => local(s) && !s.past), around = news.filter((s) => !local(s)).sort((a, b) => a.age - b.age).slice(0, 6);
   const top = main[0];

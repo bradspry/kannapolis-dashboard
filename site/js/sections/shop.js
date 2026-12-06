@@ -158,8 +158,10 @@ function shopTileBody(s, size, head) {
   // products on a medium tile and beside the details on a large one (with the shop's line and services)
   const jewel = s.tile_art === "jewel";
   if (jewel && size === "s") return h("div", { class: "tile-body jw" }, top, info, eventLine(s, { compact: true }), h("span", { class: "jw-s" }, "💎", sparkles([[0, 0, 11, 0.4], [70, 60, 9, 1.3], [-10, 70, 7, 2]])));
-  if (jewel && size === "m" && featuredJewel(s)) return h("div", { class: "tile-body jw" }, top, h("div", { class: "tile-split top el-m jw-m" },
-    h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })), h("div", {}, showcase(s))));
+  // medium: two pieces from the cases, not the featured one (Brad, Dec. 6, 2026: "a few products, not the pendant")
+  if (jewel && size === "m" && featuredJewel(s)) return h("div", { class: "tile-body jw" }, top, h("div", { class: "tile-split top el-m" },
+    h("div", {}, info, eventLine(s, { compact: true }), shopButton(s, { compact: true })),
+    h("div", {}, items({ ...s, arrivals: s.arrivals.filter((x) => x.url !== featuredJewel(s).url) }, 2, { compact: true, jewel: true }))));
   if (jewel && size === "l" && featuredJewel(s)) return h("div", { class: "tile-body jw" }, top, h("div", { class: "jw-l" },
     h("div", { class: "jw-l-side" }, info, s.tile_line ? h("p", { class: "jw-line" }, s.tile_line) : null,
       s.tile_services?.length ? h("p", { class: "jw-services" }, s.tile_services.map((x) => h("span", {}, x))) : null,
