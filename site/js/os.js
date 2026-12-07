@@ -177,7 +177,7 @@ export function renderHome() {
             r.chapter.left && r.chapter.tab && r.chapter.tab !== tab ? h("button", { type: "button", class: "chapter-more", onclick: () => { setTab(r.chapter.tab); window.scrollTo({ top: 0 }); } }, `More in ${tabById(r.chapter.tab).name} ›`) : null), grid));
         cur = { ch: r.chapter, grid };
       }
-      const tile = makeTile(r.t, r.size, r.reason);
+      const tile = makeTile(r.t, r.size, r.reason, r.joined); // a widget that came along with a timely chapter is lit like the rest
       if (tile) cur.grid.append(tile);
     }
   } else {
@@ -227,14 +227,14 @@ function watchOffscreen(tile) {
 }
 
 /** One tile: the widget's content plus its open button and Edit-mode controls. Null if it has nothing to show. */
-function makeTile(t, size, note = null) {
+function makeTile(t, size, note = null, lit = false) {
   let content;
   try { content = t.build(size); } catch (e) { console.error(`tile ${t.id}`, e); return null; }
   if (!content) return null;
   const w = windows.get(t.opens);
   const name = t.label || w?.title || t.id;
   const isPinned = pinned === t.id;
-  const tile = h("article", { class: `tile-w size-${size}${t.kind ? ` kind-${t.kind}` : ""}${t.spacer ? " spacer" : ""}${isPinned ? " pinned" : ""}${note ? " timely" : ""}`, "data-tile": t.id, "data-opens": t.opens, "data-size": size },
+  const tile = h("article", { class: `tile-w size-${size}${t.kind ? ` kind-${t.kind}` : ""}${t.spacer ? " spacer" : ""}${isPinned ? " pinned" : ""}${note || lit ? " timely" : ""}`, "data-tile": t.id, "data-opens": t.opens, "data-size": size },
     t.spacer ? null : h("button", { class: "tile-open", type: "button", "aria-haspopup": "dialog", title: note || null,
       "aria-label": `Open ${w?.title || t.opens}${t.label ? `: ${t.label}` : ""}${note ? `. Right now: ${note}` : ""}`,
       onclick: (e) => openWindow(t.opens, e.currentTarget.closest(".tile-w")) }),
@@ -366,7 +366,9 @@ function trim(c, items, day) {
     const hot = items.filter(keep);
     const group = c.whole === true ? items.map((r) => r.t.id) : c.whole || [];
     const along = hot.some((r) => group.includes(r.t.id)) ? items.filter((r) => group.includes(r.t.id)) : [];
-    out = items.filter((r) => hot.includes(r) || along.includes(r));
+    // `joins`: widgets that come along whenever the chapter shows at all (Jobs & Economy's Unemployment).
+    const joins = hot.length ? items.filter((r) => c.joins?.includes(r.t.id)) : [];
+    out = items.filter((r) => hot.includes(r) || along.includes(r) || joins.includes(r)).map((r) => (joins.includes(r) ? { ...r, joined: true } : r));
   }
   if (c.cap && out.length > c.cap) {
     const hash = (id) => { let x = 0; for (const ch of day + id) x = (x * 31 + ch.charCodeAt(0)) | 0; return x; };
@@ -675,7 +677,7 @@ function zoom(fromEl, reverse) {
   return anim.finished.then(() => anim.cancel()).catch(() => {});
 }
 
-export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" : "link" } = {}) {
+export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" : "link", at = null } = {}) {
   const w = windows.get(id);
   const section = document.getElementById(id);
   if (!w || !section) return;
@@ -697,7 +699,7 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   dialog.append(document.getElementById("tooltip")); // the modal's top layer would cover a page-level tooltip
   document.documentElement.classList.add("win-open");
   if (!rendered.has(id)) renderWindow(id);
-  toTop();
+  toTop(at); // `at`: open at that part of the window instead (a link to one chart in it)
   zoom(openerTile, false);
   if (push) {
     history.pushState({ win: id }, "", `#${id}`);
@@ -709,9 +711,14 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
  *  or images and maps loading after the first draw. Focus the close button without scrolling, and put the body
  *  back at the top over the next moments, until the reader touches or scrolls it. */
 let topTimers = [];
-function toTop() {
+function toTop(at = null) {
   const body = winBody, panel = dialog.querySelector(".win-panel");
   topTimers.forEach(clearTimeout); topTimers = [];
+  if (at) {
+    dialog.querySelector(".win-close")?.focus({ preventScroll: true });
+    topTimers = [0, 300, 700].map((ms) => setTimeout(() => document.getElementById(at)?.scrollIntoView({ block: "start" }), ms));
+    return;
+  }
   let touched = false;
   const stop = () => { touched = true; };
   for (const ev of ["touchstart", "wheel", "keydown", "pointerdown"]) body.addEventListener(ev, stop, { once: true, passive: true });

@@ -3951,3 +3951,39 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .rss-link + .now-mode { margin-left: 10px; }
 /* Cabarrus Library: on the smallest phones the tile's search box is too cramped to use; the window keeps its big one. */
 @media (max-width: 380px) { .tile-w .lib-search { display: none; } }
+/* Unemployment (sections/unemployment.js) */
+.ue-tile .tile-split { align-items: start; flex: none; }
+.ue-big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ue-big b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ue-big small { color: var(--text-secondary); font-size: 12.5px; }
+.ue-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13px; }
+.ue-rows li { display: flex; align-items: center; gap: 7px; } .ue-rows li span { flex: 1; color: var(--text-secondary); }
+.ue-rows b { font-variant-numeric: tabular-nums; }
+.ue-mini { flex: 1; min-height: 0; }
+.ue-tile .mini-head .hm-key { margin-left: 6px; }
+.ue-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; align-items: start; }
+.ue-hero .ue-big b { font-size: 44px; }
+.ue-counts { display: grid; gap: 8px; } .ue-counts div { display: flex; align-items: baseline; gap: 8px; }
+.ue-counts b { font-size: 20px; font-variant-numeric: tabular-nums; } .ue-counts small { color: var(--text-secondary); }
+/* Commuting (sections/commute.js) */
+.cm-lead { margin: 0; font-size: 13.5px; color: var(--text-secondary); } .cm-lead b { font-size: 26px; color: var(--text-primary); margin-right: 4px; }
+.cm-lead.big { font-size: 15px; line-height: 1.5; } .cm-lead.big b { font-size: 34px; }
+.cm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.cm-stats div { display: flex; flex-direction: column; } .cm-stats b { font-size: 24px; font-variant-numeric: tabular-nums; } .cm-stats small { color: var(--text-secondary); font-size: 12px; }
+.cm-stats.compact { margin: 4px 0; } .cm-stats.compact b { font-size: 19px; }
+.cm-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.cm-bars li { display: grid; grid-template-columns: minmax(0, 11em) 1fr auto; gap: 8px; align-items: center; font-size: 13.5px; }
+.cm-bars.compact { gap: 4px; } .cm-bars.compact li { grid-template-columns: minmax(0, 9em) 1fr auto; font-size: 12.5px; }
+.cm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-bar { height: 8px; border-radius: 4px; background: color-mix(in oklab, var(--text-primary) 8%, transparent); overflow: hidden; }
+.cm-bar i { display: block; height: 100%; border-radius: 4px; background: var(--series-1); }
+.cm-bars b { font-variant-numeric: tabular-nums; }
+.cm-l { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; align-items: center; }
+.cm-l > .cm-map { height: 100%; display: block; align-self: stretch; }
+.cm-map .mm-line { stroke-opacity: .5; } .cm-map .mm-dot { stroke-width: 3; }
+.cm-split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; margin-top: 10px; }
+.cm-bigmap { height: 420px; border-radius: 12px; }
+@media (max-width: 720px) { .cm-split { grid-template-columns: 1fr; } .cm-bigmap { height: 320px; } }
+.cm-band { margin-top: 14px; } .cm-band h4 { margin: 0 0 6px; font-size: 13px; }
+.cm-link { display: inline-block; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--accent); cursor: pointer; text-align: left; }
+.cm-link:hover { text-decoration: underline; }

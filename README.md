@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-422 sources, generated from `data/manual/sources.csv`.
+426 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -613,6 +613,10 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [NOAA Space Weather Prediction Center: planetary K-index forecast and the space weather scales](https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json) | NOAA Space Weather Prediction Center | JSON | An aurora shows only for a forecast G4 storm or stronger (Kp 8+), which NOAA's scales say has been seen as far south as Alabama |
 | [d3-celestial data: stars to magnitude 6, constellation lines and names, star names (from XHIP, an extended Hipparcos compilation)](https://github.com/ofrohn/d3-celestial/tree/master/data) | Olaf Frohn (d3-celestial; BSD-3-Clause) | JSON | The star chart's stars (brighter than magnitude 5, with their colors), constellation lines and names, and the brightest stars' names (copied Dec. 6, 2026) |
 | [Astronomical Almanac: low-precision formulas for the moon's position](https://aa.usno.navy.mil/publications/asa) | U.S. Naval Observatory / HM Nautical Almanac Office | Book | The moon's place on the star chart (to about 0.3 degrees) |
+| [Local Area Unemployment Statistics: Kannapolis city, Cabarrus and Rowan counties, North Carolina (BLS Public Data API)](https://www.bls.gov/lau/) | U.S. Bureau of Labor Statistics | JSON (API) | Kannapolis's monthly unemployment rate, number unemployed and employed, and labor force; the Cabarrus, Rowan and North Carolina rates, not seasonally adjusted (read daily) |
+| [Labor Force Statistics from the Current Population Survey: unemployment rate, not seasonally adjusted (LNU04000000)](https://www.bls.gov/cps/) | U.S. Bureau of Labor Statistics | JSON (API) | The U.S. unemployment rate beside Kannapolis's |
+| [LEHD Origin-Destination Employment Statistics (LODES 8): North Carolina main and auxiliary files, South Carolina auxiliary file, and the NC geography crosswalk](https://lehd.ces.census.gov/data/) | U.S. Census Bureau | CSV | Where Kannapolis residents work and where Kannapolis workers live (primary jobs), by town and county, with their ages, earnings and industries; each place's location (read yearly) |
+| [OnTheMap](https://onthemap.ces.census.gov/) | U.S. Census Bureau | Web app | The Census Bureau's map of the same LODES data |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

@@ -313,6 +313,12 @@ const RULES = {
     if (now.getDay() === 5 || now.getDay() === 4) return { score: 42, reason: `Fill-up: $${s.price.toFixed(2)} at ${s.name}` };
     return { score: 18, reason: `Cheapest: $${s.price.toFixed(2)} at ${s.name}` };
   },
+  // Unemployment: for three days after a month's figures first show up (about two months after the month).
+  unemployment(D, now) {
+    const u = D.unemployment; if (!u?.released || daysAgo(u.released, now) > 3) return null;
+    const r = u.areas[0].rates.at(-1);
+    return { score: 36, reason: `Kannapolis unemployment: ${r.rate}% in ${new Date(`${u.latest}-15T12:00`).toLocaleDateString("en-US", { month: "long" })}` };
+  },
   stocks(D, now) {
     const p = D.stocks?.day_pct; if (p == null || [0, 6].includes(now.getDay())) return null;
     return Math.abs(p) >= 2 ? { score: 45, reason: `KANDEX ${p > 0 ? "up" : "down"} ${Math.abs(p).toFixed(1)}% on the day` } : null;
@@ -475,7 +481,7 @@ function board(c, county, now) {
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
-  councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
+  councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
@@ -525,7 +531,7 @@ export const STORIES = {
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city" },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"], when: 30 },
-    { id: "work", name: "Work & Money", blurb: "New job openings this week, and local companies", ids: ["stocks", "school-bus"], when: 30, cap: 4, strictCap: true, tab: "jobs",
+    { id: "work", name: "Jobs & Economy", blurb: "New job openings this week, Kannapolis unemployment and local companies", ids: ["unemployment", "stocks", "school-bus"], when: 30, joins: ["unemployment"], always: ["unemployment"], cap: 5, strictCap: true, tab: "jobs", // Unemployment joins whenever the chapter shows (Brad, Dec. 7, 2026)
       // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new
       weekday: { 3: { name: "Work Wednesday", blurb: "Who's hiring in and around Kannapolis", ids: ["school-bus"], when: null, leads: true, allJobs: true, cap: 12, noHero: true, noLarge: true } } }, // more employers, in medium and small tiles (no large: Brad, Dec. 2, 2026) // employers with new openings join (job-*): the 4 with the most new; competes for the top like the rest (Brad, Dec. 2, 2026)
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true, when: 30, whole: true, tab: "city" },
@@ -594,12 +600,14 @@ export const STORIES = {
     { id: "driving", name: "Driving", blurb: "Crashes and roadwork, gas prices and who keeps up the roads", ids: ["incidents", "gas", "roads"] },
     { id: "bus", name: "Buses & Shuttles", blurb: "Rider buses, door-to-door rides and the downtown shuttle", ids: ["rider", "paratransit", "shuttle"] },
     { id: "far", name: "Trains & Planes", blurb: "Amtrak from Kannapolis and flights from Concord", ids: ["train", "flights"], big: ["flights"] },
+    { id: "commuting", name: "Commuting", blurb: "Where Kannapolis residents work, and where its workers come from", ids: ["commuting"], big: ["commuting"] },
   ],
 };
 
 /** Jobs' story, built from the employers in jobs.json: one chapter per kind of employer, in this order. The
  *  KANDEX (the area's publicly traded employers) closes the tab in a chapter of its own, extra-large (Brad, Dec. 2, 2026). School Bus Drivers stays pinned top-right. */
 const JOB_CHAPTERS = [
+  { id: "market", name: "Job Market", blurb: "Kannapolis unemployment, month by month, from the Bureau of Labor Statistics", sectors: [], extra: ["unemployment"], big: ["unemployment"] },
   { id: "public", name: "Public Service", blurb: "City and county government", sectors: ["government"] },
   { id: "schools", name: "Schools", blurb: "Teachers, staff and drivers in three districts", sectors: ["schools"] },
   { id: "health", name: "Health Care", blurb: "Hospitals, public health and behavioral care", sectors: ["health"] },

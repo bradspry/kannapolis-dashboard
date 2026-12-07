@@ -24,9 +24,9 @@ export const DEFAULT_MEMBERS = {
   news: ["compass", "alerts", "news", "notices", "obits", "sky"], // local reporting first, then the City's own announcements
   food: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "editions", "cookcattle", "spicetea", "inspections", "food"], // Food Resources last: food help (also on City, Community)
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus", "foxfire", "skateland"],
-  jobs: ["school-bus", "stocks"], // plus every employer widget (job-*): see defaultMembers
+  jobs: ["school-bus", "unemployment", "stocks"], // plus every employer widget (job-*): see defaultMembers
   shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee", "falls"],
-  transportation: ["weather", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads"],
+  transportation: ["weather", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads", "commuting"],
 };
 
 /** A tab's starting widgets, given every widget id. Jobs starts with all the employer widgets. */

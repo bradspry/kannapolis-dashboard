@@ -21,6 +21,8 @@ import build_meetings
 import build_news
 import build_obits
 import build_inspections
+import build_unemployment
+import build_commute
 import build_sky
 import build_org
 import build_parade
@@ -110,6 +112,8 @@ STEPS = [
     ("news", build_news.main),
     ("obits", build_obits.main),
     ("inspections", build_inspections.main),
+    ("unemployment", build_unemployment.main),
+    ("commute", build_commute.main),  # yearly data: reads the files only when a newer year is out
     ("sky", build_sky.main),
     ("frontpage", build_frontpage.main),  # after compass, alerts and news: it merges them
     ("org", build_org.main),

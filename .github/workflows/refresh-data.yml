@@ -68,7 +68,7 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
-        run: python etl/run_all.py ${{ (github.event.schedule == '30 10 * * *' || github.event.inputs.steps == 'daily') && 'gaelicalley meetings notices videos news obits inspections sky explore events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards food' || github.event.inputs.steps }}
+        run: python etl/run_all.py ${{ (github.event.schedule == '30 10 * * *' || github.event.inputs.steps == 'daily') && 'gaelicalley meetings notices videos news obits inspections unemployment commute sky explore events weather gem swanee editions drought library train made ktown compass alerts frontpage stocks water shops provisions commissioners rowan legislators federal sessions boards food' || github.event.inputs.steps }}
       - name: Commit changed data
         if: always()
         run: |

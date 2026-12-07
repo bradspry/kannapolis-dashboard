@@ -36,6 +36,8 @@ import { alertsTile } from "./sections/alerts.js";
 import { noticesTile } from "./sections/notices.js";
 import { obitsTile } from "./sections/obits.js";
 import { inspectionsTile } from "./sections/inspections.js";
+import { unemploymentTile } from "./sections/unemployment.js";
+import { commuteTile } from "./sections/commute.js";
 import { skyTile } from "./sections/sky.js";
 import { hostsChief as ktHosts, latest as ktLatest, logo as ktLogo, meta as ktMeta, thumb as ktThumb, buttons as ktButtons, list as ktList, epLabel as ktEp } from "./sections/ktown.js";
 import { headline as kxHead, rows as kxRows, movers as kxMovers, change as kxChange, sinceStart as kxSince, pctText as kxPct, dayText as kxDay } from "./sections/stocks.js";
@@ -948,6 +950,8 @@ export function tileDefs(data, COLORS) {
     data.rss?.events?.length && { id: "rss", opens: "rss", size: "l", label: "Rowan-Salisbury Schools", build: (size) => schoolTile(data.rss, size, supHead(data.superintendents?.rss, size)) },
     data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
     data.sky?.moon && { id: "sky", opens: "sky", size: "m", label: "Tonight's Sky", build: (size) => skyTile(data.sky, size, head) },
+    data.commute?.out?.length && { id: "commuting", opens: "commuting", size: "l", label: "Commuting", build: (size) => commuteTile(data.commute, size, head, data.boundaries) },
+    data.unemployment?.areas?.length && { id: "unemployment", opens: "unemployment", size: "m", label: "Unemployment", build: (size) => unemploymentTile(data.unemployment, size, head) },
     data.inspections?.places?.length && { id: "inspections", opens: "inspections", size: "m", label: "Restaurant Grades", build: (size) => inspectionsTile(data.inspections, size, head) },
     data.obits?.obits?.length && { id: "obits", opens: "obits", size: "m", home: false, label: "Obituaries", build: (size) => obitsTile(data.obits, size, head) },
     data.alerts?.stories?.length && { id: "alerts", opens: "alerts", size: "l", label: "Local Headlines", build: (size) => alertsTile(data.alerts, size, head) },
