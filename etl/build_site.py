@@ -47,8 +47,13 @@ def data_url(mime: str, raw: bytes) -> str:
     return f"data:{mime};base64,{base64.b64encode(raw).decode()}"
 
 
+PHOTOS: set[str] = set()  # the photos the page uses, published beside it (dist/photos/) by main()
+
+
 def inline_photos(obj):
-    """Replace 'photos/...jpg' paths in data with embedded data: URLs."""
+    """'photos/...jpg' paths in data stay paths, with a fingerprint (?v=) so a changed photo isn't served stale: the
+    photos are published as files beside the page and load as their widgets draw, instead of riding inside the page
+    (Brad, Dec. 6, 2026: they were 10 MB of its 15, and the widgets waited 6 to 8 seconds for them)."""
     if isinstance(obj, dict):
         return {k: inline_photos(v) for k, v in obj.items()}
     if isinstance(obj, list):
@@ -56,8 +61,8 @@ def inline_photos(obj):
     if isinstance(obj, str) and obj.startswith("photos/") and obj.endswith((".jpg", ".jpeg", ".png", ".svg")):
         f = SITE / obj
         if f.exists():
-            mime = {".png": "image/png", ".svg": "image/svg+xml"}.get(f.suffix, "image/jpeg")
-            return data_url(mime, f.read_bytes())
+            PHOTOS.add(obj)
+            return f"{obj}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}"
     return obj
 
 
@@ -251,6 +256,11 @@ def main() -> None:
         if (OUT / sub_dir).is_dir():
             shutil.rmtree(DIST / sub_dir, ignore_errors=True)
             shutil.copytree(OUT / sub_dir, DIST / sub_dir)
+    shutil.rmtree(DIST / "photos", ignore_errors=True)
+    for rel in sorted(PHOTOS):
+        (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(SITE / rel, DIST / rel)
+    log(f"site: published {len(PHOTOS)} photos to dist/photos/")
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
     # come back to it after a newer build is published (site/js/reload.js; Brad, Dec. 6, 2026).
     build_id = hashlib.sha1(html.encode()).hexdigest()[:12]

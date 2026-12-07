@@ -4,6 +4,8 @@ import { tokens } from "./theme.js";
 
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
+  // Pictures load as they near the screen, without holding up the page (an attribute given below wins).
+  if (tag === "img") { el.loading = "lazy"; el.decoding = "async"; }
   for (const [k, v] of Object.entries(attrs)) {
     if (v == null || v === false) continue;
     if (k === "class") el.className = v;

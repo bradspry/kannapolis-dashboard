@@ -74,6 +74,9 @@ try {
         // drawing for a full second, up to 30 s.
         let calm = 0;
         for (let i = 0; i < 120 && calm < 4; i++) { await sleep(250); calm = (await c.ev("window.__mapsPending || 0")) > 0 ? 0 : calm + 1; }
+        // Photos are files beside the page: wait for every picture on the card to finish (up to 10 s).
+        await c.ev(`document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; })`);
+        for (let i = 0; i < 40 && !(await c.ev(`[...document.images].every((i) => i.complete)`)); i++) await sleep(250);
         await sleep(500); // images and fonts settle
         const shot = await c.send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
         if (shot?.result?.data) {
