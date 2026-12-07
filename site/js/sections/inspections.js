@@ -21,9 +21,17 @@ export function inspectionsTile(d, size, head) {
   const recent = (d.places || []).filter((p) => ago(latest(p).date) <= 30);
   const n = 40; // newest first; the list shows as many whole rows as the tile has room for (style.css .ig-tile)
   const avg = recent.length ? recent.reduce((a, p) => a + (latest(p).score || 0), 0) / recent.length : null;
+  // The inset: every place below an A at its last inspection, lowest score first (the window's list of the same).
+  const places = d.places || [];
+  const below = places.filter((p) => latest(p).grade && latest(p).grade !== "A").sort((a, b) => (latest(a).score || 0) - (latest(b).score || 0));
+  const inset = h("aside", { class: `ig-inset${below.length ? "" : " ok"}` },
+    h("h4", {}, "Below an A at their last inspection"),
+    !below.length ? h("p", { class: "tile-meta" }, `None: all ${places.length} places earned an A.`)
+      : size === "l" || size === "xl" ? h("ul", { class: "ig-list", role: "list" }, below.map(row))
+      : h("p", { class: "ig-chips" }, below.map((p) => h("span", { class: `ig-chip g-${latest(p).grade}` }, h("b", {}, latest(p).grade), ` ${p.name} `, h("small", {}, fmt(latest(p).score))))));
   return h("div", { class: "tile-body ig-tile" }, head("clipboard", INSP_COLOR, "Restaurant Grades"),
     h("p", { class: "tile-meta" }, recent.length ? `${recent.length} inspected in the last 30 days · average ${avg.toFixed(1)}` : "Kannapolis health inspections"),
-    h("ul", { class: `ig-list ${size}`, role: "list" }, (d.places || []).slice(0, n).map(row)));
+    h("div", { class: `ig-main ${size}` }, h("ul", { class: `ig-list ${size}`, role: "list" }, places.slice(0, n).map(row)), inset));
 }
 
 export function renderInspections(d) {
