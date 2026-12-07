@@ -505,7 +505,12 @@ export const STORIES = {
     // join Out & About until it's over (`during`, below).
     { id: "local", name: "Shop & Eat Local", blurb: "Local shops, a market and a farm, and where to eat and drink", leads: BLACK_FRIDAY, ids: ["ellestique", "jems", "cardiacs", "spicetea", "provisions", "bktea", "girlgrind", "sweetest", "cookcattle", "editions", "made", "whataburger", "surcee", "falls"], big: ["surcee"], always: ["surcee"], noSmall: true, cap: 6, rotate: true, tab: "shopping", // Surcee Scents always, large (Brad, Dec. 5, 2026: a friend's shop, featured high)
       during: { ...BLACK_FRIDAY, name: "Cyber Monday", blurb: "Shop local online: boutiques, a mama & baby shop, sports cards and books", ids: ["ellestique", "jems", "sweetest", "cardiacs", "editions"], cap: 6 },
-      weekday: WEEKEND({ name: "Shop Local", blurb: "Boutiques, gifts, books, collectibles and a 200-vendor market", ids: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "spicetea", "editions", "cookcattle", "marketplace", "surcee", "falls", "ktownmerch", "oldarmormerch"], big: ["surcee"], always: ["surcee"], weekend: 3 }) },
+      weekday: { ...WEEKEND({ name: "Shop Local", blurb: "Boutiques, gifts, books, collectibles and a 200-vendor market", ids: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "spicetea", "editions", "cookcattle", "marketplace", "surcee", "falls", "ktownmerch", "oldarmormerch"], big: ["surcee"], always: ["surcee"], weekend: 3 }),
+        // Marketing Monday (Brad, Dec. 7, 2026): every Monday local businesses lead Home, shops and places to eat and
+        // drink together, a dozen of them taking turns week to week (Surcee always). Cyber Monday keeps its own list.
+        1: { name: "Marketing Monday", blurb: "Kannapolis businesses to shop, eat and drink at this week", leads: true, notDuring: true, cap: 12,
+          ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch",
+            "bktea", "girlgrind", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley"] } } },
     // Weekends only: the Food & Drink tab's places, after Out & About (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
       weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "southerntea"], weekend: 2 }) },

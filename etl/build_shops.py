@@ -683,6 +683,14 @@ def falls_piece(site: str, u: str, check_picture: bool = True) -> dict | None:
     elif re.match(r"^[A-Z][\w ]*:", first):  # a spec line ("Metal: 14K white gold"): the category name, with the metal
         metal_line = re.search(r"Metal: ([^|]+)", desc)
         name = f"{name}, {metal_line[1].strip()}" if metal_line else name
+    elif code := re.match(r"(\d+)K([WYRG])\s+(.+)", first):  # the register's shorthand: "14KY 1.10 Dia Pear Cluster Jackets (PRODUCT IS YELLOW GOLD)"
+        rest = re.sub(r"\s*\([A-Z ]+\)", "", code[3])  # "(PRODUCT IS YELLOW GOLD)": a note to staff
+        carats = re.match(r"([\d.]+)\s+(?=Dia\b)", rest)
+        rest = rest[carats.end():] if carats else rest
+        for short, word in (("Dia", "Diamond"), ("Dbl", "Double"), ("SM", "Small"), ("Lg", "Large"), ("Med", "Medium")):
+            rest = re.sub(rf"\b{short}\b", word, rest)
+        color = {"W": "white ", "Y": "yellow ", "R": "rose ", "G": ""}[code[2]]
+        name = f"{rest}, {carats[1]} ct" if carats else f"{rest}, {code[1]}K {color}gold"  # -> "Diamond Pear Cluster Jackets, 1.10 ct"
     elif 10 <= len(first) <= 70 and not first.islower():  # "Sterling Silver Historical Kannapolis Charm/Pendant" -> "Historical Kannapolis Charm"
         name = re.sub(r"^Sterling Silver (?=Historical)|/Pendant$", "", first)
     price = float(d["offers"]["price"])
