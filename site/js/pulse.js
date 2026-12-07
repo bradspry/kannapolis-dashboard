@@ -631,12 +631,13 @@ export function pulses(D, now = new Date()) {
     try { const r = rule(D, now); if (r?.score > 0 && r.reason) out[id] = r; } catch (e) { console.warn(`pulse ${id}`, e); }
   }
   // Employers: how much they're hiring, plus openings first seen in the last week (first_seen, from the weekly
-  // harvest). New openings matter more than a big standing count.
+  // harvest). New openings matter more than a big standing count. Eased to under 55 (Brad, Dec. 7, 2026: a big
+  // hiring week scored past 120 and put Work & Money at the top of Home), keeping the employers' order among themselves.
   for (const e of D.jobs?.employers || []) {
     const n = e.jobs?.length || 0;
     const fresh = (e.jobs || []).filter((j) => j.first_seen && daysAgo(j.first_seen, now) <= 7).length;
     out[`job-${e.slug}`] = fresh
-      ? { score: 30 + 10 * Math.log10(1 + n) + 14 * Math.log2(1 + fresh), reason: `${fresh} new opening${fresh > 1 ? "s" : ""} at ${e.name} this week` }
+      ? { score: 30 + 25 * Math.tanh((10 * Math.log10(1 + n) + 14 * Math.log2(1 + fresh)) / 50), reason: `${fresh} new opening${fresh > 1 ? "s" : ""} at ${e.name} this week` }
       : { score: 10 + 12 * Math.log10(1 + n), reason: `${n} openings at ${e.name}` };
   }
   return out;
