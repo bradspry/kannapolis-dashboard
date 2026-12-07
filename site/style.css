@@ -3949,3 +3949,5 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .rss-link:hover { background: color-mix(in srgb, #f78422 20%, transparent); }
 .rss-link svg { flex: none; border-radius: 3px; }
 .rss-link + .now-mode { margin-left: 10px; }
+/* Cabarrus Library: on the smallest phones the tile's search box is too cramped to use; the window keeps its big one. */
+@media (max-width: 380px) { .tile-w .lib-search { display: none; } }
