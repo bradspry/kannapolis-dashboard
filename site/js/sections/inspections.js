@@ -19,7 +19,7 @@ const row = (p) => h("li", { class: "ig-row" }, gradeCard(latest(p)),
 
 export function inspectionsTile(d, size, head) {
   const recent = (d.places || []).filter((p) => ago(latest(p).date) <= 30);
-  const n = { s: 2, m: 3, l: 6, xl: 9 }[size] || 3;
+  const n = 40; // newest first; the list shows as many whole rows as the tile has room for (style.css .ig-tile)
   const avg = recent.length ? recent.reduce((a, p) => a + (latest(p).score || 0), 0) / recent.length : null;
   return h("div", { class: "tile-body ig-tile" }, head("clipboard", INSP_COLOR, "Restaurant Grades"),
     h("p", { class: "tile-meta" }, recent.length ? `${recent.length} inspected in the last 30 days · average ${avg.toFixed(1)}` : "Kannapolis health inspections"),

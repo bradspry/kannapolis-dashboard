@@ -3831,6 +3831,9 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .ig-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .ig-list.l, .ig-list.xl, .ig-list.wide { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 14px; }
 .ig-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* The tile fills its height with whole rows, however big it is: rows that don't fit get no height and don't show. */
+.ig-tile .ig-list { flex: 1; min-height: 0; grid-template-rows: repeat(auto-fill, 46px); grid-auto-rows: 0; row-gap: 6px; overflow: hidden; }
+.ig-tile .ig-row { overflow: hidden; }
 .ig-text { display: flex; flex-direction: column; min-width: 0; }
 .ig-text b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ig-text small { color: var(--muted, #aaa); font-size: 12px; }
