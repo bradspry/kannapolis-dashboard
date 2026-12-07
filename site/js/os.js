@@ -294,7 +294,7 @@ function rank(defs) {
     const place = at.has(t.id) ? 10 * (1 - at.get(t.id) / Math.max(1, saved.length)) : 0;
     const off = tab === "home" ? hidden.has(t.id) || (!at.has(t.id) && !(everyJob && t.home === "timely")) : false; // Work Wednesday: every employer competes
     const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
-    return { t, reason, timely: p?.score || 0, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
+    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -414,7 +414,7 @@ function story(list, blanks = []) {
   const featured = chs.find((ch) => ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
   // Anything urgent (a tornado watch, a council meeting live now) outranks a featured chapter.
-  const urgent = chs.find((ch) => ch.items.some((r) => (r.timely || 0) >= 95));
+  const urgent = chs.find((ch) => ch.items.some((r) => r.urgent));
   const lead = urgent || featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
   // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
@@ -500,7 +500,7 @@ function renderBrief(ranked) {
   const show = storied() && !tabById(tab).noNow && !document.body.classList.contains("editing");
   box.hidden = !show;
   if (!show) { box.replaceChildren(); return; }
-  let items = ranked.filter((r) => r.timely >= 30 && r.reason).sort((a, b) => b.timely - a.timely); // most timely first, whatever its chapter
+  let items = ranked.filter((r) => r.timely >= 30 && r.reason).sort((a, b) => b.urgent - a.urgent || b.timely - a.timely); // urgent first (a storm warning), then most timely, whatever its chapter
   // Hiring news shares one line outside the Jobs tab (Brad, Dec. 2, 2026: Work Wednesday mustn't fill Right now):
   // "Work Wednesday: 33 new openings at 5 employers this week", opening the Jobs tab, where the jobs is.
   const jobs = items.filter((r) => r.t.id.startsWith("job-"));

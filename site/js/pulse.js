@@ -1,5 +1,6 @@
 // "Right now": which widgets matter at this moment, and why. Each rule looks at a widget's own data and the
-// clock and returns { score, reason } (0–100; nothing = not timely). os.js mixes these with how often this
+// clock and returns { score, reason } (0–100; nothing = not timely; `urgent`: a weather watch or warning, a live
+// council meeting, which leads Home and Right now whatever else scores). os.js mixes these with how often this
 // visitor opens each widget, keeps one or two per subject, and puts the top few above Home's saved layout.
 // Rules read only data the page already has, so a reason is always something the widget itself shows.
 import { weather } from "./weather.js";
@@ -104,7 +105,8 @@ const RULES = {
       const a = w.alerts.find((x) => /warning/i.test(x.event)) || w.alerts.find((x) => /watch|emergency/i.test(x.event)) || w.alerts[0], until = a.ends ? ` until ${a.ends.toLocaleString("en-US", { weekday: "short", hour: "numeric", ...(a.ends.getMinutes() ? { minute: "2-digit" } : {}) })}` : "";
       // A watch or warning (tornado, severe thunderstorm, winter storm…) puts the weather at the top of Home, above a
       // chapter that usually leads (the weekend's Out & About); advisories and statements rank high but don't.
-      return { score: /watch|warning|emergency/i.test(a.event || "") ? 98 : 80, reason: `${a.event || a.headline}${until}` };
+      const severe = /watch|warning|emergency/i.test(a.event || "");
+      return { score: severe ? 98 : 80, urgent: severe, reason: `${a.event || a.headline}${until}` };
     }
     const d = w?.days?.[0];
     if (d?.pop >= 60) return { score: 62, reason: `Rain likely today (${d.pop}%)` };
@@ -165,7 +167,7 @@ const RULES = {
     // and the days before, it leads City Hall and reaches Home.
     const n = nextCouncil(D, now);
     if (!n) return null;
-    if (n.live) return { score: 95, reason: "City Council meeting live now" };
+    if (n.live) return { score: 95, urgent: true, reason: "City Council meeting live now" };
     const speak = n.m.speakers ? ": public speaking, agenda and live stream" : ": agenda and live stream";
     return { score: n.days === 0 ? 85 : n.days === 1 ? 70 : 55, reason: `City Council ${dayWord(n, now).toLowerCase()} at ${clockText(n.start)}${speak}` };
   },
