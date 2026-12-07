@@ -413,7 +413,9 @@ function story(list, blanks = []) {
   const today = new Date().toLocaleDateString("en-CA");
   const featured = chs.find((ch) => ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
-  const lead = featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
+  // Anything urgent (a tornado watch, a council meeting live now) outranks a featured chapter.
+  const urgent = chs.find((ch) => ch.items.some((r) => (r.timely || 0) >= 95));
+  const lead = urgent || featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
   // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
   const rising = chs.filter((ch) => ch !== lead && ch.c.rises && !ch.c.stays && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);

@@ -101,8 +101,10 @@ const RULES = {
   weather(D, now) {
     const w = weather();
     if (w?.alerts?.length) {
-      const a = w.alerts[0], until = a.ends ? ` until ${a.ends.toLocaleString("en-US", { weekday: "short", hour: "numeric", ...(a.ends.getMinutes() ? { minute: "2-digit" } : {}) })}` : "";
-      return { score: 95, reason: `${a.event || a.headline}${until}` };
+      const a = w.alerts.find((x) => /warning/i.test(x.event)) || w.alerts.find((x) => /watch|emergency/i.test(x.event)) || w.alerts[0], until = a.ends ? ` until ${a.ends.toLocaleString("en-US", { weekday: "short", hour: "numeric", ...(a.ends.getMinutes() ? { minute: "2-digit" } : {}) })}` : "";
+      // A watch or warning (tornado, severe thunderstorm, winter storm…) puts the weather at the top of Home, above a
+      // chapter that usually leads (the weekend's Out & About); advisories and statements rank high but don't.
+      return { score: /watch|warning|emergency/i.test(a.event || "") ? 98 : 80, reason: `${a.event || a.headline}${until}` };
     }
     const d = w?.days?.[0];
     if (d?.pop >= 60) return { score: 62, reason: `Rain likely today (${d.pop}%)` };
