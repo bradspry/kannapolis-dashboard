@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import csv
+import hashlib
 import json
 import posixpath
 import re
@@ -250,6 +251,11 @@ def main() -> None:
         if (OUT / sub_dir).is_dir():
             shutil.rmtree(DIST / sub_dir, ignore_errors=True)
             shutil.copytree(OUT / sub_dir, DIST / sub_dir)
+    # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
+    # come back to it after a newer build is published (site/js/reload.js; Brad, Dec. 6, 2026).
+    build_id = hashlib.sha1(html.encode()).hexdigest()[:12]
+    html = html.replace("</head>", f'  <meta name="kdash-build" content="{build_id}">\n</head>', 1)
+    (DIST / "build.txt").write_text(build_id + "\n")
     out = DIST / "index.html"
     out.write_text(html)
     log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024 / 1024:.1f} MB)")

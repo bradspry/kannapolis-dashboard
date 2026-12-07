@@ -6,6 +6,7 @@ import { h } from "./ui.js";
 import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse, refreshNow, renderHome, invalidate, openFromHash, refreshWindow, setSources, cardMode } from "./os.js";
 import { pulses, quiet, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
+import { startReloadCheck } from "./reload.js";
 import { renderWeather } from "./sections/weather.js";
 import { renderPolice } from "./sections/police.js";
 import { renderFire } from "./sections/fire.js";
@@ -239,6 +240,7 @@ function main() {
   if (cardMode()) return; // a share-card picture for the build (os.js cardMode), not the dashboard
   renderHome();
   openFromHash();
+  startReloadCheck(); // a tab left open picks up a newer build when you come back to it
 
   // Rider Transit: live bus positions and alerts (every 30 s while the page is visible).
   if (D.transit) startTransitLive(D.transit);
