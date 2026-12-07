@@ -143,7 +143,10 @@ function radarBackdrop(boundaries) {
   if (city) svg.append(svgEl("path", { class: "wx-radar-city", d: city.geometry.coordinates.map((poly) => poly.map((ring) =>
     `M${ring.map(([x, y]) => px(y, x).map((v) => v.toFixed(1)).join(",")).join("L")}Z`).join("")).join("") }));
   const [hx, hy] = px(...RADAR_HOME);
-  svg.append(svgEl("circle", { cx: hx, cy: hy, r: 4, class: "wx-radar-home" }));
+  // A 📍 on Kannapolis (Brad, Dec. 6, 2026), its point on the city center.
+  const pin = svgEl("text", { x: hx, y: hy + 5, class: "wx-radar-home" }); // the glyph's point sits a little above its baseline
+  pin.textContent = "📍";
+  svg.append(pin);
   return h("div", { class: "wx-radar", "aria-hidden": "true" }, img, svg, h("span", { class: "wx-radar-credit" }, "Radar: NOAA"));
 }
 
