@@ -259,7 +259,12 @@ const RULES = {
     const set = mins(s.sunset), dawn = mins(s.dawn), fresh = Math.abs(new Date(`${s.date}T12:00`) - now) < 2 * 864e5;
     // Only on a clear or mostly clear night (45% cloud cover or less, dark till midnight: build_sky.py): one worth
     // stepping outside for (Brad, Dec. 7, 2026). Partly cloudy or cloudy: the rules below as before.
-    const clear = s.clouds?.percent != null && s.clouds.percent <= 45;
+    // After midnight sky.json already describes the coming evening, so until dawn the sky right now decides: the
+    // weather widget's live conditions (or this hour's forecast) reading clear or mostly clear (Brad, Dec. 8, 2026).
+    const nowText = (() => { const w = weather(); return w?.current?.text || w?.hourly?.[0]?.text || ""; })();
+    const predawn = dawn != null && t < dawn;
+    const clear = predawn ? /\b(clear|fair)\b/i.test(nowText) && !/partly|cloudy|rain|snow|fog/i.test(nowText)
+      : s.clouds?.percent != null && s.clouds.percent <= 45;
     const night = clear && fresh && set != null && dawn != null && (t >= set - 30 || t < dawn)
       ? (t >= set - 30 && t < set ? `Sunset at ${clock(s.sunset)}, dark by ${clock(s.dark)}`
         : t < dawn ? [s.morning_planets?.length ? `Before dawn: ${s.morning_planets.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")} up` : "Dark until dawn", s.moon?.lit ? `moon ${s.moon.lit} lit` : null].filter(Boolean).join(" · ")
