@@ -1,7 +1,8 @@
 """Build the site in dist/: a small page for the front page and one for each tab (/city/, /food/ …; Brad, Dec. 8, 2026),
-all sharing the same files in dist/assets/: the JavaScript modules (published as they are, so their relative imports
-just work), the stylesheet, and the day's data (window.KDASH_DATA). Each asset's name carries a fingerprint of its
-contents, so a browser keeps it until it changes and a page never mixes one build's code with another's data.
+all sharing two files in dist/assets/: the code (every module in one file, so a page loads few files: Google's renderer
+skips some when there are many) and the day's data (window.KDASH_DATA); the styles are inside each page. Each asset's
+name carries a fingerprint of its contents, so a browser keeps it until it changes and a page never mixes one build's
+code with another's data.
 Only Plot, MapLibre and map tiles come from the web. Python 3.9-compatible so serve.py can run it under macOS's
 built-in Python.
 """
@@ -104,16 +105,16 @@ def build() -> tuple[str, dict[str, bytes]]:
         data["home_layout.json"] = json.loads(layout.read_text())
     data_js = f"window.KDASH_DATA = {json.dumps(data, separators=(',', ':'))};\n".encode()
     data_path = f"assets/data-{fingerprint(data_js)}.js"
-    css = (SITE / "style.css").read_bytes()
-    css_path = f"assets/style-{fingerprint(css)}.css"
-    assets[data_path], assets[css_path] = data_js, css
+    assets[data_path] = data_js
 
     html = (SITE / "index.html").read_text()
     # Every page sits at the site root's level for its links and pictures ("photos/…", "share/…"), /city/ included.
     html = html.replace('<meta charset="utf-8" />', '<meta charset="utf-8" />\n  <base href="/" />', 1)
     head_extra = "\n".join(
         [f'  <link rel="stylesheet" href="{u}" crossorigin>' for u in CDN_CSS]
-        + [f'  <link rel="stylesheet" href="/{css_path}">']
+        # The styles ride inside each page (Brad, Dec. 8, 2026: Google's renderer skipped the separate stylesheet and drew
+        # the page unstyled); about 63 KB compressed.
+        + [f"  <style>\n{(SITE / 'style.css').read_text()}\n  </style>"]
         # the data first, then the code (both wait for the page to be read, and run in this order)
         + [f'  <script defer src="/{data_path}"></script>', f'  <script defer src="/{app_path}"></script>']
     )

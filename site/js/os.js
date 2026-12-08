@@ -858,7 +858,7 @@ function syncEditBar() {
   document.getElementById("edit-local-note").hidden = canSaveDefault;
 }
 async function detectSaving() {
-  if (!location.protocol.startsWith("http")) return;
+  if (!location.protocol.startsWith("http") || !LOCAL) return; // saving is the local preview's (serve.py); the live site has no /api
   try {
     const r = await fetch("/api/layout", { cache: "no-store" });
     canSaveDefault = r.ok && (await r.json()).ok === true;
