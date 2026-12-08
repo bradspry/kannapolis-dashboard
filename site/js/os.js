@@ -30,6 +30,7 @@ let openId = null, openerTile = null, pushed = false;
 let tileDefs = [];           // [{ id, opens, size, build }]
 let pulseFn = null;          // () => { tileId: { score, reason } } (pulse.js)
 let pagesByTab = {};         // tab id -> () => element: a tab drawn as its own page in Smart mode (News: the front page)
+let countdownFn = null;     // () => [{ icon, label, date, opens }]: Home's countdown strip (pulse.js countdowns)
 let quietFn = null;          // (tab) => { text, opens } or null: what "Right now" says when nothing is timely (pulse.js quiet)
 const OPENS_KEY = "kdash-opens";      // window id -> times this browser opened it ("Right now" favors these)
 const modeKey = (t) => `kdash-mode-${t}`; // per tab with a story: "mine" = the saved layout; otherwise Smart (arranged by the moment)
@@ -121,7 +122,7 @@ export function defineWindow(id, def) { windows.set(id, def); }
 /** Register the timeliness scorer (pulse.js): () => { tileId: { score, reason } }. */
 /** A tab drawn as a page of its own in Smart mode instead of tiles (Mine and Edit still show its tiles). */
 export function definePage(tabId, fn) { pagesByTab[tabId] = fn; }
-export function definePulse(fn, quiet = null) { pulseFn = fn; quietFn = quiet; }
+export function definePulse(fn, quiet = null, countdown = null) { pulseFn = fn; quietFn = quiet; countdownFn = countdown; }
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
 const storied = () => !!pulseFn && !!STORIES[tab]; // this tab has a Smart story (pulse.js STORIES)
 const mineMode = () => LOCAL && readJSON(modeKey(tab), null) === "mine"; // published: always Smart
@@ -286,13 +287,18 @@ function rank(defs) {
   const inStory = new Set(STORIES[tab].flatMap((c) => c.ids));
   // home: false never joins Home on its own; home: "timely" (job widgets) joins only while it's timely (new openings this week).
   const everyJob = tab === "home" && storyToday("home").some((c) => c.allJobs); // Work Wednesday: every employer may compete for its slots
+  // The day's theme (Town Hall Tuesday, Getting Around Thursday, Friday Night Out...) brings its own widgets to Home,
+  // even ones Home doesn't usually carry (Brad, Dec. 7, 2026).
+  const themed = tab === "home" ? new Set(storyToday("home").filter((c) => c.leads === true).flatMap((c) => c.ids)) : new Set();
   const onHome = (t) => (t.home === "timely" ? everyJob || (timely[t.id]?.score || 0) >= 30 : t.home !== false);
-  const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? onHome(t) || at.has(t.id) : at.has(t.id) || inStory.has(t.id)));
+  const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? onHome(t) || at.has(t.id) || themed.has(t.id) : at.has(t.id) || inStory.has(t.id)));
   const list = pool.map((t) => {
     const p = timely[t.id], n = opens[t.opens] || 0;
     const used = n ? Math.min(22, 7 * Math.log2(1 + n)) : 0;
     const place = at.has(t.id) ? 10 * (1 - at.get(t.id) / Math.max(1, saved.length)) : 0;
-    const off = tab === "home" ? hidden.has(t.id) || (!at.has(t.id) && !(everyJob && t.home === "timely")) : false; // Work Wednesday: every employer competes
+    // the theme overrides the site's default "not on Home" list, but not a widget the visitor hid themselves
+    const theme = themed.has(t.id), siteHidden = theme && (siteDefaults.home?.hidden || []).includes(t.id);
+    const off = tab === "home" ? (hidden.has(t.id) && !siteHidden) || (!at.has(t.id) && !(everyJob && t.home === "timely") && !theme) : false; // Work Wednesday: every employer competes
     const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
     return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
@@ -426,6 +432,10 @@ function story(list, blanks = []) {
   // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
   const rising = chs.filter((ch) => ch !== lead && ch.c.rises && !ch.c.stays && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);
   if (rising.length) chs = [...chs.slice(0, lead ? 1 : 0), ...rising, ...chs.filter((ch) => ch !== lead && !rising.includes(ch))];
+  if (featured && lead && lead !== featured) chs = [lead, featured, ...chs.filter((ch) => ch !== lead && ch !== featured)]; // the day's theme right under the night sky (or an urgent one), ahead of breaking news
+  // `second`: a chapter that follows the day's theme (Friday Fill-Up under Friday Night Out)
+  const second = chs.find((ch) => ch.c.second);
+  if (second) { const rest = chs.filter((ch) => ch !== second), at = rest.indexOf(featured || lead) + 1; chs = [...rest.slice(0, at), second, ...rest.slice(at)]; }
   chs = [...chs.filter((ch) => !ch.c.last), ...chs.filter((ch) => ch.c.last)]; // a `last` chapter (About This Site) closes the page
   // A chapter with a single widget keeps its heading; the widget takes the full width (below).
   // The tab's pinned widget (Jobs: School Bus Drivers) stays top-right: it joins the lead chapter, in a medium slot.
@@ -535,7 +545,26 @@ function renderBrief(ranked) {
         })(),
       tab === "jobs" ? rssLink() : null,
       LOCAL ? h("div", { class: "now-mode", role: "group", "aria-label": `Arrange ${tabById(tab).name}` },
-        h("span", { class: "now-mode-label" }, "Arranged:"), seg("smart", "Smart"), seg("mine", "Mine")) : null));
+        h("span", { class: "now-mode-label" }, "Arranged:"), seg("smart", "Smart"), seg("mine", "Mine")) : null),
+    tab === "home" ? countdownStrip() : null);
+}
+
+/** Home's countdown strip under Right now: "🎄 Christmas Parade 5 days", soonest first (Brad, Dec. 7, 2026). */
+function countdownStrip() {
+  let list = [];
+  try { list = countdownFn?.() || []; } catch (e) { console.warn("countdowns", e); }
+  if (!list.length) return null;
+  const now = new Date(), day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const left = (iso) => Math.round((new Date(`${iso}T00:00`) - day0) / 864e5);
+  const chip = (c) => {
+    const n = left(c.date), when = n === 0 ? "Today" : n === 1 ? "Tomorrow" : `${n} days`;
+    const body = [h("span", { "aria-hidden": "true" }, c.icon), h("span", { class: "cd-label" }, c.label), h("b", {}, when)];
+    return h("li", {}, c.opens && windows.has(c.opens)
+      ? h("button", { type: "button", class: "cd-item", onclick: () => openWindow(c.opens, document.querySelector(`[data-tile="${c.opens}"]`)) }, body)
+      : h("span", { class: "cd-item" }, body));
+  };
+  return h("div", { class: "cd-bar" }, h("h2", { class: "cd-title" }, "Coming up"),
+    h("ul", { class: "cd-items", role: "list" }, list.slice(0, 7).map(chip)));
 }
 
 /** The Jobs tab's feed (dist/jobs.rss, etl/build_site.py), with the old-fashioned orange RSS icon (Brad, Dec. 6, 2026). */

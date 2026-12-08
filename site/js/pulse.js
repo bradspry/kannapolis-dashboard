@@ -537,15 +537,27 @@ export const STORIES = {
     // Weekends only: the Food & Drink tab's places, after Out & About (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
       weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "southerntea"], weekend: 2 }) },
-    { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, tab: "transportation" },
-    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: WEEKEND({ leads: true, weekend: 1 }) },
+    { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, tab: "transportation",
+      // Getting Around Thursday (Brad, Dec. 7, 2026): every Thursday how Kannapolis gets around leads Home, Commuting first
+      weekday: { 4: { name: "Getting Around Thursday", blurb: "Where Kannapolis commutes, and the trains, buses, gas and roads that get it there", leads: true,
+        ids: ["commuting", "train", "gas", "incidents", "rider", "paratransit", "shuttle", "flights", "roads"], big: ["commuting"], always: ["commuting"] },
+        // Friday Fill-Up (Brad, Dec. 7, 2026): every Friday the cheapest gas in town, full width, right under Friday Night Out
+        5: { name: "Friday Fill-Up ⛽", blurb: "Fill up for the weekend: the cheapest gas in and around Kannapolis", ids: ["gas"], second: true } } },
+    { id: "out", name: "Out & About", blurb: "Things to do", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library"], big: ["gem", "foxfire", "skateland"], phoneTall: ["foxfire", "skateland"], noSmall: true, cap: 6, tab: "fun", during: { ...BLACK_FRIDAY, blurb: "Things to do, and places to eat and drink", ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "parks", "library", "bktea", "girlgrind", "made", "whataburger"] }, weekday: { ...WEEKEND({ leads: true, weekend: 1 }),
+        // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
+        5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
+          ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40, tab: "news" },
     // Only on a day something in them is timely:
     { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools" },
     { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "org", "people", "budget",
-      "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city" },
+      "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city",
+      // Town Hall Tuesday (Brad, Dec. 7, 2026): every Tuesday the City's government leads Home, the Council and its
+      // meetings always, the rest taking turns week to week
+      weekday: { 2: { name: "Town Hall Tuesday", blurb: "Your City government: the Council, its meetings, the budget and who runs the City", when: null, leads: true, rotate: true,
+        always: ["council", "meetings"] } } },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
     { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"], when: 30 },
     { id: "work", name: "Jobs & Economy", blurb: "New job openings this week, Kannapolis unemployment and local companies", ids: ["unemployment", "stocks", "school-bus"], when: 30, joins: ["unemployment"], always: ["unemployment"], cap: 5, strictCap: true, tab: "jobs", // Unemployment joins whenever the chapter shows (Brad, Dec. 7, 2026)
@@ -652,6 +664,30 @@ export function quiet(D, tab, now = new Date()) {
   const tidy = (n) => n.replace(/\s*\d+(\.\d+)?\s*lbs?\.?$/i, "").replace(/^[A-Z][\w']+ Farms? /, "")
     .replace(/^(\w+) WHOLE$/i, (_, w) => `Whole ${w.toLowerCase()}`).replace(/\b[A-Z]{3,}\b/g, (w) => w[0] + w.slice(1).toLowerCase()).trim();
   return { text: `${tidy(dinner[day % dinner.length].name)} from Cook Cattle Farm is what's for dinner`, opens: "cookcattle" };
+}
+
+/** Home's countdown strip (Brad, Dec. 7, 2026): the next dated things, soonest first, each opening its widget.
+ *  Only dates the widgets already carry (the parade, a film opening at The Gem, a meteor shower's peak, the next
+ *  Kannapolis City Schools break or holiday, the Cannon Ballers' home opener), plus Christmas and New Year's Day.
+ *  [{ icon, label, date, opens? }], within the next 120 days. */
+export function countdowns(D, now = new Date()) {
+  const today = ymd(now), until = ymd(new Date(now.getTime() + 120 * 864e5)), out = [];
+  const add = (icon, label, date, opens) => { if (date && date >= today && date <= until) out.push({ icon, label, date, opens }); };
+  if (D.parade?.date) add("🎄", "Christmas Parade", D.parade.date, "parade");
+  const film = (D.gem?.films || []).filter((f) => f.start > today && !/matinee/i.test(f.title)).sort((a, b) => a.start.localeCompare(b.start))[0];
+  if (film) add("🎬", `${film.title} at The Gem`, film.start, "gem");
+  const shower = (D.sky?.showers || []).find((x) => x.peak >= today);
+  if (shower) add("☄️", `${shower.name} peak`, shower.peak, "sky");
+  const kcs = (D.kcs?.events || []).find((e) => e.date > today && /break|holiday|first|last/.test(e.kind));
+  if (kcs) add("🏫", `KCS ${kcs.title.replace(/ Holiday$/, "")}`, kcs.date, "kcs");
+  const opener = (D.baseball?.games || []).find((g) => g.home && g.date >= today);
+  if (opener && !(D.baseball.games || []).some((g) => g.home && g.date < today && g.date >= `${today.slice(0, 4)}-01-01`)) add("⚾", "Cannon Ballers home opener", opener.date, "baseball");
+  const y = +today.slice(0, 4);
+  for (const [icon, label, md] of [["🎁", "Christmas", "12-25"], ["🎆", "New Year's Day", "01-01"]]) {
+    const d = `${y}-${md}` >= today ? `${y}-${md}` : `${y + 1}-${md}`;
+    if (!(label === "New Year's Day" && kcs && kcs.date === d)) add(icon, label, d, null);
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** { tileId: { score, reason } } for every widget with something timely. */
