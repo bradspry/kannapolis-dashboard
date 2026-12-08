@@ -1,7 +1,7 @@
 // Tonight's Sky over Kannapolis (etl/build_sky.py): the moon as it is tonight, the planets that are up, Space Station
 // passes, a meteor shower's peak, clouds, and an aurora only in a storm strong enough to reach North Carolina. Only what's
 // likely to be seen. The moon is drawn at its phase; a few stars twinkle (opacity only, still for reduced motion).
-import { h, fill } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
 import { starChart } from "./starchart.js";
 
 export const SKY_COLOR = "#2b3a6b";
@@ -47,9 +47,9 @@ export function skyTile(d, size, head) {
     size !== "s" && planetLine(d.morning_planets, "Before dawn") ? h("li", {}, "🌅 ", planetLine(d.morning_planets, "Before dawn")) : null,
   ].filter(Boolean).slice(0, size === "s" ? 2 : size === "m" ? 3 : 5);
   const big = size === "l" || size === "xl";
-  const moonEl = h("div", { class: "sk-top" }, moonSvg(d.moon?.phase, d.moon?.lit, size === "s" ? 44 : big ? 84 : 56),
+  const moonEl = h("div", { class: "sk-top" }, moonSvg(d.moon?.phase, d.moon?.lit, size === "s" ? 44 : size === "xl" ? 112 : big ? 84 : 56),
     h("div", {}, h("b", { class: "sk-phase" }, `${d.moon?.phase || "Moon"} · ${d.moon?.lit || ""} lit`),
-      h("small", { class: "tile-meta" }, [d.dark ? `Dark by ${clock(d.dark)}` : null, d.clouds ? `${d.clouds.label} tonight` : null].filter(Boolean).join(" · "))));
+      h("small", { class: "tile-meta" }, [d.dark ? `Dark by ${clock(d.dark)}` : null, d.clouds ? `${d.clouds.label}${CARD ? " skies" : " tonight"}` : null].filter(Boolean).join(" · ")))); // a share picture is dated at the top
   if (!big) return h("div", { class: "tile-body sk-tile" }, starfield(), head("moon", SKY_COLOR, "Tonight's Sky"), moonEl,
     lines.length ? h("ul", { class: "sk-lines", role: "list" }, lines) : null);
   // large: the moon and the month's phases on the left; tonight's list and the next passes on the right

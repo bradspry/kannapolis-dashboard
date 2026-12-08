@@ -3897,6 +3897,12 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sk-l { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
 .sk-phase-list { margin-top: 12px; font-size: 12.5px; }
 @media (max-width: 720px) { .sk-l { grid-template-columns: minmax(0, 1fr); } }
+/* Extra large (and the share picture): bigger moon and type to fill the height */
+@media (min-width: 721px) {
+  .tile-w.size-xl .sk-l { flex: 1; align-content: center; gap: 24px; }
+  .tile-w.size-xl .sk-phase { font-size: 17px; } .tile-w.size-xl .sk-top .tile-meta { font-size: 13.5px; }
+  .tile-w.size-xl .sk-lines { font-size: 14.5px; gap: 10px; margin-top: 12px; }
+  .tile-w.size-xl .sk-phase-list { margin-top: 16px; } }
 /* the News front page's Tonight's Sky band */
 .fp-sky { margin-top: 26px; }
 .fp-sky-row { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
