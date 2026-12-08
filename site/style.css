@@ -3897,6 +3897,14 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sk-l { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
 .sk-phase-list { margin-top: 12px; font-size: 12.5px; }
 @media (max-width: 720px) { .sk-l { grid-template-columns: minmax(0, 1fr); } }
+/* The share picture (sky.js skyPicture): the star chart without its controls, tonight's highlights beside it */
+.sk-pic-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; align-items: center; flex: 1; min-height: 0; margin-top: 6px; position: relative; }
+.sk-pic .sc-bar, .sk-pic .sc-hint, .sk-pic .sc-turn { display: none; }
+.sk-pic .sc-canvas { cursor: default; }
+.sk-pic-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sk-pic-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; }
+.sk-pic-i { font-size: 22px; line-height: 1; text-align: center; }
+.sk-pic-list b { display: block; font-size: 14px; line-height: 1.25; } .sk-pic-list small { display: block; font-size: 11.5px; line-height: 1.3; color: var(--text-secondary); }
 /* Extra large (and the share picture): bigger moon and type to fill the height */
 @media (min-width: 721px) {
   .tile-w.size-xl .sk-l { flex: 1; align-content: center; gap: 24px; }

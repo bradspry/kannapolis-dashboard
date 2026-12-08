@@ -37,7 +37,23 @@ const planetLine = (list, when) => (list?.length ? `${when}: ${list.map((p) => `
 const passLine = (p) => `${dayLabel(p.start)} · ${p.minutes} min, ${p.from} to ${p.to}, ${p.max}° high`;
 const meteorLine = (m) => `${m.name} peak ${m.peak_label}${m.moon ? ` · moon ${m.moon} lit` : ""}`;
 
-export function skyTile(d, size, head) {
+/** The share picture (?card=sky): the window's star chart an hour after dark, without its controls, and tonight's
+ *  highlights beside it (Brad, Dec. 7, 2026). */
+function skyPicture(d, map, head) {
+  const pass = d.passes?.[0], m = d.meteors?.[0], planets = [...(d.evening_planets || []).map((p) => `${p.name} (evening)`), ...(d.morning_planets || []).map((p) => `${p.name} (before dawn)`)];
+  const row = (icon, big, small) => h("li", {}, h("span", { class: "sk-pic-i", "aria-hidden": "true" }, icon), h("div", {}, h("b", {}, big), small ? h("small", {}, small) : null));
+  return h("div", { class: "tile-body sk-tile sk-pic" }, head("moon", SKY_COLOR, "Tonight's Sky"),
+    h("div", { class: "sk-pic-grid" }, starChart(d, map),
+      h("ul", { class: "sk-pic-list", role: "list" },
+        row(moonSvg(d.moon?.phase, d.moon?.lit, 30), d.moon?.phase || "Moon", `${d.moon?.lit || ""} lit`),
+        row("🌆", `Dark by ${clock(d.dark)}`, d.clouds ? `${d.clouds.label} skies, ${d.clouds.percent}% cloud cover` : null),
+        planets.length ? row("🪐", planets.slice(0, 2).join(", "), planets.length > 2 ? `and ${planets.slice(2).map((p) => p.replace(/ \(.*/, "")).join(", ")} before dawn` : null) : null,
+        pass ? row("🛰️", "Space Station", passLine(pass)) : null,
+        m ? row("☄️", `${m.name} peak ${m.peak_label}`, m.moon ? `moon ${m.moon} lit` : null) : null)));
+}
+
+export function skyTile(d, size, head, map) {
+  if (CARD && size === "xl" && map?.stars) return skyPicture(d, map, head);
   const pass = d.passes?.[0], m = d.meteors?.[0];
   const lines = [
     d.aurora ? h("li", { class: "sk-alert" }, "🌌 ", h("b", {}, "Aurora possible"), ` · a strong geomagnetic storm (Kp ${d.aurora.kp}) is forecast`) : null,
