@@ -2,7 +2,7 @@
 import { h, fill } from "./ui.js";
 import { tokens } from "./theme.js";
 import { gauge } from "./gauge.js";
-import { chip } from "./os.js";
+import { chip, openWindow } from "./os.js";
 import { nextCouncil, councilTile } from "./sections/councilmeeting.js";
 import { fy, num, pct, usd, usdCompact } from "./format.js";
 import { upcomingEvents, whenLabel, fmtTime, evTitle } from "./sections/events.js";
@@ -117,6 +117,12 @@ const chiefBadge = (p, role) => (p ? h("div", { class: "tile-chief" },
   p.photo ? h("img", { src: p.photo, alt: `${p.name}, ${role}`, loading: "lazy" }) : null) : null);
 /** A school district's tile header: its superintendent on the right (not on small tiles). */
 const supHead = (sup, size) => (icon, color, title) => (size === "s" || !sup ? head(icon, color, title) : headWithChief(icon, color, title, { ...sup, name: sup.name.replace(/^Dr\. (\w+) (?:\w\. )?/, "Dr. $1 ") }, "Superintendent"));
+/** Where help is (Brad, Dec. 8, 2026): the poverty figure leads to CCM, Food Resources and Homeless Students. */
+export const helpLinks = (cls) => {
+  const links = [["ccm", "CCM"], ["food", "Food Resources"], ["homeless", "Homeless Students"]].filter(([id]) => document.getElementById(id));
+  return links.length ? h("div", { class: cls }, h("span", {}, "Where help is:"), links.map(([id, label]) =>
+    h("button", { type: "button", class: "link-btn", onclick: (e) => { e.stopPropagation(); openWindow(id, document.querySelector(`[data-tile="${id}"]`)); } }, `${label} ›`))) : null;
+};
 /** Header with the chief on the right (medium tiles). */
 const headWithChief = (iconName, color, title, chief, role) => h("div", { class: "tile-head tile-head-chief" },
   chip(iconName, color), h("span", { class: "tile-title" }, title), chiefBadge(chief, role));
@@ -828,7 +834,7 @@ export function tileDefs(data, COLORS) {
         return h("div", { class: "tile-body" }, head("people", COLORS.people, "Residents"),
           h("div", { class: `tile-split ${size === "xl" ? "wide" : ""}` }, number, h("div", { class: "tile-spark" }, sparkline(pops, t.series[0]))),
           h("ul", { class: `stat-rows ${size === "xl" ? "cols-2" : ""}` }, stats.slice(0, size === "xl" ? 6 : 4).map(([a, b, c]) =>
-            h("li", {}, h("span", {}, a), h("b", {}, b), h("small", {}, c)))),
+            h("li", {}, h("span", {}, a), h("b", {}, b), h("small", {}, c), a === "Below poverty line" ? helpLinks("pp-help") : null))),
           h("div", { class: "tile-meta" }, `${census.release} · population from City audit (${debt.fiscal_year})`));
       },
     },

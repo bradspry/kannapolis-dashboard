@@ -310,9 +310,9 @@ function rank(defs) {
     const place = at.has(t.id) ? 10 * (1 - at.get(t.id) / Math.max(1, saved.length)) : 0;
     // the theme overrides the site's default "not on Home" list, but not a widget the visitor hid themselves
     const theme = themed.has(t.id), siteHidden = theme && (siteDefaults.home?.hidden || []).includes(t.id);
-    const off = tab === "home" ? (hidden.has(t.id) && !siteHidden) || (!at.has(t.id) && !(everyJob && t.home === "timely") && !theme) : false; // Work Wednesday: every employer competes
+    const off = tab === "home" ? (hidden.has(t.id) && !siteHidden) || (!at.has(t.id) && !(everyJob && t.home === "timely") && !theme && !(p?.help && p.score >= 30)) : false; // Work Wednesday: every employer competes; `help` (food help today) joins Home when it has something to say
     const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
+    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -549,7 +549,11 @@ function renderBrief(ranked) {
     const one = { ...jobs[0], goTab: "jobs", reason: `${wed ? "Work Wednesday: " : ""}${n ? `${n} new openings` : "New openings"} at ${jobs.length} employers this week` };
     items = items.filter((r) => !jobs.includes(r) || r === jobs[0]).map((r) => (r === jobs[0] ? one : r));
   }
-  items = items.slice(0, phone() ? 3 : 5);
+  // Food help keeps a place (Brad, Dec. 8, 2026): the day's roundup or a pantry open now isn't crowded out by the day's events.
+  // Up to two on a computer (a pantry open now and the day's roundup), one on a phone.
+  const cap = phone() ? 3 : 5, helps = items.filter((r) => r.help).slice(0, phone() ? 1 : 2);
+  const rest = items.filter((r) => !helps.includes(r)).slice(0, cap - helps.length);
+  items = items.filter((r) => rest.includes(r) || helps.includes(r));
   const hr = new Date().getHours(), part = hr < 5 ? "tonight" : hr < 12 ? "this morning" : hr < 17 ? "this afternoon" : "this evening";
   const seg = (mode, label) => h("button", { type: "button", class: "now-seg", "aria-pressed": String((mode === "mine") === mineMode()),
     onclick: () => setMode(mode) }, label);

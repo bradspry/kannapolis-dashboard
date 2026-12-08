@@ -2,6 +2,7 @@ import * as Plot from "@observablehq/plot";
 import { card, dataTable, legend, plotBase, segmentedBars, h } from "../ui.js";
 import { tokens } from "../theme.js";
 import { openWindow } from "../os.js";
+import { helpLinks } from "../tiles.js";
 import { num, pct, usd, tickCompact, tickUsd } from "../format.js";
 
 const GEOS = ["Kannapolis", "Cabarrus County", "North Carolina", "United States"];
@@ -81,6 +82,7 @@ function compare(census) {
         Plot.ruleX([0], { stroke: t.baseline }),
       ],
     }));
+    if (m.key === "poverty_rate") { const links = helpLinks("pp-help"); if (links) cell.append(links); }
     for (const r of rows) tableRows.push({ metric: m.label, geo: r.geo, value: m.fmt(r.value) });
   }
   const moe = census.city_moe || {};

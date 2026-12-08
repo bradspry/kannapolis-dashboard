@@ -10,6 +10,7 @@ import { today as schoolToday } from "./sections/schools.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { earlyClose } from "./sections/editions.js";
+import { openToday, timeRange } from "./sections/food.js";
 import { nextSession } from "./sections/skateland.js";
 import { VENUE_WIDGET, evTitle } from "./sections/events.js";
 
@@ -422,17 +423,43 @@ const RULES = {
     return h >= 11 && h < 14 ? { score: 22, reason: "Lunchtime" } : null;
   },
   ccm(D, now) {
-    // Cooperative Christian Ministry: its Crisis Center pantry closed today or tomorrow, or a Samaritan's Table supper tonight.
+    // Cooperative Christian Ministry: its Crisis Center pantry closed today, open now (or a satellite pantry open now), or closed tomorrow.
     const c = D.ccm;
     if (!c) return null;
     const d0 = ymd(now), d1 = ymd(addDays(now, 1)), t = now.getHours() * 60 + now.getMinutes();
     const shut = (iso) => (c.closings || []).find((x) => x.start <= iso && iso <= x.end);
     const today = shut(d0), tomorrow = shut(d1), weekday = (dd) => dd.getDay() >= 1 && dd.getDay() <= 5;
-    if (today && weekday(now)) return { score: 32, reason: `CCM's food pantry is closed today (${today.reason})${today.note ? `: ${today.note}` : ""}` };
-    if (tomorrow && !shut(d0) && weekday(addDays(now, 1)) && now.getHours() >= 12) return { score: 30, reason: `CCM's food pantry is closed tomorrow (${tomorrow.reason})` };
-    const nth = Math.ceil(now.getDate() / 7), site = c.samaritans_table?.sites.find((s) => s.day === now.getDay() && !(s.except && nth === 2));
-    if (site && t >= 13 * 60 && t < 17 * 60 + 30) return { score: 24, reason: `Free supper tonight at 5: Samaritan's Table, ${site.place}` };
+    if (today && weekday(now)) return { score: 32, help: true, reason: `CCM's food pantry is closed today (${today.reason})${today.note ? `: ${today.note}` : ""}` };
+    // Open right now (Brad, Dec. 8, 2026: "open now type things"): the Crisis Center pantry, or else a CCM satellite pantry.
+    const cc = !today && (c.crisis_center?.hours || []).find((r) => r.days.includes(now.getDay()) && t >= clockMin(r.open) && t < clockMin(r.close));
+    if (cc) return { score: 36, help: true, reason: `CCM's food pantry is open until ${clock(cc.close)}${cc.note ? ` (${cc.note})` : ""}` };
+    const nth = Math.ceil(now.getDate() / 7);
+    const sat = (c.satellites || []).find((s) => s.town === "Kannapolis" && s.days.includes(now.getDay()) && (!s.nth || s.nth === nth) && t >= clockMin(s.open) && t < clockMin(s.close));
+    if (sat) return { score: 34, help: true, reason: `Open now: ${sat.name}${sat.host !== sat.name && !sat.name.includes(sat.host.replace(/ Church$/, "")) ? ` at ${sat.host}` : ""}, until ${clock(sat.close)}` };
+    if (tomorrow && !shut(d0) && weekday(addDays(now, 1)) && now.getHours() >= 12) return { score: 33, reason: `CCM's food pantry is closed tomorrow (${tomorrow.reason})` };
     return null;
+  },
+  food(D, now) {
+    // The day's food-help roundup (Brad, Dec. 8, 2026): what's still ahead today in Kannapolis, by each place's posted
+    // hours (the County's Resource Hub, set-day pantries, not every-weekday offices) plus CCM's free supper; what's
+    // open this minute says so. Gone once the last one closes.
+    if (!D.food?.kannapolis) return null;
+    const t = now.getHours() * 60 + now.getMinutes();
+    const hm = (m) => clock(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+    const short = (n) => n.replace(/\s*\b(Food Pantry|Food Bank|Pantry)\b/i, "").replace(/ Church\b/, "").trim();
+    const list = openToday(D.food, now).filter((x) => x.days <= 4 && !/samaritan/i.test(x.r.name)).map((x) => ({ x, span: timeRange(x.text) }))
+      .filter(({ span }) => span && t < span[1])
+      .map(({ x, span }) => ({ at: span[0], text: t >= span[0] ? `${short(x.r.name)} open now, until ${hm(span[1])}` : `${short(x.r.name)} ${hm(span[0])}` }));
+    const c = D.ccm, nth = Math.ceil(now.getDate() / 7);
+    const sup = c?.samaritans_table?.sites.find((x) => x.day === now.getDay() && !(x.except && nth === 2));
+    // CCM's Crisis Center pantry before it opens (once open, CCM's own line says so), unless it's closed today.
+    const shutToday = (c?.closings || []).some((x) => x.start <= ymd(now) && ymd(now) <= x.end);
+    const next = !shutToday && (c?.crisis_center?.hours || []).find((r) => r.days.includes(now.getDay()) && t < clockMin(r.open));
+    if (next) list.push({ at: clockMin(next.open), text: `CCM pantry ${clock(next.open)}` });
+    if (sup && t < clockMin(c.samaritans_table.end)) list.push({ at: clockMin(c.samaritans_table.time), text: `Samaritan's Table supper at 5, ${sup.place}` });
+    if (!list.length) return null;
+    list.sort((a, b) => a.at - b.at);
+    return { score: 32, help: true, reason: `Food help today: ${list.slice(0, 3).map((x) => x.text).join(" · ")}${list.length > 3 ? ` (+${list.length - 3} more)` : ""}` };
   },
   editions(D, now) {
     const h = now.getHours(), d0 = ymd(now), d1 = ymd(addDays(now, 1));

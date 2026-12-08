@@ -64,6 +64,17 @@ export function openOn(loc, r, d = new Date()) {
   return hits.length ? { open: true, text: hits.join(", ") } : { open: false };
 }
 
+/** "10AM-12PM", "9:15AM-10:30AM", "3-4:45PM", "8am- 5pm" -> [open, close] in minutes; null if no time range. */
+export function timeRange(text) {
+  const m = /(\d{1,2})(?::(\d\d))?\s*([ap])?\.?m?\.?\s*[-–]\s*(\d{1,2})(?::(\d\d))?\s*([ap])\.?m/i.exec(text || "");
+  if (!m) return null;
+  const at = (h, mm, ap) => ((+h % 12) + (ap.toLowerCase() === "p" ? 12 : 0)) * 60 + (+mm || 0);
+  const close = at(m[4], m[5], m[6]);
+  let open = at(m[1], m[2], m[3] || m[6]);
+  if (open > close && !m[3]) open -= 12 * 60; // "10-1PM": the start is the morning
+  return open < close ? [open, close] : null;
+}
+
 /** Kannapolis resources open on day d, one row per resource (its first open location; `more` counts the others),
  *  the ones open only some days first (a Tuesday-morning pantry), every-weekday offices and 24/7 boxes after. */
 export function openToday(F, d = new Date(), groups = ["kannapolis"]) {
