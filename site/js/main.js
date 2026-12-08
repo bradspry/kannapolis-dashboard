@@ -31,6 +31,7 @@ import { renderVv } from "./sections/venividivici.js";
 import { renderGaelic } from "./sections/gaelic.js";
 import { renderMade } from "./sections/made.js";
 import { renderEditions } from "./sections/editions.js";
+import { renderCcm, CCM_COLOR } from "./sections/ccm.js";
 import { renderWhatABurger } from "./sections/whataburger.js";
 import { nextCouncil, renderCouncilMeeting } from "./sections/councilmeeting.js";
 import { renderWaste } from "./sections/waste.js";
@@ -116,7 +117,7 @@ function main() {
     baseball: load("baseball.json", { optional: true }), ballpark: load("ballpark.json", { optional: true }), utility: load("utility.json", { optional: true }),
     parks: load("parks.json", { optional: true }), gem: load("gem.json", { optional: true }),
     swanee: load("swanee.json", { optional: true }), parade: load("parade.json", { optional: true }), incidents: load("incidents.json", { optional: true }), ellestique: load("ellestique.json", { optional: true }), lennon: load("lennon.json", { optional: true }), falls: load("falls.json", { optional: true }), surcee: load("surcee.json", { optional: true }), gaelicalley: load("gaelicalley.json", { optional: true }), venividivici: load("venividivici.json", { optional: true }), foxfire: load("foxfire.json", { optional: true }), skateland: load("skateland.json", { optional: true }), marketplace: load("marketplace.json", { optional: true }), halfmoon: load("halfmoon.json", { optional: true }), ktownmerch: load("ktownmerch.json", { optional: true }), oldarmormerch: load("oldarmormerch.json", { optional: true }), jems: load("jems.json", { optional: true }), sweetest: load("sweetest.json", { optional: true }), cardiacs: load("cardiacs.json", { optional: true }), cookcattle: load("cookcattle.json", { optional: true }), spicetea: load("spicetea.json", { optional: true }), provisions: load("provisions.json", { optional: true }), bktea: load("bktea.json", { optional: true }), putthaus: load("putthaus.json", { optional: true }), girlgrind: load("girlgrind.json", { optional: true }), made: load("made.json", { optional: true }),
-    editions: load("editions.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
+    editions: load("editions.json", { optional: true }), ccm: load("ccm.json", { optional: true }), whataburger: load("whataburger.json", { optional: true }),
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
@@ -154,6 +155,7 @@ function main() {
   if (D.swanee) win("swanee", { title: "The Swanee Theatre", icon: "mic", color: "var(--icon-7)", render: () => renderSwanee(D.swanee) });
   if (D.made) win("made", { title: "Made in Kannapolis", icon: "mug", color: "var(--icon-2)", render: () => renderMade(D.made) });
   if (D.editions) D.editions.books = (D.editions.books || []).filter((b) => b.cover); // new books always show a cover: skip any without one
+  if (D.ccm) win("ccm", { title: "Cooperative Christian Ministry", icon: "bread", color: CCM_COLOR, render: () => renderCcm(D.ccm) });
   if (D.editions) win("editions", { title: "Editions Coffee Shop & Bookstore", icon: "book", color: "var(--icon-4)", render: () => renderEditions(D.editions) });
   if (D.whataburger) win("whataburger", { title: "What-A-Burger #1", icon: "burger", color: "var(--icon-8)", render: () => renderWhatABurger(D.whataburger) });
   if (D.waste) win("waste", { title: "Waste Collection", icon: "trash", color: "var(--icon-3)", render: () => renderWaste(D.waste) });

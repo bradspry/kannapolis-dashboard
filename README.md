@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-427 sources, generated from `data/manual/sources.csv`.
+445 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -272,6 +272,24 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Editions Coffee Shop & Bookstore: New Arrivals](https://www.editionsbookstore.com/page/NewArrivals) | Editions Coffee Shop & Bookstore | Web page | New books: titles, authors, prices, covers (daily) |
 | [Editions Coffee Shop & Bookstore: Events](https://www.editionsbookstore.com/page/events) | Editions Coffee Shop & Bookstore | Web page | Events, closures (and a shop's parade-day notice in the Christmas Parade window), monthly calendar (daily) |
 | [Editions Facebook post: closing at 1 pm on Dec 12 for Christmas Parade staging](https://www.facebook.com/share/p/1AQ8XoCXfj/) | Editions Coffee Shop & Bookstore | Facebook post | Parade-day closing notice (lot blocked after 3 pm), linked in the Christmas Parade window |
+| [Cooperative Christian Ministry website (home page)](https://cooperativeministry.com/) | Cooperative Christian Ministry | Web page | Crisis Center pantry closings, hours and Pantry Needs, read daily; Rebuilders Campus |
+| [Cooperative Christian Ministry: Need Assistance, Food](https://cooperativeministry.com/need-assistance/food/) | Cooperative Christian Ministry | Web page | Crisis Center pantry hours, rules and address; Kannapolis-area satellite pantries; Samaritan's Table suppers; mobile pantry; cookbook (read daily) |
+| [Cooperative Christian Ministry: Smart Choice (pre-order food)](https://cooperativeministry.com/smart-choice/) | Cooperative Christian Ministry | Web page | Pre-ordering pantry food online |
+| [Cooperative Christian Ministry: Financial Assistance](https://cooperativeministry.com/need-assistance/financial-services/financial-assistance/) | Cooperative Christian Ministry | Web page | Rent and utility help: limit, requirements, office and hours |
+| [Cooperative Christian Ministry: Financial Programming](https://cooperativeministry.com/need-assistance/financial-services/financial-programming/) | Cooperative Christian Ministry | Web page | Free Banzai money courses |
+| [Cooperative Christian Ministry: CCM at Cabarrus Dream Center](https://cooperativeministry.com/about/ccm-at-cabarrus-dream-center/) | Cooperative Christian Ministry | Web page | The Dream Center and its partner organizations |
+| [Cooperative Christian Ministry: Housing Program](https://cooperativeministry.com/need-assistance/housing/) | Cooperative Christian Ministry | Web page | Path to Stability levels, fees, criteria and application notes |
+| [Cooperative Christian Ministry: The Rebuilders Campus](https://cooperativeministry.com/what-we-do/the_rebuilders_college/) | Cooperative Christian Ministry | Web page | Rebuilders Campus plans |
+| [Cooperative Christian Ministry: Grace Place](https://cooperativeministry.com/what-we-do/grace-place/) | Cooperative Christian Ministry | Web page | Grace Place at Caremoor |
+| [Cooperative Christian Ministry: About (CCM Today, CCM Past, Staff, Contact)](https://cooperativeministry.com/about/) | Cooperative Christian Ministry | Web page | Mission, service area, history since 1981, CEO, phone and addresses |
+| [Cooperative Christian Ministry: Volunteer](https://cooperativeministry.com/donate/volunteer2/) | Cooperative Christian Ministry | Web page | Volunteering, orientation, coordinator, court-ordered service |
+| [Cooperative Christian Ministry: Opportunities to Serve – Christmas and Senior Shoeboxes](https://cooperativeministry.com/donate/opportunities-to-serve-christmas/) | Cooperative Christian Ministry | Web page | Adopt-A-Family status and Senior Shoebox deadline (read daily) |
+| [Cooperative Christian Ministry 2025 Annual Report (FY 2024/2025)](https://cooperativeministry.com/wp-content/uploads/CCM-2025-Annual-Report.pdf) | Cooperative Christian Ministry | PDF | Yearly figures, expenses, Grace Place at Caremoor (Kannapolis), Tucker Rebuilders Campus |
+| [Cooperative Christian Ministry Annual Report FY 2023/2024](https://cooperativeministry.com/wp-content/uploads/23-24-Annual-Report-Booklet-Digital.pdf) | Cooperative Christian Ministry | PDF | FY 2023/24 figures for the By the Numbers charts |
+| [Cooperative Christian Ministry Annual Report 2022/2023](https://cooperativeministry.com/wp-content/uploads/CCM-Annual-Report-2022-23.pdf) | Cooperative Christian Ministry | PDF | FY 2022/23 figures for the By the Numbers charts |
+| [Cooperative Christian Ministry Annual Report 2021/2022](https://cooperativeministry.com/wp-content/uploads/2020-21-Annual-Report-digital.pdf) | Cooperative Christian Ministry | PDF | FY 2021/22 figures for the By the Numbers charts |
+| [Cooperative Christian Ministry logo](https://cooperativeministry.com/wp-content/uploads/ccm-logo-notag-400x67.png) | Cooperative Christian Ministry | PNG | Logo on the widget and window |
+| [Photo of CEO Ed Hosack (provided to the dashboard)](https://cooperativeministry.com/about/staff/) | Cooperative Christian Ministry | Image | CEO photo on the widget and window (name and title from CCM's Staff page) |
 | [Editions Coffee Shop & Bookstore: Coffee Shop](https://www.editionsbookstore.com/page/CoffeeShop) | Editions Coffee Shop & Bookstore | Web page | Drinks, add-on prices, ordering, store and drive-thru hours |
 | [Editions Coffee Shop & Bookstore: Yarn](https://www.editionsbookstore.com/page/yarn) | Editions Coffee Shop & Bookstore | Web page | Yarn brands, tools, return policy, Cannon Mills history |
 | [Editions Coffee Shop & Bookstore website (contact, monthly drink specials)](https://www.editionsbookstore.com) | Editions Coffee Shop & Bookstore | Web page | Address, phone, email, monthly specials menu |

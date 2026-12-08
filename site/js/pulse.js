@@ -421,6 +421,19 @@ const RULES = {
     const h = now.getHours();
     return h >= 11 && h < 14 ? { score: 22, reason: "Lunchtime" } : null;
   },
+  ccm(D, now) {
+    // Cooperative Christian Ministry: its Crisis Center pantry closed today or tomorrow, or a Samaritan's Table supper tonight.
+    const c = D.ccm;
+    if (!c) return null;
+    const d0 = ymd(now), d1 = ymd(addDays(now, 1)), t = now.getHours() * 60 + now.getMinutes();
+    const shut = (iso) => (c.closings || []).find((x) => x.start <= iso && iso <= x.end);
+    const today = shut(d0), tomorrow = shut(d1), weekday = (dd) => dd.getDay() >= 1 && dd.getDay() <= 5;
+    if (today && weekday(now)) return { score: 32, reason: `CCM's food pantry is closed today (${today.reason})${today.note ? `: ${today.note}` : ""}` };
+    if (tomorrow && !shut(d0) && weekday(addDays(now, 1)) && now.getHours() >= 12) return { score: 30, reason: `CCM's food pantry is closed tomorrow (${tomorrow.reason})` };
+    const nth = Math.ceil(now.getDate() / 7), site = c.samaritans_table?.sites.find((s) => s.day === now.getDay() && !(s.except && nth === 2));
+    if (site && t >= 13 * 60 && t < 17 * 60 + 30) return { score: 24, reason: `Free supper tonight at 5: Samaritan's Table, ${site.place}` };
+    return null;
+  },
   editions(D, now) {
     const h = now.getHours(), d0 = ymd(now), d1 = ymd(addDays(now, 1));
     // A posted closure today or tomorrow (the store's events list): "Closes at 1 PM tomorrow (Early Closure)".
@@ -509,7 +522,7 @@ function board(c, county, now) {
 export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
-  councilmeeting: 20, editions: 14, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
+  councilmeeting: 20, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
   roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
@@ -578,7 +591,7 @@ export const STORIES = {
       weekday: { 2: { name: "Town Hall Tuesday", blurb: "Your City government: the Council, its meetings, the budget and who runs the City", when: null, leads: true, rotate: true,
         always: ["council", "meetings"] } } },
     { id: "safety", name: "Safety", blurb: "Police and fire", ids: ["police", "fire"], when: 30, whole: true, fixed: true, tab: "city" }, // either timely brings both, side by side (Brad, Dec. 2, 2026)
-    { id: "community", name: "Community", blurb: "Neighbors and local voices", ids: ["ktown", "homeless"], when: 30 },
+    { id: "community", name: "Community", blurb: "Neighbors and local voices, and neighbors in need", ids: ["ccm", "ktown", "homeless"], when: 30 },
     { id: "work", name: "Jobs & Economy", blurb: "New job openings this week, Kannapolis unemployment and local companies", ids: ["unemployment", "stocks", "school-bus"], when: 30, joins: ["unemployment"], always: ["unemployment"], cap: 5, strictCap: true, tab: "jobs", // Unemployment joins whenever the chapter shows (Brad, Dec. 7, 2026)
       // Work Wednesday (Brad, Dec. 2, 2026): every Wednesday jobs lead Home, whether or not anything is new
       weekday: { 3: { name: "Work Wednesday", blurb: "Who's hiring in and around Kannapolis", ids: ["school-bus"], when: null, leads: true, allJobs: true, cap: 12, noHero: true, noLarge: true } } }, // more employers, in medium and small tiles (no large: Brad, Dec. 2, 2026) // employers with new openings join (job-*): the 4 with the most new; competes for the top like the rest (Brad, Dec. 2, 2026)
@@ -596,7 +609,7 @@ export const STORIES = {
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "org", "job-city"], big: ["council", "org"] },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
     { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
-    { id: "community", name: "Community", blurb: "Neighbors in need: food help, and students without a home", ids: ["food", "homeless"], xl: ["food", "homeless"], fixed: true },
+    { id: "community", name: "Community", blurb: "Neighbors in need: food help, rent help and housing, and students without a home", ids: ["ccm", "food", "homeless"], xl: ["ccm", "food", "homeless"], fixed: true },
     // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation). Schools have their own tab, not here.
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },
     { id: "county", name: "County", blurb: "Kannapolis is in two counties: Cabarrus and Rowan commissioners", ids: ["commissioners", "rowan"], big: ["commissioners", "rowan"], fixed: true },
@@ -633,7 +646,7 @@ export const STORIES = {
     { id: "drink", name: "Brewery & Pub", blurb: "Beer brewed in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley"], big: ["made", "gaelicalley"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
     { id: "grades", name: "Restaurant Grades", blurb: "Health inspections at Kannapolis restaurants: the newest, and every place's latest grade", ids: ["inspections"], big: ["inspections"] },
-    { id: "help", name: "Food Help", blurb: "Food pantries, free meals and food programs for anyone in need", ids: ["food"], xl: ["food"], last: true },
+    { id: "help", name: "Food Help", blurb: "Food pantries, free meals and food programs for anyone in need", ids: ["ccm", "food"], xl: ["ccm", "food"], last: true },
   ],
   // Shopping: fashion first, then the rest of downtown, then around the area.
   shopping: [

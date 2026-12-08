@@ -1550,6 +1550,83 @@ body.editing .tile-w:first-child .tile-top { opacity: .4; }
 .ed-menu li { grid-template-columns: 130px minmax(0, 1fr); font-size: 13.5px; }
 .ed-menu span { white-space: normal; }
 .ed-order { position: relative; z-index: 2; align-self: flex-start; }
+
+/* Cooperative Christian Ministry (sections/ccm.js). Its logo's colors: yellow #f2942f, blue #02528a, red #d02030;
+   the blue is lightened (and the yellow deepened a step) where the theme's surface would swallow it. */
+:root { --ccm-yellow: #e8871c; --ccm-blue: #02528a; --ccm-red: #d02030; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ccm-yellow: #f2942f; --ccm-blue: #4a90d0; --ccm-red: #e2474f; } }
+:root[data-theme="dark"] { --ccm-yellow: #f2942f; --ccm-blue: #4a90d0; --ccm-red: #e2474f; }
+.ccm-status { display: grid; gap: 2px; font-size: 13px; margin: 2px 0 8px; }
+.ccm-status b { font-size: 12.5px; }
+.ccm-order { position: relative; z-index: 2; align-self: flex-start; display: inline-block; margin-bottom: 4px; }
+.ccm-order.compact { padding: 6px 13px; font-size: 13px; margin-top: 4px; }
+.ccm-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.ccm-actions .ccm-order { margin-bottom: 0; }
+.ccm-donate { display: inline-block; position: relative; z-index: 2; background: #d02030; color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.ccm-donate.compact { padding: 6px 13px; font-size: 13px; margin-top: 4px; }
+.ccm-donate:hover { background: #b01a28; color: #fff; }
+.ccm-link { position: relative; z-index: 2; text-align: left; }
+.ccm-closings { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 6px; }
+.ccm-closings li { display: grid; grid-template-columns: minmax(9.5em, auto) minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.35; }
+.ccm-closings small { color: var(--text-secondary); font-size: inherit; }
+.ccm-closings.compact { gap: 3px; }
+.ccm-closings.compact li { grid-template-columns: 8.6em minmax(0, 1fr); font-size: 12.5px; gap: 6px; }
+.ccm-today { list-style: none; margin: 2px 0 6px; padding: 0; }
+.ccm-today li { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); gap: 6px; padding: 3px 0; font-size: 12.5px; border-top: 1px solid var(--grid); }
+.ccm-today li:first-child { border-top: 0; }
+.ccm-today span { color: var(--text-secondary); }
+.ccm-needs { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ccm-needs li { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1, var(--page)); }
+.ccm-stat { display: grid; gap: 1px; margin: 6px 0; }
+.ccm-stat b { font-size: 24px; line-height: 1.1; }
+.ccm-stat span { font-size: 12.5px; color: var(--text-secondary); }
+.ccm-stat.big b { font-size: 34px; }
+.ccm-hero { display: flex; gap: 20px; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.ccm-hero h3 { margin: 2px 0 4px; font-size: 22px; }
+.ccm-hero-side { min-width: 250px; max-width: 340px; }
+.ccm-sats { list-style: none; margin: 6px 0; padding: 0; }
+.ccm-sats li { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--grid); }
+.ccm-sats li:first-child { border-top: 0; }
+.ccm-sats li > div:first-child { display: grid; gap: 1px; }
+.ccm-sats li.today b { color: var(--accent-ink); }
+.ccm-when { font-size: 13px; color: var(--text-secondary); text-align: right; }
+.ccm-tag { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #fff; background: #d02030; }
+.ccm-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+.ccm-level { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
+.ccm-level > b { font-size: 17px; }
+.ccm-level ul { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
+.ccm-level li b { color: var(--text-primary); }
+.ccm-kann { border-color: var(--ccm-yellow); }
+.ccm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 6px 0 12px; }
+.ccm-stats > div { display: grid; gap: 2px; align-content: start; }
+.ccm-stats b { font-size: 24px; line-height: 1.1; }
+.ccm-stats span { font-size: 12.5px; color: var(--text-secondary); line-height: 1.35; }
+.ccm-spend { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 6px; }
+.ccm-spend li { display: grid; grid-template-columns: 13em minmax(0, 1fr) 3em; gap: 8px; align-items: center; font-size: 13px; }
+.ccm-spend li b { text-align: right; }
+.ccm-spend .cm-bar i { background: var(--ccm-yellow); }
+.ccm-verse { margin: 10px 0; padding-left: 12px; border-left: 3px solid var(--ccm-yellow); font-style: italic; color: var(--text-secondary); }
+.ccm-verse cite { font-style: normal; font-size: 12.5px; }
+.ccm-notice { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ccm-yellow) 14%, transparent); }
+.ccm-jump { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font-size: 13.5px; color: var(--text-secondary); }
+.ccm-jump .link-btn { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.ccm-part { display: grid; gap: 14px; margin-top: 26px; scroll-margin-top: 12px; }
+.ccm-part > .grid { margin: 0; }
+.ccm-part-h { font-size: 21px; margin: 0; padding-top: 14px; border-top: 1px solid var(--border); }
+.ccm-logo { display: inline-grid; place-items: center; background: #1d2026; border-radius: 10px; padding: 7px 10px; }
+.ccm-logo img { display: block; width: 100%; height: auto; }
+.ccm-logo.inline { width: 150px; padding: 5px 9px; border-radius: 8px; vertical-align: middle; }
+.ccm-logo.inline.m { width: 118px; padding: 4px 7px; }
+.ccm-ceo { margin-top: 12px; }
+.ccm-logo.hero { width: 210px; margin-bottom: 10px; }
+.ccm-chart { width: 100%; min-height: 120px; }
+.ccm-chart.mini { min-height: 100px; }
+@media (max-width: 640px) {
+  .ccm-hero { flex-direction: column; }
+  .ccm-hero-side { min-width: 0; max-width: none; width: 100%; }
+  .ccm-when { text-align: left; }
+  .ccm-spend li { grid-template-columns: 9em minmax(0, 1fr) 2.6em; }
+}
 .ed-order.compact { padding: 6px 13px; font-size: 13px; margin-top: 8px; display: inline-block; }
 .ed-order-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
 .ed-order-row .ed-order { display: flex; flex-direction: column; gap: 1px; padding: 9px 16px; border-radius: 14px; text-decoration: none; }
