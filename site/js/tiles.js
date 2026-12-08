@@ -950,7 +950,7 @@ export function tileDefs(data, COLORS) {
     ...Object.entries(BOARDS).map(([k, b]) => data[k]?.members?.length && { id: k, opens: k, size: "l", label: b.title, build: (size) => boardTile(k, data[k], size, head) }),
     data.rss?.events?.length && { id: "rss", opens: "rss", size: "l", label: "Rowan-Salisbury Schools", build: (size) => schoolTile(data.rss, size, supHead(data.superintendents?.rss, size)) },
     data.compass?.posts?.length && { id: "compass", opens: "compass", size: "l", label: "The Cabarrus Compass", build: (size) => compassTile(data.compass, size, head) },
-    data.sky?.moon && { id: "sky", opens: "sky", size: "m", label: "Tonight's Sky", build: (size) => skyTile(data.sky, size, head, data.starmap) },
+    data.sky?.moon && { id: "sky", opens: "sky", size: "m", label: "Tonight's Night Sky", build: (size) => skyTile(data.sky, size, head, data.starmap) },
     data.commute?.out?.length && { id: "commuting", opens: "commuting", size: "l", label: "Commuting", build: (size) => commuteTile(data.commute, size, head, data.boundaries) },
     data.unemployment?.areas?.length && { id: "unemployment", opens: "unemployment", size: "m", label: "Unemployment", build: (size) => unemploymentTile(data.unemployment, size, head) },
     data.inspections?.places?.length && { id: "inspections", opens: "inspections", size: "m", label: "Restaurant Grades", build: (size) => inspectionsTile(data.inspections, size, head) },

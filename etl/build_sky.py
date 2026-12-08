@@ -1,4 +1,4 @@
-"""Tonight's Sky over Kannapolis (Entertainment tab; Brad, Dec. 6, 2026). Only what's likely to be seen.
+"""Tonight's Night Sky over Kannapolis (Entertainment tab; Brad, Dec. 6, 2026). Only what's likely to be seen.
 
   star chart   stars, constellation lines and names: data/manual/starmap.json (d3-celestial's data, BSD-3; stars from XHIP),
                published as starmap.json; each Space Station pass keeps its path across the sky (every 20 seconds)

@@ -3876,7 +3876,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .fp-aroundbox { margin-top: 26px; }
 .tile-w.size-m .jw .el-item.compact img { height: 58px; } /* Falls medium: room for a two-line name and its price */
 
-/* Tonight's Sky (sections/sky.js): a night-blue tile, the moon at its phase, a few twinkling stars */
+/* Tonight's Night Sky (sections/sky.js): a night-blue tile, the moon at its phase, a few twinkling stars */
 .sk-tile { position: relative; overflow: hidden; background: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, #2b3a6b 55%, transparent), transparent 70%); border-radius: inherit; }
 .sk-stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
 .sk-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .25; animation: sk-twinkle 3.4s ease-in-out infinite; }
@@ -3911,7 +3911,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
   .tile-w.size-xl .sk-phase { font-size: 17px; } .tile-w.size-xl .sk-top .tile-meta { font-size: 13.5px; }
   .tile-w.size-xl .sk-lines { font-size: 14.5px; gap: 10px; margin-top: 12px; }
   .tile-w.size-xl .sk-phase-list { margin-top: 16px; } }
-/* the News front page's Tonight's Sky band */
+/* the News front page's Tonight's Night Sky band */
 .fp-sky { margin-top: 26px; }
 .fp-sky-row { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
 .fp-sky-row li { min-width: 0; }
@@ -3925,7 +3925,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sc-time { min-width: 110px; font-variant-numeric: tabular-nums; }
 .sc-slider { flex: 1 1 200px; accent-color: #8aa8ff; }
 
-/* Tonight's Sky window: night-blue cards around the horizon view */
+/* Tonight's Night Sky window: night-blue cards around the horizon view */
 .sk-card { background: linear-gradient(160deg, color-mix(in srgb, #1d2747 70%, var(--card, #1b1b1b)), var(--card, #1b1b1b)); border-color: color-mix(in srgb, #8aa8ff 18%, transparent); }
 .sk-hero { padding: 14px; }
 .sc-frame { position: relative; width: 100%; }

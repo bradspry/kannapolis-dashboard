@@ -176,7 +176,7 @@ export function fixedDates(text, now = new Date(), context = text) {
     .replace(/\b(\d+) days? ago\b/gi, (_, n) => on(-n))
     .replace(/\byesterday\b/gi, () => on(-1))
     .replace(/\btomorrow\b/gi, () => on(1))
-    .replace(/\b(today|tonight)\b(?!['’]s)/gi, () => on(0)); // not a name: "Tonight's Sky" stays
+    .replace(/\b(today|tonight)\b(?!['’]s)/gi, () => on(0)); // not a name: "Tonight's Night Sky" stays
 }
 
 /** fixedDates over every short label under `root` (long text is quoted from posts and news, and stays as written). */

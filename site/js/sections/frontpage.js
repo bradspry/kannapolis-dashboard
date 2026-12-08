@@ -159,13 +159,13 @@ export function frontPage(D, { open }) {
       h("div", {}, ext(o.url, o.name, "fp-h4"),
         h("p", { class: "fp-credit small" }, [o.age != null ? String(o.age) : null, o.town, `died ${shortDate(o.died)}`].filter(Boolean).join(" · ")))))),
     sectionLink("Obituaries and services", "obits")) : null;
-  // Tonight's Sky: a band above Around Cabarrus (Brad, Dec. 6, 2026): the moon and clouds, the planets, the next Space
-  // Station pass and a meteor shower's peak, from the Tonight's Sky widget
+  // Tonight's Night Sky: a band above Around Cabarrus (Brad, Dec. 6, 2026): the moon and clouds, the planets, the next Space
+  // Station pass and a meteor shower's peak, from the Tonight's Night Sky widget
   const sky = D.sky;
   const hm = (x) => { if (!x) return ""; const [H, M] = x.split(":").map(Number); return `${H % 12 || 12}:${String(M).padStart(2, "0")} ${H < 12 ? "AM" : "PM"}`; };
   const pass = sky?.passes?.[0], meteor = sky?.meteors?.[0];
   const skyCol = (kicker, title, line) => h("li", {}, h("div", { class: "fp-kicker" }, kicker), h("span", { class: "fp-h4" }, title), line ? h("p", { class: "fp-credit small" }, line) : null);
-  const skyEl = sky?.moon ? h("section", { class: "fp-morebox fp-sky" }, h("h3", { class: "fp-section" }, "Tonight's Sky"),
+  const skyEl = sky?.moon ? h("section", { class: "fp-morebox fp-sky" }, h("h3", { class: "fp-section" }, "Tonight's Night Sky"),
     h("ul", { class: "fp-sky-row", role: "list" },
       h("li", { class: "fp-sky-moon" }, moonSvg(sky.moon.phase, sky.moon.lit, 54),
         h("div", {}, h("div", { class: "fp-kicker" }, "The moon"), h("span", { class: "fp-h4" }, `${sky.moon.phase}, ${sky.moon.lit} lit`),
@@ -176,7 +176,7 @@ export function frontPage(D, { open }) {
         `${pass.minutes} min, ${pass.from} to ${pass.to}, ${pass.max}° high`) : null,
       sky.evening_planets?.length || sky.morning_planets?.length ? skyCol("Planets", [sky.evening_planets?.length ? `Evening: ${sky.evening_planets.map((p) => p.name).join(", ")}` : null,
         sky.morning_planets?.length ? `Before dawn: ${sky.morning_planets.map((p) => p.name).join(", ")}` : null].filter(Boolean).join(" · ")) : null),
-    sectionLink("Tonight's Sky", "sky")) : null;
+    sectionLink("Tonight's Night Sky", "sky")) : null;
   const moreEl = more.length ? h("section", { class: "fp-morebox" }, h("h3", { class: "fp-section" }, "More News"),
     h("ul", { class: "fp-cols", role: "list" }, more.map((s) => h("li", { "data-id": s.id }, head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true }))))) : null;
 

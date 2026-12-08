@@ -146,7 +146,7 @@ function main() {
   if (D.news) win("news", { title: "City News", icon: "news", color: "var(--icon-5)", render: () => renderNews(D.news) });
   if (D.police) win("police", { title: "Kannapolis Police", icon: "police", color: "var(--icon-1)", render: () => renderPolice(D.police, D.org) });
   if (D.fire) win("fire", { title: "Kannapolis Fire Department", icon: "fire", color: "var(--icon-2)", render: () => renderFire(D.fire, D.org) });
-  if (D.sky?.moon) win("sky", { title: "Tonight's Sky", icon: "moon", color: SKY_COLOR, render: () => renderSky(D.sky, D.starmap) });
+  if (D.sky?.moon) win("sky", { title: "Tonight's Night Sky", icon: "moon", color: SKY_COLOR, render: () => renderSky(D.sky, D.starmap) });
   if (D.baseball) win("baseball", { title: "Kannapolis Cannon Ballers", icon: "baseball", color: "var(--icon-6)", render: () => renderBaseball(D.baseball, D.ballpark) });
   if (D.utility) win("utility", { title: "Pay Utility Bill", icon: "bill", color: "var(--icon-3)", render: () => renderUtility(D.utility) });
   if (D.parks) win("parks", { title: "Parks & Recreation", icon: "tree", color: "var(--icon-6)", render: () => renderParks(D.parks) });
