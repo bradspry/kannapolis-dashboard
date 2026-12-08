@@ -207,7 +207,7 @@ function main() {
   if (D.homeless?.districts) win("homeless", { title: "Homeless Students", icon: "school", color: HOMELESS_COLOR, render: () => renderHomeless(D.homeless) });
   if (D.drought) win("drought", { title: "Current Drought Conditions", icon: "drop", color: "var(--icon-1)", render: () => renderDrought(D.drought) });
   if (D.weatherMeta) win("weather", { title: "Weather", icon: "weather", color: "var(--icon-1)", render: () => renderWeather(weather(), D.boundaries) });
-  if (D.parade) win("parade", { title: "Kannapolis Christmas Parade", icon: "parade", color: "var(--icon-2)", render: () => renderParade(D.parade) });
+  if (D.parade) win("parade", { title: "Kannapolis Christmas Parade", icon: "parade", color: "var(--icon-2)", render: () => renderParade(D.parade, D.editions) });
   if (D.events) win("events", { title: "Upcoming Events", icon: "events", color: "var(--icon-8)", render: () => renderEvents(D.events) });
   // City Council Meeting: only while the next meeting has its agenda and live stream posted (councilmeeting.js)
   const cm = nextCouncil(D);

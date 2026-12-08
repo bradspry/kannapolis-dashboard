@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-426 sources, generated from `data/manual/sources.csv`.
+427 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -270,7 +270,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [K-Town Connection on Apple Podcasts](https://itunes.apple.com/search?term=K-Town+Connection&media=podcast) | Apple (iTunes Search API) | JSON API | The show's Apple Podcasts listing (same feed as Podbean) |
 | [K-Town Connection website](https://ktownconnection.com) | K-Town Connection | Web page | Links: Facebook, Instagram, merch shop; confirms the Podbean player |
 | [Editions Coffee Shop & Bookstore: New Arrivals](https://www.editionsbookstore.com/page/NewArrivals) | Editions Coffee Shop & Bookstore | Web page | New books: titles, authors, prices, covers (daily) |
-| [Editions Coffee Shop & Bookstore: Events](https://www.editionsbookstore.com/page/events) | Editions Coffee Shop & Bookstore | Web page | Events, closures, monthly calendar (daily) |
+| [Editions Coffee Shop & Bookstore: Events](https://www.editionsbookstore.com/page/events) | Editions Coffee Shop & Bookstore | Web page | Events, closures (and a shop's parade-day notice in the Christmas Parade window), monthly calendar (daily) |
+| [Editions Facebook post: closing at 1 pm on Dec 12 for Christmas Parade staging](https://www.facebook.com/share/p/1AQ8XoCXfj/) | Editions Coffee Shop & Bookstore | Facebook post | Parade-day closing notice (lot blocked after 3 pm), linked in the Christmas Parade window |
 | [Editions Coffee Shop & Bookstore: Coffee Shop](https://www.editionsbookstore.com/page/CoffeeShop) | Editions Coffee Shop & Bookstore | Web page | Drinks, add-on prices, ordering, store and drive-thru hours |
 | [Editions Coffee Shop & Bookstore: Yarn](https://www.editionsbookstore.com/page/yarn) | Editions Coffee Shop & Bookstore | Web page | Yarn brands, tools, return policy, Cannon Mills history |
 | [Editions Coffee Shop & Bookstore website (contact, monthly drink specials)](https://www.editionsbookstore.com) | Editions Coffee Shop & Bookstore | Web page | Address, phone, email, monthly specials menu |

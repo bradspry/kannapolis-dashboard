@@ -4,6 +4,7 @@ import { h, fill, CARD } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
 import { snowfall } from "./parks.js";
 import { weather, wxIcon } from "../weather.js";
+import { openWindow } from "../os.js";
 
 export const ROUTE_COLOR = "#d62c2c", STAGING_COLOR = "#f0a020";
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
@@ -107,7 +108,17 @@ export const closureList = (p, n = p.closures.length, { compact = false } = {}) 
 export const legend = () => h("div", { class: "pr-legend", "aria-hidden": "true" },
   h("span", {}, h("i", { class: "route" }), "Parade route"), h("span", {}, h("i", { class: "staging" }), "Staging (Main Street)"));
 
-export function renderParade(p) {
+/** Shops on the route that posted parade-day hours (Editions' events list: "closes at 1 pm … staging … in front of the shop"). */
+function shopNotes(p, ed) {
+  const e = ed?.events?.find((x) => x.date === p.date && x.closed && /parade/i.test(x.details.join(" ")));
+  if (!e) return null;
+  return h("div", { class: "pr-shop" }, h("b", {}, `${ed.short}, ${ed.address.split(",")[0]}`),
+    h("p", {}, `“${e.details[0]}”`),
+    h("div", { class: "pr-links" }, h("button", { type: "button", class: "link-btn", onclick: () => openWindow("editions") }, `${ed.short} ›`),
+      p.shop_posts?.editions ? ext(p.shop_posts.editions, "Their Facebook post ↗") : null));
+}
+
+export function renderParade(p, ed) {
   const root = document.getElementById("parade-body");
   const st = paradeStatus(p);
   const mapBox = h("div", { class: "map pr-live", id: "pr-live-map", role: "img", "aria-label": `Map of the Christmas Parade route: ${p.route_text}` });
@@ -127,7 +138,7 @@ export function renderParade(p) {
     h("section", { class: "card" }, h("h3", {}, "The route"), h("p", {}, p.route_text), mapBox, legend(),
       h("p", { class: "tile-meta" }, `About ${routeMiles(p).toFixed(1)} miles. `, p.path_source)),
     h("div", { class: "pr-two" },
-      h("section", { class: "card" }, h("h3", {}, `Road closures on ${fmtDate(p.date, { month: "long", day: "numeric" })}`), closureList(p), h("p", { class: "tile-meta" }, p.reopen)),
+      h("section", { class: "card" }, h("h3", {}, `Road closures on ${fmtDate(p.date, { month: "long", day: "numeric" })}`), closureList(p), h("p", { class: "tile-meta" }, p.reopen), shopNotes(p, ed)),
       h("section", { class: "card" }, h("h3", {}, "Parking"),
         h("ul", { class: "pr-parking", role: "list" }, p.parking.map((x) => h("li", { class: x.kind }, h("i", { "aria-hidden": "true" }), h("div", {}, h("b", {}, x.label), h("span", {}, x.where))))),
         h("p", {}, ext(p.links.map, "The City's parking map (restrooms, first aid, food vendors) ↗")))),

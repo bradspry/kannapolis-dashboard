@@ -29,11 +29,25 @@ export function whenText(e, now = new Date()) {
 const closedToday = (ed, now = new Date()) => ed.events.find((e) => e.closed && e.date && startOfDay(parseDay(e.date)).getTime() <= startOfDay(now).getTime()
   && startOfDay(parseDay(e.end || e.date)).getTime() >= startOfDay(now).getTime());
 
-/** Store or drive-thru status line, honoring a posted closure for today. */
+/** "1 pm" -> "13:00"; null if there's no clock time. */
+const clock24 = (t) => { const m = /^(\d{1,2})(?::(\d\d))?\s*([ap])\.?m/i.exec(t || ""); if (!m) return null;
+  const hh = (+m[1] % 12) + (m[3].toLowerCase() === "p" ? 12 : 0); return `${String(hh).padStart(2, "0")}:${m[2] || "00"}`; };
+
+/** A posted early closure ("Early Closure", 1 pm) on this day: the store keeps its usual opening and closes at that time. */
+export const earlyClose = (e) => (e?.closed && clock24(e.time)) || null;
+
+/** Store or drive-thru status line, honoring a posted closure for today (all day, or an early closing time). */
 export function edStatus(ed, which = "store", { compact = false } = {}) {
-  const label = which === "store" ? "Store" : "Drive-thru";
-  const closed = closedToday(ed);
-  const st = closed ? { open: false, label: compact ? "Closed today" : `Closed today (${closed.title})` } : openStatus({ hours: ed.hours[which === "store" ? "store" : "drive_thru"] });
+  const label = which === "store" ? "Store" : "Drive-thru", now = new Date();
+  const closed = closedToday(ed, now), hours = ed.hours[which === "store" ? "store" : "drive_thru"];
+  const early = earlyClose(closed), usual = hours.find((r) => r.days.includes(now.getDay()));
+  let st;
+  if (closed && early && usual && early > usual.open) {
+    st = openStatus({ hours: [{ days: [now.getDay()], open: usual.open, close: early }, ...hours] }, now);
+    const t = now.getHours() * 60 + now.getMinutes(), [hh, mm] = early.split(":").map(Number);
+    if (t >= hh * 60 + mm) st = { open: false, label: compact ? "Closed early today" : `Closed early today (${closed.title})` };
+    else if (st.open && !compact) st.label += ` today: ${closed.title.toLowerCase()}`;
+  } else st = closed ? { open: false, label: compact ? "Closed today" : `Closed today (${closed.title})` } : openStatus({ hours });
   // Compact (tiles): the hollow dot already says "closed", so "Closed · opens tomorrow 9 AM" -> "Opens tomorrow 9 AM".
   const text = compact ? st.label.replace(/^Closed · o/, "O") : st.label;
   return h("div", { class: "ed-status" }, h("b", {}, label), h("span", { class: `pk-status ${st.open ? "open" : ""}` }, st.open ? "● " : "○ ", text));
@@ -62,7 +76,7 @@ function bookCard(b) {
 
 function eventCard(e) {
   return h("div", { class: `card ub-way ${e.closed ? "ed-closed" : ""}` },
-    h("span", { class: "ed-when" }, e.closed ? "Closed · " : "", whenText(e)),
+    h("span", { class: "ed-when" }, e.closed ? (earlyClose(e) ? "Closes early · " : "Closed · ") : "", whenText(e)),
     h("b", {}, e.title),
     ...e.details.map((d) => h("p", {}, d)),
     e.links.length ? h("div", { class: "pk-links" }, e.links.map((l) => ext(l.url, `${l.label.replace(/[!.]+$/, "")} ↗`))) : null);

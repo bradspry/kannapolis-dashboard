@@ -9,6 +9,7 @@ import { splitMeetings } from "./sections/commissioners.js";
 import { today as schoolToday } from "./sections/schools.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
+import { earlyClose } from "./sections/editions.js";
 import { nextSession } from "./sections/skateland.js";
 import { VENUE_WIDGET, evTitle } from "./sections/events.js";
 
@@ -421,7 +422,14 @@ const RULES = {
     return h >= 11 && h < 14 ? { score: 22, reason: "Lunchtime" } : null;
   },
   editions(D, now) {
-    const h = now.getHours();
+    const h = now.getHours(), d0 = ymd(now), d1 = ymd(addDays(now, 1));
+    // A posted closure today or tomorrow (the store's events list): "Closes at 1 PM tomorrow (Early Closure)".
+    const c = D.editions?.events?.find((e) => e.closed && (e.date === d0 || e.date === d1));
+    if (c) {
+      const when = c.date === d0 ? "today" : "tomorrow", at = c.time ? `Closes at ${c.time.toUpperCase()} ${when}` : `Closed ${when}`;
+      const shut = earlyClose(c), past = c.date === d0 && shut && now.getHours() * 60 + now.getMinutes() >= +shut.slice(0, 2) * 60 + +shut.slice(3);
+      if (!past) return { score: c.date === d0 ? 34 : 30, reason: `${D.editions.short} ${at[0].toLowerCase()}${at.slice(1)}${/parade/i.test(c.details.join(" ")) ? " for the Christmas Parade" : ` (${c.title})`}` };
+    }
     return h >= 7 && h < 10 ? { score: 20, reason: "Coffee time downtown" } : null;
   },
 };

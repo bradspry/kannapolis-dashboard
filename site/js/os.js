@@ -570,7 +570,7 @@ function renderBrief(ranked) {
       tab === "jobs" ? rssLink() : null,
       LOCAL ? h("div", { class: "now-mode", role: "group", "aria-label": `Arrange ${tabById(tab).name}` },
         h("span", { class: "now-mode-label" }, "Arranged:"), seg("smart", "Smart"), seg("mine", "Mine")) : null),
-    tab === "home" ? countdownStrip() : null);
+    ...(tab === "home" ? [countdownStrip()].filter(Boolean) : [])); // replaceChildren would print a null as "null"
 }
 
 /** Home's countdown strip under Right now: "🎄 Christmas Parade 5 days", soonest first (Brad, Dec. 7, 2026). */
