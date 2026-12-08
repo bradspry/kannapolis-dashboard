@@ -293,6 +293,9 @@ function rank(defs) {
   // A chapter's `guest`: one widget from its list that Home doesn't usually carry, a different one each day (Getting
   // Around: Rider, the airport, City roads...). It joins like a theme's widgets do.
   if (tab === "home") {
+    // A `rotate` chapter's widgets all take turns, even ones not in Home's saved layout (3 Jems), but not ones the
+    // site keeps off Home
+    for (const c of storyToday("home").filter((c) => c.rotate)) c.ids.forEach((id) => { if (!(siteDefaults.home?.hidden || []).includes(id)) themed.add(id); });
     const dayNo = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 864e5);
     for (const c of storyToday("home").filter((c) => c.guest)) {
       const away = c.ids.filter((id) => (siteDefaults.home?.hidden || []).includes(id) && currentDefs.some((t) => t.id === id));
@@ -386,7 +389,10 @@ function trim(c, items, day) {
     out = items.filter((r) => hot.includes(r) || along.includes(r) || joins.includes(r)).map((r) => (joins.includes(r) ? { ...r, joined: true } : r));
   }
   if (c.cap && out.length > c.cap) {
-    const hash = (id) => { let x = 0; for (const ch of day + id) x = (x * 31 + ch.charCodeAt(0)) | 0; return x; };
+    // A fresh shuffle each day: FNV-1a over the widget and the date, then mixed, so the order really changes day to day
+    // (summing the date first barely moved it: the same few won most days; Brad, Dec. 8, 2026).
+    const hash = (id) => { let x = 0x811c9dc5; for (const ch of `${id}|${day}`) x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
+      x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return (x ^ (x >>> 16)) >>> 0; };
     const timely = out.filter((r) => r.timely >= 30 || r.t.id === pinned || c.always?.includes(r.t.id)).sort((a, b) => b.score - a.score); // `always`: never rotated out (Home's Surcee Scents)
     const rest = out.filter((r) => !timely.includes(r)).sort((a, b) => (c.rotate ? hash(a.t.id) - hash(b.t.id) : b.score - a.score));
     const kept = new Set([...timely, ...rest].slice(0, c.strictCap ? c.cap : Math.max(c.cap, timely.length))); // strictCap: even timely ones past the cap wait their turn
