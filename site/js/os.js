@@ -435,7 +435,12 @@ function story(list, blanks = []) {
   if (featured && lead && lead !== featured) chs = [lead, featured, ...chs.filter((ch) => ch !== lead && ch !== featured)]; // the day's theme right under the night sky (or an urgent one), ahead of breaking news
   // `second`: a chapter that follows the day's theme (Friday Fill-Up under Friday Night Out)
   const second = chs.find((ch) => ch.c.second);
-  if (second) { const rest = chs.filter((ch) => ch !== second), at = rest.indexOf(featured || lead) + 1; chs = [...rest.slice(0, at), second, ...rest.slice(at)]; }
+  // (`morning`: before noon it goes above the theme instead: Friday Fill-Up leads Friday mornings, Brad, Dec. 7, 2026)
+  if (second) {
+    const rest = chs.filter((ch) => ch !== second), anchor = rest.indexOf(featured || lead);
+    const at = second.c.morning && new Date().getHours() < 12 && featured && anchor >= 0 ? anchor : anchor + 1;
+    chs = [...rest.slice(0, at), second, ...rest.slice(at)];
+  }
   chs = [...chs.filter((ch) => !ch.c.last), ...chs.filter((ch) => ch.c.last)]; // a `last` chapter (About This Site) closes the page
   // A chapter with a single widget keeps its heading; the widget takes the full width (below).
   // The tab's pinned widget (Jobs: School Bus Drivers) stays top-right: it joins the lead chapter, in a medium slot.
