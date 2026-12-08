@@ -68,6 +68,15 @@ def newest_source_mtime() -> float:
     return max((p.stat().st_mtime for d in WATCH for p in [d, *d.rglob("*")]), default=0.0)
 
 
+TAB_SLUGS = {"city", "news", "schools", "food", "entertainment", "jobs", "transportation", "shopping"}  # build_site.TAB_PAGES
+
+
+def is_page(path: str) -> bool:
+    """The front page or a tab's page (/city/): the ones that rebuild the site first when sources changed."""
+    p = path.split("?")[0].split("#")[0]
+    return p in ("/", "/index.html") or p.strip("/").removesuffix("/index.html") in TAB_SLUGS
+
+
 def ensure_fresh() -> None:
     out = DIST / "index.html"
     if not out.exists() or newest_source_mtime() > out.stat().st_mtime:
@@ -117,7 +126,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path == "/api/layout":  # lets the page know saving is available
             self.send_json(200, {"ok": True, "saved": LAYOUT.exists()})
             return
-        if self.path.split("?")[0] in ("/", "/index.html"):
+        if is_page(self.path):
             try:
                 ensure_fresh()
             except Exception:
@@ -131,7 +140,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def log_message(self, fmt, *args):
-        if self.path.split("?")[0] in ("/", "/index.html") and self.command == "GET":
+        if is_page(self.path) and self.command == "GET":
             log(f"serve: {self.client_address[0]} loaded the dashboard")
 
 

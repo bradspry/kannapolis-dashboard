@@ -5,9 +5,12 @@ import { h } from "./ui.js";
 import { trackShare } from "./analytics.js";
 
 export const SITE_URL = "https://kannapolistalk.com/";
+/** Widgets whose share page moved so a tab could have the address (Brad, Dec. 8, 2026): /food/ is the Food & Drink
+ *  tab, /news/ the News tab. Matches etl/build_site.py SHARE_SLUG. */
+export const SHARE_SLUG = { food: "food-resources", news: "city-news" };
 
-export function shareBar(slug, { title, text } = {}) {
-  const url = `${SITE_URL}${slug}/`;
+export function shareBar(id, { title, text } = {}) {
+  const slug = SHARE_SLUG[id] || id, url = `${SITE_URL}${slug}/`;
   const msg = h("span", { class: "share-msg", role: "status" });
   const say = (t) => { msg.textContent = t; setTimeout(() => (msg.textContent = ""), 2500); };
   const copy = async () => {

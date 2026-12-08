@@ -13,7 +13,7 @@ export function trackWidget(id, title, { via = "link", tab = "home" } = {}) {
 }
 
 export function trackTab(id, name) {
-  send("event", "page_view", { page_location: `${location.origin}/${id === "home" ? "" : `?tab=${id}`}`, page_title: `${name} | ${site}` });
+  send("event", "page_view", { page_location: `${location.origin}${location.pathname}${location.search}`, page_title: `${name} | ${site}` });
 }
 
 /** method: "native" (the phone's share sheet), "facebook", "copy". GA's standard share event. */

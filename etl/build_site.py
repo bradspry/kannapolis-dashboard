@@ -1,16 +1,15 @@
-"""Build ONE self-contained file, dist/index.html: CSS, JS modules, data and photos all inlined.
-
-JS modules become data: URLs in an import map ("kdash/<path>"), with relative imports rewritten,
-so browsers load them natively; no bundler. Only Plot, MapLibre and map tiles come from the web.
-Python 3.9-compatible so serve.py can run it under macOS's built-in Python.
+"""Build the site in dist/: a small page for the front page and one for each tab (/city/, /food/ …; Brad, Dec. 8, 2026),
+all sharing the same files in dist/assets/: the JavaScript modules (published as they are, so their relative imports
+just work), the stylesheet, and the day's data (window.KDASH_DATA). Each asset's name carries a fingerprint of its
+contents, so a browser keeps it until it changes and a page never mixes one build's code with another's data.
+Only Plot, MapLibre and map tiles come from the web. Python 3.9-compatible so serve.py can run it under macOS's
+built-in Python.
 """
 from __future__ import annotations
 
-import base64
 import csv
 import hashlib
 import json
-import posixpath
 import re
 import shutil
 import sys
@@ -25,28 +24,6 @@ CDN = {
 }
 CDN_CSS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@6.19.0/dist/maplibre-gl.css"]
 ENTRY = "main.js"
-
-IMPORT_RE = re.compile(r"""((?:\bfrom|\bimport)\s*)(["'])(\.{1,2}/[^"']+)\2""")
-
-
-def module_name(path: str) -> str:
-    return f"kdash/{path}"
-
-
-def rewrite_imports(src: str, path: str) -> str:
-    """'./ui.js' inside sections/org.js -> 'kdash/ui.js'."""
-    here = posixpath.dirname(path)
-
-    def repl(m: re.Match) -> str:
-        target = posixpath.normpath(posixpath.join(here, m.group(3)))
-        return f"{m.group(1)}{m.group(2)}{module_name(target)}{m.group(2)}"
-
-    return IMPORT_RE.sub(repl, src)
-
-
-def data_url(mime: str, raw: bytes) -> str:
-    return f"data:{mime};base64,{base64.b64encode(raw).decode()}"
-
 
 PHOTOS: set[str] = set()  # the photos the page uses, published beside it (dist/photos/) by main()
 
@@ -72,19 +49,19 @@ def script_safe(text: str) -> str:
     return text.replace("</", "<\\/").replace("<!--", "<\\!--")
 
 
-def build() -> str:
+def fingerprint(raw: bytes) -> str:
+    return hashlib.sha1(raw).hexdigest()[:10]
+
+
+def build() -> tuple[str, dict[str, bytes]]:
+    """The page (without its per-page title and description) and the shared files it loads, {path under dist/: bytes}."""
     js_dir = SITE / "js"
     modules = sorted(p.relative_to(js_dir).as_posix() for p in js_dir.rglob("*.js"))
     if ENTRY not in modules:
         raise SystemExit(f"missing site/js/{ENTRY}")
-
-    imports = dict(CDN)
-    for path in modules:
-        if path == ENTRY:
-            continue
-        code = rewrite_imports((js_dir / path).read_text(), path)
-        imports[module_name(path)] = data_url("text/javascript", code.encode())
-    entry_code = rewrite_imports((js_dir / ENTRY).read_text(), ENTRY)
+    code = {path: (js_dir / path).read_bytes() for path in modules}
+    js_root = f"assets/js-{fingerprint(b''.join(path.encode() + code[path] for path in modules))}"
+    assets = {f"{js_root}/{path}": raw for path, raw in code.items()}
 
     data = {}
     for f in sorted(OUT.glob("*.json")) + sorted(OUT.glob("*.geojson")):
@@ -100,31 +77,60 @@ def build() -> str:
     layout = MANUAL / "home_layout.json"  # default home-screen arrangement ("Save as default")
     if layout.exists():
         data["home_layout.json"] = json.loads(layout.read_text())
+    data_js = f"window.KDASH_DATA = {json.dumps(data, separators=(',', ':'))};\n".encode()
+    data_path = f"assets/data-{fingerprint(data_js)}.js"
+    css = (SITE / "style.css").read_bytes()
+    css_path = f"assets/style-{fingerprint(css)}.css"
+    assets[data_path], assets[css_path] = data_js, css
 
     html = (SITE / "index.html").read_text()
+    # Every page sits at the site root's level for its links and pictures ("photos/…", "share/…"), /city/ included.
+    html = html.replace('<meta charset="utf-8" />', '<meta charset="utf-8" />\n  <base href="/" />', 1)
     head_extra = "\n".join(
         [f'  <link rel="stylesheet" href="{u}" crossorigin>' for u in CDN_CSS]
-        + [f"  <style>\n{(SITE / 'style.css').read_text()}\n  </style>",
-           f'  <script type="importmap">{script_safe(json.dumps({"imports": imports}))}</script>']
+        + [f'  <link rel="stylesheet" href="/{css_path}">',
+           f'  <script type="importmap">{script_safe(json.dumps({"imports": dict(CDN)}))}</script>']
+        # fetch every module at once rather than discovering them import by import
+        + [f'  <link rel="modulepreload" href="/{js_root}/{path}">' for path in modules]
+        # the data first, then the app (both wait for the page to be read, and run in this order)
+        + [f'  <script defer src="/{data_path}"></script>', f'  <script type="module" src="/{js_root}/{ENTRY}"></script>']
     )
-    body_extra = "\n".join([
-        f"  <script>window.KDASH_DATA = {script_safe(json.dumps(data, separators=(',', ':')))};</script>",
-        f'  <script type="module">\n{script_safe(entry_code)}\n  </script>',
-    ])
     html = re.sub(r'\s*<script type="module" src="[^"]*"></script>', "", html)
     html = html.replace("</head>", f"{head_extra}\n</head>", 1)
-    html = html.replace("</body>", f"{body_extra}\n</body>", 1)
-    return html
+    return html, assets
 
 
 BASE_URL = "https://kannapolistalk.com/"
-# Shareable tab links with their own link previews (Open Graph tags; Facebook doesn't run the app's JavaScript,
-# so ?tab=jobs alone would preview as the home page). Each is a tiny page that forwards to the tab.
-SHARE_PAGES = {
+# Each tab's own page (Brad, Dec. 8, 2026): the dashboard opening on that tab, with its own title, description and
+# link preview, for search engines and sharing. Slugs match site/js/tabs.js; descriptions name the tab's widgets.
+TAB_PAGES = {
+    "city": {"tab": "city", "title": "Kannapolis City Services & Government",
+             "description": "Kannapolis, NC city services and government in one place: trash and recycling pickup, utility bills, water and drought, "
+                            "police and fire, City Council and county commissioners, the budget, growth, and food and housing help."},
+    "news": {"tab": "news", "title": "Kannapolis News",
+             "description": "Kannapolis, NC news in one place: local headlines, the Cabarrus Compass, City announcements and public notices, obituaries, "
+                            "and tonight's night sky, updated through the day."},
+    "schools": {"tab": "schools", "title": "Kannapolis-Area Schools",
+                "description": "Kannapolis City, Cabarrus County and Rowan-Salisbury schools: district calendars and days off, school board meetings "
+                               "and members, students experiencing homelessness, and school jobs, including bus drivers."},
+    "food": {"tab": "food", "title": "Kannapolis Food & Drink",
+             "description": "Eat and drink in Kannapolis, NC: local coffee, bubble tea, burgers, a deli, a brewery and an Irish pub, restaurant "
+                            "inspection grades, and free food help from pantries and suppers."},
+    "entertainment": {"tab": "fun", "title": "Things to Do in Kannapolis",
+                      "description": "Things to do in Kannapolis, NC: events, the Christmas Parade, The Gem and Swanee theatres, Cannon Ballers baseball, "
+                                     "parks, the library, a local podcast, mini golf, skating and more."},
     "jobs": {"tab": "jobs", "image": "share/jobs.jpg", "title": "Kannapolis-Area Jobs",
              "description": "Openings at {employers} Kannapolis-area employers in one place, from the City and the schools to Atrium, Lilly and Macy's. "
-                            "Includes school bus driver jobs. Updated weekly."},
+                            "Includes school bus driver jobs. Updated daily."},
+    "transportation": {"tab": "transportation", "title": "Getting Around Kannapolis",
+                       "description": "Getting around Kannapolis, NC: today's gas prices, Amtrak trains, Rider buses and paratransit, the downtown shuttle, "
+                                      "road work and traffic incidents, flights and commuting."},
+    "shopping": {"tab": "shopping", "title": "Shop Local in Kannapolis",
+                 "description": "Shop local in Kannapolis, NC: downtown boutiques and gifts, books and yarn, candles, jewelry, spices and tea, sports cards, "
+                                "a 200-vendor market and more, with hours and what's new."},
 }
+# Widgets whose share page moved so a tab could have the address (site/js/share.js SHARE_SLUG).
+SHARE_SLUG = {"food": "food-resources", "news": "city-news"}
 
 
 STANDING = {  # slug -> (window it opens while the widget is away, title, description)
@@ -135,7 +141,7 @@ STANDING = {  # slug -> (window it opens while the widget is away, title, descri
     "parade": ("events", "Kannapolis Christmas Parade",
                "The Kannapolis Christmas Parade: its date, route and road closures appear once the City announces it; meanwhile, what's on the City's events calendar, on Kannapolis Talk."),
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "index.html", "jobs.rss"}  # folders the site already uses
+RESERVED = {"share", "thumbs", "geo", "photos", "assets", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
 
 
 def share_pages() -> None:
@@ -144,20 +150,20 @@ def share_pages() -> None:
     src = SITE / "share"
     if src.exists():
         shutil.copytree(src, DIST / "share", dirs_exist_ok=True)
-    jobs_file = OUT / "jobs.json"
-    n_emp = len(json.loads(jobs_file.read_text())["employers"]) if jobs_file.exists() else 0
-    pages = {slug: {**p, "description": p["description"].replace("{employers}", str(n_emp or "dozens of"))} for slug, p in SHARE_PAGES.items()}
+    pages = {}
     # Every widget: /<window id>/ opens its window, with a picture of the widget (share_cards.widget_shares).
     from share_cards import widget_shares
-    for slug, p in widget_shares(DIST).items():
+    for wid, p in widget_shares(DIST).items():
+        slug = SHARE_SLUG.get(wid, wid)
         if slug not in pages and slug not in RESERVED:
             pages[slug] = p
     # Widgets that come and go keep their share page, so a Facebook post's link still works after they step aside:
     # between council meetings /councilmeeting/ opens the council videos (the recording, and the next meeting);
     # after parade night /parade/ opens Upcoming Events until next year's parade is announced.
     for slug, (to, title, desc) in STANDING.items():
-        if slug not in pages and to in pages:
-            pages[slug] = {**pages[to], "title": title, "description": desc, "window": to}
+        to_slug = SHARE_SLUG.get(to, to)
+        if slug not in pages and to_slug in pages:
+            pages[slug] = {**pages[to_slug], "title": title, "description": desc, "window": to}
     # Gas Prices has its own card drawn from today's data (etl/share_cards.py): /gas/ opens the Gas Prices window.
     gas_file = OUT / "gas.json"
     if gas_file.exists():
@@ -172,7 +178,7 @@ def share_pages() -> None:
         # Facebook keeps a picture by its address, even through "Scrape Again": a redrawn picture gets a new one.
         if (DIST / p["image"]).is_file():
             img += f"?v={hashlib.sha1((DIST / p['image']).read_bytes()).hexdigest()[:8]}"
-        target = f"../#{p['window']}" if p.get("window") else f"../?tab={p['tab']}"
+        target = f"../#{p['window']}"
         e = lambda v: H.escape(v, quote=True)  # noqa: E731
         page = f"""<!doctype html>
 <html lang="en">
@@ -251,9 +257,40 @@ def jobs_rss() -> None:
     log(f"site: wrote dist/jobs.rss ({len(items)} jobs)")
 
 
+def tab_page(html: str, slug: str, p: dict) -> str:
+    """The front page's markup with this tab's own title, description, address and link preview."""
+    import html as H
+    e = lambda v: H.escape(v, quote=True)  # noqa: E731
+    url, title = f"{BASE_URL}{slug}/", f"{p['title']} | Kannapolis Talk"
+    def put(pat: str, val: str) -> None:  # replace what follows the matched opening (group 1), or the whole match
+        nonlocal html
+        html, n = re.subn(pat, lambda m: (m.group(1) + val) if m.groups() else val, html, count=1, flags=re.S)
+        if not n:
+            raise RuntimeError(f"tab page /{slug}/: site/index.html has no {pat}")
+    put(r"<title>.*?</title>", f"<title>{e(title)}</title>")
+    put(r'(<meta name="description" content=")[^"]*', e(p["description"]))
+    put(r'(<meta property="og:title" content=")[^"]*', e(title))
+    put(r'(<meta property="og:description" content=")[^"]*', e(p["description"]))
+    put(r'(<meta property="og:url" content=")[^"]*', url)
+    put(r'(<link rel="canonical" href=")[^"]*', url)
+    if p.get("image"):
+        img = f"{BASE_URL}{p['image']}"
+        if (SITE / p["image"]).is_file():
+            img += f"?v={fingerprint((SITE / p['image']).read_bytes())[:8]}"
+        html = re.sub(r'(<meta property="og:image" content=")[^"]*', lambda m: m.group(1) + img, html, count=1)
+        html = re.sub(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m.group(1) + e(f"Kannapolis Talk: {p['title']}"), html, count=1)
+    return html
+
+
 def main() -> None:
-    html = build()
+    html, assets = build()
     DIST.mkdir(parents=True, exist_ok=True)
+    # The shared files: replaced whole each build (their names change with their contents).
+    shutil.rmtree(DIST / "assets", ignore_errors=True)
+    for rel, raw in assets.items():
+        (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
+        (DIST / rel).write_bytes(raw)
+    log(f"site: published {len(assets)} shared files to dist/assets/ ({sum(map(len, assets.values())) / 1024 / 1024:.1f} MB)")
     # Published beside the page, loaded only when needed: small copies of hotlinked images (common.Thumbs) and
     # map layers too big to inline (geo/: FEMA flood zones, build_stormwater).
     for sub_dir in ("thumbs", "geo"):
@@ -270,15 +307,26 @@ def main() -> None:
     build_id = hashlib.sha1(html.encode()).hexdigest()[:12]
     html = html.replace("</head>", f'  <meta name="kdash-build" content="{build_id}">\n</head>', 1)
     (DIST / "build.txt").write_text(build_id + "\n")
-    # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the home page, the one page with the
-    # dashboard on it (the widget pages at /gas/ etc. only send visitors on to it, so they're left out).
-    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://kannapolistalk.com/sitemap.xml\n")
-    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                      f'  <url><loc>https://kannapolistalk.com/</loc><lastmod>{date.today().isoformat()}</lastmod><changefreq>daily</changefreq></url>\n</urlset>\n')
     out = DIST / "index.html"
     out.write_text(html)
-    log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024 / 1024:.1f} MB)")
-    share_pages()  # after the page is written: the widget pictures are taken from it
+    log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024:.0f} KB)")
+    # A page per tab (Brad, Dec. 8, 2026): /city/, /food/ … each opens the dashboard on its tab.
+    jobs_file = OUT / "jobs.json"
+    n_emp = len(json.loads(jobs_file.read_text())["employers"]) if jobs_file.exists() else 0
+    for slug, p in TAB_PAGES.items():
+        p = {**p, "description": p["description"].replace("{employers}", str(n_emp or "dozens of"))}
+        (DIST / slug).mkdir(parents=True, exist_ok=True)
+        (DIST / slug / "index.html").write_text(tab_page(html, slug, p))
+    log(f"site: tab pages {', '.join(f'/{s}/' for s in TAB_PAGES)}")
+    # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the front page and the tab pages (the
+    # widget pages at /gas/ etc. only send visitors on to them, so they're left out).
+    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://kannapolistalk.com/sitemap.xml\n")
+    today = date.today().isoformat()
+    urls = [BASE_URL] + [f"{BASE_URL}{slug}/" for slug in TAB_PAGES]
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)
+                                      + "</urlset>\n")
+    share_pages()  # after the pages are written: the widget pictures are taken from them
     jobs_rss()
     import readme_sources  # keep the README's sources table in step with data/manual/sources.csv
     readme_sources.main()

@@ -46,7 +46,7 @@ export function datasets(D) {
     ["Traffic incidents (DriveNC)", "incidents", D.incidents, "With every site rebuild", 1],
     ["City roads", "roads", D.roads, WEEKLY, 9],
     ["Homeless students", "homeless", D.homeless, "Weekly (federal data runs about two years behind)", 9],
-    ["Job openings", firstJob ? `job-${firstJob}` : "about", D.jobs, "Daily (9 employers weekly)", 2, "?tab=jobs"],
+    ["Job openings", firstJob ? `job-${firstJob}` : "about", D.jobs, "Daily (9 employers weekly)", 2, "/jobs/"],
     ["People (Census)", "people", D.census, WEEKLY, 9],
     ["Growth & property", "growth", D.property, WEEKLY, 9],
     ["Land use & zoning", "land", D.zoning, WEEKLY, 9],

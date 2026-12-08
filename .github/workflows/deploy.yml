@@ -59,7 +59,7 @@ jobs:
         with:
           path: data/generated/pickers.json
           key: pickers-${{ github.run_id }}
-      - name: Fetch NCDOT incidents (DriveNC) and build the single-file dashboard
+      - name: Fetch NCDOT incidents (DriveNC) and build the site
         env:
           DRIVENC_API_KEY: ${{ secrets.DRIVENC_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}

@@ -4,7 +4,7 @@ An open-data dashboard for **Kannapolis, North Carolina**, built by a resident f
 
 **▶ Open the dashboard: https://kannapolistalk.com/**
 
-It's **one self-contained HTML file** built by a small Python script. No Node, no venv, nothing to install.
+It's **a static site** built by a small Python script: a small page for the front page and for each tab (/city/, /food/, /jobs/ …), all sharing one set of files (the JavaScript, the stylesheet and the day's data). No Node, no venv, nothing to install.
 
 [![The Kannapolis Talk home screen on December 3, 2026, on a dark background patterned after Cannon Mills bedsheets, with tabs for Home, City, News, Schools, Food & Drink, Entertainment, Jobs, Transportation and Shopping. A Right now line: 52 new job openings, tonight's Celebration of Lights, a Cabarrus Compass story, gas up 37 cents this week, and line dancing at Old Armor. Then the chapters. Work & Money: openings at Cabarrus County, Rowan-Salisbury and Kannapolis City Schools and UNC Charlotte. News: City news, The Cabarrus Compass and local headlines. At Home: weather, waste collection, drought level, utility bill, water and sewer, and stormwater. Shop & Eat Local: Old Armor Beer, What-A-Burger, Elle's Tique, Sweetest Beginnings, B&K Tea Cafe and Cook Cattle Farm. Getting Around: gas prices with a map, NCDOT incidents and NC By Train. Out & About: the Gem Theatre with a countdown to its next movie, events, the library, the Swanee, the Christmas Parade route under falling snow, and Putthaus. About This Site: 365 official sources from 138 publishers, and how fresh each data set is](docs/dashboard.jpg)](https://kannapolistalk.com/)
 

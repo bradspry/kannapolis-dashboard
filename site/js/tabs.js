@@ -1,16 +1,26 @@
 // Dashboard tabs (manila folders). Any widget can go on any tab; these are only the starting
 // sets for a tab nobody has arranged yet. Home starts with every widget (data/manual/home_layout.json).
+// `slug`: each tab's own page, kannapolistalk.com/<slug>/ (Brad, Dec. 8, 2026: a page per tab, for search engines and
+// sharing; etl/build_site.py writes them). Home is the site's front page.
 export const TABS = [
-  { id: "home", name: "Home" },
-  { id: "city", name: "City" },
-  { id: "news", name: "News", noNow: true }, // no "Right now" bar: the stories themselves are the news
-  { id: "schools", name: "Schools" },
-  { id: "food", name: "Food & Drink", short: "Food" },
-  { id: "fun", name: "Entertainment", short: "Fun" },
-  { id: "jobs", name: "Jobs" },
-  { id: "transportation", name: "Transportation", short: "Transit" },
-  { id: "shopping", name: "Shopping", short: "Shop" },
+  { id: "home", name: "Home", slug: "" },
+  { id: "city", name: "City", slug: "city" },
+  { id: "news", name: "News", slug: "news", noNow: true }, // no "Right now" bar: the stories themselves are the news
+  { id: "schools", name: "Schools", slug: "schools" },
+  { id: "food", name: "Food & Drink", short: "Food", slug: "food" },
+  { id: "fun", name: "Entertainment", short: "Fun", slug: "entertainment" },
+  { id: "jobs", name: "Jobs", slug: "jobs" },
+  { id: "transportation", name: "Transportation", short: "Transit", slug: "transportation" },
+  { id: "shopping", name: "Shopping", short: "Shop", slug: "shopping" },
 ];
+
+/** The tab a page address names: "/city/" -> "city", an old "?tab=city" link too; null for the front page. */
+export function tabFromUrl(loc = location) {
+  const q = new URLSearchParams(loc.search).get("tab");
+  if (q && TABS.some((t) => t.id === q)) return q;
+  const slug = loc.pathname.split("/").filter(Boolean)[0] || "";
+  return TABS.find((t) => t.slug && t.slug === slug)?.id || null;
+}
 
 /** Widgets pinned to a tab's top-right corner until someone unpins them (one per tab). */
 export const DEFAULT_PINNED = { jobs: "school-bus", food: "southerntea", shopping: "surcee" };

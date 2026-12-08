@@ -10,7 +10,7 @@ import { shareBar } from "./share.js";
 import { trackWidget, trackTab } from "./analytics.js";
 import { icon } from "./icons.js";
 import { enableDrag, moveBy } from "./drag.js";
-import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED } from "./tabs.js";
+import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
 import { BASE, STORIES } from "./pulse.js";
 
 const KEY = "kdash-home-layout";          // Home tab: { order: [tile ids], hidden: [tile ids], sizes, spacers }
@@ -613,12 +613,21 @@ function togglePin(id, name) {
 }
 
 // ---------- folder tabs ----------
+/** A tab's own address (Brad, Dec. 8, 2026): /city/, /food/ …; the front page for the day's default tab (Home, or News
+ *  on Sundays), so Home on a Sunday is /?tab=home. */
+export function tabPath(id) {
+  if (id === defaultTab()) return "/";
+  if (id === "home") return "/?tab=home";
+  return `/${tabById(id).slug}/`;
+}
+
 function renderTabs() {
   const nav = document.getElementById("folder-tabs");
   if (!nav) return;
-  nav.replaceChildren(...TABS.map((t) => h("button", { class: `folder-tab ear-${t.id}`, type: "button", role: "tab", id: `tab-${t.id}`,
+  // Real links (search engines follow them; a middle-click opens the tab in a new browser tab); a plain click switches here.
+  nav.replaceChildren(...TABS.map((t) => h("a", { class: `folder-tab ear-${t.id}`, href: tabPath(t.id), role: "tab", id: `tab-${t.id}`,
     "aria-selected": String(t.id === tab), "aria-controls": "folder", tabindex: t.id === tab ? "0" : "-1",
-    onclick: () => setTab(t.id),
+    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); setTab(t.id); },
     onkeydown: (e) => {
       const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!step) return;
@@ -636,6 +645,13 @@ function renderTabs() {
 /** The tab a plain visit opens: Home, and on Sundays News, the Sunday Edition (Brad, Dec. 7, 2026). */
 export const defaultTab = (now = new Date()) => (now.getDay() === 0 ? "news" : "home");
 
+/** The address for a tab, keeping any other query (?nc=…) and the open window (#gas). */
+function tabUrl(id) {
+  const u = new URL(tabPath(id), location.origin);
+  for (const [k, v] of new URLSearchParams(location.search)) if (k !== "tab") u.searchParams.set(k, v);
+  return u.pathname + u.search + location.hash;
+}
+
 /** Open a folder tab. The URL carries it (?tab=city) so a tab can be shared or bookmarked. */
 export function setTab(id, { push = true } = {}) {
   if (!TABS.some((t) => t.id === id)) id = "home";
@@ -644,11 +660,7 @@ export function setTab(id, { push = true } = {}) {
   loadHidden();
   renderTabs();
   renderHome();
-  if (push) {
-    const u = new URL(location.href);
-    if (id === defaultTab()) u.searchParams.delete("tab"); else u.searchParams.set("tab", id); // Sundays: ?tab=home
-    history.pushState({ tab: id }, "", u.pathname + u.search + u.hash);
-  }
+  if (push) history.pushState({ tab: id }, "", tabUrl(id));
   trackTab(id, tabById(id).name);
   announce("");
 }
@@ -763,7 +775,7 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   toTop(at); // `at`: open at that part of the window instead (a link to one chart in it)
   zoom(openerTile, false);
   if (push) {
-    history.pushState({ win: id }, "", `#${id}`);
+    history.pushState({ win: id }, "", `${location.pathname}${location.search}#${id}`); // a full address: the page's base is the site root
     pushed = true;
   }
 }
@@ -875,8 +887,19 @@ async function saveDefault() {
 export function initOS({ defaultLayout = null } = {}) {
   // home_layout.json: { tabs: { home: {...}, city: {...}, ... } }, or (before tabs) just Home's layout.
   siteDefaults = defaultLayout?.tabs || (defaultLayout ? { home: defaultLayout } : {});
-  const wanted = new URLSearchParams(location.search).get("tab");
-  tab = TABS.some((t) => t.id === wanted) ? wanted : defaultTab();
+  const wanted = tabFromUrl();
+  tab = wanted || defaultTab();
+  // An old ?tab=city link becomes the tab's own address (/city/), so there's one address per tab.
+  if (new URLSearchParams(location.search).has("tab") && tabUrl(tab) !== location.pathname + location.search + location.hash) history.replaceState(null, "", tabUrl(tab));
+  // In-page links to a window (#about, #budget): open it here. The page's base is the site root (so photos load on
+  // /city/ too), which would otherwise send "#about" on /city/ to the front page.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href^='#']"), id = a?.getAttribute("href").slice(1);
+    if (!id || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (windows.has(id)) openWindow(id, null, { via: "link" });
+    else document.getElementById(id)?.scrollIntoView();
+  });
   loadHidden();
   renderTabs();
   dialog = document.getElementById("window");
@@ -898,7 +921,7 @@ export function initOS({ defaultLayout = null } = {}) {
   // Click on the backdrop (outside the panel) closes.
   dialog.addEventListener("click", (e) => { if (e.target === dialog) closeWindow(); });
   window.addEventListener("popstate", () => {
-    const t = new URLSearchParams(location.search).get("tab") || defaultTab();
+    const t = tabFromUrl() || defaultTab();
     if (t !== tab) setTab(t, { push: false });
     const id = location.hash.slice(1);
     if (windows.has(id)) { pushed = false; openWindow(id, null, { push: false, via: "history" }); }
