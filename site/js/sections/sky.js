@@ -3,6 +3,7 @@
 // likely to be seen. The moon is drawn at its phase; a few stars twinkle (opacity only, still for reduced motion).
 import { h, fill, CARD } from "../ui.js";
 import { starChart } from "./starchart.js";
+import { openWindow } from "../os.js";
 
 export const SKY_COLOR = "#2b3a6b";
 const NS = "http://www.w3.org/2000/svg";
@@ -37,23 +38,27 @@ const planetLine = (list, when) => (list?.length ? `${when}: ${list.map((p) => `
 const passLine = (p) => `${dayLabel(p.start)} · ${p.minutes} min, ${p.from} to ${p.to}, ${p.max}° high`;
 const meteorLine = (m) => `${m.name} peak ${m.peak_label}${m.moon ? ` · moon ${m.moon} lit` : ""}`;
 
-/** The share picture (?card=sky): the window's star chart an hour after dark, without its controls, and tonight's
- *  highlights beside it (Brad, Dec. 7, 2026). */
+/** "▶ See The Sky In Motion": opens the window, where the night plays (Brad, Dec. 7, 2026). */
+const motion = () => (CARD ? null : h("button", { type: "button", class: "pill-btn primary sk-motion", onclick: (e) => openWindow("sky", e.currentTarget.closest(".tile-w")) }, "▶ See The Sky In Motion"));
+
+/** Extra large and the share picture (?card=sky): the window's star chart without its controls (the picture: an hour
+ *  after dark; the tile: right now), and tonight's highlights beside it (Brad, Dec. 7, 2026). */
 function skyPicture(d, map, head) {
   const pass = d.passes?.[0], m = d.meteors?.[0], planets = [...(d.evening_planets || []).map((p) => `${p.name} (evening)`), ...(d.morning_planets || []).map((p) => `${p.name} (before dawn)`)];
   const row = (icon, big, small) => h("li", {}, h("span", { class: "sk-pic-i", "aria-hidden": "true" }, icon), h("div", {}, h("b", {}, big), small ? h("small", {}, small) : null));
   return h("div", { class: "tile-body sk-tile sk-pic" }, head("moon", SKY_COLOR, "Tonight's Night Sky"),
-    h("div", { class: "sk-pic-grid" }, starChart(d, map),
+    h("div", { class: "sk-pic-grid" }, starChart(d, map, { live: !CARD }),
       h("ul", { class: "sk-pic-list", role: "list" },
         row(moonSvg(d.moon?.phase, d.moon?.lit, 30), d.moon?.phase || "Moon", `${d.moon?.lit || ""} lit`),
         row("🌆", `Dark by ${clock(d.dark)}`, d.clouds ? `${d.clouds.label} skies, ${d.clouds.percent}% cloud cover` : null),
         planets.length ? row("🪐", planets.slice(0, 2).join(", "), planets.length > 2 ? `and ${planets.slice(2).map((p) => p.replace(/ \(.*/, "")).join(", ")} before dawn` : null) : null,
         pass ? row("🛰️", "Space Station", passLine(pass)) : null,
-        m ? row("☄️", `${m.name} peak ${m.peak_label}`, m.moon ? `moon ${m.moon} lit` : null) : null)));
+        m ? row("☄️", `${m.name} peak ${m.peak_label}`, m.moon ? `moon ${m.moon} lit` : null) : null,
+        CARD ? null : h("li", {}, motion()))));
 }
 
 export function skyTile(d, size, head, map) {
-  if (CARD && size === "xl" && map?.stars) return skyPicture(d, map, head);
+  if (size === "xl" && map?.stars) return skyPicture(d, map, head);
   const pass = d.passes?.[0], m = d.meteors?.[0];
   const lines = [
     d.aurora ? h("li", { class: "sk-alert" }, "🌌 ", h("b", {}, "Aurora possible"), ` · a strong geomagnetic storm (Kp ${d.aurora.kp}) is forecast`) : null,
@@ -73,7 +78,7 @@ export function skyTile(d, size, head, map) {
   return h("div", { class: "tile-body sk-tile" }, starfield(), head("moon", SKY_COLOR, "Tonight's Night Sky"),
     h("div", { class: "sk-l" }, h("div", {}, moonEl, d.phases?.length ? h("ul", { class: "sk-lines sk-phase-list", role: "list" },
       d.phases.map((p) => h("li", {}, h("b", {}, p.phase), ` · ${shortDay(p.date)}`))) : null),
-      h("ul", { class: "sk-lines", role: "list" }, lines, passes)));
+      h("div", {}, h("ul", { class: "sk-lines", role: "list" }, lines, passes), motion())));
 }
 
 const PLANET_DOT = { Mercury: "#c9b8a0", Venus: "#fff4d6", Mars: "#ff8a5c", Jupiter: "#f3dcb0", Saturn: "#e8d28f" };
@@ -83,7 +88,7 @@ const passDay = (iso) => new Date(iso).toLocaleDateString("en-US", { weekday: "s
 
 export function renderSky(d, map) {
   const S = d.sources || {}, today = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
-  const chart = map?.stars ? starChart(d, map) : null;
+  const chart = map?.stars ? starChart(d, map, { autoplay: true }) : null; // the night plays once on opening
   const chips = (list, when) => (list || []).map((p) => h("li", { class: "sk-chip" }, h("i", { style: `background:${PLANET_DOT[p.name] || "#fff"};box-shadow:0 0 8px ${PLANET_DOT[p.name] || "#fff"}` }),
     h("b", {}, p.name), h("small", {}, `${when} · ${p.dir}`)));
   const phaseLit = { "New Moon": "0%", "First Quarter": "50%", "Full Moon": "100%", "Last Quarter": "50%" };

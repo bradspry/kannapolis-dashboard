@@ -64,7 +64,7 @@ function starColor(bv) {
 }
 
 /** The chart: a canvas plus its controls. `sky` is sky.json (tonight's times, passes); `map` is starmap.json. */
-export function starChart(sky, map) {
+export function starChart(sky, map, { live = false, autoplay = false } = {}) {
   const canvas = h("canvas", { class: "sc-canvas", role: "img", "aria-label": "Star chart of the sky over Kannapolis" });
   const label = h("b", { class: "sc-time" });
   const at = (day, hm) => new Date(`${day}T${hm}:00${(sky.tz || "-05:00")}`);
@@ -74,7 +74,9 @@ export function starChart(sky, map) {
   const span = Math.round((dawn - dusk) / 60e3);
   /** Back to tonight (after watching a pass on another night). */
   const tonight = () => { pass = null; dusk.setTime(night.getTime()); slider.max = span; };
-  const slider = h("input", { type: "range", min: 0, max: span, step: "any", value: Math.min(60, span), class: "sc-slider", "aria-label": "Time of night" });
+  // An hour after dark; `live` (Home's extra-large tile at night): the sky right now, between dusk and dawn.
+  const start = live ? Math.max(0, Math.min(span, Math.round((Date.now() - dusk) / 60e3))) : Math.min(60, span);
+  const slider = h("input", { type: "range", min: 0, max: span, step: "any", value: start, class: "sc-slider", "aria-label": "Time of night" });
   let pass = null, raf = 0, view = 180; // facing south: the planets, Orion, the moon's path
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const time = () => new Date(dusk.getTime() + Number(slider.value) * 60e3);
@@ -171,9 +173,9 @@ export function starChart(sky, map) {
   }
 
   const stop = () => { cancelAnimationFrame(raf); raf = 0; play.textContent = "▶ Play the night"; };
-  const run = (to, minutesPerFrame) => {
+  const run = (to, minutesPerFrame, then) => {
     stop(); play.textContent = "❚❚ Pause";
-    const step = () => { const v = Number(slider.value) + minutesPerFrame; if (v >= to) { slider.value = to; draw(); stop(); return; } slider.value = v; draw(); raf = requestAnimationFrame(step); };
+    const step = () => { const v = Number(slider.value) + minutesPerFrame; if (v >= to) { slider.value = to; draw(); stop(); then?.(); return; } slider.value = v; draw(); raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   };
   const play = h("button", { type: "button", class: "pill-btn sc-play", onclick: () => { if (raf) return stop(); if (pass) { tonight(); slider.value = 0; } if (Number(slider.value) >= span) slider.value = 0; run(span, 1.5); } }, "▶ Play the night");
@@ -199,6 +201,16 @@ export function starChart(sky, map) {
   canvas.addEventListener("pointerup", () => { dragX = null; });
   if (typeof ResizeObserver === "function") new ResizeObserver(() => draw()).observe(canvas);
   requestAnimationFrame(draw);
+  // `autoplay` (the window; Brad, Dec. 7, 2026): the night plays once, dusk to dawn, when the chart first comes into view,
+  // then settles back where it started. Not with reduced motion; a touch on the slider or a button takes over.
+  if (autoplay && !reduce && typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setTimeout(() => { if (raf || pass) return; slider.value = 0; run(span, 2.5, () => { slider.value = start; draw(); }); }, 500);
+    }, { threshold: 0.5 });
+    io.observe(canvas);
+  }
   const el = h("div", { class: "sc" }, h("div", { class: "sc-frame" }, canvas,
       h("div", { class: "sc-turn" }, h("button", { type: "button", class: "sc-arrow", "aria-label": "Turn left", onclick: () => turn(-45) }, "‹"), facing,
         h("button", { type: "button", class: "sc-arrow", "aria-label": "Turn right", onclick: () => turn(45) }, "›"))),

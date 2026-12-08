@@ -294,7 +294,7 @@ function rank(defs) {
     const place = at.has(t.id) ? 10 * (1 - at.get(t.id) / Math.max(1, saved.length)) : 0;
     const off = tab === "home" ? hidden.has(t.id) || (!at.has(t.id) && !(everyJob && t.home === "timely")) : false; // Work Wednesday: every employer competes
     const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
+    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -406,7 +406,7 @@ function story(list, blanks = []) {
   let chs = [...groups.entries()].map(([c, items]) => ({ c, items: trim(c, items, day) })).filter((ch) => ch.items.length).sort((a, b) => pos(a.c) - pos(b.c));
   // Timely-only chapters down to one widget each (City Hall's meetings, Safety's police) share one "Also Today"
   // chapter, side by side, where the first of them was, rather than each running alone across the page.
-  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more));
+  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night)); // the night sky leads alone
   if (lone.length > 1) {
     const items = lone.flatMap((ch) => ch.items);
     const today = { c: { id: "today", name: "Also Today", blurb: "", ids: [], noSmall: true }, items: Object.assign(items, { left: 0 }) };
@@ -420,7 +420,8 @@ function story(list, blanks = []) {
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
   // Anything urgent (a tornado watch, a council meeting live now) outranks a featured chapter.
   const urgent = chs.find((ch) => ch.items.some((r) => r.urgent));
-  const lead = urgent || featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
+  const night = chs.find((ch) => ch.items.some((r) => r.night)); // Tonight's Night Sky, sunset to dawn (pulse.js sky)
+  const lead = urgent || night || featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
   // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
   const rising = chs.filter((ch) => ch !== lead && ch.c.rises && !ch.c.stays && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);

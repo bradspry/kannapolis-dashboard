@@ -247,22 +247,33 @@ const RULES = {
     return b ? { score: 30, reason: `Bid due today: ${clip(b.title, 44)}` } : null;
   },
   // Tonight's Sky (build_sky.py): an aurora in a storm strong enough to reach us (88); a meteor shower's peak night (64,
-  // the night before 30); a Space Station pass tonight or tomorrow morning (54). Clouds forecast tonight: half.
+  // the night before 30); a Space Station pass tonight or tomorrow morning (54). Clouds forecast tonight: half. Each night: 34.
   sky(D, now) {
     const s = D.sky;
     if (!s) return null;
     const cloudy = s.clouds?.label === "Cloudy" ? 0.5 : 1, today = ymd(now);
-    if (s.aurora) return { score: 88, reason: `Aurora possible: a strong geomagnetic storm is forecast (Kp ${s.aurora.kp})` };
+    // Every night from 30 minutes before sunset until dawn, on Home (Brad, Dec. 7, 2026), clouds or not (34; the
+    // rules above outrank it, never below it), at the top of Home. Clock times from the newest night's data: they move a minute a day.
+    const mins = (hm) => (hm ? +hm.slice(0, 2) * 60 + +hm.slice(3, 5) : null), t = now.getHours() * 60 + now.getMinutes();
+    const set = mins(s.sunset), dawn = mins(s.dawn), fresh = Math.abs(new Date(`${s.date}T12:00`) - now) < 2 * 864e5;
+    const night = fresh && set != null && dawn != null && (t >= set - 30 || t < dawn)
+      ? (t >= set - 30 && t < set ? `Sunset at ${clock(s.sunset)}, dark by ${clock(s.dark)}`
+        : t < dawn ? [s.morning_planets?.length ? `Before dawn: ${s.morning_planets.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")} up` : "Dark until dawn", s.moon?.lit ? `moon ${s.moon.lit} lit` : null].filter(Boolean).join(" · ")
+        : [s.clouds?.label ? `${s.clouds.label} tonight` : null, s.evening_planets?.length ? `${s.evening_planets.map((p) => p.name).join(" and ")} up` : null, s.moon?.lit ? `moon ${s.moon.lit} lit` : null].filter(Boolean).join(" · ") || "The sky tonight")
+      : null;
+    // At night the widget leads Home, extra large (`night`: os.js story; Brad, Dec. 7, 2026).
+    const at = (r) => (r && night ? { score: Math.max(34, r.score), reason: r.reason, night: true } : r); // a halved (cloudy) rule keeps the night's place
+    if (s.aurora) return at({ score: 88, reason: `Aurora possible: a strong geomagnetic storm is forecast (Kp ${s.aurora.kp})` });
     const m = s.meteors?.[0];
-    if (m && m.peak === today) return { score: Math.round(64 * cloudy), reason: `${m.name} meteor shower peaks tonight${m.moon ? `, moon ${m.moon} lit` : ""}` };
+    if (m && m.peak === today) return at({ score: Math.round(64 * cloudy), reason: `${m.name} meteor shower peaks tonight${m.moon ? `, moon ${m.moon} lit` : ""}` });
     const p = (s.passes || []).find((x) => new Date(x.start) > now && new Date(x.start) - now < 18 * 36e5);
     if (p) {
-      const t = new Date(p.start), at = t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-      const when = t.getDate() === now.getDate() ? (t.getHours() < 12 ? "this morning" : "tonight") : (t.getHours() < 12 ? "tomorrow morning" : "tomorrow night");
-      return { score: Math.round(54 * cloudy), reason: `Space Station passes over ${when} at ${at}, ${p.max}° high` };
+      const d = new Date(p.start), hm = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      const when = d.getDate() === now.getDate() ? (d.getHours() < 12 ? "this morning" : "tonight") : (d.getHours() < 12 ? "tomorrow morning" : "tomorrow night");
+      return at({ score: Math.round(54 * cloudy), reason: `Space Station passes over ${when} at ${hm}, ${p.max}° high` });
     }
-    if (m && (new Date(`${m.peak}T12:00`) - now) / 864e5 < 1.5) return { score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` };
-    return null;
+    if (m && (new Date(`${m.peak}T12:00`) - now) / 864e5 < 1.5) return at({ score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` });
+    return night ? { score: 34, reason: night, night: true } : null;
   },
   baseball(D, now) {
     const today = ymd(now);
@@ -506,6 +517,9 @@ export const STORIES = {
   // all of them); everything else lives on its tab. Brad, 2026-12-01: "Home is getting too cluttered ... I want the
   // most relevant things to be there."
   home: [
+    // Tonight's Night Sky: from 30 minutes before sunset until dawn it opens Home, extra large (Brad, Dec. 7, 2026);
+    // in the daytime a Space Station pass or a meteor shower still brings it to Also Today.
+    { id: "night", name: "Tonight's Night Sky", blurb: "What you can see from Kannapolis tonight", ids: ["sky"], xl: ["sky"], phoneTall: ["sky"], when: 30, tab: "news" },
     { id: "home", name: "At Home", blurb: "Weather, trash, water and bills", ids: ["weather", "waste", "utility", "drought", "water", "stormwater"], noSmall: true, cap: 6, tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Out & About until it's over (`during`, below).
