@@ -11,7 +11,8 @@ Where the newest come from: Tukios sites list their obituaries by script, but th
 newest first (checked Dec. 6, 2026), so the first 15 addresses there; Tribute Archive sites' Listings page shows the 10
 newest in the page. Each obituary's own page is then read once (2 seconds apart) and kept in obits.json: its name,
 dates of birth and death, town, picture, and services (visitation, funeral, burial: when and where). Pages already read
-aren't read again, so a day costs each site its sitemap or listing page and only the new obituaries.
+aren't read again unless the sitemap says they've changed since (services are often added a day or two later), so a
+day costs each site its sitemap or listing page and only the new or changed obituaries.
 
 Kept: deaths in the last 45 days, or with a service still ahead. Nothing is written about anyone that the funeral home
 didn't post; the widget links each name to the funeral home's page. robots.txt: Whitley's and Lady's turn away AI
@@ -78,8 +79,15 @@ def newest(home: dict) -> dict[str, dict]:
     the photo, which the obituary's own page doesn't state)."""
     page = fetch(home["site"] + home["list"])
     if home["kind"] == "tukios":
-        urls = re.findall(r"<loc>(https?://[^<]+/obituaries/[^<]+)</loc>", page)
-        return {u: {} for u in list(dict.fromkeys(urls))[:15]}
+        out = {}
+        for block in re.findall(r"<url>(.*?)</url>", page, flags=re.S):
+            loc = re.search(r"<loc>(https?://[^<]+/obituaries/[^<]+)</loc>", block)
+            mod = re.search(r"<lastmod>([^<]+)</lastmod>", block)
+            if loc and loc.group(1) not in out:
+                out[loc.group(1)] = {"modified": mod.group(1).strip()[:10] if mod else None}
+            if len(out) == 15:
+                break
+        return out
     out = {}
     for row in page.split('<div class="row pad-light">')[1:13]:
         a = re.search(r'href="(/obituary/[^"#?]+)"', row)
@@ -182,7 +190,9 @@ def main() -> None:
             log(f"obits: {home['name']}: couldn't read the list ({e})")
             continue
         new = [u for u in urls if u not in known]
-        for u in new:
+        # a page changed since it was read (services are often posted a day or two after the obituary): read it again
+        changed = [u for u in urls if u in known and urls[u].get("modified") and urls[u]["modified"] != known[u].get("modified")]
+        for u in new + changed:
             time.sleep(2)
             try:
                 o = read_obit(home, u, urls[u])
@@ -190,11 +200,12 @@ def main() -> None:
                 log(f"obits: {home['name']}: couldn't read {u} ({e})")
                 continue
             if o:
-                o["first_seen"] = today.isoformat()
+                o["first_seen"] = known[u]["first_seen"] if u in known and known[u].get("first_seen") else today.isoformat()
+                o["modified"] = urls[u].get("modified")
                 known[u] = o
             else:
                 log(f"obits: {home['name']}: no name or date of death found on {u}")
-        log(f"obits: {home['name']}: {len(urls)} newest, {len(new)} new")
+        log(f"obits: {home['name']}: {len(urls)} newest, {len(new)} new, {len(changed)} changed and read again")
         time.sleep(1)
     since = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
     keep = [o for o in known.values() if o["died"] >= since or any(s["date"] >= today.isoformat() for s in o.get("services", []))]
