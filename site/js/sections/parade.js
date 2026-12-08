@@ -3,6 +3,7 @@
 import { h, fill, CARD } from "../ui.js";
 import { makeMap, maplibregl } from "../maps.js";
 import { snowfall } from "./parks.js";
+import { weather, wxIcon } from "../weather.js";
 
 export const ROUTE_COLOR = "#d62c2c", STAGING_COLOR = "#f0a020";
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
@@ -23,6 +24,47 @@ export function paradeStatus(p, now = new Date()) {
   if (CARD) return { days, label: `${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })} · ${t}`, short: "Save the date" }; // a share picture: the date, not "in 13 days"
   if (days < 7) return { days, label: `${fmtDate(p.date, { weekday: "long" })} at ${t}`, short: `In ${days} days` };
   return { days, label: `${fmtDate(p.date, { weekday: "short", month: "short", day: "numeric" })} · ${t}`, short: `In ${days} days` };
+}
+
+/** Parade Day Forecast (Brad, Dec. 7, 2026), from the weather widget's National Weather Service forecast. Within two
+ *  days, the hourly forecast for the parade's first three hours; before that, the day and night periods covering parade
+ *  day (the night's temperature is its low, near dawn, so it's called that). null until the forecast reaches the date
+ *  (about a week ahead) or once the parade is over. */
+export function paradeForecast(p, w = weather()) {
+  if (!w || !paradeStatus(p)) return null;
+  const [hh, mm] = p.time.split(":").map(Number), start = new Date(`${p.date}T00:00`);
+  start.setHours(hh, mm);
+  const hours = (w.hourly || []).filter((x) => x.time >= new Date(start - 3599e3) && x.time < new Date(+start + 3 * 3600e3));
+  const day = (w.days || []).find((d) => (d.day || d.night)?.start.toLocaleDateString("en-CA") === p.date);
+  const night = day?.night;
+  if (hours.length) {
+    const first = hours[0];
+    return { hourly: true, icon: wxIcon(first.text, first.isDay), text: first.text, temp: first.temp, pop: Math.max(...hours.map((x) => x.pop)),
+      wind: `${first.wind} ${first.windDir}`.trim(), hours, detail: night?.detail, short: `${first.temp}° at ${fmtTime(p.time)}, ${first.text.toLowerCase()}` };
+  }
+  if (!night) return null;
+  return { hourly: false, icon: wxIcon(night.text, false), text: night.text, hi: day.hi, lo: night.temp, pop: night.pop, wind: night.wind,
+    detail: night.detail, short: `${night.text}${day.hi != null ? `, high ${day.hi}°` : ""}, low ${night.temp}°` };
+}
+
+/** The forecast card in the parade window; refreshParadeForecast() redraws it when the weather updates. */
+function forecastCard(p) {
+  const f = paradeForecast(p), st = paradeStatus(p);
+  const title = h("h3", {}, "Parade Day Forecast");
+  if (!f) return h("section", { class: "card pr-wx", id: "pr-forecast" }, title,
+    h("p", { class: "tile-meta" }, st ? `The National Weather Service forecast reaches ${fmtDate(p.date, { weekday: "long", month: "long", day: "numeric" })} about a week ahead; it will show here then.` : "No forecast: the parade is over."));
+  const hrs = (x) => x.time.toLocaleTimeString("en-US", { hour: "numeric" });
+  return h("section", { class: "card pr-wx", id: "pr-forecast" }, title,
+    h("div", { class: "pr-wx-main" }, h("span", { class: "pr-wx-icon", "aria-hidden": "true" }, f.icon),
+      h("div", {}, h("b", {}, f.hourly ? `${f.temp}° at ${fmtTime(p.time)}` : `Low ${f.lo}° overnight`), h("div", {}, f.text),
+        h("div", { class: "tile-meta" }, [f.hourly ? null : f.hi != null ? `High ${f.hi}° during the day` : null, `${f.pop}% chance of rain`, f.wind && !/^0 mph/.test(f.wind) ? `wind ${f.wind}` : null].filter(Boolean).join(" · ")))),
+    f.hourly ? h("ul", { class: "wx-hours pr-wx-hours" }, f.hours.map((x) => h("li", {}, h("span", {}, hrs(x)), h("i", { "aria-hidden": "true" }, wxIcon(x.text, x.isDay)), h("b", {}, `${x.temp}°`), h("small", {}, x.pop >= 10 ? `${x.pop}%` : "")))) : null,
+    f.detail ? h("p", {}, `${fmtDate(p.date, { weekday: "long" })} night: ${f.detail}`) : null,
+    h("p", { class: "tile-meta" }, "From the National Weather Service forecast for Kannapolis, updated through the day. Plans can change for weather: call ", p.phone, "."));
+}
+export function refreshParadeForecast(p) {
+  const el = document.getElementById("pr-forecast");
+  if (el && p) el.replaceWith(forecastCard(p));
 }
 
 /** The route on a street map: the route in red with start and finish pins, Main Street's staging area in orange,
@@ -75,6 +117,7 @@ export function renderParade(p) {
         h("div", { class: "pr-when" }, fmtDate(p.date), " · ", fmtTime(p.time)),
         h("p", {}, p.summary)),
       h("div", { class: "pr-actions" }, ext(p.links.page, "Parade page ↗", "btn-primary"), h("a", { href: `tel:${p.phone.replace(/\D/g, "")}`, class: "pr-phone" }, `☎ ${p.phone}`))),
+    forecastCard(p),
     p.grand_marshal ? h("section", { class: "card lg-card pr-gm" },
       h("img", { class: "lg-photo", src: p.grand_marshal.photo, alt: p.grand_marshal.name, loading: "lazy" }),
       h("div", {}, h("div", { class: "bb-next-label" }, "Grand Marshal"), h("h3", {}, p.grand_marshal.name),

@@ -15,7 +15,7 @@ import { renderUtility } from "./sections/utility.js";
 import { renderParks } from "./sections/parks.js";
 import { renderGem } from "./sections/gem.js";
 import { renderSwanee } from "./sections/swanee.js";
-import { renderParade } from "./sections/parade.js";
+import { renderParade, refreshParadeForecast } from "./sections/parade.js";
 import { renderIncidents, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { renderShop, SHOPS } from "./sections/shop.js";
 import { renderFood, FOOD_COLOR } from "./sections/food.js";
@@ -222,6 +222,7 @@ function main() {
   onWeather(() => {
     if (!document.body.classList.contains("is-dragging")) renderHome();
     refreshWindow("weather");
+    refreshParadeForecast(D.parade); // the parade window's Parade Day Forecast
     refreshRainStatus(); // Stormwater & Flooding: flood alerts and rain chances
   });
   // Dashboard Feedback: add which widget is open (if any) and the page address to the email.

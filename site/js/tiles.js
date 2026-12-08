@@ -6,7 +6,7 @@ import { chip } from "./os.js";
 import { nextCouncil, councilTile } from "./sections/councilmeeting.js";
 import { fy, num, pct, usd, usdCompact } from "./format.js";
 import { upcomingEvents, whenLabel, fmtTime, evTitle } from "./sections/events.js";
-import { paradeStatus, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime } from "./sections/parade.js";
+import { paradeStatus, paradeForecast, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime } from "./sections/parade.js";
 import { datasets, ago, fmtDate, byPublisher, formatCounts, fmtCount, statusDot } from "./sections/about.js";
 import { weather, wxIcon } from "./weather.js";
 import { alertBanner, alertDetails } from "./sections/weather.js";
@@ -882,13 +882,14 @@ export function tileDefs(data, COLORS) {
           h("div", { class: "pr-big" }, prDate(parade.date, { weekday: "short", month: "short", day: "numeric" })), h("div", { class: "tile-meta" }, `${prTime(parade.time)} · Laureate Way & West Ave`));
         const gmr = parade.grand_marshal, gm = gmr ? h("div", { class: "pr-gm-row" }, h("img", { src: gmr.photo, alt: "", loading: "lazy" }),
           h("div", {}, h("div", { class: "bb-next-label" }, "Grand Marshal"), h("b", {}, gmr.name), h("span", { class: "tile-meta" }, gmr.title))) : null;
+        const f = paradeForecast(parade), fc = f ? h("p", { class: "tile-meta pr-first pr-fc" }, h("span", { "aria-hidden": "true" }, `${f.icon} `), f.short) : null;
         const first = parade.closures[0], westAve = h("p", { class: "tile-meta pr-first" }, `🚧 West Ave closed from ${prTime(first.time)}`);
-        if (size === "s") return h("div", { class: "tile-body" }, snow, top, when, westAve);
+        if (size === "s") return h("div", { class: "tile-body" }, snow, top, when, fc || westAve);
         if (size === "m") return h("div", { class: "tile-body" }, snow, top, h("div", { class: "tile-split top pr-m" },
-          tileParadeMap(parade, "pr-tile-m", { labels: false }), h("div", {}, when, gmr ? h("p", { class: "tile-meta pr-first" }, `⭐ Grand Marshal: ${gmr.name}`) : westAve)));
+          tileParadeMap(parade, "pr-tile-m", { labels: false }), h("div", {}, when, fc, gmr ? h("p", { class: "tile-meta pr-first" }, `⭐ Grand Marshal: ${gmr.name}`) : westAve)));
         return h("div", { class: "tile-body" }, snow, top, h("div", { class: `tile-split top pr-${size}` },
           h("div", { class: "pr-mapcol" }, tileParadeMap(parade, `pr-tile-${size}`), prLegend()),
-          h("div", {}, when, gm, h("div", { class: "mini-head" }, "Road closures"), prClosures(parade, 3, { compact: size === "l" }),
+          h("div", {}, when, f ? h("div", {}, h("div", { class: "mini-head" }, "Parade Day Forecast"), h("p", { class: "tile-meta pr-fc" }, h("span", { "aria-hidden": "true" }, `${f.icon} `), f.short, f.pop >= 10 ? ` · ${f.pop}% rain` : "")) : null, gm, h("div", { class: "mini-head" }, "Road closures"), prClosures(parade, 3, { compact: size === "l" }),
             h("p", { class: "tile-meta" }, parade.reopen))));
       },
     },
