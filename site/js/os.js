@@ -290,6 +290,15 @@ function rank(defs) {
   // The day's theme (Town Hall Tuesday, Getting Around Thursday, Friday Night Out...) brings its own widgets to Home,
   // even ones Home doesn't usually carry (Brad, Dec. 7, 2026).
   const themed = tab === "home" ? new Set(storyToday("home").filter((c) => c.leads === true).flatMap((c) => c.ids)) : new Set();
+  // A chapter's `guest`: one widget from its list that Home doesn't usually carry, a different one each day (Getting
+  // Around: Rider, the airport, City roads...). It joins like a theme's widgets do.
+  if (tab === "home") {
+    const dayNo = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 864e5);
+    for (const c of storyToday("home").filter((c) => c.guest)) {
+      const away = c.ids.filter((id) => (siteDefaults.home?.hidden || []).includes(id) && currentDefs.some((t) => t.id === id));
+      for (let k = 0; k < Math.min(c.guest, away.length); k++) themed.add(away[(dayNo + k) % away.length]);
+    }
+  }
   const onHome = (t) => (t.home === "timely" ? everyJob || (timely[t.id]?.score || 0) >= 30 : t.home !== false);
   const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? onHome(t) || at.has(t.id) || themed.has(t.id) : at.has(t.id) || inStory.has(t.id)));
   const list = pool.map((t) => {
