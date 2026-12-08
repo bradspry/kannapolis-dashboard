@@ -87,7 +87,7 @@ def apply_roster(board: list[dict], r: dict | None) -> tuple[list[dict], dict | 
     out = [m for m in board if m["name"] not in r["left"]]
     out += [{"name": n, "role": "Commissioner", "phone": None, "email": None, "term": r.get("term"), "photo": None} for n in r["joined"]]
     for m in out:
-        m["role"] = "Chairman" if m["name"] == r.get("chair") else "Vice Chairman" if m["name"] == r.get("vice_chair") else "Commissioner"
+        m["role"] = "Chairman" if m["name"] == r.get("chair") else r.get("vice_chair_title", "Vice Chairman") if m["name"] == r.get("vice_chair") else "Commissioner"
     log(f"rowan: applied the {r['as_of']} board change by hand (the county's page still lists {', '.join(n for n in r['left'] if n in {x['name'] for x in board})})")
     return out, {"as_of": r["as_of"], "source": r["source"], "label": r["source_label"], "officers_pending": not r.get("chair")}
 
