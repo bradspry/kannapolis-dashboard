@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import posixpath
 import re
 import shutil
 import sys
@@ -24,6 +25,15 @@ CDN = {
 }
 CDN_CSS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@6.19.0/dist/maplibre-gl.css"]
 ENTRY = "main.js"
+
+IMPORT_RE = re.compile(r"""((?:\bfrom|\bimport)\s*)(["'])(\.{1,2}/[^"']+)\2""")
+
+
+def rewrite_imports(src: str, path: str) -> str:
+    """'./ui.js' inside sections/org.js -> 'kdash/ui.js' (the module's name in the import map)."""
+    here = posixpath.dirname(path)
+    return IMPORT_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}kdash/{posixpath.normpath(posixpath.join(here, m.group(3)))}{m.group(2)}", src)
+
 
 PHOTOS: set[str] = set()  # the photos the page uses, published beside it (dist/photos/) by main()
 
@@ -59,9 +69,24 @@ def build() -> tuple[str, dict[str, bytes]]:
     modules = sorted(p.relative_to(js_dir).as_posix() for p in js_dir.rglob("*.js"))
     if ENTRY not in modules:
         raise SystemExit(f"missing site/js/{ENTRY}")
-    code = {path: (js_dir / path).read_bytes() for path in modules}
-    js_root = f"assets/js-{fingerprint(b''.join(path.encode() + code[path] for path in modules))}"
-    assets = {f"{js_root}/{path}": raw for path, raw in code.items()}
+    # All the code in one file (Brad, Dec. 8, 2026: Google's renderer fetched only about half of 101 separate files,
+    # so the dashboard never started for it). The file carries each module's source; when it runs it hands them to the
+    # browser as an import map ("kdash/os.js" -> the module), then starts kdash/main.js. Relative imports are renamed
+    # to those names; the code is otherwise as written.
+    sources = {f"kdash/{path}": rewrite_imports((js_dir / path).read_text(), path) for path in modules}
+    loader = ("(() => {\n"
+              f"  const src = {json.dumps(sources, separators=(',', ':'))};\n"
+              f"  const imports = {json.dumps(CDN)};\n"
+              "  for (const [name, code] of Object.entries(src)) imports[name] = URL.createObjectURL(new Blob([code], { type: \"text/javascript\" }));\n"
+              "  const map = document.createElement(\"script\");\n"
+              "  map.type = \"importmap\"; map.textContent = JSON.stringify({ imports });\n"
+              "  document.head.append(map);\n"
+              "  const start = document.createElement(\"script\");\n"
+              f"  start.type = \"module\"; start.textContent = 'import \"kdash/{ENTRY}\";';\n"
+              "  document.head.append(start);\n"
+              "})();\n").encode()
+    app_path = f"assets/app-{fingerprint(loader)}.js"
+    assets = {app_path: loader}
 
     data = {}
     for f in sorted(OUT.glob("*.json")) + sorted(OUT.glob("*.geojson")):
@@ -88,12 +113,9 @@ def build() -> tuple[str, dict[str, bytes]]:
     html = html.replace('<meta charset="utf-8" />', '<meta charset="utf-8" />\n  <base href="/" />', 1)
     head_extra = "\n".join(
         [f'  <link rel="stylesheet" href="{u}" crossorigin>' for u in CDN_CSS]
-        + [f'  <link rel="stylesheet" href="/{css_path}">',
-           f'  <script type="importmap">{script_safe(json.dumps({"imports": dict(CDN)}))}</script>']
-        # fetch every module at once rather than discovering them import by import
-        + [f'  <link rel="modulepreload" href="/{js_root}/{path}">' for path in modules]
-        # the data first, then the app (both wait for the page to be read, and run in this order)
-        + [f'  <script defer src="/{data_path}"></script>', f'  <script type="module" src="/{js_root}/{ENTRY}"></script>']
+        + [f'  <link rel="stylesheet" href="/{css_path}">']
+        # the data first, then the code (both wait for the page to be read, and run in this order)
+        + [f'  <script defer src="/{data_path}"></script>', f'  <script defer src="/{app_path}"></script>']
     )
     html = re.sub(r'\s*<script type="module" src="[^"]*"></script>', "", html)
     html = html.replace("</head>", f"{head_extra}\n</head>", 1)
