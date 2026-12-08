@@ -168,6 +168,9 @@ def share_pages() -> None:
     keep_published(DIST, BASE_URL)  # earlier days' pictures, so older Facebook posts keep theirs
     for slug, p in pages.items():
         url, img = f"{BASE_URL}{slug}/", f"{BASE_URL}{p['image']}"
+        # Facebook keeps a picture by its address, even through "Scrape Again": a redrawn picture gets a new one.
+        if (DIST / p["image"]).is_file():
+            img += f"?v={hashlib.sha1((DIST / p['image']).read_bytes()).hexdigest()[:8]}"
         target = f"../#{p['window']}" if p.get("window") else f"../?tab={p['tab']}"
         e = lambda v: H.escape(v, quote=True)  # noqa: E731
         page = f"""<!doctype html>
