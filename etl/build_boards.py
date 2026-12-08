@@ -80,6 +80,22 @@ def ordered(members: list[dict]) -> list[dict]:
     return sorted(members, key=lambda m: (rank(m["title"]), m["name"].split()[-1]))
 
 
+def apply_roster(members: list[dict], r: dict | None, who: str) -> tuple[list[dict], dict | None]:
+    """A board change the district's page hasn't caught up with (data/manual/boards.json `roster`): members who left
+    come off, new ones go on (no photo or email until the page lists them), and the chair and vice chair are set.
+    Applied only while the page still names someone who left; after that the page is current and the roster is ignored."""
+    if not r or not any(m["name"] in r["left"] for m in members):
+        if r:
+            log(f"{who}: the district's page has caught up with the {r['as_of']} board change; the hand-kept roster can be removed")
+        return members, None
+    out = [m for m in members if m["name"] not in r["left"]]
+    out += [{"name": n, "title": "Board Member", "email": None, "phone": None, "photo": None} for n in r["joined"] if n not in {m["name"] for m in out}]
+    for m in out:
+        m["title"] = "Board Chair" if m["name"] == r["chair"] else "Board Vice Chair" if m["name"] == r["vice_chair"] else "Board Member"
+    log(f"{who}: applied the {r['as_of']} board change by hand (the district's page still lists {', '.join(n for n in r['left'] if n in {x['name'] for x in members})})")
+    return out, {"as_of": r["as_of"], "source": r["source"], "label": r["source_label"]}
+
+
 # ---------- Cabarrus County Schools ----------
 CCS = "https://www.cabarrus.k12.nc.us"
 CCS_PLAYLIST = "PLC9l3bAWkCyitTzhInQ1jR99Dz1eiIJLi"
@@ -121,6 +137,7 @@ def ccs(prev: dict, th: Thumbs, hand: dict) -> dict:
                         "phone": phone.group(0) if phone else None, "photo": headshot(th, src)})
     if len(members) < 5:
         raise RuntimeError(f"ccs board: only {len(members)} members read from {CCS}/boe; its layout may have changed")
+    members, roster_note = apply_roster(members, hand.get("roster"), "ccs board")
     page = get(f"{CCS}/minutesarchive")
     minutes = []
     for href, label in re.findall(r'<a[^>]+href="(https://files\.smartsites\.parentsquare\.com/3048/[^"]+\.pdf)"[^>]*>(.*?)</a>', page, re.S):
@@ -134,7 +151,7 @@ def ccs(prev: dict, th: Thumbs, hand: dict) -> dict:
         log(f"ccs board: YouTube playlist unreadable ({e}); keeping the last list")
         videos = prev.get("videos", [])
     return {"id": "ccsboard", "district": "Cabarrus County Schools", "name": "Cabarrus County Board of Education", "short": "CCS Board of Education",
-            "members": ordered(members), "meetings": keep_meetings(prev, hand["meetings"]), "minutes": minutes[:40],
+            "members": ordered(members), "roster_note": roster_note, "meetings": keep_meetings(prev, hand["meetings"]), "minutes": minutes[:40],
             "minutes_link": f"{CCS}/minutesarchive", "minutes_note": hand["minutes_note"], "dates_link": hand["dates_link"], "agenda_link": hand["agenda_link"],
             "public_comment": hand["public_comment"], "place": hand["place"], "phone": "(704) 260-5600", "clerk_email": hand.get("clerk_email"),
             "policy_manual": f"{CCS}/2731_2", "source": f"{CCS}/boe", "videos": videos[:12],

@@ -10,6 +10,7 @@ import { today as schoolToday } from "./sections/schools.js";
 import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { earlyClose } from "./sections/editions.js";
+import { recordings } from "./sections/boards.js";
 import { openToday, timeRange } from "./sections/food.js";
 import { nextSession } from "./sections/skateland.js";
 import { VENUE_WIDGET, evTitle } from "./sections/events.js";
@@ -483,7 +484,7 @@ function schoolBoard(B, now) {
   const m = B.meetings.find((x) => (x.date === d || x.date === d1) && !x.cancelled && x.time);
   if (m && (m.date === d1 || clockMin(m.time) + 150 > now.getHours() * 60 + now.getMinutes()))
     return { score: m.date === d ? 50 : 36, reason: `${who}: ${m.kind.toLowerCase()} ${m.date === d ? "today" : "tomorrow"} at ${clock(m.time)}` };
-  const v = B.videos?.[0];
+  const v = recordings(B, now)[0]; // not a stream page posted ahead for a meeting to come
   if (v?.posted && daysAgo(v.posted, now) <= 2) return { score: 30, reason: `New recording: ${who} meeting` };
   return null;
 }

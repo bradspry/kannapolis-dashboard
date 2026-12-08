@@ -19,6 +19,15 @@ const dayWord = (s, now) => { const n = daysUntil(s, now); return n === 0 ? "Tod
 const avatar = (m) => (m.photo ? h("img", { src: m.photo, alt: "", loading: "lazy" }) : h("span", { class: "avatar-fallback" }, m.name.replace(/^Dr\. /, "")[0]));
 const office = (m) => m.title.replace(/^Board /, "");
 
+/** Recordings only (Brad, Dec. 8, 2026): CCS posts each meeting's live-stream page to its playlist weeks ahead, dated
+ *  for the meeting, so a "video" dated today (before the meeting's over) or later is a stream to come, not a recording. */
+export function recordings(B, now = new Date()) {
+  const d = ymd(now), late = now.getHours() >= 21;
+  return (B.videos || []).filter((v) => v.date < d || (v.date === d && late));
+}
+/** The live-stream page posted for a meeting, if any. */
+export const streamFor = (B, m) => (m ? (B.videos || []).find((v) => v.date === m.date) : null);
+
 /** The next meeting not yet over (today's counts until the end of the day), and the ones after it. */
 export function nextMeetings(B, now = new Date()) {
   const d = ymd(now);
@@ -32,7 +41,8 @@ function nextCard(B, m, now, { big = false } = {}) {
   return h("div", { class: `bd-next${big ? " big" : ""}` },
     h("div", { class: "date-block" }, h("span", {}, noon(m.date).toLocaleDateString("en-US", { month: "short" }).toUpperCase()), h("b", {}, String(noon(m.date).getDate()))),
     h("div", {}, h("div", { class: "bb-next-label" }, "Next meeting"), h("b", {}, m.kind), h("span", {}, when(m, now)),
-      big && m.closed ? h("span", { class: "tile-meta" }, `Closed session first, at ${clock(m.closed)}`) : null));
+      big && m.closed ? h("span", { class: "tile-meta" }, `Closed session first, at ${clock(m.closed)}`) : null,
+      big && streamFor(B, m) ? ext(streamFor(B, m).url, "▶ Live stream page ↗", "pill-btn bd-live") : null));
 }
 
 const row = (m) => h("li", {}, avatar(m),
@@ -48,18 +58,18 @@ export function boardTile(id, B, size, head) {
     h("div", { class: "tile-meta" }, next ? `Next: ${md(next.date)}` : `${B.members.length} members`));
   const list = h("ul", { class: "council-leaders lg-list bd-list", role: "list" }, B.members.map(row));
   if (size === "m") return h("div", { class: "tile-body" }, top, nextCard(B, next, now), h("div", { class: "avatars tight" }, B.members.map(avatar)));
-  const v = B.videos?.[0];
+  const today = next && next.date === ymd(now) && streamFor(B, next), v = recordings(B, now)[0];
   if (size === "xl") {
     const ups = nextMeetings(B, now).slice(1, 4), mins = (B.minutes || []).slice(0, 2);
     return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top bd-xl" },
       h("div", {}, nextCard(B, next, now),
         ups.length ? [h("div", { class: "mini-head" }, "After that"), h("ul", { class: "bd-meets compact", role: "list" }, ups.map((m) => h("li", {}, h("b", {}, md(m.date)), h("span", {}, `${m.kind} · ${clock(m.time)}`))))] : null,
         mins.length ? [h("div", { class: "mini-head" }, "Latest minutes"), h("ul", { class: "bd-meets compact", role: "list" }, mins.map((m) => h("li", {}, h("b", {}, md(m.date, { month: "short", day: "numeric", year: "numeric" })), ext(m.url, m.title || "Minutes"))))] : null,
-        v ? h("p", { class: "tile-meta bd-video" }, "▶ ", ext(v.url, `Latest recording: ${md(v.date, { month: "short", day: "numeric" })}`)) : null),
+        today ? h("p", { class: "tile-meta bd-video" }, "▶ ", ext(today.url, "Watch live tonight")) : v ? h("p", { class: "tile-meta bd-video" }, "▶ ", ext(v.url, `Latest recording: ${md(v.date, { month: "short", day: "numeric" })}`)) : null),
       h("div", {}, h("div", { class: "mini-head" }, `Members (${B.members.length})`), list)));
   }
   return h("div", { class: "tile-body" }, top, nextCard(B, next, now), list,
-    v ? h("p", { class: "tile-meta bd-video" }, "▶ ", ext(v.url, `Latest recording: ${md(v.date, { month: "short", day: "numeric" })}`)) : null);
+    today ? h("p", { class: "tile-meta bd-video" }, "▶ ", ext(today.url, "Watch live tonight")) : v ? h("p", { class: "tile-meta bd-video" }, "▶ ", ext(v.url, `Latest recording: ${md(v.date, { month: "short", day: "numeric" })}`)) : null);
 }
 
 export function renderBoard(id, B) {
@@ -72,7 +82,7 @@ export function renderBoard(id, B) {
       m.schools ? h("p", { class: "tile-meta" }, m.schools) : null,
       h("div", { class: "gem-actions" }, m.email ? h("a", { class: "btn-primary", href: `mailto:${m.email}`, title: m.email }, "✉ Email") : null,
         m.phone ? h("a", { class: "pill-btn", href: tel(m.phone) }, `☎ ${m.phone}`) : null)));
-  const vids = (B.videos || []).slice(0, 6);
+  const vids = recordings(B, now).slice(0, 6);
   const pc = B.public_comment;
   fill(document.getElementById(`${id}-body`),
     h("section", { class: "card" }, nextCard(B, next, now, { big: true }),
@@ -85,6 +95,8 @@ export function renderBoard(id, B) {
     B.group_photo ? h("figure", { class: "card bd-group" }, h("img", { src: B.group_photo, alt: `The ${B.name}`, loading: "lazy" }),
       h("figcaption", { class: "tile-meta" }, B.members.map((m) => `${m.name}${m.title !== "Board Member" ? ` (${office(m)})` : ""}`).join(", "))) : null,
     h("h3", { class: "about-h" }, `Members (${B.members.length})`),
+    B.roster_note ? h("p", { class: "tile-meta" }, `The board as of ${md(B.roster_note.as_of, { month: "long", day: "numeric" })}, from `, ext(B.roster_note.source, B.roster_note.label),
+      ": the district's board page hasn't been updated yet, so new members have no photo or email here.") : null,
     h("div", { class: "bd-members" }, B.members.map(card)),
     B.terms?.length ? h("p", { class: "tile-meta" }, "Members are elected by seat in partisan elections every four years, terms staggered. ", B.terms.map((t) => `Terms ending ${t.year}: ${t.seats}`).join(". "), ".") : null,
     B.staff ? h("p", { class: "tile-meta" }, `${B.staff.title}: ${B.staff.name}`, B.staff.email ? [" · ", h("a", { href: `mailto:${B.staff.email}` }, B.staff.email)] : null, B.staff.phone ? [" · ", h("a", { href: tel(B.staff.phone) }, B.staff.phone)] : null) : null,

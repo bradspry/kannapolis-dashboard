@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-447 sources, generated from `data/manual/sources.csv`.
+448 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -580,6 +580,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Cabarrus County Schools Board of Education: 2026-27 Meeting Schedule (Diligent Community portal)](https://cabarrus-k12.community.diligentoneplatform.com/Portal/MeetingSchedule.aspx) | Cabarrus County Schools | Web page | Date, time and kind of each 2026-27 meeting and where meetings are held; hand-kept (the portal turns away automated readers) |
 | [Cabarrus County Schools: Public Comment at BOE Meetings (Diligent Community portal)](https://cabarrus-k12.community.diligentoneplatform.com/Portal/CitizenEngagement.aspx) | Cabarrus County Schools | Web page | How to sign up and speak at a meeting; hand-kept |
 | [Cabarrus County Schools YouTube: Board of Education meetings playlist](https://www.youtube.com/playlist?list=PLC9l3bAWkCyitTzhInQ1jR99Dz1eiIJLi) | Cabarrus County Schools | RSS | Each meeting's recording: date, kind, link (read daily) |
+| [Cabarrus Compass: Cabarrus County school board welcomes two new members, elects Catherine Moore as chair (Chris Miller, Dec 8, 2026; saved by Brad)](https://cabarruscompass.com/p/cabarrus-county-school-board-welcomes) | Cabarrus Compass | News article | The CCS board from Dec 7, 2026: Mishell Williams and Courtney Steinberg sworn in (succeeding Sam Treadaway and Shannon Lancaster), Catherine Moore chair, Pam Escobar vice chair; applied by hand until the district's board page catches up |
 | [Rowan-Salisbury Schools: RSS Board of Education](https://www.rssed.org/board-of-education-home) | Rowan-Salisbury Schools | Web page | Members as the board photo's caption names them (chair and vice chair), the board photo, its regular schedule and place, the seats up for election (read daily) |
 | [Rowan-Salisbury Board of Education: Meeting Dates for 2026-2027 (Google Doc linked from the district site)](https://docs.google.com/document/d/1Gp7PTECDNQ2e0s5Uj_IU12-BeL5xVCXG) | Rowan-Salisbury Schools | Google Doc | Date, time and kind of each meeting, and cancellations (read daily, as plain text) |
 | [Rowan-Salisbury Schools: Communications to the Board](https://www.rssed.org/communications-to-the-board2) | Rowan-Salisbury Schools | Web page | The rules for speaking at a meeting (read daily) |
