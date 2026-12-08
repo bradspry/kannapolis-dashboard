@@ -14,6 +14,7 @@ import posixpath
 import re
 import shutil
 import sys
+from datetime import date
 
 from common import DIST, MANUAL, OUT, SITE, log
 
@@ -269,6 +270,11 @@ def main() -> None:
     build_id = hashlib.sha1(html.encode()).hexdigest()[:12]
     html = html.replace("</head>", f'  <meta name="kdash-build" content="{build_id}">\n</head>', 1)
     (DIST / "build.txt").write_text(build_id + "\n")
+    # Search engines (Brad, Dec. 8, 2026): crawl everything; the sitemap lists the home page, the one page with the
+    # dashboard on it (the widget pages at /gas/ etc. only send visitors on to it, so they're left out).
+    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://kannapolistalk.com/sitemap.xml\n")
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      f'  <url><loc>https://kannapolistalk.com/</loc><lastmod>{date.today().isoformat()}</lastmod><changefreq>daily</changefreq></url>\n</urlset>\n')
     out = DIST / "index.html"
     out.write_text(html)
     log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024 / 1024:.1f} MB)")
