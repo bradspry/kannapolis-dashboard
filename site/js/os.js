@@ -300,7 +300,7 @@ function rank(defs) {
     const theme = themed.has(t.id), siteHidden = theme && (siteDefaults.home?.hidden || []).includes(t.id);
     const off = tab === "home" ? (hidden.has(t.id) && !siteHidden) || (!at.has(t.id) && !(everyJob && t.home === "timely") && !theme) : false; // Work Wednesday: every employer competes
     const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
+    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -407,12 +407,13 @@ function story(list, blanks = []) {
   const chOf = new Map(chapters.flatMap((c) => c.ids.map((id) => [id, c])));
   const more = { id: "more", name: "More", blurb: "Everything else", ids: [], ...(tab === "home" ? { name: "Also Today", blurb: "", when: 30 } : {}) }, work = chapters.find((c) => c.id === "work") || more;
   const groups = new Map();
-  for (const r of list) { const c = chOf.get(r.t.id) || (r.t.id.startsWith("job-") ? work : more); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(r); }
+  // `nightOnly` (Tonight's Night Sky): in the daytime its widget goes to Also Today instead
+  for (const r of list) { let c = chOf.get(r.t.id) || (r.t.id.startsWith("job-") ? work : more); if (c.nightOnly && !r.night) c = more; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(r); }
   const pos = (c) => (c === more ? chapters.length : chapters.indexOf(c));
   let chs = [...groups.entries()].map(([c, items]) => ({ c, items: trim(c, items, day) })).filter((ch) => ch.items.length).sort((a, b) => pos(a.c) - pos(b.c));
   // Timely-only chapters down to one widget each (City Hall's meetings, Safety's police) share one "Also Today"
   // chapter, side by side, where the first of them was, rather than each running alone across the page.
-  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night)); // the night sky leads alone
+  const lone = chs.filter((ch) => ch.c.when != null && (ch.items.length === 1 || ch.c === more) && !ch.items.some((r) => r.night || r.own)); // the night sky and a council meeting day stand alone
   if (lone.length > 1) {
     const items = lone.flatMap((ch) => ch.items);
     const today = { c: { id: "today", name: "Also Today", blurb: "", ids: [], noSmall: true }, items: Object.assign(items, { left: 0 }) };
@@ -433,6 +434,9 @@ function story(list, blanks = []) {
   const rising = chs.filter((ch) => ch !== lead && ch.c.rises && !ch.c.stays && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);
   if (rising.length) chs = [...chs.slice(0, lead ? 1 : 0), ...rising, ...chs.filter((ch) => ch !== lead && !rising.includes(ch))];
   if (featured && lead && lead !== featured) chs = [lead, featured, ...chs.filter((ch) => ch !== lead && ch !== featured)]; // the day's theme right under the night sky (or an urgent one), ahead of breaking news
+  // A chapter with an `own` widget (City Council on meeting day): right under the lead, ahead of the day's theme
+  const own = chs.find((ch) => ch !== lead && ch.items.some((r) => r.own));
+  if (own && lead) chs = [lead, own, ...chs.filter((ch) => ch !== lead && ch !== own)];
   // `second`: a chapter that follows the day's theme (Friday Fill-Up under Friday Night Out)
   const second = chs.find((ch) => ch.c.second);
   // (`morning`: before noon it goes above the theme instead: Friday Fill-Up leads Friday mornings, Brad, Dec. 7, 2026)

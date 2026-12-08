@@ -167,9 +167,10 @@ const RULES = {
     // and the days before, it leads City Hall and reaches Home.
     const n = nextCouncil(D, now);
     if (!n) return null;
-    if (n.live) return { score: 95, urgent: true, reason: "City Council meeting live now" };
+    // `own` (meeting day): its own chapter on Home, extra large, right under the day's lead (Brad, Dec. 7, 2026)
+    if (n.live) return { score: 95, urgent: true, own: true, reason: "City Council meeting live now" };
     const speak = n.m.speakers ? ": public speaking, agenda and live stream" : ": agenda and live stream";
-    return { score: n.days === 0 ? 85 : n.days === 1 ? 70 : 55, reason: `City Council ${dayWord(n, now).toLowerCase()} at ${clockText(n.start)}${speak}` };
+    return { score: n.days === 0 ? 85 : n.days === 1 ? 70 : 55, own: n.days === 0, reason: `City Council ${dayWord(n, now).toLowerCase()} at ${clockText(n.start)}${speak}` };
   },
   meetings(D, now) {
     // City Council today (75) or tomorrow (50) reaches Home; other boards (Board of Adjustment, Planning and Zoning)
@@ -522,7 +523,7 @@ export const STORIES = {
   home: [
     // Tonight's Night Sky: from 30 minutes before sunset until dawn it opens Home, extra large (Brad, Dec. 7, 2026);
     // in the daytime a Space Station pass or a meteor shower still brings it to Also Today.
-    { id: "night", name: "Tonight's Night Sky", blurb: "What you can see from Kannapolis tonight", ids: ["sky"], xl: ["sky"], phoneTall: ["sky"], when: 30, tab: "news" },
+    { id: "night", name: "Tonight's Night Sky", blurb: "What you can see from Kannapolis tonight", ids: ["sky"], xl: ["sky"], phoneTall: ["sky"], when: 30, nightOnly: true, tab: "news" },
     { id: "home", name: "At Home", blurb: "Weather, trash, water and bills", ids: ["weather", "waste", "utility", "drought", "water", "stormwater"], noSmall: true, cap: 6, tab: "city" },
     // Thanksgiving through Cyber Monday: this chapter leads Home as "Cyber Monday", stores with goods only (no food); the places to eat and drink
     // join Out & About until it's over (`during`, below).
@@ -553,7 +554,10 @@ export const STORIES = {
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], rises: 40, tab: "news" },
     // Only on a day something in them is timely:
     { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools" },
-    { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["councilmeeting", "meetings", "council", "org", "people", "budget",
+    // The City Council Meeting widget (agenda, public speaking, live stream): on meeting day its own chapter, extra
+    // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
+    { id: "councilday", name: "City Council Meeting", blurb: "Tonight's agenda, public speaking and the live stream", ids: ["councilmeeting"], xl: ["councilmeeting"], phoneTall: ["councilmeeting"], when: 30, tab: "city" },
+    { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["meetings", "council", "org", "people", "budget",
       "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city",
       // Town Hall Tuesday (Brad, Dec. 7, 2026): every Tuesday the City's government leads Home, the Council and its
       // meetings always, the rest taking turns week to week
