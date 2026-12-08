@@ -576,6 +576,9 @@ function renderTabs() {
   folder.setAttribute("aria-labelledby", `tab-${tab}`);
 }
 
+/** The tab a plain visit opens: Home, and on Sundays News, the Sunday Edition (Brad, Dec. 7, 2026). */
+export const defaultTab = (now = new Date()) => (now.getDay() === 0 ? "news" : "home");
+
 /** Open a folder tab. The URL carries it (?tab=city) so a tab can be shared or bookmarked. */
 export function setTab(id, { push = true } = {}) {
   if (!TABS.some((t) => t.id === id)) id = "home";
@@ -586,7 +589,7 @@ export function setTab(id, { push = true } = {}) {
   renderHome();
   if (push) {
     const u = new URL(location.href);
-    if (id === "home") u.searchParams.delete("tab"); else u.searchParams.set("tab", id);
+    if (id === defaultTab()) u.searchParams.delete("tab"); else u.searchParams.set("tab", id); // Sundays: ?tab=home
     history.pushState({ tab: id }, "", u.pathname + u.search + u.hash);
   }
   trackTab(id, tabById(id).name);
@@ -816,7 +819,7 @@ export function initOS({ defaultLayout = null } = {}) {
   // home_layout.json: { tabs: { home: {...}, city: {...}, ... } }, or (before tabs) just Home's layout.
   siteDefaults = defaultLayout?.tabs || (defaultLayout ? { home: defaultLayout } : {});
   const wanted = new URLSearchParams(location.search).get("tab");
-  tab = TABS.some((t) => t.id === wanted) ? wanted : "home";
+  tab = TABS.some((t) => t.id === wanted) ? wanted : defaultTab();
   loadHidden();
   renderTabs();
   dialog = document.getElementById("window");
@@ -838,7 +841,7 @@ export function initOS({ defaultLayout = null } = {}) {
   // Click on the backdrop (outside the panel) closes.
   dialog.addEventListener("click", (e) => { if (e.target === dialog) closeWindow(); });
   window.addEventListener("popstate", () => {
-    const t = new URLSearchParams(location.search).get("tab") || "home";
+    const t = new URLSearchParams(location.search).get("tab") || defaultTab();
     if (t !== tab) setTab(t, { push: false });
     const id = location.hash.slice(1);
     if (windows.has(id)) { pushed = false; openWindow(id, null, { push: false, via: "history" }); }

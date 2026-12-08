@@ -3271,6 +3271,7 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 .fp-mast { text-align: center; border-bottom: 3px double var(--rule); padding-bottom: 6px; margin-bottom: 18px; }
 .fp-ears { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-style: italic; color: var(--ink-2); }
 .fp-nameplate { font-family: "Jacquard 12 Charted", "Old English Text MT", serif; font-weight: 400; font-size: clamp(36px, 7.4vw, 96px); line-height: 1; margin: 8px 0 12px; } /* a jacquard weaving chart: a nod to Towel City's looms */
+.fp-edition { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: clamp(17px, 2.2vw, 24px); letter-spacing: .04em; margin: -4px 0 10px; }
 .fp-dateline { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 5px 2px;
   font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .fp-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 0; }

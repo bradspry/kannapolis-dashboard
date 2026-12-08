@@ -106,6 +106,7 @@ export function frontPage(D, { open }) {
   const masthead = h("header", { class: "fp-mast" },
     h("div", { class: "fp-ears" }, h("span", {}, "Local news from local newsrooms"), h("span", {}, `${all.length} stories · ${outlets.size} newsrooms`)),
     h("h1", { class: "fp-nameplate" }, "Kannapolis Talk"),
+    new Date().getDay() === 0 ? h("div", { class: "fp-edition" }, "Sunday Edition") : null, // Brad, Dec. 7, 2026
     h("div", { class: "fp-dateline" }, h("span", {}, "Kannapolis, N.C."), h("span", {}, longDate(new Date())), h("span", {}, "Arranged automatically")));
 
   const leadEl = lead ? h("article", { class: "fp-lead" },
