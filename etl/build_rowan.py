@@ -76,6 +76,22 @@ def kind(name: str) -> str:
     return k or "Meeting"
 
 
+def apply_roster(board: list[dict], r: dict | None) -> tuple[list[dict], dict | None]:
+    """A board change the county's page hasn't caught up with (data/manual/rowan.json `roster`): members who left come
+    off, new ones go on (no photo, phone or email until the page lists them), and the chair and vice chair are set if
+    known (otherwise no one is shown as chair). Applied only while the page still names someone who left."""
+    if not r or not any(m["name"] in r["left"] for m in board):
+        if r:
+            log(f"rowan: the county's page has caught up with the {r['as_of']} board change; the hand-kept roster can be removed")
+        return board, None
+    out = [m for m in board if m["name"] not in r["left"]]
+    out += [{"name": n, "role": "Commissioner", "phone": None, "email": None, "term": r.get("term"), "photo": None} for n in r["joined"]]
+    for m in out:
+        m["role"] = "Chairman" if m["name"] == r.get("chair") else "Vice Chairman" if m["name"] == r.get("vice_chair") else "Commissioner"
+    log(f"rowan: applied the {r['as_of']} board change by hand (the county's page still lists {', '.join(n for n in r['left'] if n in {x['name'] for x in board})})")
+    return out, {"as_of": r["as_of"], "source": r["source"], "label": r["source_label"], "officers_pending": not r.get("chair")}
+
+
 def main() -> None:
     info = json.loads((MANUAL / "rowan.json").read_text())
     portal = info["portal"]
@@ -128,7 +144,8 @@ def main() -> None:
         log(f"rowan: commissioners page unreadable ({e}); keeping the last list")
         prev = OUT / "rowan.json"
         board = json.loads(prev.read_text()).get("members", []) if prev.exists() else []
-    write_json("rowan.json", {**{k: v for k, v in info.items() if k != "_source"}, "meetings": meetings, "members": board, "members_page": MEMBERS_PAGE,
+    board, roster_note = apply_roster(board, info.get("roster"))
+    write_json("rowan.json", {**{k: v for k, v in info.items() if k not in ("_source", "roster")}, "meetings": meetings, "members": board, "roster_note": roster_note, "members_page": MEMBERS_PAGE,
                               "generated": dt.datetime.now().strftime("%Y-%m-%d")})
 
 

@@ -130,6 +130,8 @@ export function renderCommissioners(id, c) {
         h("span", { class: "contact-links" },
           m.phone ? h("a", { class: "mail-link", href: tel(m.phone), "aria-label": `Call ${m.name}, ${m.phone}` }, "☎") : null,
           m.email ? h("a", { class: "mail-link", href: `mailto:${m.email}`, "aria-label": `Email ${m.name}` }, "✉") : null)))),
+      c.roster_note ? h("p", { class: "tile-meta" }, `The board sworn in ${new Date(`${c.roster_note.as_of}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })}, from `, ext(c.roster_note.source, c.roster_note.label),
+        `: the county's page hasn't been updated yet, so new members have no photo or contact here${c.roster_note.officers_pending ? ", and the new chair and vice chair aren't reported yet" : ""}.`) : null,
       c.members_page ? h("p", { class: "tile-meta" }, "From the county's ", c.announcement ? [ext(c.announcement, "announcement of the new board"), " and its "] : null, ext(c.members_page, "Board of Commissioners page"), c.members.some((m) => m.term) ? ", which also has each commissioner's background." : ".") : null) : null,
     later.length ? h("section", { class: "card" }, h("h3", {}, "Coming up"),
       h("ul", { class: "mtg-list bc-later", role: "list" }, later.slice(0, 4).map((m) => h("li", {}, h("b", {}, day(m._d, { weekday: "short", month: "short", day: "numeric" })), ` ${m.kind}, ${clock(m._d)}${m.room && m.room !== next?.room ? ` · ${m.room}` : ""}`)))) : null,

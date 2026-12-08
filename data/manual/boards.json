@@ -209,20 +209,20 @@
     "place": "Wallace Educational Forum, 500 N. Main St., Salisbury",
     "simbli": "https://simbli.eboardsolutions.com/Index.aspx?S=800",
     "members": {
-      "Kevin Jones": {
+      "Jacqui Watson": {
         "seat": 1,
         "area": "North",
         "schools": "North Rowan HS, North Rowan MS, North Rowan ES, Hanford Dole ES",
-        "term": "2022-2026",
-        "phone": "(704) 640-0518",
-        "email": "joneskt@rss.k12.nc.us",
-        "photo": "photos/local/rss-boe-jones.jpg"
+        "term": "2026-2030",
+        "phone": null,
+        "email": null,
+        "photo": null
       },
       "Dean Hunter": {
         "seat": 2,
         "area": "South",
         "schools": "South Rowan HS, Corriher-Lipe MS, China Grove ES, Landis ES and Millbridge ES",
-        "term": "2022-2026",
+        "term": "2026-2030",
         "phone": "(704) 224-5288",
         "email": "huntermd@rss.k12.nc.us",
         "photo": "photos/local/rss-boe-hunter.jpg"
@@ -240,7 +240,7 @@
         "seat": 4,
         "area": "West",
         "schools": "West Rowan HS, West Rowan MS, Hurley ES, Mt. Ulla ES and West ES",
-        "term": "2022-2026",
+        "term": "2026-2030",
         "phone": "(704) 433-9999",
         "email": "greenejc@rss.k12.nc.us",
         "photo": "photos/local/rss-boe-greene.jpg"
@@ -254,14 +254,14 @@
         "email": "childsrg@rss.k12.nc.us",
         "photo": "photos/local/rss-boe-childs.jpg"
       },
-      "Alisha Byrd-Clark": {
+      "Dan Holder": {
         "seat": 6,
         "area": "Special",
         "schools": null,
-        "term": "2025-2026",
-        "phone": "(704) 640-7254",
-        "email": "byrd-clarkan@rss.k12.nc.us",
-        "photo": "photos/local/rss-boe-byrd-clark.jpg"
+        "term": "2026-2030",
+        "phone": null,
+        "email": null,
+        "photo": null
       },
       "Lynn Marsh": {
         "seat": 7,
@@ -279,7 +279,8 @@
       "phone": "704-630-6102",
       "email": "mulkeysh@rss.k12.nc.us"
     },
-    "comment_time": "Communications to the board are heard at 6:00 pm at Business Meetings; those wishing to speak must sign up before 6:00 pm. Questions go to the Board Clerk, Sonya Mulkey, at 704-630-6102."
+    "comment_time": "Communications to the board are heard at 6:00 pm at Business Meetings; those wishing to speak must sign up before 6:00 pm. Questions go to the Board Clerk, Sonya Mulkey, at 704-630-6102.",
+    "_members_note": "Seats 1, 2, 4 and 6 from the Nov 3, 2026 election (NC State Board of Elections results; Salisbury Post, Nov 3, 2026): Jacqui Smith Watson (Seat 1, North, succeeding Kevin Jones), Dean Hunter (Seat 2), Jimmy Greene Jr. (Seat 4) and Daniel Holder (Seat 6, succeeding Alisha Byrd-Clark), terms to 2030 as the board page lists. Watson's and Holder's phones, emails and photos are on the board's Simbli page (blocks automated readers): add them from Brad's copy."
   },
   "kcsboard": {
     "checked": "2026-11-30",
