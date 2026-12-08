@@ -252,11 +252,14 @@ const RULES = {
     const s = D.sky;
     if (!s) return null;
     const cloudy = s.clouds?.label === "Cloudy" ? 0.5 : 1, today = ymd(now);
-    // Every night from 30 minutes before sunset until dawn, on Home (Brad, Dec. 7, 2026), clouds or not (34; the
+    // Every night from 30 minutes before sunset until dawn, on Home (Brad, Dec. 7, 2026) (34; the
     // rules above outrank it, never below it), at the top of Home. Clock times from the newest night's data: they move a minute a day.
     const mins = (hm) => (hm ? +hm.slice(0, 2) * 60 + +hm.slice(3, 5) : null), t = now.getHours() * 60 + now.getMinutes();
     const set = mins(s.sunset), dawn = mins(s.dawn), fresh = Math.abs(new Date(`${s.date}T12:00`) - now) < 2 * 864e5;
-    const night = fresh && set != null && dawn != null && (t >= set - 30 || t < dawn)
+    // Only on a clear or mostly clear night (45% cloud cover or less, dark till midnight: build_sky.py): one worth
+    // stepping outside for (Brad, Dec. 7, 2026). Partly cloudy or cloudy: the rules below as before.
+    const clear = s.clouds?.percent != null && s.clouds.percent <= 45;
+    const night = clear && fresh && set != null && dawn != null && (t >= set - 30 || t < dawn)
       ? (t >= set - 30 && t < set ? `Sunset at ${clock(s.sunset)}, dark by ${clock(s.dark)}`
         : t < dawn ? [s.morning_planets?.length ? `Before dawn: ${s.morning_planets.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")} up` : "Dark until dawn", s.moon?.lit ? `moon ${s.moon.lit} lit` : null].filter(Boolean).join(" · ")
         : [s.clouds?.label ? `${s.clouds.label} tonight` : null, s.evening_planets?.length ? `${s.evening_planets.map((p) => p.name).join(" and ")} up` : null, s.moon?.lit ? `moon ${s.moon.lit} lit` : null].filter(Boolean).join(" · ") || "The sky tonight")
