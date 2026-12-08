@@ -181,36 +181,29 @@
       "room": "Commissioners' Meeting Room"
     }
   ],
-  "_members_source": "Board members, titles, phones and emails: the county's Board of Commissioners page (cabarruscounty.us/Government/Departments/Board-of-Commissioners), read once Nov 30, 2026 (the site refuses automated requests, so this list is kept by hand); it matches the approved minutes of the Nov 2, 2026 work session (in the Nov 16, 2026 agenda packet: Larry Pittman resigned effective Sept 30, 2026; Stuart Valzonis appointed Nov 2 and sworn in Nov 16). Photos: the five portraits on that page, from a copy Brad saved in Safari (web archive). Newly elected commissioners are sworn in Dec 7, 2026: update this list then.",
+  "_members_source": "Board members, titles, phones, emails and portraits: the county's Board of Commissioners page, from a copy Brad saved in Safari (web archive) on Dec 8, 2026, after the Dec 7 swearing-in (the site refuses automated requests, so this list is kept by hand). It matches the County's announcement \"'New era' of leadership begins in Cabarrus County!\" (Redding chair, Nurse vice-chair; Henry, Nurse and Redding new; Valzonis sworn in in November to replace Larry Pittman; Lindsey has two years left in her term) and Queen City News, Dec 8, 2026. Board photo: the same page's new-commissioners photo, as Brad provided it; left to right Henry, Nurse, Redding, Lindsey, Valzonis.",
   "members_page": "https://www.cabarruscounty.us/Government/Departments/Board-of-Commissioners",
   "members": [
     {
-      "name": "Laura Blackwell Lindsey",
+      "name": "Dan Redding",
       "role": "Chair",
+      "phone": "704-920-2213",
+      "email": "dpredding@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-redding.jpg"
+    },
+    {
+      "name": "Ingrid Nurse",
+      "role": "Vice Chair",
+      "phone": "704-920-2211",
+      "email": "ifnurse@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-nurse.jpg"
+    },
+    {
+      "name": "Laura Blackwell Lindsey",
+      "role": "Commissioner",
       "phone": "980-401-1872",
       "email": "lblindsey@cabarruscounty.us",
       "photo": "photos/local/cabarrus-boc-lindsey.jpg"
-    },
-    {
-      "name": "Ian Patrick",
-      "role": "Vice Chair",
-      "phone": "704-920-2213",
-      "email": "iwpatrick@cabarruscounty.us",
-      "photo": "photos/local/cabarrus-boc-patrick.jpg"
-    },
-    {
-      "name": "Jeff Jones",
-      "role": "Commissioner",
-      "phone": null,
-      "email": "jdjones@cabarruscounty.us",
-      "photo": "photos/local/cabarrus-boc-jones.jpg"
-    },
-    {
-      "name": "Kenneth Wortman",
-      "role": "Commissioner",
-      "phone": "704-920-2210",
-      "email": "kmwortman@cabarruscounty.us",
-      "photo": "photos/local/cabarrus-boc-wortman.jpg"
     },
     {
       "name": "Stuart Valzonis",
@@ -218,6 +211,19 @@
       "phone": "704-920-2109",
       "email": "stvalzonis@cabarruscounty.us",
       "photo": "photos/local/cabarrus-boc-valzonis.jpg"
+    },
+    {
+      "name": "Phil Henry",
+      "role": "Commissioner",
+      "phone": "704-920-2210",
+      "email": "plhenry@cabarruscounty.us",
+      "photo": "photos/local/cabarrus-boc-henry.jpg"
     }
-  ]
+  ],
+  "board_photo": {
+    "src": "photos/local/cabarrus-boc-board.jpg",
+    "alt": "The Cabarrus County Board of Commissioners in the commissioners' meeting room",
+    "caption": "The board from December 7, 2026, left to right: Phil Henry, Ingrid Nurse, Dan Redding (chair), Laura Lindsey and Stuart Valzonis."
+  },
+  "announcement": "https://www.cabarruscounty.us/News/Cabarrus-welcomes-new-commissioners"
 }

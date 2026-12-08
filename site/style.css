@@ -4105,3 +4105,6 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-band { margin-top: 14px; } .cm-band h4 { margin: 0 0 6px; font-size: 13px; }
 .cm-link { display: inline-block; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--accent); cursor: pointer; text-align: left; }
 .cm-link:hover { text-decoration: underline; }
+.bc-photo { margin: 6px 0 14px; }
+.bc-photo img { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 12px; }
+.bc-photo figcaption { margin-top: 6px; }

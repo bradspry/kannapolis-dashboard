@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-445 sources, generated from `data/manual/sources.csv`.
+447 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -551,7 +551,9 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [NC General Assembly: House and Senate member lists (ncleg.gov/Members/MemberList/H and /S)](https://www.ncleg.gov/Members/MemberList/H) | North Carolina General Assembly | Web page | Each member's name, party, district, the counties it covers, Raleigh office and phone; the Senate list at /Members/MemberList/S (read daily) |
 | [NC General Assembly: member biographies and official photos](https://www.ncleg.gov/Members/Biography/H/843) | North Carolina General Assembly | Web page | Terms served, occupation and appointment notes (one page per member); official photos from /Members/MemberImage/<chamber>/<id>/Low |
 | [Rowan County: Commissioners](https://www.rowancountync.gov/726/Commissioners) | Rowan County | Web page | Each commissioner's name, title, phone, county email, current term and official photo (read daily) |
-| [Cabarrus County: Board of Commissioners](https://www.cabarruscounty.us/Government/Departments/Board-of-Commissioners) | Cabarrus County | Web page | Commissioners' names, titles, phones, county emails and portraits (read Nov 30, 2026 and kept by hand: the site refuses automated requests) |
+| [Cabarrus County: Board of Commissioners](https://www.cabarruscounty.us/Government/Departments/Board-of-Commissioners) | Cabarrus County | Web page | Commissioners' names, titles, phones, county emails, portraits and the new board's photo (from copies Brad saved Nov 30 and Dec 8, 2026, kept by hand: the site refuses automated requests) |
+| [Cabarrus County: "'New era' of leadership begins in Cabarrus County!" (new commissioners sworn in Dec 7, 2026; text and board photo provided to the dashboard)](https://www.cabarruscounty.us/News/Cabarrus-welcomes-new-commissioners) | Cabarrus County | News release | The board from Dec 7, 2026: members, chair and vice-chair, and the board photo |
+| [Queen City News: Three new faces sworn in as Cabarrus County commissioners (Dec 8, 2026)](https://www.qcnews.com/news/u-s/north-carolina/cabarrus-county/three-new-faces-sworn-in-as-cabarrus-county-commissioners/) | Queen City News | News article | Confirms the swearing-in, chair and vice-chair |
 | [Census Bureau: 119th Congressional District to 2020 Place relationship file, North Carolina](https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_place20_st37.txt) | U.S. Census Bureau | Text file | Which congressional districts include part of Kannapolis, and each one's share of the city's land area |
 | [House Clerk: member data (XML) and official member photos](https://clerk.house.gov/xml/lists/MemberData.xml) | Office of the Clerk of the U.S. House | XML | Each representative's name, party, Washington office and phone, swearing-in date and committees (read daily); photos from clerk.house.gov/images/members |
 | [house.gov: Directory of Representatives](https://www.house.gov/representatives) | U.S. House of Representatives | Web page | Each North Carolina representative's official website (read daily) |
