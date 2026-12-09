@@ -113,7 +113,7 @@
       "careers_label": "Search USAJOBS ↗",
       "subtitle": "Federal job openings within 25 miles of Kannapolis",
       "logo": "photos/local/jobs/usflag.svg",
-      "logo_source": "Drawn for the dashboard to the flag's official proportions (Executive Order 10834): 13 stripes, 50 stars, Old Glory Red and Blue",
+      "logo_source": "Drawn for the dashboard to the flag's official proportions (Executive Order 10834): 13 stripes, 50 stars",
       "wave": true,
       "context": {
         "title": "From USAJOBS",
@@ -172,7 +172,7 @@
       "careers": "https://www.usajobs.gov/search/results/?d=VA&l=Salisbury%2C%20North%20Carolina",
       "logo": "photos/local/jobs/usflag.svg",
       "wave": true,
-      "logo_source": "Drawn for the dashboard to the flag's official proportions (Executive Order 10834): 13 stripes, 50 stars, Old Glory Red and Blue",
+      "logo_source": "Drawn for the dashboard to the flag's official proportions (Executive Order 10834): 13 stripes, 50 stars",
       "context": {
         "title": "From USAJOBS",
         "text": [

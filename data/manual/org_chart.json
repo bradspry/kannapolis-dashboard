@@ -1,5 +1,7 @@
 {
   "title": "City of Kannapolis organizational chart (2026)",
+  "checked": "2026-12-09",
+  "_checked": "The day this chart was last brought up to date; City releases about position changes after it are flagged (etl/build_org.py).",
   "source": "https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Administration/Documents/Kannapolis%202026%20Organizational%20Restructuring_pdf%20(Real%20Estate%20Flyer)%20(3).png?ver=KPxbJgZQ_avWU5oc4CTq3Q%3d%3d",
   "notes": [
     "Solid lines are direct supervision; dashed lines are limited oversight or shared supervision.",
@@ -42,14 +44,14 @@
       "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory"
     },
     {
-      "id": "winecoff",
+      "id": "fire_vacant",
       "title": "Fire Chief",
-      "name": "Tracy Winecoff",
-      "phone": "704-920-4260",
+      "name": null,
+      "vacant": true,
       "reports_to": "melton",
       "group": "Public safety",
-      "email": "twinecoff@kannapolisnc.gov",
-      "email_source": "https://kannapolisnc.gov/Government-Departments/Administration/Executive-Team"
+      "source": "https://www.kannapolisnc.gov/news/ID/474/Tracy-Winecoff-Named-Assistant-City-Manager",
+      "_note": "Tracy Winecoff, Fire Chief since 2020, became Assistant City Manager Dec. 9, 2026; the release names no successor."
     },
     {
       "id": "hill",
@@ -82,12 +84,16 @@
       "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory"
     },
     {
-      "id": "acm_vacant",
+      "id": "winecoff",
       "title": "Assistant City Manager",
-      "name": null,
-      "vacant": true,
+      "name": "Tracy Winecoff",
       "reports_to": "melton",
-      "group": "Leadership"
+      "group": "Leadership",
+      "email": "twinecoff@kannapolisnc.gov",
+      "email_source": "https://kannapolisnc.gov/Government-Departments/Administration/Executive-Team",
+      "since": "2026-12-09",
+      "source": "https://www.kannapolisnc.gov/news/ID/474/Tracy-Winecoff-Named-Assistant-City-Manager",
+      "_note": "Appointed Dec. 9, 2026; was Fire Chief (the chart's phone was the Fire Department's, left off). Reporting lines wait for the City's new chart (Brad)."
     },
     {
       "id": "keller",
@@ -96,7 +102,14 @@
       "phone": "704-920-4311",
       "reports_to": "esmith",
       "email": "aprivettekeller@kannapolisnc.gov",
-      "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory"
+      "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory",
+      "successor": {
+        "name": "Betsy Barnette",
+        "title": "Communications",
+        "from": "2026-12-23",
+        "source": "https://www.kannapolisnc.gov/news/ID/473/Betsy-Barnette-Named-Communications-Director",
+        "note": "Annette Privette-Keller retires; Betsy Barnette, the City's Community Engagement Specialist since 2022, becomes Communications Director Dec. 23, 2026."
+      }
     },
     {
       "id": "wong",
