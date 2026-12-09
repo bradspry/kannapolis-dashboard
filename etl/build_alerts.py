@@ -24,7 +24,8 @@ from zoneinfo import ZoneInfo
 
 from common import OUT, USER_AGENT, Thumbs, face_focus, log, write_json
 
-# Approved by Brad, 2026-11-29 (the Independent Tribune is left out on purpose; the Charlotte Business Journal and the Charlotte Observer added).
+# Approved by Brad, 2026-11-29 (the Independent Tribune is left out on purpose; the Charlotte Business Journal and the Charlotte Observer added);
+# WFAE, Spectrum News 1, Axios Charlotte and The Charlotte Ledger added 2026-12-09.
 OUTLETS = {
     "salisburypost.com": "Salisbury Post",
     "wbtv.com": "WBTV",
@@ -33,6 +34,12 @@ OUTLETS = {
     "qcnews.com": "Queen City News",
     "bizjournals.com/charlotte": "Charlotte Business Journal",  # the site carries every city's edition: Charlotte's only
     "charlotteobserver.com": "Charlotte Observer",
+    # Added by Brad, 2026-12-09: regional newsrooms that sometimes report on Kannapolis.
+    "wfae.org": "WFAE",
+    "spectrumlocalnews.com/nc": "Spectrum News 1",  # the site carries every state's edition: North Carolina's only
+    "axios.com/local/charlotte": "Axios Charlotte",  # Axios Local's Charlotte edition only
+    "charlotte.axios.com": "Axios Charlotte",
+    "thecharlotteledger.com": "The Charlotte Ledger",
 }
 CRIME = re.compile(r"\b(stab\w*|shoot\w*|shot|gun\w*|kill\w*|murder\w*|homicide|slay\w*|arrest\w*|charged|charges|"
                    r"suspect\w*|wanted|manhunt|assault\w*|robb\w*|burglar\w*|kidnap\w*|abduct\w*|carjack\w*|"
@@ -42,7 +49,7 @@ LEAVE_OUT_CRIME = False
 DAYS = 30
 A = "{http://www.w3.org/2005/Atom}"
 ZONE = ZoneInfo("America/New_York")
-SUFFIX = re.compile(r"\s*[|–—-]\s*(charlotte observer|charlotte business journal|bizjournals|salisbury post|wbtv|wsoc[- ]?tv|wsoc|wcnc(\.com)?|qcnews(\.com)?|queen city news|fox 46.*)\s*$", re.I)
+SUFFIX = re.compile(r"\s*[|–—-]\s*(wfae( 90\.7)?|spectrum news( 1)?|axios charlotte|axios|the charlotte ledger|charlotte observer|charlotte business journal|bizjournals|salisbury post|wbtv|wsoc[- ]?tv|wsoc|wcnc(\.com)?|qcnews(\.com)?|queen city news|fox 46.*)\s*$", re.I)
 
 
 def plain(s: str | None) -> str:
