@@ -27,7 +27,6 @@ from common import MANUAL, OUT, USER_AGENT, log, repo_constants, write_json
 REPO = "kannapolis-gas"
 NAMES = {"ZIP_CODES", "LIMIT", "MAX_PRICE_AGE_HOURS", "FUEL_GRADES", "AIRPORTS", "PINNED_STATIONS", "_AIRNAV_ROW"}
 FUEL_FILTER = {"regular_gas": 1, "diesel": 4}  # GasBuddy's fuel filter ids (py-gasbuddy FUEL_FILTER_IDS)
-BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0 Safari/537.36"
 HISTORY_DAYS = 400
 
 
@@ -37,7 +36,7 @@ def get(url: str) -> str:
         if attempt:
             time.sleep(4 * attempt)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": BROWSER}), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=30) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             last = e
