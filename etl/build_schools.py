@@ -45,9 +45,31 @@ def build(slug: str) -> None:
     write_json(f"{slug}.json", {k: v for k, v in info.items() if not k.startswith("_")})
 
 
+DOW = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def build_rccc() -> None:
+    """Rowan-Cabarrus Community College (data/manual/rccc.json): its academic calendars, transcribed by hand. Each row
+    keeps the weekday the PDF prints beside the date ("Monday-Friday"); every date must fall on it, and ranges run forward."""
+    info = json.loads((MANUAL / "rccc.json").read_text())
+    for cal in info["calendars"]:
+        for e in cal["events"]:
+            a = dt.date.fromisoformat(e["date"]); b = dt.date.fromisoformat(e.get("end", e["date"]))
+            want = e["dow"].split("-")
+            if b < a or DOW[a.weekday()] != want[0] or DOW[b.weekday()] != want[-1]:
+                raise ValueError(f"rccc {cal['year']}: {e['title']} ({e['date']}{'–' + e['end'] if e.get('end') else ''}) isn't {e['dow']}; check the transcription")
+        kinds = {e["kind"] for e in cal["events"]}
+        for need in ("term_start", "term_end", "closed", "graduation"):
+            if need not in kinds:
+                raise ValueError(f"rccc {cal['year']}: no {need} dates")
+        log(f"rccc: {cal['year']} calendar, {len(cal['events'])} dates, every one on its printed weekday")
+    write_json("rccc.json", {k: v for k, v in info.items() if not k.startswith("_")})
+
+
 def main() -> None:
     for slug in DISTRICTS:
         build(slug)
+    build_rccc()
 
 
 if __name__ == "__main__":

@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-456 sources, generated from `data/manual/sources.csv`.
+468 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -647,6 +647,18 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Girl Grind Beverage Co.: Christmas Sip & Shop and Kids Christmas Scavenger Hunt, Sunday, Dec 13, 2026 (post and flyer provided to the dashboard)](https://www.facebook.com/share/p/18qpaPrKcR/) | Girl Grind Beverage Co. | Social media post | The Christmas Sip & Shop: date, hours, scavenger hunt, vendor spots, flyer |
 | [Kannapolis Education Foundation website (home, Give Now, Breakfast, Class Contributions, Board Members)](https://www.kefgives.org) | Kannapolis Education Foundation | Web page | Ways to give (online, by mail, class gifts), what the foundation has given, the breakfast, contact, board |
 | [Kannapolis Education Foundation logo](https://www.kefgives.org) | Kannapolis Education Foundation | Image | Logo in the Kannapolis City Schools window |
+| [Rowan-Cabarrus Community College Academic Calendar 2026-2027 (revised February 17, 2026)](https://www.rccc.edu/wp-content/uploads/2026/02/2026-2027-Academic-Calendar.pdf) | Rowan-Cabarrus Community College | PDF | Term starts and ends, closings, breaks, withdrawal deadlines, graduation, and faculty and staff dates |
+| [Rowan-Cabarrus Community College Academic Calendar 2027-2028 (revised September 22, 2026)](https://www.rccc.edu/wp-content/uploads/2026/10/Academic-Calendar-2027-2028.pdf) | Rowan-Cabarrus Community College | PDF | Term starts and ends, closings, breaks, withdrawal deadlines, graduation, and faculty and staff dates |
+| [Rowan-Cabarrus Community College website (home; Academic Calendar page)](https://www.rccc.edu/academic-calendar/) | Rowan-Cabarrus Community College | Web page | Links to the calendars, main phone number, admissions email, logo, campus locations and addresses |
+| [Rowan-Cabarrus Community College: Get Started](https://www.rccc.edu/get-started/) | Rowan-Cabarrus Community College | Web page | Degrees, diplomas and certificates offered, faculty-to-student ratio, ways to start |
+| [Rowan-Cabarrus Community College: Academic Programs](https://www.rccc.edu/academics/) | Rowan-Cabarrus Community College | Web page | People educated since 1963, transfer degrees and hours, Early College High Schools with the three districts |
+| [Rowan-Cabarrus Community College: Tuition and Fees](https://www.rccc.edu/recordsregistration/tuition-and-fees/) | Rowan-Cabarrus Community College | Web page | Tuition per credit hour and semester maximums (in and out of state), required fees, lab and other costs; the semester total is added up from these |
+| [Rowan-Cabarrus Community College: Paying for College](https://www.rccc.edu/paying-for-college/) | Rowan-Cabarrus Community College | Web page | Financial aid and Foundation scholarships |
+| [Rowan-Cabarrus Community College: Admissions Process](https://www.rccc.edu/admissions/admissions-process/) | Rowan-Cabarrus Community College | Web page | The six steps to enroll, application and residency links, transcripts, processing time, orientation |
+| [Rowan-Cabarrus Community College: Career and College Promise](https://www.rccc.edu/highschool/) | Rowan-Cabarrus Community College | Web page | Tuition-free dual enrollment for eligible high school juniors and seniors |
+| [Rowan-Cabarrus Community College: eLearning](https://www.rccc.edu/elearning/) | Rowan-Cabarrus Community College | Web page | Online courses offered |
+| [Rowan-Cabarrus Community College: Transfer Success Center](https://www.rccc.edu/transfercenter/) | Rowan-Cabarrus Community College | Web page | Transferring to a university |
+| [Rowan-Cabarrus Community College: Campus Tours and New Student Orientation](https://www.rccc.edu/admissions/walk-talk-registration/) | Rowan-Cabarrus Community College | Web page | Campus tours (size, who leads, check-in), orientation options |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

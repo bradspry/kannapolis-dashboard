@@ -109,11 +109,11 @@ export function schoolTile(K, size, head) {
   const list = upcoming(K, now).filter((e) => e !== off);
   const items = h("ul", { class: "kcs-list", role: "list" }, list.slice(0, size === "m" ? 2 : size === "l" ? 8 : 10).map((e) => row(e, now)));
   const meta = h("p", { class: "tile-meta" }, `${K.year} calendar${K.student_days ? ` · ${K.student_days} student days` : ""}`);
-  const menus = K.menus ? h("a", { class: "ws-finder", href: K.menus, target: "_blank", rel: "noopener" }, "🍽 School menus ↗") : null;
+  const menus = K.menus ? h("a", { class: "rc-btn", href: K.menus, target: "_blank", rel: "noopener" }, "🍽 School menus ↗") : null;
   if (size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top kcs-xl" },
     h("div", {}, status, offLine, K.times ? [h("div", { class: "mini-head" }, "School hours"), times(K, "compact")] : null),
-    h("div", {}, h("div", { class: "mini-head" }, "Coming up"), items, h("div", { class: "kcs-foot" }, meta, menus, giveBtn(K)))));
-  return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? menus : h("div", { class: "kcs-foot" }, meta, menus, giveBtn(K)));
+    h("div", {}, h("div", { class: "mini-head" }, "Coming up"), items, h("div", { class: "kcs-foot" }, meta, h("div", { class: "kcs-foot-btns" }, menus, giveBtn(K))))));
+  return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? menus : h("div", { class: "kcs-foot" }, meta, h("div", { class: "kcs-foot-btns" }, menus, giveBtn(K))));
 }
 
 export function renderSchool(K, sup) {

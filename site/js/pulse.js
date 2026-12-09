@@ -664,6 +664,7 @@ export const STORIES = {
     { id: "boards", name: "School Boards", blurb: "The three elected Boards of Education: meetings, members, recordings and minutes", ids: ["kcsboard", "ccsboard", "rssboard"], big: ["kcsboard", "ccsboard", "rssboard"], fixed: true, allLarge: true, phoneTall: true },
     { id: "students", name: "Students", blurb: "Students experiencing homelessness in the three districts around Kannapolis", ids: ["homeless"], xl: ["homeless"] },
     { id: "work", name: "Work in the Schools", blurb: "Openings at Kannapolis City, Cabarrus County and Rowan-Salisbury Schools, and school bus driver jobs", ids: ["job-kcs", "school-bus", "job-ccs", "job-rss"], fixed: true, stays: true },
+    { id: "higher", name: "Higher Education", blurb: "Rowan-Cabarrus Community College: terms, closings, breaks and deadlines", ids: ["rccc"], big: ["rccc"], phoneTall: true, last: true }, // at the bottom, below the rest (Brad, Dec. 8, 2026)
   ],
   // News: local reporting first, then what the City announces.
   news: [

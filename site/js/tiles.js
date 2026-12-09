@@ -63,6 +63,7 @@ import { putthausTile } from "./sections/putthaus.js";
 import { foxfireTile } from "./sections/foxfire.js";
 import { skatelandTile } from "./sections/skateland.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
+import { rcccTile } from "./sections/rccc.js";
 import { vvTile } from "./sections/venividivici.js";
 import { gaelicTile } from "./sections/gaelic.js";
 import { prepGames, nextHome, homeStands, standLabel, nextGameCard, ballparkEvents, ballparkCard, fmtDay as bbDay, fmtTime as bbTime } from "./sections/baseball.js";
@@ -953,6 +954,7 @@ export function tileDefs(data, COLORS) {
     ...Object.entries(FED_WIDGETS).map(([id, w]) => data.federal && fedMembers(data.federal, id).length && { id, opens: id, size: "m", label: w.title, build: (size) => federalTile(id, data.federal, size, head, data.sessions) }),
     data.rowan?.meetings?.length && { id: "rowan", opens: "rowan", size: "l", label: "Rowan Commissioners", build: (size) => commissionersTile("rowan", data.rowan, size, head) },
     data.districts?.districts?.length && { id: "districts", opens: "districts", size: "xl", label: "School District Map", build: (size) => districtTile(data.districts, data.boundaries, size, head) },
+    data.rccc?.calendars?.length && { id: "rccc", opens: "rccc", size: "l", label: "Rowan-Cabarrus Community College", build: (size) => rcccTile(data.rccc, size, head) },
     data.kcs?.events?.length && { id: "kcs", opens: "kcs", size: "l", label: "Kannapolis City Schools", build: (size) => schoolTile(data.kcs, size, supHead(data.superintendents?.kcs, size)) },
     data.ccs?.events?.length && { id: "ccs", opens: "ccs", size: "l", label: "Cabarrus County Schools", build: (size) => schoolTile(data.ccs, size, supHead(data.superintendents?.ccs, size)) },
     ...Object.entries(BOARDS).map(([k, b]) => data[k]?.members?.length && { id: k, opens: k, size: "l", label: b.title, build: (size) => boardTile(k, data[k], size, head) }),
