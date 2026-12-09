@@ -1304,6 +1304,7 @@ body.editing .spacer-label { display: block; font-size: 13px; color: var(--text-
 .bb-swatch.home, .bb-cell.home { background: color-mix(in oklab, var(--icon-6) 26%, var(--surface-1)); border: 1px solid color-mix(in oklab, var(--icon-6) 60%, transparent); }
 .bb-swatch.away, .bb-cell.away { background: transparent; border: 1px dashed var(--baseline); }
 .bb-detail { margin: 0; font-size: 14px; min-height: 1.4em; }
+.bb-detail:empty { display: none; } /* no game tapped yet: the legend sits right on the calendars */
 .bb-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .bb-month h4 { margin: 0 0 8px; font-size: 15px; }
 .bb-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
@@ -3987,6 +3988,15 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .bb-events ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 14px; }
 .bb-events li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
 .bb-events li p { margin: 4px 0 0; }
+/* Team News (baseball.js newsSection) */
+.bb-news-stories { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 14px; }
+.bb-news-stories li { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: start; }
+.bb-news-stories img { width: 132px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; }
+.bb-news-stories p { margin: 4px 0 0; }
+.bb-news h4 { margin: 16px 0 6px; }
+.bb-news-recaps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bb-news-recaps li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
+@media (max-width: 480px) { .bb-news-stories li { grid-template-columns: 96px minmax(0, 1fr); } .bb-news-stories img { width: 96px; } }
 .ev-src { color: var(--text-muted); font-size: .92em; }
 
 /* Falls Jewelers (tile_art "jewel", sections/jewel.js): sparkles on the edges of each piece's picture */

@@ -102,6 +102,24 @@ function ballparkSection(bp) {
       h("a", { href: bp.source, target: "_blank", rel: "noopener" }, "Explore Cabarrus"), ", the county's visitors bureau (the team posts them on social media), read daily."));
 }
 
+/** "Team News": the team's own news (build_baseball.py, from its MiLB.com feed). Announcements and features with
+ *  their photos; game recaps below them, a line each (Brad, Dec. 9, 2026). */
+function newsSection(bb) {
+  const items = bb.news || [];
+  if (!items.length) return null;
+  const day = (s) => fmtDay(parseDay(s), { month: "short", day: "numeric", year: parseDay(s).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+  const link = (n, ...kids) => h("a", { href: n.url, target: "_blank", rel: "noopener" }, ...kids);
+  const stories = items.filter((n) => !n.recap), recaps = items.filter((n) => n.recap);
+  return h("section", { class: "card bb-news" }, h("h3", {}, "Team News"),
+    stories.length ? h("ul", { class: "bb-news-stories", role: "list" }, stories.map((n) => h("li", {},
+      n.image ? link(n, h("img", { src: n.image, alt: "", loading: "lazy" })) : h("span"),
+      h("div", {}, h("div", { class: "tile-meta" }, n.date ? day(n.date) : ""), h("b", {}, link(n, n.title)),
+        n.summary ? h("p", {}, n.summary) : null)))) : null,
+    recaps.length ? [h("h4", {}, "Game recaps"), h("ul", { class: "bb-news-recaps", role: "list" }, recaps.map((n) => h("li", {},
+      h("span", { class: "tile-meta" }, n.date ? day(n.date) : ""), link(n, n.title))))] : null,
+    h("p", { class: "tile-meta" }, "From the team's ", h("a", { href: bb.news_feed.replace(/feeds\/news\/rss\.xml$/, "news"), target: "_blank", rel: "noopener" }, "news on MiLB.com"), ", read daily."));
+}
+
 let filter = "all", selected = null;
 
 export function renderBaseball(bb, bp) {
@@ -163,11 +181,13 @@ export function renderBaseball(bb, bp) {
       h("div", { class: "card" }, h("h3", {}, "Upcoming home stands"),
         h("ul", { class: "bb-stands", role: "list" }, stands.slice(0, 8).map((s) => h("li", {},
           h("span", { class: "bb-stand-dates" }, standLabel(s)), h("b", {}, `vs ${s.name}`), h("small", {}, `${s.games.length} games`)))))),
+    ballparkSection(bp),
+    // the filter and legend sit right on top of the calendars they work (Brad, Dec. 9, 2026)
     h("div", { class: "bb-key" }, chips,
       h("span", { class: "bb-legend" }, h("span", { class: "bb-swatch home" }), "Home (vs)", h("span", { class: "bb-swatch away" }), "Away (@)"),
       h("span", { class: "tile-meta" }, "Tap a game for details.")),
-    ballparkSection(bp),
     detail, cals,
+    newsSection(bb),
     h("div", { class: "card bb-facts" },
       h("div", {}, h("h3", {}, "2027 season"),
         h("ul", { role: "list" },
