@@ -2,6 +2,7 @@
 // the menu and build-your-own fizzy. From data/manual/girlgrind.json (machine-parsed from its site; the menus are
 // images there, so it's a snapshot, and the signature drinks change monthly). Hours aren't posted: call.
 import { h, fill } from "../ui.js";
+import { eventLine, shopEvent } from "./shop.js";
 
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
@@ -39,10 +40,29 @@ function headWithOwner(g, size, head) {
   return hd;
 }
 
+const t12 = (t) => new Date(2000, 0, 1, ...t.split(":").map(Number)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
+
+/** The shop's event (the Christmas Sip & Shop), from its post: flyer, hours, the kids' hunt, vendor spots. */
+function eventCard(g) {
+  const e = shopEvent(g);
+  if (!e) return null;
+  return h("section", { class: "card gg-event" },
+    e.flyer ? h("img", { class: "gg-flyer", src: e.flyer.src, alt: e.flyer.alt, loading: "lazy" }) : null,
+    h("div", {}, h("div", { class: "bb-next-label" }, e.when),
+      h("h3", {}, e.title.replace(/, \d.*$/, "")),
+      h("p", {}, h("b", {}, `${t12(e.start)} to ${t12(e.end)}`), ` · ${g.address_short}`),
+      h("p", {}, "Grab a Christmas coffee, get some holiday shopping done and support local small businesses at the vendor booths."),
+      e.hunt ? h("p", {}, h("b", {}, `🎁 ${e.hunt.title}, ${t12(e.hunt.start)} to ${t12(e.hunt.end)}: `), e.hunt.what) : null,
+      // the site's Vendor Market page has a "Sign up now" button that links nowhere (checked Dec 8, 2026), so: the phone and the post
+      e.vendors ? h("p", { class: "tile-meta" }, `Want to be a vendor? ${e.vendors} Call `, h("a", { href: tel(g.phone) }, g.phone), " or see the post.") : null,
+      h("p", { class: "el-links" }, ext(e.url, "Girl Grind's post ↗"))));
+}
+
 export function girlGrindTile(g, size, head) {
   const top = h("div", { class: "lib-tile-head" }, headWithOwner(g, size, head), logo(g, size));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, "Drive-thru drinks"),
-    h("p", { class: "tile-meta el-where" }, "📍 ", g.address_short, " · ", h("a", { href: tel(g.phone) }, "call for hours")));
+    h("p", { class: "tile-meta el-where" }, "📍 ", g.address_short, " · ", h("a", { href: tel(g.phone) }, "call for hours")),
+    size === "s" ? null : eventLine(g, { compact: true }));
   if (size === "s") return h("div", { class: "tile-body" }, top, info);
   if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top el-m" },
     h("div", {}, info, buttons(g, { compact: true })), h("div", {}, bestSellers(g, 2, { compact: true }))));
@@ -63,6 +83,7 @@ export function renderGirlGrind(g) {
         h("p", { class: "el-tagline" }, g.tagline), h("p", { class: "tile-meta" }, ext(g.map, `${g.address} ↗`), " · ", h("a", { href: tel(g.phone) }, g.phone)),
         h("p", { class: "tile-meta" }, g.where), h("p", { class: "tile-meta" }, g.hours_note)),
       h("div", { class: "el-hero-actions" }, buttons(g))),
+    eventCard(g),
     h("section", { class: "card" }, h("h3", {}, "Best sellers"), bestSellers(g, 5)),
     h("section", { class: "card" }, h("h3", {}, specialsLabel(g)),
       h("div", { class: "gg-groups" }, sp.groups.map((gr) => h("div", {}, h("h4", {}, gr.group, h("small", {}, ` · ${gr.sizes}`)),

@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-453 sources, generated from `data/manual/sources.csv`.
+454 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -644,6 +644,7 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [LEHD Origin-Destination Employment Statistics (LODES 8): North Carolina main and auxiliary files, South Carolina auxiliary file, and the NC geography crosswalk](https://lehd.ces.census.gov/data/) | U.S. Census Bureau | CSV | Where Kannapolis residents work and where Kannapolis workers live (primary jobs), by town and county, with their ages, earnings and industries; each place's location (read yearly) |
 | [OnTheMap](https://onthemap.ces.census.gov/) | U.S. Census Bureau | Web app | The Census Bureau's map of the same LODES data |
 | [Rowan County: "A New Chapter for Rowan County!" (new commissioners sworn in Dec 7, 2026; Caskey chairman, Leonard vice chair; text and board photo provided to the dashboard)](https://www.facebook.com/share/p/1CLBaMF8RY/) | Rowan County | Social media post | The board from Dec 7, 2026: chair and vice chair, and the board photo |
+| [Girl Grind Beverage Co.: Christmas Sip & Shop and Kids Christmas Scavenger Hunt, Sunday, Dec 13, 2026 (post and flyer provided to the dashboard)](https://www.facebook.com/share/p/18qpaPrKcR/) | Girl Grind Beverage Co. | Social media post | The Christmas Sip & Shop: date, hours, scavenger hunt, vendor spots, flyer |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

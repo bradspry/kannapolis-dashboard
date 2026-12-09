@@ -3097,6 +3097,10 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .vv-pics img:first-child { object-position: 100% 50%; }
 @media (max-width: 720px) { .vv-pics.win { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vv-pics.win img { height: 150px; } }
 .gg-logo { padding: 2px; }
+.gg-event { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.gg-event h3 { margin: 2px 0 6px; } .gg-event p { margin: 0 0 8px; }
+.gg-flyer { width: 100%; aspect-ratio: 1552 / 2000; object-fit: cover; border-radius: 12px; background: #fff; }
+@media (max-width: 560px) { .gg-event { grid-template-columns: 1fr; } .gg-flyer { max-width: 260px; margin: 0 auto; } }
 .gg-best { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .gg-best.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tile-w.size-l .gg-best.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }

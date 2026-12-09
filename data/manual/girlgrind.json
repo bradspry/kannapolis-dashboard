@@ -204,5 +204,25 @@
   "allergen": "Not a certified allergen-free facility: it handles eggs, wheat, peanuts, tree nuts, soy, milk and coconut.",
   "source": "Machine-parsed from the Girl Grind Beverage Co. website (home, about and menu pages, menu boards and the November specials), November 26, 2026",
   "owner": "Makayla",
-  "owner_photo": "photos/local/girlgrind-owner.jpg"
+  "owner_photo": "photos/local/girlgrind-owner.jpg",
+  "event": {
+    "date": "2026-12-13",
+    "show_from": "2026-12-08",
+    "start": "09:00",
+    "end": "16:00",
+    "title": "Christmas Sip & Shop, 9 AM to 4 PM",
+    "detail": "Local vendors' booths, a Christmas coffee and holiday shopping, plus a kids' Christmas scavenger hunt from noon to 1 PM.",
+    "hunt": {
+      "start": "12:00",
+      "end": "13:00",
+      "title": "Kids' Christmas scavenger hunt",
+      "what": "Kids explore the vendor booths, search for hidden goodies and collect surprises along the way: NeeDohs, Pokémon, rubber ducks and more."
+    },
+    "vendors": "Girl Grind has a few vendor spots left.",
+    "flyer": {
+      "src": "photos/local/girlgrind-sip-shop.jpg",
+      "alt": "Flyer: Kids Christmas Scavenger Hunt at Girl Grind's Christmas Sip & Shop, Sunday, December 13th, 12 PM to 1 PM, 806 S. Main St."
+    },
+    "url": "https://www.facebook.com/share/p/18qpaPrKcR/"
+  }
 }

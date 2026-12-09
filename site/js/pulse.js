@@ -87,6 +87,17 @@ const RULES = {
     return found.sort((a, b) => b.score - a.score)[0] || null;
   },
   venividivici: (D, now) => shopPulse(D.venividivici, now),
+  girlgrind(D, now) {
+    // Its event (the Christmas Sip & Shop): the kids' scavenger hunt leads that morning, and the day's line ends at closing.
+    const g = D.girlgrind, e = g?.event; if (!e) return null;
+    const mins = 60 * now.getHours() + now.getMinutes();
+    if (e.date === ymd(now)) {
+      if (e.end && mins >= clockMin(e.end)) return null;
+      if (e.hunt && mins < clockMin(e.hunt.end)) return { score: 70, reason: `Girl Grind: ${e.title.replace(/, \d.*$/, "")}, kids' scavenger hunt at ${clock(e.hunt.start)}` };
+      return { score: 66, reason: `Girl Grind: ${e.title.replace(/, \d.*$/, "")} until ${clock(e.end)}` };
+    }
+    return shopPulse(g, now);
+  },
   provisions(D, now) {
     // The POM: an event today or tomorrow (live music, karaoke, the Grinch), then Wine Down Wednesday / Sunday Ticket.
     const p = D.provisions; if (!p) return null;
