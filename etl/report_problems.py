@@ -1,4 +1,4 @@
-"""Tell Brad when a scraper fails on the live site (Brad, Dec. 8, 2026): one standing GitHub issue, "Harvester problems" (first named "Scraper problems"; renamed when it next clears).
+"""Tell Brad when a scraper fails on the live site (Brad, Dec. 8, 2026): one standing GitHub issue, "Harvester problems".
 
 Each workflow's last step runs this. It reads the problems the run's steps logged (etl/common.py collects any log line
 saying a source couldn't be read or a step failed, into the file KDASH_PROBLEMS names) and:
@@ -20,7 +20,6 @@ import subprocess
 from zoneinfo import ZoneInfo
 
 TITLE = "Harvester problems"
-OLD_TITLES = ("Scraper problems",)  # its first name; renamed when it next clears (Brad, Dec. 9, 2026)
 REPO = os.environ.get("GITHUB_REPOSITORY", "bradspry/kannapolis-dashboard")
 SECRETS = ("GOOGLE_ALERTS_FEED", "DRIVENC_API_KEY", "EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "FB_APP_TOKEN", "KDASH_CONTACT",
            "CENSUS_API_KEY", "GH_TOKEN", "GITHUB_TOKEN")
@@ -50,8 +49,8 @@ def main() -> None:
     if os.environ.get("JOB_STATUS") == "failure" and not problems:
         problems = ["A step of this run failed before its scrapers could report (see the run's log)."]
 
-    found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", 'in:title "problems"', "--json", "number,title,state,body", "--limit", "10"))
-    issue = next((i for i in found if i["title"] == TITLE), None) or next((i for i in found if i["title"] in OLD_TITLES), None)
+    found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", f'in:title "{TITLE}"', "--json", "number,title,state,body", "--limit", "5"))
+    issue = next((i for i in found if i["title"] == TITLE), None)
     state = json.loads(STATE_RE.search(issue["body"]).group(1)) if issue and STATE_RE.search(issue["body"]) else {}
     state[wf] = {"ok": not problems, "date": today, "run": run, "count": len(problems)}
     def status(v: dict) -> str:
@@ -71,8 +70,6 @@ def main() -> None:
         num = issue["number"]
         gh("issue", "edit", str(num), "-R", REPO, "--body-file", "-", data=body)
         if problems and issue["state"] == "CLOSED":
-            if issue["title"] != TITLE:
-                gh("issue", "edit", str(num), "-R", REPO, "--title", TITLE)
             gh("issue", "reopen", str(num), "-R", REPO)
 
     if problems:
@@ -89,8 +86,6 @@ def main() -> None:
     elif all_ok and issue and issue["state"] == "OPEN":
         gh("issue", "comment", str(num), "-R", REPO, "--body", f"All clear: every workflow's latest run is clean ({wf}, {today}). Closing.")
         gh("issue", "close", str(num), "-R", REPO)
-        if issue["title"] != TITLE:  # cleared: it takes its new name from here on
-            gh("issue", "edit", str(num), "-R", REPO, "--title", TITLE)
         print(f"report: all clean; closed issue #{num}")
     else:
         print(f"report: {wf} clean")
