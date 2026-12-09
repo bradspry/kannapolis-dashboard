@@ -130,6 +130,36 @@
       "_why": "Brad asked for all federal jobs within reasonable commuting distance, measured by the commuting widget (Dec. 9, 2026)."
     },
     {
+      "slug": "statejobs",
+      "name": "State Jobs Nearby",
+      "short": "State Jobs",
+      "sector": "government",
+      "scraper": "statejobs.StateJobsScraper",
+      "where": "Cabarrus and Rowan counties",
+      "subtitle": "State of North Carolina job openings in Cabarrus and Rowan counties",
+      "careers": "https://nc.wd108.myworkdayjobs.com/en-US/NC_Careers?locations=4c5533ba0a0210014f369a9851710000&locations=4c5533ba0a0210014f33d7ca91ee0000",
+      "careers_label": "Search State jobs ↗",
+      "logo": "photos/local/jobs/ncflag.svg",
+      "logo_source": "Drawn for the dashboard to N.C. General Statute 144-1, the state flag",
+      "wave": true,
+      "flag_ratio": 1.5,
+      "flag_strips": 16,
+      "flag_name": "North Carolina flag",
+      "flag_wave": {"dur": "3.1s", "phase": "-1.3s"},
+      "logo_bg": "#dfe3e8",
+      "context": {
+        "title": "From the State's job board",
+        "text": [
+          "State of North Carolina openings in Cabarrus and Rowan counties: prisons, juvenile justice, highways, the Highway Patrol, the courts and more, from the State's official careers site (the same search as checking Cabarrus and Rowan there). Each posting names its agency. Ads open across the state show how many places they list; the ones posted only here name their county.",
+          "Apply through each posting on the State's careers site. Kannapolis Talk isn't operated or endorsed by the State of North Carolina."
+        ],
+        "sources": [
+          {"label": "State of North Carolina careers (Workday)", "url": "https://nc.wd108.myworkdayjobs.com/en-US/NC_Careers"}
+        ]
+      },
+      "_why": "Brad asked for State jobs with Cabarrus and Rowan checked (Dec. 9, 2026); robots.txt allows /NC_Careers/. One visit a day, with a page turn when there are more than 20."
+    },
+    {
       "slug": "rss",
       "name": "Rowan-Salisbury Schools",
       "sector": "schools",

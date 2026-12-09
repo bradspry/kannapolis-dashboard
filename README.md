@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-484 sources, generated from `data/manual/sources.csv`.
+486 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -367,6 +367,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Executive Order 10834, the Flag of the United States (1959)](https://www.archives.gov/federal-register/codification/executive-order/10834.html) | National Archives (Federal Register) | Web page | The U.S. flag drawn for the Salisbury VA and Federal Jobs Nearby widgets: the order's proportions (hoist 10 to fly 19), 13 stripes and 50 stars |
 | [USAJOBS Search API: federal openings within 25 miles of Kannapolis](https://developer.usajobs.gov/api-reference/get-api-search) | U.S. Office of Personnel Management (USAJOBS) | JSON (documented public API; key) | Every agency's openings with a work site within 25 miles (nationwide remote postings and the Salisbury VA's left out), read daily in one request; each links to its official announcement |
 | [Census Bureau OnTheMap (LEHD) commuting data](https://onthemap.ces.census.gov/) | U.S. Census Bureau | Data (2024) | The 25-mile radius: about 73% of working Kannapolis residents work in Kannapolis or within 25 miles; 40 miles adds about 3 points |
+| [State of North Carolina careers (Workday): Cabarrus and Rowan counties](https://nc.wd108.myworkdayjobs.com/en-US/NC_Careers) | State of North Carolina | Web page | Openings in Cabarrus and Rowan counties, with each posting's agency, read daily in one visit (a page turn when there are more than 20); robots.txt allows the careers pages |
+| [N.C. General Statute 144-1, State flag](https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_144/GS_144-1.html) | North Carolina General Assembly | Web page | The North Carolina flag drawn for the State Jobs Nearby widget: blue union, red and white bars, the star with N and C, the two dated scrolls, half again as long as it is wide |
 | [City of Kannapolis logo](https://www.kannapolisnc.gov/Portals/_default/skins/kannapolis/images/logo.png) | City of Kannapolis | PNG | Logo; widget color measured from it |
 | [Kannapolis City Schools logo](https://resources.finalsite.net/images/v1707768219/kcsk12ncus/nkeb6sv2kfs3ay9h0wzn/ALB_Logo.png) | Kannapolis City Schools | PNG | Logo; widget color measured from it |
 | [Cabarrus County Government logo](https://www.governmentjobs.com/AgencyPages/cabarruscounty/agencyImages/download/CabCountyLogoFinal1.png) | Cabarrus County Government | PNG | Logo; widget color measured from it |

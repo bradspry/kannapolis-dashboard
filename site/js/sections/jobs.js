@@ -32,8 +32,12 @@ function wavingFlag(emp) {
   // (style.css): strips meet exactly, with no overlap and no seams (Brad's screen recordings, Dec. 9, 2026, showed
   // seams, then doubled stars and a sliver of blue, from fractional widths and overlaps).
   // Style strings, not objects: h() assigns style objects, which drops custom properties like --i.
-  return h("span", { class: "flag-wave", role: "img", "aria-label": `${emp.name}: U.S. flag`, style: `--n:${FLAG_STRIPS}` },
-    Array.from({ length: FLAG_STRIPS }, (_, i) => h("span", { style: `background-image:url("${emp.logo}");--i:${i}` })));
+  // Each flag sets its shape and strips (jobs.json): the U.S. flag 19:10 in 20 strips; North Carolina's 3:2 in 16, so
+  // either fits the same badges on whole pixels. A flag can also set its own pace and starting point (flag_wave), so two
+  // flags side by side don't wave in step (Brad, Dec. 9, 2026).
+  const n = emp.flag_strips || FLAG_STRIPS;
+  return h("span", { class: "flag-wave", role: "img", "aria-label": `${emp.name}: ${emp.flag_name || "U.S. flag"}`, style: `--n:${n};--ratio:${emp.flag_ratio || 1.9}${emp.flag_wave ? `;--dur:${emp.flag_wave.dur};--phase:${emp.flag_wave.phase}` : ""}` },
+    Array.from({ length: n }, (_, i) => h("span", { style: `background-image:url("${emp.logo}");--i:${i}` })));
 }
 
 /** Tile header: brand-colored briefcase chip, name, and the logo at the right. */

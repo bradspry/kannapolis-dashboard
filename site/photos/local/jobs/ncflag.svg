@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="150" height="100">
+<rect width="900" height="600" fill="#fff"/>
+<rect x="300" width="600" height="300.0" fill="#C8102E"/>
+<rect width="300" height="600" fill="#002868"/>
+<polygon points="150.0,200.0 172.5,269.1 245.1,269.1 186.3,311.8 208.8,380.9 150.0,338.2 91.2,380.9 113.7,311.8 54.9,269.1 127.5,269.1" fill="#fff"/>
+<g fill="#C5A253" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="72" text-anchor="middle"><text x="54.0" y="332.0">N</text><text x="246.0" y="332.0">C</text></g>
+<path d="M33,138 Q150,102 267,138 L267,172 Q150,136 33,172 Z" fill="#C5A253"/><path id="p138" d="M41,162 Q150,126 259,162" fill="none"/><text font-family="Georgia, serif" font-size="21" font-weight="700" fill="#000"><textPath href="#p138" startOffset="50%" text-anchor="middle">MAY 20TH 1775</textPath></text>
+<path d="M33,428 Q150,464 267,428 L267,462 Q150,498 33,462 Z" fill="#C5A253"/><path id="p428" d="M41,452 Q150,488 259,452" fill="none"/><text font-family="Georgia, serif" font-size="21" font-weight="700" fill="#000"><textPath href="#p428" startOffset="50%" text-anchor="middle">APRIL 12TH 1776</textPath></text>
+</svg>
