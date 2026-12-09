@@ -187,22 +187,6 @@
       ],
       "policy": null,
       "source": "https://cabarrus-k12.community.diligentoneplatform.com/Portal/CitizenEngagement.aspx"
-    },
-    "roster": {
-      "_why": "Cabarrus County Schools' board page still listed the old board on Dec 8, 2026 (Brad checked). Applied over the page's list only while the page still names a departed member.",
-      "as_of": "2026-12-07",
-      "source": "https://cabarruscompass.com/p/cabarrus-county-school-board-welcomes",
-      "source_label": "Cabarrus Compass, Dec 8, 2026",
-      "left": [
-        "Sam Treadaway",
-        "Shannon Lancaster"
-      ],
-      "joined": [
-        "Mishell Williams",
-        "Courtney Steinberg"
-      ],
-      "chair": "Catherine Moore",
-      "vice_chair": "Pam Escobar"
     }
   },
   "rssboard": {

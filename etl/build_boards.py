@@ -9,8 +9,7 @@ Kannapolis City Schools: its site's Cloudflare check refuses automated readers (
 Brad's, Dec. 3, 2026), so nothing is requested there. Its board and superintendent are in data/manual/boards.json, as
 read Nov. 30 and Dec. 1, 2026, and updated by hand after a look in a browser.
 
-Cabarrus County Schools (cabarrus.k12.nc.us/boe and /minutesarchive): members with photos, emails and the phone each
-is listed with (the Education Center's main number); minutes through
+Cabarrus County Schools (cabarrus.k12.nc.us/boe and /minutesarchive): members with photos and emails; minutes through
 the last full school year. Its meeting calendar, agendas, this year's minutes and public participation rules are on
 its Diligent Community portal, whose robots.txt turns away all crawlers, so they are hand-kept from the portal's
 pages in data/manual/boards.json and linked; recordings from the district's YouTube playlist of board meetings.
@@ -128,13 +127,19 @@ def youtube(playlist: str, match: str) -> list[dict]:
 def ccs(prev: dict, th: Thumbs, hand: dict) -> dict:
     page = get(f"{CCS}/boe")
     members = []
-    for alt, src, rest in re.findall(r'<img alt="([^"]+?, Board [^"]+)" src="([^"]+)"[^>]*>(?=(.{0,1500}))', page, re.S):
-        rest = re.split(r'<img alt="[^"]+, Board ', rest, maxsplit=1)[0]  # this member's part only
-        name, title = alt.split(", ", 1)
+    # Since Dec 9, 2026 each member is a two-column block: a portrait, then the name in <strong> with the office
+    # (Chair / Vice Chair; none for members) after a <br>, then "Term: … | Email". The alt text describes the photo,
+    # not the person, and the page no longer gives each member a phone.
+    for src, rest in re.findall(r'<img alt="[^"]*" src="(https://files\.smartsites\.parentsquare\.com/3048/[^"]+)"[^>]*>(?=(.{0,2500}))', page, re.S):
+        rest = re.split(r"<img ", rest, maxsplit=1)[0]  # this member's part only
+        name = re.search(r"<strong>(.*?)</strong>", rest, re.S)
+        if not name or not re.search(r"Term:? ", rest):
+            continue
+        office = re.search(r"</strong>\s*<br\s*/?>\s*(.*?)</p>", rest, re.S)
+        office = text(office.group(1)) if office else ""
         email = re.search(r'mailto:([\w.+-]+@[\w.-]+)"', rest)
-        phone = re.search(r"\(\d{3}\) \d{3}-\d{4}", rest)
-        members.append({"name": name.strip(), "title": title.strip(), "email": email.group(1).lower() if email else None,
-                        "phone": phone.group(0) if phone else None, "photo": headshot(th, src)})
+        members.append({"name": text(name.group(1)), "title": f"Board {office}" if office in ("Chair", "Vice Chair") else "Board Member",
+                        "email": email.group(1).lower() if email else None, "phone": None, "photo": headshot(th, src)})
     if len(members) < 5:
         raise RuntimeError(f"ccs board: only {len(members)} members read from {CCS}/boe; its layout may have changed")
     members, roster_note = apply_roster(members, hand.get("roster"), "ccs board")
