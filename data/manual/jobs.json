@@ -136,6 +136,29 @@
       "color": "#6f9abb"
     },
     {
+      "slug": "va",
+      "name": "Salisbury VA Medical Center",
+      "short": "Salisbury VA",
+      "sector": "health",
+      "scraper": "va.VAScraper",
+      "where": "Salisbury",
+      "careers": "https://www.usajobs.gov/search/results/?d=VA&l=Salisbury%2C%20North%20Carolina",
+      "logo": "photos/local/jobs/usflag.svg",
+      "wave": true,
+      "logo_source": "Drawn for the dashboard to the flag's official proportions (Executive Order 10834): 13 stripes, 50 stars, Old Glory Red and Blue",
+      "context": {
+        "title": "From USAJOBS",
+        "text": [
+          "The W.G. (Bill) Hefner VA Medical Center's openings, and any other Department of Veterans Affairs jobs in Salisbury, come from USAJOBS, the federal government's official jobs site, through its public Search API. Apply through each posting's official announcement on USAJOBS.",
+          "Kannapolis Talk isn't operated, sponsored, approved or endorsed by OPM or the VA."
+        ],
+        "sources": [
+          {"label": "USAJOBS Search API", "url": "https://developer.usajobs.gov/api-reference/get-api-search"}
+        ]
+      },
+      "_why": "One of Rowan County's largest employers (Salisbury Post, Jan. 31, 2022). USAJOBS key requested by Brad, Dec. 9, 2026; a U.S. flag in place of a logo (USAJOBS's terms bar using an official seal or logo; Brad chose the flag)."
+    },
+    {
       "slug": "monarch",
       "name": "Monarch",
       "sector": "health",

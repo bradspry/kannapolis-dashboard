@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-476 sources, generated from `data/manual/sources.csv`.
+478 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -359,6 +359,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Zipline job board (Greenhouse Job Board API)](https://boards-api.greenhouse.io/v1/boards/flyzipline/jobs) | Zipline | JSON (documented public API) | Job openings, kept when in North Carolina; read daily in one request |
 | [Crown Bioscience careers page (Workday)](https://jsrglobal.wd1.myworkdayjobs.com/en-US/CrownBio) | Crown Bioscience | Web page | Job openings, kept when in Kannapolis; read daily in one visit |
 | [City of Kannapolis: Success Stories & Business News](https://www.kannapolisnc.gov/Government-Departments/Economic-Development/Success-Stories-Business-News) | City of Kannapolis | Web page | Crown Bioscience's development center in Kannapolis (Sept. 2025) |
+| [USAJOBS Search API: Department of Veterans Affairs openings in Salisbury](https://developer.usajobs.gov/api-reference/get-api-search) | U.S. Office of Personnel Management (USAJOBS) | JSON (documented public API; key) | VA openings (agency code VA) located in Salisbury, N.C., read daily in one request; each links to its official announcement |
+| [Salisbury Post: Who are the largest employers in Rowan County?](https://salisburypost.com/2022/01/31/ask-us-who-are-the-largest-employers-in-rowan-county) | Salisbury Post | News article | The VA ranks among Rowan County's largest employers (N.C. Commerce, 2021) |
 | [City of Kannapolis logo](https://www.kannapolisnc.gov/Portals/_default/skins/kannapolis/images/logo.png) | City of Kannapolis | PNG | Logo; widget color measured from it |
 | [Kannapolis City Schools logo](https://resources.finalsite.net/images/v1707768219/kcsk12ncus/nkeb6sv2kfs3ay9h0wzn/ALB_Logo.png) | Kannapolis City Schools | PNG | Logo; widget color measured from it |
 | [Cabarrus County Government logo](https://www.governmentjobs.com/AgencyPages/cabarruscounty/agencyImages/download/CabCountyLogoFinal1.png) | Cabarrus County Government | PNG | Logo; widget color measured from it |

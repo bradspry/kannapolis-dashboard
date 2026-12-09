@@ -20,7 +20,20 @@ export function brandVars(emp) {
 /** The employer's logo on its own panel (white, or the employer's color for a light logo). */
 export function logoBadge(emp, cls = "job-logo") {
   if (!emp.logo) return null;
-  return h("span", { class: cls, style: emp.logo_bg ? { background: emp.logo_bg } : null }, h("img", { src: emp.logo, alt: `${emp.name} logo` }));
+  return h("span", { class: cls, style: emp.logo_bg ? { background: emp.logo_bg } : null }, emp.wave ? wavingFlag(emp) : h("img", { src: emp.logo, alt: `${emp.name} logo` }));
+}
+
+/** A flag that waves (the Salisbury VA's U.S. flag; Brad, Dec. 9, 2026): the picture cut into thin vertical strips,
+ *  each bobbing up and down a little later than the one before, more toward the fly end. Transform only, so the
+ *  compositor runs it; still under reduced motion (style.css). */
+const FLAG_STRIPS = 20;
+function wavingFlag(emp) {
+  // Each strip is a whole number of pixels wide, placed on whole pixels, showing its own slice of the picture
+  // (style.css): strips meet exactly, with no overlap and no seams (Brad's screen recordings, Dec. 9, 2026, showed
+  // seams, then doubled stars and a sliver of blue, from fractional widths and overlaps).
+  // Style strings, not objects: h() assigns style objects, which drops custom properties like --i.
+  return h("span", { class: "flag-wave", role: "img", "aria-label": `${emp.name}: U.S. flag`, style: `--n:${FLAG_STRIPS}` },
+    Array.from({ length: FLAG_STRIPS }, (_, i) => h("span", { style: `background-image:url("${emp.logo}");--i:${i}` })));
 }
 
 /** Tile header: brand-colored briefcase chip, name, and the logo at the right. */

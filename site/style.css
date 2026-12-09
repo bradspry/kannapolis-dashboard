@@ -2292,6 +2292,24 @@ body::before {
 }
 .job-hero-logo img { width: auto; height: auto; max-width: 136px; max-height: 64px; }
 @media (max-width: 720px) { .job-hero-logo img { max-width: 100px; max-height: 46px; } }
+/* A waving flag (jobs.js wavingFlag): --n strips, each --sw wide (a whole number of pixels), so every strip starts on a
+   whole pixel and meets its neighbors exactly: no overlap, no seams. The flag is --n x --sw wide, 19:10. Each strip
+   moves by transform only, later and farther toward the fly end. Reduced motion: it hangs still. */
+.flag-wave { --sw: 3px; position: relative; display: block; width: calc(var(--sw) * var(--n)); height: calc(var(--sw) * var(--n) / 1.9); }
+.job-logo:has(.flag-wave) { padding-block: 4px; }
+.job-head-s .flag-wave { --sw: 2px; }
+.job-hero-logo .flag-wave { --sw: 6px; }
+@media (max-width: 720px) { .job-hero-logo .flag-wave { --sw: 4px; } }
+.flag-wave > span { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * var(--sw)); width: var(--sw);
+  background-repeat: no-repeat; background-size: calc(var(--sw) * var(--n)) 100%; background-position: calc(var(--i) * var(--sw) * -1) 0;
+  --amp: calc(0.4px + var(--i) * 0.13px);
+  animation: flag-wave 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.09s); will-change: transform; }
+.job-hero-logo .flag-wave > span { --amp: calc(0.8px + var(--i) * 0.26px); }
+@keyframes flag-wave {
+  0%, 100% { transform: translateY(calc(var(--amp) * -1)); }
+  50% { transform: translateY(var(--amp)); }
+}
+@media (prefers-reduced-motion: reduce) { .flag-wave > span { animation: none; transform: none; } }
 /* ---------- Transportation: Rider Transit, paratransit, West Avenue Express ---------- */
 .tr-map-box { position: relative; min-width: 0; min-height: 0; }
 .tr-map-box.mini { height: 100%; min-height: 0; display: grid; place-items: center; }
