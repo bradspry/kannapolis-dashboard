@@ -73,7 +73,8 @@ def main() -> None:
     if not new and not old:
         raise RuntimeError("no Cabarrus Compass posts")
     cutoff = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
-    seen, posts = set(), []
+    seen = {h["url"] for h in info.get("hide", [])}  # posts hidden by hand (manual compass.json "hide")
+    posts = []
     for p in new + old:  # newest copy of each post wins
         if p["url"] in seen or p["date"] < cutoff:
             continue
@@ -97,7 +98,7 @@ def main() -> None:
                 p["column"] = {"name": col["name"], "columnist": col["columnist"]}
     th.prune()
     log(f"compass: {len(new)} posts in the feed, {len(posts)} kept ({sum(p['kannapolis'] for p in posts)} mention Kannapolis)")
-    write_json("compass.json", {**info, "posts": posts})
+    write_json("compass.json", {**{k: v for k, v in info.items() if k != "hide"}, "posts": posts})
 
 
 if __name__ == "__main__":
