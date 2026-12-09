@@ -229,6 +229,24 @@ def add_pictures(stories: list[dict]) -> None:
     log(f"alerts: {sum(1 for s in stories if s.get('image'))} of {len(stories)} stories have the outlet's picture")
 
 
+OBIT = re.compile(r"obituar", re.I)
+
+
+def save_obit_hits(got: list[dict]) -> None:
+    """The alert's obituaries (Brad, Dec. 9, 2026: Kannapolis-connected people's obituaries): every hit whose address or
+    title says obituary, from any site, kept 60 days in obit_hits.json for build_obits.py, which reads the funeral
+    home's own page for a Kannapolis connection (Legacy.com's become leads for Brad). They aren't news stories here."""
+    path = OUT / "obit_hits.json"
+    saved = json.loads(path.read_text()).get("hits", []) if path.exists() else []
+    seen = {h["url"] for h in saved}
+    fresh = [{"title": h["title"], "url": h["url"], "date": h["date"]} for h in got if OBIT.search(h["url"] + " " + h["title"]) and h["url"] not in seen]
+    cutoff = (dt.date.today() - dt.timedelta(days=60)).isoformat()
+    saved = [h for h in saved + fresh if h["date"] >= cutoff]
+    write_json("obit_hits.json", {"hits": saved})
+    if fresh:
+        log(f"alerts: {len(fresh)} obituary hit(s) saved for the Obituaries step")
+
+
 def main(seed: list[dict] | None = None) -> None:
     """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
     prev = OUT / "alerts.json"
@@ -242,7 +260,9 @@ def main(seed: list[dict] | None = None) -> None:
         log("alerts: GOOGLE_ALERTS_FEED not set; keeping the last list")
     else:
         try:
-            for h in hits(fetch(feed)):
+            got = hits(fetch(feed))
+            save_obit_hits(got)
+            for h in got:
                 why = keep(h)
                 if why:
                     dropped[why] = dropped.get(why, 0) + 1

@@ -1,4 +1,9 @@
-"""Obituaries: the newest posted by Kannapolis' four funeral homes, with their services (News tab; Brad, Dec. 6, 2026).
+"""Obituaries: the newest posted by Kannapolis' four funeral homes, with their services (News tab; Brad, Dec. 6, 2026),
+and Kannapolis roots (Brad, Dec. 9, 2026): people with ties here whose obituaries come from other funeral homes, kept
+only when a sentence in the obituary shows the tie (connection(), quoted on the card): Wilkinson's (Concord) and
+Gordon's (Mt. Pleasant) newest, screened daily; the Google Alert's obituary hits (obit_hits.json from build_alerts.py),
+whose funeral home pages are screened the same way, Legacy.com's posted as leads ("needs a look") since Legacy refuses
+this reader; and a hand-kept list (data/manual/obits_roots.json). Hartsell's, Lyerly's and Summersett's sites refuse it.
 
   whitleys  Whitley's Funeral Home (whitleysfuneralhome.com; Tukios)
   ladys     Lady's Funeral Home & Crematory (ladysfuneralhome.com; Tukios)
@@ -26,6 +31,7 @@ import html
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 
 from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
@@ -37,6 +43,10 @@ HOMES = [
     # read ("ta" would read them: set kind back to "ta" if they ever let automated readers in)
     {"id": "clark", "name": "Clark Funeral Home", "site": "https://www.clarkfuneralhomeinc.com", "kind": "link", "list": "/listings", "obits": "/listings"},
     {"id": "brown", "name": "Brown's Kannapolis Mortuary", "site": "https://www.brownkannapolismortuary.net", "kind": "link", "list": "/listings", "obits": "/listings"},
+    # Nearby homes, read only for Kannapolis roots (Brad, Dec. 9, 2026): an obituary is kept only if a sentence in it ties
+    # the person to Kannapolis (connection() below). Same Tukios sitemaps; robots.txt as Whitley's and Lady's.
+    {"id": "wilkinson", "name": "Wilkinson Funeral Home", "site": "https://www.wilkinsonfuneralhome.com", "kind": "tukios", "list": "/obituary-sitemap.xml", "obits": "/obituaries", "roots_only": True, "town": "Concord"},
+    {"id": "gordon", "name": "Gordon Funeral Home & Crematory", "site": "https://www.gordonfuneralhome.com", "kind": "tukios", "list": "/obituary-sitemap.xml", "obits": "/obituaries", "roots_only": True, "town": "Mt. Pleasant"},
 ]
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 MON = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
@@ -135,8 +145,8 @@ def services(L: list[str], died: str | None = None) -> list[dict]:
     return out
 
 
-def read_obit(home: dict, url: str, listed: dict | None = None) -> dict | None:
-    page = fetch(url)
+def read_obit(home: dict, url: str, listed: dict | None = None, page: str | None = None) -> dict | None:
+    page = page or fetch(url)
     listed = listed or {}
     L = lines(page)
     photo, born, died, town, name = None, None, None, None, None
@@ -174,6 +184,29 @@ def read_obit(home: dict, url: str, listed: dict | None = None) -> dict | None:
         age = d.year - b.year - ((d.month, d.day) < (b.month, b.day))
     return {"name": html.unescape(name), "born": born, "died": died, "age": age, "town": re.sub(r",?\s*(NC|N\.C\.|North Carolina)$", "", (town or "").replace("Kannpolis", "Kannapolis").strip()).rstrip(",") or None,
             "home": home["id"], "url": url, "photo": photo, "services": services(L, died)}
+
+
+# A Kannapolis connection (Brad, Dec. 9, 2026), for obituaries from funeral homes outside Kannapolis: the first sentence
+# that says the person lived, was born, grew up or worked here (Cannon Mills, A.L. Brown High...). Not a connection:
+# the county's hospice and its address are in Kannapolis (5003 Hospice Lane, 28081), so donation lines and "died at
+# Tucker Hospice House in Kannapolis" are left out; in a sample of 30 Concord and Mt. Pleasant obituaries every bare
+# "Kannapolis" was one of those.
+CONN = re.compile(
+    r"\b(?:of|from|in|native of|born in|grew up in|raised in|lived in|resident of|resided in|moved to|moved back to|"
+    r"home in|made (?:his|her|their) home in|settled in|returned to|retired to)\s+(?:the\s+)?(?:city of\s+)?Kannapolis\b"
+    r"|\bCannon Mills?\b|\bFieldcrest(?:[- ]Cannon)?\b|\bPillowtex\b|\bA\.\s?L\.\s?Brown\b|\bKannapolis (?:City Schools|High School|Senior High)\b"
+    r"|\bJ\.\s?W\.\s?Cannon High\b", re.I)
+NOT_CONN = re.compile(r"hospice|hospital|medical center|in lieu|memorials?|donations?|may be (?:made|sent)|passed away at|died at|"
+                      r"died peacefully at|funeral home|chapel|cemetery|28081|28083|lane,", re.I)
+SENT = re.compile(r"(?<=[.!?])(?<![A-Z]\.)(?<!Mr\.)(?<!Dr\.)(?<!St\.)(?<!Jr\.)(?<!Sr\.)(?<!Mrs\.)(?<!Ms\.)(?<!Rev\.)\s+(?=[A-Z\"“])")
+
+
+def connection(page_text: str) -> str | None:
+    for sentence in SENT.split(page_text):
+        sentence = sentence.strip()
+        if 20 < len(sentence) < 400 and CONN.search(sentence) and not NOT_CONN.search(sentence):
+            return sentence
+    return None
 
 
 ROOTS = MANUAL / "obits_roots.json"
@@ -228,6 +261,8 @@ def main() -> None:
     prev = OUT / "obits.json"
     old = json.loads(prev.read_text()) if prev.exists() else {}
     known = {o["url"]: o for o in old.get("obits", [])}
+    screened = old.get("screened", {})  # nearby homes' obituaries already checked for a Kannapolis connection: url -> modified
+    leads_seen = set(old.get("leads_seen", []))
     today = dt.date.today()
     for home in HOMES:
         if home["kind"] == "link":
@@ -237,16 +272,28 @@ def main() -> None:
         except Exception as e:  # keep what we have
             log(f"obits: {home['name']}: couldn't read the list ({e})")
             continue
+        if home.get("roots_only"):  # only new or changed pages not already screened (or kept)
+            urls = {u: v for u, v in urls.items() if screened.get(u) != (v.get("modified") or "") or u in known}
         new = [u for u in urls if u not in known]
         # a page changed since it was read (services are often posted a day or two after the obituary): read it again
         changed = [u for u in urls if u in known and urls[u].get("modified") and urls[u]["modified"] != known[u].get("modified")]
         for u in new + changed:
             time.sleep(2)
             try:
-                o = read_obit(home, u, urls[u])
+                page = fetch(u)
+                conn = None
+                if home.get("roots_only"):
+                    screened[u] = urls[u].get("modified") or ""
+                    conn = connection(text(page))
+                    if not conn:
+                        continue  # no Kannapolis connection: not shown
+                o = read_obit(home, u, urls[u], page=page)
             except Exception as e:
                 log(f"obits: {home['name']}: couldn't read {u} ({e})")
                 continue
+            if o and home.get("roots_only"):
+                o.update(home="roots", home_name=home["name"], home_site=home["site"], roots=conn)
+                log(f"obits: Kannapolis roots: {o['name']} ({home['name']})")
             if o:
                 o["first_seen"] = known[u]["first_seen"] if u in known and known[u].get("first_seen") else today.isoformat()
                 o["modified"] = urls[u].get("modified")
@@ -273,6 +320,51 @@ def main() -> None:
             log(f"obits: Kannapolis roots: {o['name']} ({entry['home_name']})")
         else:
             log(f"obits: no name or date of death found on {u}")
+    # The Google Alert's obituary hits (build_alerts.py saves them to obit_hits.json): a funeral home's own page is read
+    # and kept if it shows a Kannapolis connection; one this reader can't open (Legacy.com refuses it) becomes a lead,
+    # posted once to the Harvester problems issue for Brad to send the funeral home's link (data/manual/obits_roots.json).
+    hits_file = OUT / "obit_hits.json"
+    our_hosts = {urllib.parse.urlparse(h["site"]).netloc.lower().removeprefix("www.") for h in HOMES}
+    def who(name: str) -> str:  # first and last name: Legacy adds or drops middle names ("Judith Pierce Charles")
+        w = re.sub(r"[^a-z ]", "", name.lower().replace("jr", "").replace("sr", "")).split()
+        return f"{w[0]} {w[-1]}" if len(w) >= 2 else " ".join(w)
+    known_people = {who(o["name"]) for o in known.values()}
+    for hit in json.loads(hits_file.read_text()).get("hits", []) if hits_file.exists() else []:
+        u = hit["url"]
+        host = urllib.parse.urlparse(u).netloc.lower().removeprefix("www.")
+        named = re.match(r"(.+?) Obituary\b", hit["title"])
+        if u in known or u in screened or u in leads_seen or host in our_hosts or (named and who(named.group(1)) in known_people):
+            continue  # already shown, already checked, or a funeral home this step reads anyway
+        if host.endswith("legacy.com"):
+            leads_seen.add(u)
+            log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\" ({hit['date']}): Legacy.com can't be read, "
+                f"so send its funeral home's own link; needs a look ({u})")
+            continue
+        time.sleep(2)
+        try:
+            page = fetch(u)
+        except Exception as e:  # noqa: BLE001
+            leads_seen.add(u)
+            log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\": its page couldn't be read ({e}); needs a look ({u})")
+            continue
+        screened[u] = ""
+        conn = connection(text(page))
+        if not conn:
+            continue
+        site = re.search(r'<meta property="og:site_name" content="([^"]+)"', page)
+        entry = {"home_name": html.unescape(site.group(1)) if site else host, "home_site": f"https://{urllib.parse.urlparse(u).netloc}",
+                 "town": None, "roots": conn}
+        try:
+            o = read_roots(u, entry)
+        except Exception:  # noqa: BLE001
+            o = None
+        if o:
+            o["first_seen"] = today.isoformat()
+            known[u] = o
+            log(f"obits: Kannapolis roots (from the Google Alert): {o['name']} ({entry['home_name']})")
+        else:
+            leads_seen.add(u)
+            log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\": a connection, but no name and dates this reader can use; needs a look ({u})")
     since = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
     keep = [o for o in known.values() if o["died"] >= since or any(s["date"] >= today.isoformat() for s in o.get("services", []))]
     for o in keep:  # pages read before the town was tidied
@@ -283,7 +375,8 @@ def main() -> None:
     for o in keep:
         o["thumb"] = th.get(o.get("photo")) if o.get("photo") else None
     th.prune()
-    write_json("obits.json", {"homes": [{k: h[k] for k in ("id", "name", "site", "obits")} for h in HOMES], "obits": keep})
+    write_json("obits.json", {"homes": [{k: h[k] for k in ("id", "name", "site", "obits")} for h in HOMES if not h.get("roots_only")],
+                              "obits": keep, "screened": screened, "leads_seen": sorted(leads_seen)})
 
 
 if __name__ == "__main__":

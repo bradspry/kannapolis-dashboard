@@ -68,5 +68,5 @@ export function renderObits(d) {
       h("ul", { class: "ob-homes", role: "list" }, (d.homes || []).map((x) => h("li", {}, ext(x.site + x.obits, `${x.name} ↗`)))),
       h("p", { class: "tile-meta" }, "Obituaries are the funeral homes' own, as they post them; each name opens the full obituary, the guestbook and flowers on the home's site. ",
         "Whitley's and Lady's are read daily (deaths in the last 45 days, and any service still ahead). Clark's and Brown's sites turn away automated readers, so theirs are only linked here. ",
-        "Obituaries marked Kannapolis roots are of people who lived here and died elsewhere, from their own funeral home's page; the connection is quoted from the obituary.")));
+        "Obituaries marked Kannapolis roots are of people with ties here (lived, grew up or worked here, at Cannon Mills or Pillowtex, or went to A.L. Brown) from other funeral homes: Wilkinson's in Concord and Gordon's in Mt. Pleasant are checked daily, others come from a Google Alert or by hand. Each is the funeral home's own page, and the tie is quoted from the obituary.")));
 }
