@@ -524,8 +524,17 @@ html.win-open { overflow: hidden; }
 .now-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c, var(--accent)); }
 .now-dot.alert { background: var(--bad-text); box-shadow: 0 0 0 3px color-mix(in oklab, var(--bad-text) 30%, transparent); }
 /* Home's countdown strip under Right now (os.js countdownStrip) */
-.cd-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 8px 14px; margin-top: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-1); }
-.cd-title { margin: 0; font-size: 13px; font-weight: 650; color: var(--text-secondary); white-space: nowrap; }
+.cd-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 8px 14px; margin-top: 8px; margin-bottom: 26px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-1); }
+.cd-title { margin: 0; font-size: 13px; font-weight: 650; color: var(--text-secondary); white-space: nowrap; position: relative; }
+/* a yellow dot that pulses slower than Right now's: soon, not now (Brad, Dec. 8, 2026) */
+:root { --soon: #c98f00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --soon: #f5c542; } }
+:root[data-theme="dark"] { --soon: #f5c542; }
+.cd-title::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--soon); margin-right: 8px; vertical-align: 1px; }
+.cd-title::after { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -3.5px; border-radius: 50%; background: var(--soon);
+  pointer-events: none; animation: now-pulse 3.6s ease-out infinite; }
+/* the two strips' items line up: both titles take the same width on wide screens */
+@media (min-width: 721px) { .now-title, .cd-title { flex: 0 0 104px; } }
 .cd-items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 320px; min-width: 0; }
 .cd-item { display: inline-flex; align-items: baseline; gap: 6px; border: 1px dashed var(--border); background: transparent; color: var(--text-secondary);
   font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
@@ -540,7 +549,7 @@ button.cd-item { cursor: pointer; } button.cd-item:hover { border-color: var(--a
 .now-seg[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .tile-w.timely { border-color: color-mix(in oklab, var(--accent) 55%, var(--border)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
   0 12px 32px -16px rgba(0, 0, 0, .45), 0 0 28px -8px color-mix(in oklab, var(--accent) 45%, transparent); }
-@media (prefers-reduced-motion: reduce) { .now-title::after { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .now-title::after, .cd-title::after { animation: none; opacity: 0; } }
 @media (max-width: 720px) { .now-bar { padding: 10px 12px; } .now-mode { margin-left: 0; } }
 body.editing .now { display: none; }
 /* Smart Home: chapters (os.js story) */
