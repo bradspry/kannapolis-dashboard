@@ -14,7 +14,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  issues: write # etl/report_problems.py: the "Scraper problems" issue
+  issues: write # etl/report_problems.py: the "Harvester problems" issue
 
 concurrency:
   group: pages
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-      - name: Report scraper problems (the "Scraper problems" issue; secrets blanked out)
+      - name: Report harvester problems (the "Harvester problems" issue; secrets blanked out)
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
