@@ -186,6 +186,7 @@ section { margin-bottom: 48px; }
 details.data { margin-top: 12px; font-size: 13px; }
 details.data summary { cursor: pointer; color: var(--text-muted); }
 details.data .table-wrap { overflow-x: auto; margin-top: 8px; }
+.kpd .table-wrap { overflow-x: auto; max-width: 100%; } /* a wide table scrolls inside its card, not the whole window */
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
 th { color: var(--text-secondary); font-weight: 600; }
@@ -1641,6 +1642,8 @@ button.ccm-donate { cursor: pointer; font: inherit; font-weight: 600; }
 .ccm-jump .link-btn { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .ccm-part { display: grid; gap: 14px; margin-top: 26px; scroll-margin-top: 12px; }
 .ccm-part > .grid { margin: 0; }
+.ccm-part > * { min-width: 0; }
+.wsw-lakes { display: grid; gap: 14px; min-width: 0; } .wsw-lakes > * { margin: 0; min-width: 0; }
 .ccm-part-h { font-size: 21px; margin: 0; padding-top: 14px; border-top: 1px solid var(--border); }
 .ccm-logo { display: inline-grid; place-items: center; background: #1d2026; border-radius: 10px; padding: 7px 10px; }
 .ccm-logo img { display: block; width: 100%; height: auto; }

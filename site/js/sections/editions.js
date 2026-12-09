@@ -82,14 +82,12 @@ function eventCard(e) {
     e.links.length ? h("div", { class: "pk-links" }, e.links.map((l) => ext(l.url, `${l.label.replace(/[!.]+$/, "")} ↗`))) : null);
 }
 
-let tab = "books";
 
 export function renderEditions(ed) {
   const root = document.getElementById("editions-body");
   const evs = upcoming(ed);
+  // One long page, like CCM's (Brad, Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
   const tabs = [["books", `New books (${ed.books.length})`], ["events", `Events (${evs.length})`], ["coffee", "Coffee & drinks"], ["yarn", "Yarn"], ["visit", "Hours & visit"]];
-  const bar = h("div", { class: "chips", role: "group", "aria-label": "Show section" });
-  const pane = h("div", { class: "ed-pane" });
 
   const panes = {
     books: () => [
@@ -137,11 +135,10 @@ export function renderEditions(ed) {
         contactButtons({ name: ed.name, phone: ed.phone, email: ed.email }, ed.name)),
     ],
   };
-  const draw = () => {
-    bar.replaceChildren(...tabs.map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(tab === k), onclick: () => { tab = k; draw(); } }, l)));
-    pane.replaceChildren(...panes[tab]());
-  };
-  draw();
+  const secs = tabs.map(([k, label]) => h("section", { class: "ccm-part", id: `ed-${k}`, "aria-labelledby": `ed-${k}-h` },
+    h("h3", { class: "about-h ccm-part-h", id: `ed-${k}-h` }, label), ...panes[k]().filter(Boolean)));
+  const jump = h("nav", { class: "ccm-jump", "aria-label": "On this page" }, h("span", {}, "On this page:"),
+    tabs.map(([k, label]) => h("button", { type: "button", class: "link-btn", onclick: () => document.getElementById(`ed-${k}`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, label)));
 
   const next = evs.find((e) => e.date && !e.closed);
   fill(root,
@@ -152,6 +149,6 @@ export function renderEditions(ed) {
         h("div", { class: "gem-actions" }, orderButton(ed), ext(ed.map, "Directions ↗"), h("a", { href: tel(ed.phone) }, `☎ ${ed.phone}`))),
       h("div", { class: "ed-hero-side" }, edStatus(ed, "store"), edStatus(ed, "drive"),
         next ? h("div", { class: "ed-next" }, h("span", { class: "bb-next-label" }, "Next event"), h("b", {}, next.title), h("span", { class: "tile-meta" }, whenText(next))) : null)),
-    bar, pane,
+    jump, ...secs,
     h("p", { class: "note" }, "New arrivals and events are read from editionsbookstore.com once a day (updated ", ed.generated, "). Coffee, yarn and hours are copied from the store's pages; open/closed is worked out on your device."));
 }

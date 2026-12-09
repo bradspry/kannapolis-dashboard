@@ -235,22 +235,20 @@ function servicesPane(ws, director) {
 
 export function renderWaterSewer(ws, water, boundaries, director) {
   const root = document.getElementById("water-body");
-  const tabs = [["water", "Your water"], water?.streams ? ["lakes", "Lakes & supply"] : null, ["sewer", "Sewer"], ["bill", "Your bill"], ["report", "Report & services"]].filter(Boolean);
-  let tab = "water";
-  const bar = h("div", { class: "chips wsw-tabs", role: "group", "aria-label": "Sections" });
-  const pane = h("div", { class: "wsw-pane" });
-  const panes = { water: () => waterPane(ws), sewer: () => sewerPane(ws), bill: () => billPane(ws), report: () => servicesPane(ws, director) };
-  const draw = () => {
-    bar.replaceChildren(...tabs.map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(tab === k), onclick: () => { tab = k; draw(); } }, l)));
-    if (tab === "lakes") renderWater(water, boundaries, pane);
-    else pane.replaceChildren(...panes[tab]().filter(Boolean));
-  };
+  // One long page, like CCM's (Brad, Dec. 8, 2026: not tabs): each part under its own heading, with jump links at the top.
+  const lakes = h("div", { class: "wsw-lakes" });
+  const parts = [["water", "Your water", () => waterPane(ws)], water?.streams ? ["lakes", "Lakes & supply", () => [lakes]] : null,
+    ["sewer", "Sewer", () => sewerPane(ws)], ["bill", "Your bill", () => billPane(ws)], ["report", "Report & services", () => servicesPane(ws, director)]].filter(Boolean);
+  const secs = parts.map(([k, label, fn]) => h("section", { class: "ccm-part", id: `wsw-${k}`, "aria-labelledby": `wsw-${k}-h` },
+    h("h3", { class: "about-h ccm-part-h", id: `wsw-${k}-h` }, label), ...fn().filter(Boolean)));
+  const jump = h("nav", { class: "ccm-jump", "aria-label": "On this page" }, h("span", {}, "On this page:"),
+    parts.map(([k, label]) => h("button", { type: "button", class: "link-btn", onclick: () => document.getElementById(`wsw-${k}`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, label)));
   fill(root,
     h("section", { class: "card wsw-top" }, qualityBadges(ws, { notice: true }),
       h("div", { class: "wsw-top-actions" }, callButton(ws), h("span", { class: "tile-meta" }, "Leaks, sewer back-ups, pollution: answered 24/7"))),
-    bar, pane,
+    jump, ...secs,
     h("p", { class: "note" }, "From the City of Kannapolis ", ext(ws.page, "Water & Sewer page"), ", its ", ext(ws.quality.url, `${ws.quality.year} Water Quality Report`), ", ",
       ext(ws.sewer.url, `FY ${ws.sewer.fy} Wastewater Collections Report`), " and ", ext(ws.rates.source, "fee schedule"),
       ", machine-parsed and checked by hand; the City's page is checked weekly for newer reports. Lake levels and stream flow are read daily (Lakes & supply)."));
-  draw();
+  if (water?.streams) renderWater(water, boundaries, lakes); // after the page is in place: it draws a live map
 }
