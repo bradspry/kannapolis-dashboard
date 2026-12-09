@@ -162,9 +162,10 @@ function main() {
   if (D.editions) win("editions", { title: "Editions Coffee Shop & Bookstore", icon: "book", color: "var(--icon-4)", render: () => renderEditions(D.editions) });
   if (D.whataburger) win("whataburger", { title: "What-A-Burger #1", icon: "burger", color: "var(--icon-8)", render: () => renderWhatABurger(D.whataburger) });
   if (D.waste) win("waste", { title: "Waste Collection", icon: "trash", color: "var(--icon-3)", render: () => renderWaste(D.waste) });
-  // An employer whose careers site can't be read (failing past the 7-day rule, so nothing left to show) has no widget
-  // until it can be (Brad, Dec. 8, 2026); paused employers aren't in the data at all (etl/build_jobs.py).
-  if (D.jobs?.employers) D.jobs.employers = D.jobs.employers.filter((e) => !(e.error && !e.jobs.length));
+  // Only employers with openings get a widget: none posted, or a careers site that can't be read (failing past the
+  // 7-day rule, so nothing left to show), and it waits until there are (Brad, Dec. 8 and 9, 2026); paused employers
+  // aren't in the data at all (etl/build_jobs.py).
+  if (D.jobs?.employers) D.jobs.employers = D.jobs.employers.filter((e) => e.jobs.length);
   // Jobs: a window per employer, built from the data (no fixed <section> in index.html).
   for (const emp of D.jobs?.employers || []) {
     const id = `job-${emp.slug}`;
