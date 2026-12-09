@@ -4,7 +4,7 @@ newsrooms merged into one (its sources all credited).
 Reads the other steps' output (compass.json, alerts.json, news.json), so it runs after them. Merging uses
 build_alerts' headline matching. Each story keeps who published it, its first source's headline, summary and
 picture, and simple facts the page ranks by (site/js/sections/frontpage.js): dates, how many newsrooms, original
-reporting, how much it's about Kannapolis (`here`, `elsewhere`), a picture, a column, a topic. No story text is written here: headlines and summaries
+reporting, how much it's about Kannapolis (`here`, `elsewhere`), whether it's about a government that serves it (`civic`), a picture, a column, a topic. No story text is written here: headlines and summaries
 are the newsrooms' own.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from build_alerts import same_story
 from common import OUT, log, write_json
 
 TOPICS = [  # first match wins; the page shows it as the story's section label
-    ("Public Safety", r"\b(police|deput\w*|sheriff|stabb\w*|shoot\w*|shot|fire marshal|house fire|fire\b|crash\w*|wanted|suspect|arrest\w*|killed|dies|death)"),
+    ("Public Safety", r"\b(police|deput\w*|sheriff|stabb\w*|shoot\w*|shot|fire marshal|firefight\w*|house fire|fire\b|crash\w*|wanted|suspect|arrest\w*|killed|dies|death)"),
     ("City Hall", r"\b(council|mayor|city manager|rezoning|zoning|bond|referendum|commission\w*|election|budget|attorney|ordinance|director|retire\w*|promot\w*)"),
     ("Schools", r"\b(school\w*|student\w*|principal|teacher\w*|elementary|high school|tutor\w*)"),
     ("Business", r"\b(industrial|business\w*|restaurant\w*|opens|acquir\w*|pays \$|investment|company|bakery|burrito\w*|store)"),
@@ -32,6 +32,19 @@ COLUMN = re.compile(r"^(Friday Five)\b", re.I)
 KANNAPOLIS = re.compile(r"\bKannapolis\b|\bK-Town\b", re.I)
 TOWNS = re.compile(r"\b(Concord|Harrisburg|Salisbury|Mount Pleasant|Mt\. Pleasant|Midland|China Grove|Landis|Locust|Charlotte|"
                    r"Huntersville|Mooresville|Cornelius|Davidson|Rowan|Stanly|Iredell|Mecklenburg)\b")
+
+
+# The governments that serve Kannapolis residents (Brad, Dec. 9, 2026: "The swearing in of new Cabarrus County officials is
+# also important"): Cabarrus and Rowan counties and the three school boards. Their stories are local news here even
+# without the word Kannapolis. `civic`: 2 = one of them, and a change in who leads it (sworn in, takes office, elected
+# chair, appointed, named, retires, resigns; not farewells); 1 = one of them otherwise; 0 = neither. The City's own leadership news
+# (Winecoff, Dec. 9) counts too.
+GOVERNS = re.compile(r"\b(county commission\w*|board of commissioners|commissioners?|county government|"
+                     r"school board|board of education|Kannapolis City Schools|Cabarrus County Schools|Rowan-Salisbury Schools|"
+                     r"superintendent|county manager|city manager|city council)\b", re.I)
+LEADERSHIP = re.compile(r"\b(sworn in|swear\w* in|take\w* office|took office|elect\w* (as )?(chair|vice chair|mayor)|"
+                        r"(new|incoming) (members?|commissioners?|chair|manager|superintendent|director)|"
+                        r"appoint\w*|named|names new|retir\w*|resign\w*|steps? down)\b", re.I)  # who comes in; a farewell is civic 1
 
 
 # An event a story announces (Brad, Dec. 5, 2026: a past event must never lead): the latest date in its headline or
@@ -146,10 +159,16 @@ def main() -> None:
         named = s["kannapolis"] or any(KANNAPOLIS.search(x.get("title", "")) for x in s["links"])
         s["here"] = 2 if KANNAPOLIS.search(f"{s['title']} {s['dek']}") or set(s["kinds"]) & {"press", "city"} else 1 if named else 0
         s["elsewhere"] = bool(TOWNS.search(s["title"])) and not KANNAPOLIS.search(s["title"])
+        text = f"{s['title']} {s['dek'][:300]}"
+        gov = GOVERNS.search(text) and not (s["elsewhere"] and not re.search(r"\b(Cabarrus|Rowan)\b", s["title"]))
+        honor = re.search(r"\b(of the year|award\w*|honor\w*|hall of fame)\b", s["title"], re.I)  # "named Principal of the Year": an honor
+        s["civic"] = (2 if LEADERSHIP.search(text) and not honor else 1) if gov else 0  # another town's council isn't ours
         ev = None if s["column"] else event_date(f"{s['title']} {s['dek'][:300]}", s["date"])  # "Friday Five" isn't an event
         if ev:
             s["event_date"] = ev
-        s["topic"] = topic(f"{s['title']} {s['dek'][:160]}")
+        # the headline's own topic first; the summary only when the headline names none ("names new assistant city
+        # manager" is City Hall, though its summary mentions the fire chief; Brad, Dec. 9, 2026)
+        s["topic"] = topic(s["title"]) or topic(f"{s['title']} {s['dek'][:160]}")
     superseded(stories)
     stories.sort(key=lambda s: s["updated"], reverse=True)
     merged = sum(len(s["links"]) > 1 for s in stories)

@@ -8,6 +8,8 @@
 //               more newsroom: four TV stations on one crime story is reach, but less than a reporter, a paper and
 //               the City all covering it
 //   + Kannapolis +1 in the headline or summary, +0.3 named in the story; original reporting +0.25, a picture +0.15
+//   + civic      +1 for a change in who leads a government that serves Kannapolis (sworn in, elected chair, appointed,
+//               retires: the county, the school boards, the City), +0.3 for its other news (Brad, Dec. 9, 2026)
 //               (each scaled by freshness)
 //   + service   +0.6 for City notices about closures, water, roads, trash or weather in the last three days
 //   superseded  a search for someone, once a later story reports the arrest or the find: not shown at all
@@ -16,7 +18,7 @@
 // The lead is the top story, unless a story with a picture scores at least 60% of it: a front page leads with a picture.
 // Columns (Friday Five) go in their own box; City-only announcements in the City Hall box. Kannapolis first (Brad, Dec. 5,
 // 2026): the lead, the stories under it, In Brief and More News are Kannapolis stories (named in the story, and not
-// headlined about another town); the county's and other towns' stories go in Around Cabarrus.
+// headlined about another town), or about a government that serves Kannapolis; other towns' stories go in Around Cabarrus.
 import { h } from "../ui.js";
 import { current as currentNotices } from "./notices.js";
 import { gradeCard } from "./inspections.js";
@@ -38,7 +40,7 @@ export function rankStories(stories, now = today()) {
   return stories.map((s) => {
     const age = ageOf(s.updated, now), fresh = Math.exp(-age / 2.5), n = s.links.length;
     const k = s.kinds.includes.bind(s.kinds);
-    const score = fresh * (1 + 0.35 * (s.kinds.length - 1) + 0.2 * (n - 1)) + fresh * ((s.here === 2 ? 1 : s.here === 1 ? 0.3 : s.here == null && s.kannapolis ? 0.5 : 0) + (k("reporting") ? 0.25 : 0) + (s.image ? 0.15 : 0))
+    const score = fresh * (1 + 0.35 * (s.kinds.length - 1) + 0.2 * (n - 1)) + fresh * ((s.here === 2 ? 1 : s.here === 1 ? 0.3 : s.here == null && s.kannapolis ? 0.5 : 0) + (s.civic === 2 ? 1 : s.civic === 1 ? 0.3 : 0) + (k("reporting") ? 0.25 : 0) + (s.image ? 0.15 : 0))
       + (s.service && age <= 3 ? 0.6 : 0);
     const past = eventPast(s, clock);
     return { ...s, age, past, score: past ? score * 0.1 : score, cityOnly: s.kinds.length === 1 && k("city") };
@@ -82,7 +84,8 @@ export function frontPage(D, { open }) {
   const all = rankStories(D.frontpage?.stories || [], now);
   // (a search that has ended, superseded by the story of the arrest or the find, isn't shown: build_frontpage.py)
   const news = all.filter((s) => !s.column && !s.cityOnly && s.age <= MAX_AGE && !s.superseded_by);
-  const local = (s) => s.here == null ? true : s.here >= 1 && !s.elsewhere; // data from before `here`: as before
+  // Local: about Kannapolis, or about a government that serves it (the county, the school boards; Brad, Dec. 9, 2026)
+  const local = (s) => s.here == null ? true : (s.here >= 1 && !s.elsewhere) || s.civic >= 1; // data from before `here`: as before
   const main = news.filter((s) => local(s) && !s.past), around = news.filter((s) => !local(s)).sort((a, b) => a.age - b.age).slice(0, 6);
   const top = main[0];
   const lead = (top && !top.image && main.find((s) => s.image && s.score >= top.score * 0.6)) || top;
@@ -90,8 +93,11 @@ export function frontPage(D, { open }) {
   // Under the lead: the next three, pictures first among near-equals; then the rail of briefs.
   // One per section (Public Safety, Holidays...): no two crime stories side by side, such as an arrest and the search
   // before it with the same mugshot; the next story moves up. Stories without a section don't count.
+  // One exception: a change in who leads a government that serves Kannapolis (civic 2, from a newsroom, not a City-only
+  // release the lead may already tell) can sit under the lead even in the lead's section: once (Brad, Dec. 9, 2026).
   const seenTopics = new Set([lead?.topic].filter(Boolean));
-  const second = rest.slice(0, 10).filter((s) => !s.topic || !seenTopics.has(s.topic) && seenTopics.add(s.topic))
+  let civicPass = 1;
+  const second = rest.slice(0, 10).filter((s) => !s.topic || (s.civic === 2 && !s.cityOnly && civicPass-- > 0) || !seenTopics.has(s.topic) && seenTopics.add(s.topic))
     .slice(0, 6).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || b.score - a.score).slice(0, 3);
   const after = rest.filter((s) => !second.includes(s));
   // In Brief takes up to 12; fitRail() keeps as many as fit beside the lead and the stories under it, and More News shows
