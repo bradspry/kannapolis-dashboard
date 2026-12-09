@@ -3122,6 +3122,44 @@ body.editing .tile-w :is(.el-logo, .kt-logo-badge, .tr-logo, .ic-logo, .bb-logo)
 .vv-pics.win { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .vv-pics.win img { height: 230px; }
 .el-photo.vv-food { object-position: center 80%; margin-top: 10px; height: 112px; }
 .vv-pics img:first-child { object-position: 100% 50%; }
+/* Douglas Vineyards (sections/douglas.js): the logo is black script on white; bottles stand in a row */
+.el-logo.dv-logo { background: #fff; } .el-logo.wide.dv-logo { width: 92px; height: 49px; padding: 2px 4px; background: #fff; } .el-logo.wide.dv-logo img { object-fit: contain; }
+.lib-tile-head:has(.dv-logo.wide) .tile-head { padding-right: 112px; }
+.el-logo.lg.dv-logo { width: 180px; height: 96px; padding: 6px; }
+.el-photo.dv-hero { height: 70px; object-position: center 52%; flex: none; }
+.dv-bottles { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 10px; }
+.dv-bottles li { display: grid; gap: 4px; justify-items: center; text-align: center; min-width: 0; }
+.dv-bottles img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; background: var(--grid); }
+.dv-bottles span { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+.dv-bottles.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 4px; } .dv-bottles.compact img { width: auto; height: 140px; aspect-ratio: 3 / 5; max-width: 100%; object-fit: cover; } .dv-bottles.compact span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.el-xl-side .dv-bottles.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.el-m .dv-bottles.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.el-xl .dv-bottles.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+.dv-pics { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 10px; } .dv-pics img { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; display: block; }
+.dv-more { margin: 4px 0 10px; padding-left: 20px; } .dv-more li { margin: 2px 0; }
+.dv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .dv-pair img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; display: block; }
+.dv-now { font-size: 13px; font-weight: 600; color: #13914a; }
+.dv-glass { display: block; width: 46px; height: 74px; flex: none; }
+.dv-glass svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dv-glass .g-glass { fill: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+.dv-glass .g-line { fill: none; stroke: var(--text-secondary); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.dv-glass .g-line.thin { stroke-width: 1; opacity: .7; }
+.dv-glass .g-shine { display: none; }
+.dv-bottles li .dv-glass { width: 46px; height: 74px; margin: 0 auto 2px; }
+.dv-bottles.compact li .dv-glass { width: 46px; height: 74px; }
+.dv-tastings { margin: 8px 0 2px; }
+.dv-glass-note { margin-top: 2px; }
+.dv-bottles small { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; margin-top: -2px; }
+.dv-rows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+.dv-rows li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.dv-rows img { width: 52px; height: 90px; object-fit: cover; border-radius: 8px; display: block; }
+.dv-nophoto { width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; background: var(--grid); font-size: 22px; }
+.dv-rows b { display: block; font-size: 15px; } .dv-meta { display: block; font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.dv-rows p { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+.dv-price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .dv-price small { font-weight: 400; font-size: 11.5px; color: var(--text-muted); white-space: normal; display: block; max-width: 76px; text-align: right; }
+@media (max-width: 640px) { .dv-rows { grid-template-columns: 1fr; } }
+.dv-events { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: center; } .dv-events p { margin: 0 0 8px; }
+@media (max-width: 640px) { .dv-pics { grid-template-columns: 1fr 1fr; } .dv-pics img { height: 130px; } .dv-events { grid-template-columns: 1fr; } .dv-bottles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dv-bottles img { height: 130px; } }
 @media (max-width: 720px) { .vv-pics.win { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vv-pics.win img { height: 150px; } }
 .gg-logo { padding: 2px; }
 .gg-event { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 18px; align-items: start; }

@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-468 sources, generated from `data/manual/sources.csv`.
+470 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -659,6 +659,8 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Rowan-Cabarrus Community College: eLearning](https://www.rccc.edu/elearning/) | Rowan-Cabarrus Community College | Web page | Online courses offered |
 | [Rowan-Cabarrus Community College: Transfer Success Center](https://www.rccc.edu/transfercenter/) | Rowan-Cabarrus Community College | Web page | Transferring to a university |
 | [Rowan-Cabarrus Community College: Campus Tours and New Student Orientation](https://www.rccc.edu/admissions/walk-talk-registration/) | Rowan-Cabarrus Community College | Web page | Campus tours (size, who leads, check-in), orientation options |
+| [Douglas Vineyards website (home, About Us, Our Wine, More, Private Parties, Weddings, Reviews, Events)](https://douglasvineyardswines.com) | Douglas Vineyards | Web page | Address, phone, email, hours, tastings, the wine list and seasonal wines (and, through the clear bottles in its photos, the colors of a few wines), slushies and cheese, parties and weddings (up to 120 guests), owners' names (from its Reviews page), logo and photos |
+| [Douglas Vineyards online store (Vinoshipper; the page as saved from Brad's browser, Dec 8, 2026)](https://vinoshipper.com/shop/douglas_vineyards) | Douglas Vineyards / Vinoshipper | Web page | Each wine's price, type, bottle size, alcohol and description; the wines sold only online; the 6-bottle discount |
 <!-- sources:end -->
 
 The news and meetings harvesters are adapted from [kspider](https://github.com/bradspry/kannapolis-news-wire).

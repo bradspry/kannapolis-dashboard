@@ -29,6 +29,7 @@ export function datasets(D) {
     ["The Spice & Tea Exchange hours", "spicetea", D.spicetea, DAILY, 2],
     ["Provisions on Main events & menu", "provisions", D.provisions, DAILY, 2],
     ["Veni Vidi Vici Cafe hours", "venividivici", D.venividivici, DAILY, 2],
+    ["Douglas Vineyards hours", "douglas", D.douglas, DAILY, 2],
     ["Skateland sessions & prices", "skateland", D.skateland, DAILY, 2],
     ["Foxfire Lanes hours & prices", "foxfire", D.foxfire, DAILY, 2],
     ["B&K Tea Cafe menu", "bktea", D.bktea, "Machine-parsed", null],

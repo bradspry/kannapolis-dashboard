@@ -20,6 +20,7 @@ links, the About blurb and any dated event are a machine-parsed snapshot in data
   marketplace Marketplace on Main, 118 S Main St (118marketplaceonmain.com): a vintage mall; only its posted hours are checked
   halfmoon    Half-Moon Outfitters, 119 West Ave (halfmoonoutfitters.com): the home page's featured products and announcement
               bar, for all the chain's stores; its Locations page, to check the Kannapolis store's posted hours
+  douglas      Douglas Vineyards, 7696 Freeze Rd (douglasvineyardswines.com): only its posted address and hours are checked
   venividivici Veni Vidi Vici Cafe, 804 N Main St (venividivicicafe.com): only its posted hours and address are checked
   foxfire     Foxfire Lanes, 225 Security St (foxfirelanes.com; an Entertainment widget): its posted hours, prices per game and
               free-games offer are checked against the snapshot (the home and Hours & Prices pages)
@@ -580,6 +581,17 @@ def parse_halfmoon(page: str, site: str) -> tuple[list[dict], list[str]]:
     return out, notes
 
 
+def parse_douglas(page: str, site: str) -> tuple[list[dict], list[str]]:
+    """Douglas Vineyards (WordPress): no products on its own site (the store is on Vinoshipper, only linked); checks that
+    the home page's address and hours are still the snapshot's."""
+    t = re.sub(r"\s+", " ", text(page)).replace("\u2013", "-")
+    m = re.search(r"Location / Contact (.*?) Hours (.*?) Last Call", t)
+    if not m or m.group(1) != "7696 Freeze Rd. Kannapolis, NC 28081 704-939-6260 info@douglasvineyardswines.com" \
+            or m.group(2) != "Fridays 11am - 6pm Saturdays 11am - 6pm Sundays 1pm - 5pm":
+        log(f"shops: Douglas Vineyards' posted address or hours changed ({m.groups() if m else 'not found'!r}); update data/manual/douglas.json")
+    return [], []
+
+
 def parse_venividivici(page: str, site: str) -> tuple[list[dict], list[str]]:
     """Veni Vidi Vici Cafe (Weebly): no products online; checks that the posted hours and address are still the snapshot's."""
     t = re.sub(r"\s+", " ", text(page).replace("\u200b", " "))
@@ -803,7 +815,7 @@ def parse_skateland(page: str, site: str) -> tuple[list[dict], list[str]]:
     return [], notes
 
 
-PARSERS = {"falls": parse_falls, "skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest_mix, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
+PARSERS = {"douglas": parse_douglas, "falls": parse_falls, "skateland": parse_skateland, "surcee": parse_surcee, "foxfire": parse_foxfire, "ellestique": parse_ellestique, "jems": parse_jems, "sweetest": parse_sweetest_mix, "cardiacs": parse_cardiacs, "cookcattle": parse_cookcattle, "spicetea": parse_spicetea, "ktownmerch": parse_ktownmerch, "oldarmormerch": parse_oldarmormerch, "lennon": parse_lennon, "marketplace": parse_marketplace, "halfmoon": parse_halfmoon, "venividivici": parse_venividivici}
 
 
 def ktown_for(info: dict) -> list[dict]:

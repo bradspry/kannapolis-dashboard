@@ -65,6 +65,7 @@ import { skatelandTile } from "./sections/skateland.js";
 import { girlGrindTile } from "./sections/girlgrind.js";
 import { rcccTile } from "./sections/rccc.js";
 import { vvTile } from "./sections/venividivici.js";
+import { douglasTile } from "./sections/douglas.js";
 import { gaelicTile } from "./sections/gaelic.js";
 import { prepGames, nextHome, homeStands, standLabel, nextGameCard, ballparkEvents, ballparkCard, fmtDay as bbDay, fmtTime as bbTime } from "./sections/baseball.js";
 
@@ -622,6 +623,7 @@ export function tileDefs(data, COLORS) {
     data.skateland && { id: "skateland", opens: "skateland", size: "l", label: "Skateland", build: (size) => skatelandTile(data.skateland, size, head) },
     data.foxfire && { id: "foxfire", opens: "foxfire", size: "l", label: "Foxfire Lanes", build: (size) => foxfireTile(data.foxfire, data.kcs, size, head) },
     data.putthaus && { id: "putthaus", opens: "putthaus", size: "l", label: "Putthaus", build: (size) => putthausTile(data.putthaus, size, head) },
+    data.douglas && { id: "douglas", opens: "douglas", size: "l", label: "Douglas Vineyards", build: (size) => douglasTile(data.douglas, size, head) },
     data.venividivici && { id: "venividivici", opens: "venividivici", size: "l", label: "Veni Vidi Vici", build: (size) => vvTile(data.venividivici, size, head) },
     data.southerntea && { id: "southerntea", opens: "southerntea", size: "l", label: "Spilling the Southern Tea", build: (size) => teaTile(data.southerntea, size, head) },
     data.bktea && { id: "bktea", opens: "bktea", size: "l", label: "B&K Tea Cafe", build: (size) => bkTile(data.bktea, size, head) },
