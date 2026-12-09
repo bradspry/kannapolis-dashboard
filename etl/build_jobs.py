@@ -36,6 +36,7 @@ from common import MANUAL, OUT, log, write_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 KJ = Path(os.environ.get("KANNAPOLIS_JOBS", ROOT / ".kannapolis-jobs"))
+STALE_DAYS = 7  # a failing employer's last good openings are shown this long, then dropped
 
 # Same patterns as kannapolis-jobs' --part-time and --evening filters (run.py, which can't be imported
 # here because it also loads the Indeed modules). Keep in step with that file.
@@ -135,6 +136,9 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
     out, failed = [], []
     for emp in info["employers"]:
         slug = emp["slug"]
+        if emp.get("paused"):  # can't be read honestly (data/manual/jobs.json says why): not requested, no widget
+            log(f"jobs: {emp['name']} paused ({emp['paused']}); skipped")
+            continue
         if (only and slug not in only) or (daily and emp.get("weekly")):
             if slug in prev:
                 out.append({**emp, **{k: prev[slug][k] for k in ("jobs", "fetched", "error") if k in prev[slug]}})
@@ -152,8 +156,13 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
         except Exception as e:  # noqa: BLE001 — one employer's site changing mustn't stop the rest
             failed.append(slug)
             old = prev.get(slug, {})
-            out.append({**emp, "jobs": old.get("jobs", []), "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]})
-            log(f"jobs: {emp['name']} FAILED ({type(e).__name__}: {str(e)[:160]}); keeping results from {old.get('fetched') or 'never'}")
+            # A week of failed reads: its old openings are dropped rather than shown as current (Brad, Dec. 8, 2026); the
+            # widget then links the careers site, and the next good read brings it back.
+            age = (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["fetched"])).days if old.get("fetched") else None
+            keep = old.get("jobs", []) if age is not None and age <= STALE_DAYS else []
+            out.append({**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]})
+            log(f"jobs: {emp['name']} FAILED ({type(e).__name__}: {str(e)[:160]}); "
+                + (f"keeping results from {old['fetched']}" if keep else f"last good read {old.get('fetched') or 'never'}, over {STALE_DAYS} days ago: its openings are dropped, the careers site is linked"))
     for e in out:
         e.pop("scraper", None)
     total = sum(len(e["jobs"]) for e in out)

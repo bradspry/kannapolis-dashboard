@@ -28,7 +28,7 @@ Several widgets follow Brad's own scripts: KANDEX ([kannapolis-stocks](https://g
 
 | Setting | Purpose |
 |---|---|
-| `KDASH_CONTACT` | Your name and email, sent in the User-Agent of every data request so publishers know who is harvesting |
+| `KDASH_CONTACT` | Your name and email, sent in the User-Agent of every data request so publishers know who is harvesting (`kdash-open-data-etl/1.0 (...)`, and the job scrapers' `kannapolis-jobs/1.0 (...)`) |
 | `CENSUS_API_KEY` | Optional, [free](https://api.census.gov/data/key_signup.html); adds an income-over-time chart |
 | `DRIVENC_API_KEY` | Optional, free [DriveNC developer key](https://www.drivenc.gov/developers/doc); powers NCDOT Incidents |
 
@@ -163,7 +163,7 @@ Every fact on the dashboard is cited and verified. The rules:
 | Flights | Every nonstop from Concord-Padgett Regional Airport, gathered by [kannapolis-travel](https://github.com/bradspry/kannapolis-travel) (`fetch_routes.py --flights-only`) from the airport's [Airlines page](https://concordairportnc.com/Airline-Information/Airlines), with [OurAirports](https://ourairports.com/data/) locations; a great-circle route map; [parking](https://concordairportnc.com/Airline-Information/Parking) and [terminal directions](https://concordairportnc.com/Airline-Information/Directions) | Routes: automatic, weekly. Airport facts: **machine-parsed** (`data/manual/flights.json`) |
 | NCDOT Incidents | NCDOT [DriveNC events API](https://www.drivenc.gov/developers/doc) (needs a free developer key, `DRIVENC_API_KEY`): crashes, closures and roadwork in a box around Kannapolis (I-85 from exit 54 to exit 65 and the streets in and around the city; the same box as kannapolis-spider), on a map, with what's happening now and what's coming up; a crash or full closure leads the Smart tabs | Automatic, every 15 minutes (fetched by Deploy site at build time) |
 | City Roads | Which Kannapolis streets the City maintains and which NCDOT does, mapped from OpenStreetMap inside NCDOT's Powell Bill boundary, following [kannapolis-city-roads](https://github.com/bradspry/kannapolis-city-roads); plus the City's [Streets](https://www.kannapolisnc.gov/Government-Departments/Streets) department: report a problem (704-920-4444; streetlights to Duke Energy), the official mileage (about 250 miles of streets, 100 of sidewalks), director Michael Rattler, the 25-MPH request and forms, and street, sidewalk and NCDOT projects from the [City Projects](https://www.kannapolisnc.gov/CityProjects) list | Roads: automatic, weekly. Streets department and projects: **machine-parsed** (`data/manual/streets.json`) |
-| Jobs (one widget per employer) | Current openings at 32 employers in and around Kannapolis (governments, school districts, colleges, health care, distribution, manufacturing, grocery and retail), harvested from each employer's own careers site with the [kannapolis-jobs](https://github.com/bradspry/kannapolis-jobs) scrapers; every listing links to the posting | Automatic, **daily** (nine employers **weekly**, on Mondays), in its own workflow because the scrapers need `requests` and Playwright. Employers: **machine-parsed** (`data/manual/jobs.json`) |
+| Jobs (one widget per employer) | Current openings at 31 employers in and around Kannapolis (governments, school districts, colleges, health care, distribution, manufacturing, grocery and retail), harvested from each employer's own careers site with the [kannapolis-jobs](https://github.com/bradspry/kannapolis-jobs) scrapers; every listing links to the posting | Automatic, **daily** (nine employers **weekly**, on Mondays), in its own workflow because the scrapers need `requests` and Playwright. Employers: **machine-parsed** (`data/manual/jobs.json`) |
 | School Bus Drivers | Openings to drive school buses and vans for Kannapolis City, Cabarrus County and Rowan-Salisbury Schools, picked from those districts' weekly openings with kannapolis-jobs' `--school-bus` rules (read from its `run.py`, so the two stay in step); pinned to the Jobs tab's top-right corner | Automatic, **weekly**, with the Jobs harvest |
 | Weather | [National Weather Service](https://www.weather.gov/) API: forecast, hourly, alerts, and observations from Concord Regional Airport; [NOAA's national radar mosaic](https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS&request=GetCapabilities) behind the tile and as an animated past-hour radar map in the window | **Live** in the browser every 15 min (daily backup copy of the forecast) |
 | Gauges | Derived from the budget, audit and Census data below | Automatic |
@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-470 sources, generated from `data/manual/sources.csv`.
+468 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -351,7 +351,6 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Westrock Coffee careers site](https://myjobs.adp.com/westrockcoffeeexternaljobs/cx) | Westrock Coffee | Web page | Job openings (Concord), read weekly |
 | [Food Lion careers site](https://foodlion.careerswithus.com/) | Food Lion | Web page | Job openings (Kannapolis), read weekly |
 | [Lowes Foods careers site](https://careers-lowesfoods.icims.com/jobs/search?ss=1&searchLocation=12781-12817-Kannapolis) | Lowes Foods | Web page | Job openings (Kannapolis), read daily |
-| [Shoe Show careers site](https://careers.shoeshow.com/careers) | Shoe Show | Web page | Job openings (Kannapolis area), read weekly |
 | [Target careers site](https://corporate.target.com/careers/job-search?currentPage=1&lat=35.49108&lon=-80.58092&location=28083%20Kannapolis%2C%20NC&jobAddress=6150%20Bayfield%20Pkwy%2C%20Concord%2C%20NC) | Target | Web page | Job openings (Concord, 6150 Bayfield Pkwy), read daily |
 | [Speedway Motorsports careers site](https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=d180c324-e784-463d-a355-61b3275338b9&ccId=19000101_000001) | Speedway Motorsports | Web page | Job openings (Concord & Harrisburg), read weekly |
 | [REBEL careers site](https://rebel.bamboohr.com/careers) | REBEL | Web page | Job openings (Kannapolis & remote), read weekly |
@@ -383,7 +382,6 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Westrock Coffee logo](https://www.westrockcoffee.com/wp-content/uploads/2024/10/westrock-logo-150x150.png) | Westrock Coffee | PNG | Logo; widget color measured from it |
 | [Food Lion logo](https://commons.wikimedia.org/wiki/File:Food_lion.png) | Food Lion | PNG (Wikimedia Commons) | Logo; widget color measured from it |
 | [Lowes Foods logo](https://commons.wikimedia.org/wiki/File:Lowesfoods.svg) | Lowes Foods | SVG (Wikimedia Commons) | Logo; widget color measured from it |
-| [Shoe Show logo](https://www.shoeshow.com/on/demandware.static/Sites-shoe-show-Site/-/default/dw3b767baf/images/favicons/shoeshow-favicon-196x196.png) | Shoe Show | PNG | Logo; widget color measured from it |
 | [Target logo](https://commons.wikimedia.org/wiki/File:Target_Corporation_logo_(vector).svg) | Target | SVG (Wikimedia Commons) | Logo; widget color measured from it |
 | [Speedway Motorsports logo](https://www.speedwaymotorsports.com/images/speedwaymotorsports-llc.png) | Speedway Motorsports | PNG | Logo; widget color measured from it |
 | [REBEL logo](https://images7.bamboohr.com/733550/logos/cropped.jpg?v=30) | REBEL | JPEG | Logo; widget color measured from it |

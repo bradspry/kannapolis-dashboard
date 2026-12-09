@@ -39,6 +39,8 @@ jobs:
           pip install requests playwright
           python -m playwright install --with-deps chromium
       - name: Harvest openings
+        env:
+          KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }} # who's calling, in every scraper's User-Agent (kannapolis-jobs/1.0 (...))
         run: python etl/build_jobs.py ${{ github.event.schedule == '0 11 * * 0,2-6' && '--daily' || github.event.inputs.employers }}
       - name: Commit changed data
         if: always()

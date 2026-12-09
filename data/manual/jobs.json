@@ -1,5 +1,5 @@
 {
-  "_source": "The employers, their sectors and careers pages are those Brad Spry's kannapolis-jobs (github.com/bradspry/kannapolis-jobs) harvests each week; each careers page is cited in data/manual/sources.csv (job_* rows), and each logo_source names where its logo came from. Checked against the sources on November 29, 2026: all 31 careers pages answer.",
+  "_source": "The employers, their sectors and careers pages are those Brad Spry's kannapolis-jobs (github.com/bradspry/kannapolis-jobs) harvests each week; each careers page is cited in data/manual/sources.csv (job_* rows), and each logo_source names where its logo came from. Checked against the sources on November 29, 2026: all 31 careers pages answer. Shoe Show removed Dec. 8, 2026: careers.shoeshow.com now redirects every page to the Shoe Show Mega store site, and no new careers address was found; its scraper (kannapolis-jobs scrapers/shoeshow.py) and logo are kept for when one turns up.",
   "repo": "https://github.com/bradspry/kannapolis-jobs",
   "sectors": {
     "government": {
@@ -322,7 +322,8 @@
       "careers": "https://jobsearch.lilly.com/",
       "logo": "photos/local/jobs/lilly.svg",
       "logo_source": "https://commons.wikimedia.org/wiki/File:Eli_Lilly_and_Company.svg",
-      "color": "#d52b1e"
+      "color": "#d52b1e",
+      "paused": "Its job search answers only requests that claim to come from Lilly's own website (an origin header); this reader says who it is, so it's turned away (Dec. 8, 2026). Remove this line if Lilly offers a readable listing."
     },
     {
       "slug": "standardprocess",
@@ -379,17 +380,6 @@
       "logo": "photos/local/jobs/lowesfoods.svg",
       "logo_source": "https://commons.wikimedia.org/wiki/File:Lowesfoods.svg",
       "color": "#145b1f"
-    },
-    {
-      "slug": "shoeshow",
-      "name": "Shoe Show",
-      "sector": "retail",
-      "scraper": "shoeshow.ShoeShowScraper",
-      "where": "Kannapolis area",
-      "careers": "https://careers.shoeshow.com/careers",
-      "logo": "photos/local/jobs/shoeshow.png",
-      "logo_source": "https://www.shoeshow.com/on/demandware.static/Sites-shoe-show-Site/-/default/dw3b767baf/images/favicons/shoeshow-favicon-196x196.png",
-      "color": "#000e8a"
     },
     {
       "slug": "target",
