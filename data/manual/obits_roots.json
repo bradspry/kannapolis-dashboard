@@ -1,0 +1,13 @@
+{
+  "_about": "Obituaries of people with Kannapolis roots who died elsewhere, posted by funeral homes outside Kannapolis (Brad sends them; added Dec. 9, 2026). Each funeral home page is read once by etl/build_obits.py (its schema.org data: name, dates, photo, services); `town` and `roots` are as the obituary states them, `roots` quoted word for word. Kept like the others: 45 days, or while a service is still ahead.",
+  "obits": [
+    {
+      "url": "https://www.lancasterfuneralhome.com/obituaries/David-Bradford-Law?obId=50515470",
+      "home_name": "Lancaster Funeral Home",
+      "home_site": "https://www.lancasterfuneralhome.com",
+      "town": "Lancaster, S.C.",
+      "roots": "He made his home in Kannapolis, North Carolina, until 1997, when he moved to Lancaster, South Carolina.",
+      "added": "2026-12-09"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ const short = (s) => at(s).toLocaleDateString("en-US", { month: "short", day: "n
 const long = (s) => at(s).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const weekday = (s) => at(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
-const homeName = (o, d) => (d.homes || []).find((x) => x.id === o.home)?.name || "";
+const homeName = (o, d) => o.home_name || (d.homes || []).find((x) => x.id === o.home)?.name || ""; // home_name: a Kannapolis-roots obituary's own home
 
 /** "88 · Concord" */
 const who = (o) => [o.age != null ? String(o.age) : null, o.town].filter(Boolean).join(" · ");
@@ -55,6 +55,7 @@ export function renderObits(d) {
     h("div", {}, h("b", {}, ext(o.url, o.name)),
       h("p", { class: "ob-dates" }, o.born ? `${long(o.born)} – ${long(o.died)}` : `Died ${long(o.died)}`),
       h("p", { class: "tile-meta" }, [o.age != null ? `${o.age}` : null, o.town, homeName(o, d)].filter(Boolean).join(" · ")),
+      o.roots ? h("p", { class: "ob-roots" }, h("b", {}, "Kannapolis roots: "), `“${o.roots}”`) : null,
       (o.services || []).filter((s) => s.date >= today()).map((s) => h("p", { class: "ob-svc-line" }, `${s.kind}: ${weekday(s.date)}${s.time ? `, ${s.time}` : ""}${s.place ? ` · ${s.place}` : ""}`)),
       ext(o.url, "Read the obituary ↗", "ob-more")));
   fill(document.getElementById("obits-body"),
@@ -66,5 +67,6 @@ export function renderObits(d) {
     h("section", { class: "card" }, h("h3", {}, "Kannapolis' funeral homes"),
       h("ul", { class: "ob-homes", role: "list" }, (d.homes || []).map((x) => h("li", {}, ext(x.site + x.obits, `${x.name} ↗`)))),
       h("p", { class: "tile-meta" }, "Obituaries are the funeral homes' own, as they post them; each name opens the full obituary, the guestbook and flowers on the home's site. ",
-        "Whitley's and Lady's are read daily (deaths in the last 45 days, and any service still ahead). Clark's and Brown's sites turn away automated readers, so theirs are only linked here.")));
+        "Whitley's and Lady's are read daily (deaths in the last 45 days, and any service still ahead). Clark's and Brown's sites turn away automated readers, so theirs are only linked here. ",
+        "Obituaries marked Kannapolis roots are of people who lived here and died elsewhere, from their own funeral home's page; the connection is quoted from the obituary.")));
 }

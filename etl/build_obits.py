@@ -28,7 +28,7 @@ import re
 import time
 import urllib.request
 
-from common import OUT, USER_AGENT, Thumbs, log, write_json
+from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
 
 HOMES = [
     {"id": "whitleys", "name": "Whitley's Funeral Home", "site": "https://www.whitleysfuneralhome.com", "kind": "tukios", "list": "/obituary-sitemap.xml", "obits": "/obituaries"},
@@ -176,6 +176,54 @@ def read_obit(home: dict, url: str, listed: dict | None = None) -> dict | None:
             "home": home["id"], "url": url, "photo": photo, "services": services(L, died)}
 
 
+ROOTS = MANUAL / "obits_roots.json"
+
+
+def read_roots(url: str, entry: dict) -> dict | None:
+    """An obituary of someone with Kannapolis roots, from another funeral home's page: its schema.org data (a Person with
+    name, birth and death dates and picture; an Event for each service). Town and the Kannapolis connection come from
+    the hand-kept entry, as the obituary states them."""
+    page = fetch(url)
+    person, events = None, []
+    dec = json.JSONDecoder()
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try:
+            d, _ = dec.raw_decode(m.group(1).strip())
+        except ValueError:
+            continue
+        if d.get("@type") == "Person":
+            person = d
+        elif d.get("@type") == "Event":
+            events.append(d)
+    if not person:
+        return None
+    def day(s):
+        s = (s or "").strip()
+        for fmt in ("%B %d, %Y", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y"):
+            try:
+                return dt.datetime.strptime(s, fmt)
+            except ValueError:
+                pass
+        return None
+    born, died = day(person.get("birthDate")), day(person.get("deathDate"))
+    if not died:
+        return None
+    age = None
+    if born:
+        age = died.year - born.year - ((died.month, died.day) < (born.month, born.day))
+    svc = []
+    for e in events:
+        when = day(e.get("startDate"))
+        if when:
+            t = when.strftime("%-I:%M %p").replace(":00 ", " ") if when.hour or when.minute else None
+            svc.append({"kind": html.unescape(e.get("name") or "Service"), "date": when.date().isoformat(), "time": t,
+                        "place": html.unescape((e.get("location") or {}).get("name") or "") or None})
+    return {"name": html.unescape(person.get("name") or ""), "born": born.date().isoformat() if born else None,
+            "died": died.date().isoformat(), "age": age, "town": entry.get("town"), "home": "roots",
+            "home_name": entry["home_name"], "home_site": entry.get("home_site"), "roots": entry.get("roots"),
+            "url": url, "photo": person.get("image"), "services": sorted(svc, key=lambda x: x["date"])}
+
+
 def main() -> None:
     prev = OUT / "obits.json"
     old = json.loads(prev.read_text()) if prev.exists() else {}
@@ -207,6 +255,24 @@ def main() -> None:
                 log(f"obits: {home['name']}: no name or date of death found on {u}")
         log(f"obits: {home['name']}: {len(urls)} newest, {len(new)} new, {len(changed)} changed and read again")
         time.sleep(1)
+    # Kannapolis roots (hand-kept list): each page read once, then kept like the others
+    roots = json.loads(ROOTS.read_text()).get("obits", []) if ROOTS.exists() else []
+    for entry in roots:
+        u = entry["url"]
+        if u in known:
+            known[u].update({k: entry.get(k) for k in ("town", "roots", "home_name", "home_site")})
+            continue
+        try:
+            o = read_roots(u, entry)
+        except Exception as e:  # noqa: BLE001
+            log(f"obits: couldn't read the Kannapolis-roots obituary {u} ({e})")
+            continue
+        if o:
+            o["first_seen"] = today.isoformat()
+            known[u] = o
+            log(f"obits: Kannapolis roots: {o['name']} ({entry['home_name']})")
+        else:
+            log(f"obits: no name or date of death found on {u}")
     since = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
     keep = [o for o in known.values() if o["died"] >= since or any(s["date"] >= today.isoformat() for s in o.get("services", []))]
     for o in keep:  # pages read before the town was tidied
