@@ -140,7 +140,8 @@
       "careers": "https://monarch.wd5.myworkdayjobs.com/en-US/Monarch/jobs?locations=8e87b040b5ea012a1daffb06f70184b6",
       "logo": "photos/local/jobs/monarch.png",
       "logo_source": "https://monarchnc.org/wp-content/themes/monarch-refresh/dist/images/monarch-logo.png?ver=1781798351",
-      "color": "#094977"
+      "color": "#094977",
+      "paused": "Its Workday job board has answered every daily read with HTTP 429 (too many requests) since Nov. 29, 2026; we don't work around that. Remove this line to try again (Brad, Dec. 8, 2026)."
     },
     {
       "slug": "rccc",

@@ -694,6 +694,14 @@ In the repository, open **Settings → Pages** and set **Source: GitHub Actions*
 
 Add `KDASH_CONTACT` (and `CENSUS_API_KEY` and `DRIVENC_API_KEY`, if used) under **Settings → Secrets and variables → Actions**.
 
+## When a scraper fails
+
+Every scheduled workflow (data, news, jobs, gas and the deploy) ends by running `etl/report_problems.py`. Any source that
+couldn't be read, or step that failed, goes to one GitHub issue, **Scraper problems**: a comment per workflow per day
+listing what failed and why (GitHub emails it), and a table of each workflow's latest run. When every workflow runs
+clean, the issue closes itself; the next failure reopens it. Notices that a hand-kept snapshot changed (posted hours and
+the like) aren't included. The repository is public, so the site's secrets are blanked out of every message.
+
 ## License
 
 [GNU General Public License v3.0](LICENSE). You may use, change and share this code; if you distribute a modified version, it must also be GPL-3.0.

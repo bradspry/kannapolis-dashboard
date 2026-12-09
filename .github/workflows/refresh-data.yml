@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   actions: read # the check job lists this workflow's runs
+  issues: write # etl/report_problems.py: the "Scraper problems" issue
 
 concurrency:
   group: refresh-data
@@ -48,6 +49,8 @@ jobs:
     needs: check
     if: needs.check.outputs.needed == 'yes'
     runs-on: ubuntu-latest
+    env:
+      KDASH_PROBLEMS: /tmp/kdash-problems.txt # etl/common.py collects scraper failures here
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -82,3 +85,12 @@ jobs:
             # A full run takes about half an hour and other jobs push meanwhile (gas, jobs): retry (Nov 30, 2026: a lost race lost the week's property data)
             for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
+      - name: Report scraper problems (the "Scraper problems" issue; secrets blanked out)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
+          KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
+        run: python etl/report_problems.py

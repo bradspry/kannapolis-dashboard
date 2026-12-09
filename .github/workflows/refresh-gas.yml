@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write # etl/report_problems.py: the "Scraper problems" issue
 
 concurrency:
   group: refresh-data # one data job at a time, so their commits don't collide
@@ -25,6 +26,8 @@ concurrency:
 jobs:
   gas:
     runs-on: ubuntu-latest
+    env:
+      KDASH_PROBLEMS: /tmp/kdash-problems.txt # etl/common.py collects scraper failures here
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -61,3 +64,10 @@ jobs:
             git pull --rebase
             git push
           fi
+      - name: Report scraper problems (the "Scraper problems" issue; secrets blanked out)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
+        run: python etl/report_problems.py

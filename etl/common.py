@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import datetime as dt
+import atexit
 import json
 import os
+import re
 import pathlib
 import sys
 
@@ -40,8 +42,26 @@ CONTACT = " ".join(os.environ.get("KDASH_CONTACT", "").split())  # one line: no 
 USER_AGENT = f"kdash-open-data-etl/1.0 ({CONTACT})" if CONTACT else "kdash-open-data-etl/1.0"
 
 
+# What counts as a scraper problem (Brad, Dec. 8, 2026: "I need to know if any scrapers fail on the live site"):
+# a source that couldn't be read, a step that crashed. Not change notices ("posted hours changed; update ...").
+PROBLEM_RE = re.compile(r"\bFAILED\b|couldn't (read|check|look up)|\bunreadable\b|\bunreachable\b|\bfailed\b\s*[(:]|; keeping the last|not set; keeping|"
+                        r"didn't name one|no name or date of death|isn't usable here", re.I)
+PROBLEMS: list[str] = []
+
+
 def log(msg: str) -> None:
     print(f"[{dt.datetime.now():%H:%M:%S}] {msg}", file=sys.stderr, flush=True)
+    if PROBLEM_RE.search(msg) and not msg.startswith("failed steps:"):
+        PROBLEMS.append(msg)
+
+
+@atexit.register
+def _save_problems() -> None:
+    """In a workflow (KDASH_PROBLEMS set), add this run's problems to the file etl/report_problems.py posts from."""
+    path = os.environ.get("KDASH_PROBLEMS")
+    if path and PROBLEMS:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("".join(f"{m}\n" for m in PROBLEMS))
 
 
 def write_json(name: str, data) -> None:

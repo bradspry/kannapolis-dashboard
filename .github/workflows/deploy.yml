@@ -14,6 +14,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write # etl/report_problems.py: the "Scraper problems" issue
 
 concurrency:
   group: pages
@@ -22,6 +23,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KDASH_PROBLEMS: /tmp/kdash-problems.txt # etl/common.py collects scraper failures here
     outputs:
       gas_card: ${{ steps.gas.outputs.changed }}
       home_card: ${{ steps.home.outputs.changed }}
@@ -82,6 +85,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Report scraper problems (the "Scraper problems" issue; secrets blanked out)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          DRIVENC_API_KEY: ${{ secrets.DRIVENC_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          FB_APP_TOKEN: ${{ secrets.FB_APP_TOKEN }}
+          KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
+        run: python etl/report_problems.py
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
