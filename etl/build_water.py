@@ -27,17 +27,16 @@ from common import MANUAL, OUT, USER_AGENT, log, repo_constants, write_json
 REPO = "kannapolis-water-levels"
 NAMES = {"LAKES", "USGS_SITES", "CUBE_LAKES", "NOAA_LAKES", "KANNAPOLIS_HUB", "EXISTING_CAPACITY_MGD", "SUPPLY_SOURCES",
          "OWN_COLOR", "SHARED_COLOR", "NEIGHBOR_COLOR", "UNVERIFIED_COLOR", "LAKE_URL", "CUBE_HYDRO_URL", "NOAA_GAUGE_URL", "USGS_IV_URL"}
-BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 HISTORY_DAYS = 400
 
 
-def get(url: str, browser: bool = False, timeout: int = 30, retries: int = 3) -> str:
+def get(url: str, timeout: int = 30, retries: int = 3) -> str:
     last: Exception | None = None
     for attempt in range(retries):
         if attempt:
             time.sleep(4 * attempt)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": BROWSER if browser else USER_AGENT})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
@@ -62,7 +61,7 @@ def inches(level: str) -> float | None:
 
 
 def city_lakes(cfg: dict) -> tuple[dict, str | None]:
-    text = text_of(get(cfg["LAKE_URL"], browser=True))
+    text = text_of(get(cfg["LAKE_URL"]))
     text = "\n".join(line.strip() for line in text.splitlines() if line.strip())
     upd = re.search(r"Levels updated\s+(\d{2}/\d{2}/\d{4})", text)
     pat = re.compile(r"(Howell/Coddle Creek|Fisher|Concord)\s*\n\s*([^\n]*(?:Below Full|Full|Above Full)[^\n]*)", re.IGNORECASE)

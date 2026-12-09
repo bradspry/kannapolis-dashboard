@@ -20,7 +20,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from common import load_dotenv, log, write_json
+from common import load_dotenv, log, write_json, USER_AGENT
 
 API = "https://api.ebay.com"
 VINTAGE = "vintage,antique,vtg,postcard,photo,slide,1940s,1950s,1960s,1970s,1980s"
@@ -68,14 +68,14 @@ SKIP = re.compile(r"\b(reproduction|repro|reprint|custom|replica print)\b", re.I
 def token(cid: str, secret: str) -> str:
     req = urllib.request.Request(f"{API}/identity/v1/oauth2/token", data=urllib.parse.urlencode(
         {"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"}).encode(), headers={
-        "Authorization": "Basic " + base64.b64encode(f"{cid}:{secret}".encode()).decode(), "Content-Type": "application/x-www-form-urlencoded"})
+        "Authorization": "Basic " + base64.b64encode(f"{cid}:{secret}".encode()).decode(), "Content-Type": "application/x-www-form-urlencoded", "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read())["access_token"]
 
 
 def search(tok: str, q: str, offset: int) -> dict:
     u = f"{API}/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode({"q": q, "sort": "newlyListed", "limit": 200, "offset": offset})
-    req = urllib.request.Request(u, headers={"Authorization": f"Bearer {tok}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"})
+    req = urllib.request.Request(u, headers={"Authorization": f"Bearer {tok}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US", "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read())
 

@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from common import log
+from common import log, USER_AGENT
 
 CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
 FUEL = ('<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M4 10h10"/>'
@@ -219,7 +219,7 @@ def keep_published(dist: Path, base_url: str, today: dt.date | None = None) -> N
     if today is None:
         from zoneinfo import ZoneInfo
         today = dt.datetime.now(ZoneInfo("America/New_York")).date()
-    get = lambda url: urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "kdash-build"}), timeout=30).read()  # noqa: E731
+    get = lambda url: urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=30).read()  # noqa: E731
     try:
         listed = json.loads(get(f"{base_url}share/published.json"))
     except Exception as e:  # first deploy with the list, or the site is down: keep what's here
