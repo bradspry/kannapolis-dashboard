@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-468 sources, generated from `data/manual/sources.csv`.
+476 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -354,6 +354,11 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Target careers site](https://corporate.target.com/careers/job-search?currentPage=1&lat=35.49108&lon=-80.58092&location=28083%20Kannapolis%2C%20NC&jobAddress=6150%20Bayfield%20Pkwy%2C%20Concord%2C%20NC) | Target | Web page | Job openings (Concord, 6150 Bayfield Pkwy), read daily |
 | [Speedway Motorsports careers site](https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=d180c324-e784-463d-a355-61b3275338b9&ccId=19000101_000001) | Speedway Motorsports | Web page | Job openings (Concord & Harrisburg), read weekly |
 | [REBEL careers site](https://rebel.bamboohr.com/careers) | REBEL | Web page | Job openings (Kannapolis & remote), read weekly |
+| [Wayne Brothers careers page (Viewpoint)](https://waynebrothersinc-hff.viewpointforcloud.com/careers/BrowseJobs) | Wayne Brothers | Web page | Job openings in North Carolina (the page also lists Georgia, South Carolina and Tennessee), read daily in one visit |
+| [City of Kannapolis: Top Employers and Industries](https://www.kannapolisnc.gov/Business/Economic-Development/Employers-Industries) | City of Kannapolis | Web page | Names Wayne Brothers among the area's significant employers (with ACN, Amazon, Stewart-Haas Racing, Sysco and Zipline) |
+| [Zipline job board (Greenhouse Job Board API)](https://boards-api.greenhouse.io/v1/boards/flyzipline/jobs) | Zipline | JSON (documented public API) | Job openings, kept when in North Carolina; read daily in one request |
+| [Crown Bioscience careers page (Workday)](https://jsrglobal.wd1.myworkdayjobs.com/en-US/CrownBio) | Crown Bioscience | Web page | Job openings, kept when in Kannapolis; read daily in one visit |
+| [City of Kannapolis: Success Stories & Business News](https://www.kannapolisnc.gov/Government-Departments/Economic-Development/Success-Stories-Business-News) | City of Kannapolis | Web page | Crown Bioscience's development center in Kannapolis (Sept. 2025) |
 | [City of Kannapolis logo](https://www.kannapolisnc.gov/Portals/_default/skins/kannapolis/images/logo.png) | City of Kannapolis | PNG | Logo; widget color measured from it |
 | [Kannapolis City Schools logo](https://resources.finalsite.net/images/v1707768219/kcsk12ncus/nkeb6sv2kfs3ay9h0wzn/ALB_Logo.png) | Kannapolis City Schools | PNG | Logo; widget color measured from it |
 | [Cabarrus County Government logo](https://www.governmentjobs.com/AgencyPages/cabarruscounty/agencyImages/download/CabCountyLogoFinal1.png) | Cabarrus County Government | PNG | Logo; widget color measured from it |
@@ -385,6 +390,9 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [Target logo](https://commons.wikimedia.org/wiki/File:Target_Corporation_logo_(vector).svg) | Target | SVG (Wikimedia Commons) | Logo; widget color measured from it |
 | [Speedway Motorsports logo](https://www.speedwaymotorsports.com/images/speedwaymotorsports-llc.png) | Speedway Motorsports | PNG | Logo; widget color measured from it |
 | [REBEL logo](https://images7.bamboohr.com/733550/logos/cropped.jpg?v=30) | REBEL | JPEG | Logo; widget color measured from it |
+| [Wayne Brothers logo](https://waynebrothers.com/wp-content/themes/wayne/images/logo.svg) | Wayne Brothers | SVG | Logo |
+| [Zipline logo](https://www.zipline.com/logo.png) | Zipline | PNG | Logo; widget color measured from it |
+| [Crown Bioscience logo (white)](https://www.crownbio.com/hs-fs/hubfs/CrownBioscience-u4m/images/logos/Crown%20Bioscience%20Logo%20-%20WHITE.png) | Crown Bioscience | PNG | Logo; widget color measured from its symbol |
 | [Rider Transit GTFS schedule feed, published by Passio (routes, stops, schedules, route shapes)](https://passio3.com/concordKat/passioTransit/gtfs/google_transit.zip) | Concord Kannapolis Area Transit | GTFS | Routes, colors, stops, next departures, hours and frequency; route maps; the paratransit service area is drawn from these routes |
 | [Rider Transit GTFS-realtime feeds, published by Passio (vehicle positions, service alerts)](https://passio3.com/concordk/passioTransit/gtfs/realtime/vehiclePositions) | Concord Kannapolis Area Transit | GTFS-realtime | Live bus positions every 30 seconds and service alerts (alerts: https://passio3.com/concordk/passioTransit/gtfs/realtime/serviceAlerts) |
 | [Rider Transit: Links (official GTFS and GTFS-realtime feed addresses)](https://ckrider.com/resources/links/) | Rider Transit | Web page | Where the feeds are published |

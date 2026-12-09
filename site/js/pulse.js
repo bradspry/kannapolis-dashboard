@@ -714,7 +714,7 @@ const JOB_CHAPTERS = [
   { id: "schools", name: "Schools", blurb: "Teachers, staff and drivers in three districts", sectors: ["schools"] },
   { id: "health", name: "Health Care", blurb: "Hospitals, public health and behavioral care", sectors: ["health"] },
   { id: "colleges", name: "Colleges & Universities", blurb: "Community college and the UNC System", sectors: ["colleges"] },
-  { id: "industry", name: "Industry", blurb: "Plants and warehouses", sectors: ["manufacturing", "distribution"] },
+  { id: "industry", name: "Industry", blurb: "Plants, warehouses and construction", sectors: ["manufacturing", "distribution", "construction"] }, // construction: Wayne Brothers (Brad, Dec. 9, 2026)
   { id: "retail", name: "Retail & More", blurb: "Stores, the Speedway and more", sectors: ["retail", "sports", "other"] },
   { id: "kandex", name: "KANDEX", blurb: "The Kannapolis-Area Index: how ten companies with a big presence here are doing on the stock market", sectors: [], extra: ["stocks"], xl: ["stocks"], big: ["stocks"], phoneTall: true, last: true },
 ];

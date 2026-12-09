@@ -30,6 +30,10 @@
       "label": "Grocery & retail",
       "color": 2
     },
+    "construction": {
+      "label": "Construction",
+      "color": 6
+    },
     "sports": {
       "label": "Sports & entertainment",
       "color": 4
@@ -360,6 +364,31 @@
       "color": "#1f1f1f"
     },
     {
+      "slug": "zipline",
+      "name": "Zipline",
+      "sector": "distribution",
+      "scraper": "zipline.ZiplineScraper",
+      "where": "North Carolina",
+      "careers": "https://www.zipline.com/careers",
+      "logo": "photos/local/jobs/zipline.png",
+      "logo_source": "https://www.zipline.com/logo.png",
+      "color": "#643aed",
+      "_why": "Drone delivery; on the City of Kannapolis's list of significant employers. Its Greenhouse board lists postings worldwide; North Carolina's are kept, so it's hidden while there are none (Brad, Dec. 9, 2026)."
+    },
+    {
+      "slug": "crownbio",
+      "name": "Crown Bioscience",
+      "sector": "manufacturing",
+      "scraper": "crownbio.CrownBioScraper",
+      "where": "N.C. Research Campus, Kannapolis",
+      "careers": "https://jsrglobal.wd1.myworkdayjobs.com/en-US/CrownBio",
+      "logo": "photos/local/jobs/crownbio.png",
+      "logo_source": "https://www.crownbio.com/hs-fs/hubfs/CrownBioscience-u4m/images/logos/Crown%20Bioscience%20Logo%20-%20WHITE.png?width=400&height=106&name=Crown%20Bioscience%20Logo%20-%20WHITE.png",
+      "color": "#bc2b3d",
+      "logo_bg": "#1f1f1f",
+      "_why": "Preclinical cancer research lab at the N.C. Research Campus (the City's Success Stories, Sept. 2025). Kannapolis postings only, so it's hidden while there are none (Brad, Dec. 9, 2026)."
+    },
+    {
       "slug": "foodlion",
       "name": "Food Lion",
       "sector": "retail",
@@ -413,6 +442,18 @@
       "logo": "photos/local/jobs/rebel.jpg",
       "logo_source": "https://images7.bamboohr.com/733550/logos/cropped.jpg?v=30",
       "color": "#0f4e57"
+    },
+    {
+      "slug": "waynebrothers",
+      "name": "Wayne Brothers",
+      "sector": "construction",
+      "scraper": "waynebrothers.WayneBrothersScraper",
+      "where": "Davidson & job sites across N.C.",
+      "careers": "https://waynebrothersinc-hff.viewpointforcloud.com/careers/BrowseJobs",
+      "logo": "photos/local/jobs/waynebrothers.svg",
+      "logo_source": "https://waynebrothers.com/wp-content/themes/wayne/images/logo.svg",
+      "color": "#231f20",
+      "_why": "On the City of Kannapolis's list of significant employers (kannapolisnc.gov Employers & Industries), with an office in downtown Kannapolis. Its careers page lists postings in four states; North Carolina's are kept. Read gently: one visit per run (Brad, Dec. 9, 2026)."
     }
   ]
 }
