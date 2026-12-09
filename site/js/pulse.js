@@ -710,7 +710,7 @@ export const STORIES = {
  *  KANDEX (the area's publicly traded employers) closes the tab in a chapter of its own, extra-large (Brad, Dec. 2, 2026). School Bus Drivers stays pinned top-right. */
 const JOB_CHAPTERS = [
   { id: "market", name: "Job Market", blurb: "Kannapolis unemployment, month by month, from the Bureau of Labor Statistics", sectors: [], extra: ["unemployment"], big: ["unemployment"] },
-  { id: "public", name: "Public Service", blurb: "City and county government", sectors: ["government"] },
+  { id: "public", name: "Public Service", blurb: "City, county and federal government", sectors: ["government"] },
   { id: "schools", name: "Schools", blurb: "Teachers, staff and drivers in three districts", sectors: ["schools"] },
   { id: "health", name: "Health Care", blurb: "Hospitals, public health and behavioral care", sectors: ["health"] },
   { id: "colleges", name: "Colleges & Universities", blurb: "Community college and the UNC System", sectors: ["colleges"] },
