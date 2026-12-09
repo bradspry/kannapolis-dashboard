@@ -197,7 +197,11 @@ CONN = re.compile(
     r"|\bCannon Mills?\b|\bFieldcrest(?:[- ]Cannon)?\b|\bPillowtex\b|\bA\.\s?L\.\s?Brown\b|\bKannapolis (?:City Schools|High School|Senior High)\b"
     r"|\bJ\.\s?W\.\s?Cannon High\b", re.I)
 NOT_CONN = re.compile(r"hospice|hospital|medical center|in lieu|memorials?|donations?|may be (?:made|sent)|passed away at|died at|"
-                      r"died peacefully at|funeral home|chapel|cemetery|28081|28083|lane,", re.I)
+                      r"died peacefully at|funeral home|chapel|cemetery|28081|28083|lane,|"
+                      # about someone else, or the funeral, not the person's life (Dec. 9, 2026: "survived by… his father, of
+                      # Kannapolis", "a funeral service will be held… in Kannapolis") or the page's own buttons
+                      r"surviv\w*|cherish|preceded|left behind|grandchild\w*|services? (?:will|was|is)|will be held|officiat\w*|"
+                      r"visitation|interment|burial|send flowers|plant a tree|in loving memory", re.I)
 SENT = re.compile(r"(?<=[.!?])(?<![A-Z]\.)(?<!Mr\.)(?<!Dr\.)(?<!St\.)(?<!Jr\.)(?<!Sr\.)(?<!Mrs\.)(?<!Ms\.)(?<!Rev\.)\s+(?=[A-Z\"“])")
 
 
