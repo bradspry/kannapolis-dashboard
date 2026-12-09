@@ -171,7 +171,7 @@ function main() {
     const id = `job-${emp.slug}`;
     document.getElementById("store").append(h("section", { id, "aria-labelledby": `${id}-h` },
       h("header", { class: "section-head" }, h("h2", { id: `${id}-h` }, emp.name),
-        h("p", { class: "section-sub" }, `Job openings at ${emp.name}${emp.where ? `, ${emp.where}` : ""}, updated ${emp.weekly ? "weekly" : "daily"}`)),
+        h("p", { class: "section-sub" }, `${emp.subtitle || `Job openings at ${emp.name}${emp.where ? `, ${emp.where}` : ""}`}, updated ${emp.weekly ? "weekly" : "daily"}`)),
       h("div", { class: "kpd", id: `${id}-body` })));
     win(id, { title: emp.name, icon: "briefcase", color: emp.color || `var(--icon-${D.jobs.sectors[emp.sector]?.color || 4})`,
       ink: brandVars(emp)["--brand-ink"], render: () => renderEmployer(D.jobs, emp) });

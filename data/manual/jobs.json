@@ -103,6 +103,33 @@
       "color": "#008751"
     },
     {
+      "slug": "federal",
+      "name": "Federal Jobs Nearby",
+      "short": "Federal Jobs",
+      "sector": "government",
+      "scraper": "federal.FederalScraper",
+      "where": "within 25 miles of Kannapolis",
+      "careers": "https://www.usajobs.gov/search/results/?l=Kannapolis%2C%20North%20Carolina&r=25",
+      "careers_label": "Search USAJOBS ↗",
+      "subtitle": "Federal job openings within 25 miles of Kannapolis",
+      "logo": "photos/local/jobs/usflag.svg",
+      "logo_source": "Drawn for the dashboard to the flag's official proportions (Executive Order 10834): 13 stripes, 50 stars, Old Glory Red and Blue",
+      "wave": true,
+      "context": {
+        "title": "From USAJOBS",
+        "text": [
+          "Every federal opening with a work site within 25 miles of Kannapolis, from USAJOBS, the federal government's official jobs site, through its public Search API. 25 miles is where Kannapolis commuters work: about 73% of working residents work in Kannapolis or within 25 miles (Charlotte is the biggest, 22 miles away), and only 3 percentage points more within 40 miles (the Commuting widget, from the Census Bureau's OnTheMap).",
+          "Many federal postings are one announcement open in many places at once; those show the nearest place and how many places they list. Nationwide remote postings are left out, and the Salisbury VA's openings have their own widget. Apply through each posting's official announcement on USAJOBS.",
+          "Kannapolis Talk isn't operated, sponsored, approved or endorsed by OPM or any federal agency."
+        ],
+        "sources": [
+          {"label": "USAJOBS Search API", "url": "https://developer.usajobs.gov/api-reference/get-api-search"},
+          {"label": "Census Bureau OnTheMap (LEHD, 2024)", "url": "https://onthemap.ces.census.gov/"}
+        ]
+      },
+      "_why": "Brad asked for all federal jobs within reasonable commuting distance, measured by the commuting widget (Dec. 9, 2026)."
+    },
+    {
       "slug": "rss",
       "name": "Rowan-Salisbury Schools",
       "sector": "schools",

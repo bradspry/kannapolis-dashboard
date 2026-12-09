@@ -113,7 +113,7 @@ export function renderEmployer(jobs, emp) {
         h("div", { class: "job-count" }, emp.error && !emp.jobs.length ? "Openings not available" : [h("b", {}, emp.jobs.length || "No"), ` opening${emp.jobs.length === 1 ? "" : "s"}${emp.jobs.length ? "" : " posted"}`]),
         emp.error && !emp.jobs.length ? null : h("p", { class: "tile-meta" }, emp.fetched ? `Checked ${fmtDay(emp.fetched, { month: "long", day: "numeric", year: "numeric" })}; updated ${emp.weekly ? "weekly" : "daily"}.` : "Not checked yet."),
         staleNote(emp)),
-      h("div", { class: "job-hero-actions" }, careersButton(emp, { label: `${emp.name} careers ↗` }), h("small", { class: "tile-meta" }, hostOf(emp.careers)))),
+      h("div", { class: "job-hero-actions" }, careersButton(emp, { label: emp.careers_label || `${emp.name} careers ↗` }), h("small", { class: "tile-meta" }, hostOf(emp.careers)))),
     emp.context ? h("section", { class: "card job-context" }, h("h3", {}, emp.context.title),
       emp.context.text.map((t) => h("p", {}, t)),
       h("p", { class: "tile-meta" }, "Sources: ", emp.context.sources.flatMap((x, i) => [i ? " · " : "", ext(x.url, x.label)]))) : null,
