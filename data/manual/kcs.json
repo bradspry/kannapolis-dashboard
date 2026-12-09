@@ -214,5 +214,43 @@
       "name": "Fourth nine weeks",
       "days": 49
     }
+  ],
+  "give": [
+    {
+      "id": "kef",
+      "name": "Kannapolis Education Foundation",
+      "short": "KEF",
+      "logo": "photos/local/kef-logo.png",
+      "site": "https://www.kefgives.org",
+      "donate": "https://www.kefgives.org/give-now",
+      "given": "more than $900,000",
+      "given_for": [
+        "Computers and software for every Kannapolis City school",
+        "Thousands of new books for elementary libraries and classrooms",
+        "STEM kits and other classroom supplies"
+      ],
+      "mail": {
+        "payable": "KEF",
+        "lines": [
+          "KEF",
+          "100 Denver Street",
+          "Kannapolis, NC 28083"
+        ]
+      },
+      "class_gifts": "Graduating classes are encouraged to give as part of reunion activities, in honor or memory of a classmate or a teacher who made a difference.",
+      "class_example": "The Class of 1963 gave $5,000 at the 2024 KEF Breakfast.",
+      "class_page": "https://www.kefgives.org/class-contributions",
+      "breakfast": {
+        "last": "2026-03-26",
+        "place": "Laureate Center, 401 Laureate Way",
+        "page": "https://www.kefgives.org/breakfast"
+      },
+      "contact": {
+        "phone": "(704) 938-1131",
+        "email": "kef@kcs.k12.nc.us"
+      },
+      "purpose": "A nonprofit founded in 1994 to secure and distribute resources for projects that broaden and strengthen the education of children in Kannapolis City Schools, and to increase community confidence in the schools.",
+      "focus": "Technology and advanced STEM equipment, to prepare students for careers."
+    }
   ]
 }

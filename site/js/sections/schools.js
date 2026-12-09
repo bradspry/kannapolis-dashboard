@@ -2,6 +2,7 @@
 // Board-approved 2026-2027 calendar. Whether there's school today, the next day off, what's coming (exams, early
 // release, breaks), the whole year by month, and each school level's start and end times where the calendar gives them.
 import { h, fill } from "../ui.js";
+import { openWindow } from "../os.js";
 
 /** The districts, in the order they sit side by side (Kannapolis City on the left). */
 export const DISTRICTS = ["kcs", "ccs", "rss"];
@@ -73,6 +74,32 @@ const row = (e, now) => h("li", { class: `kcs-row k-${e.kind}` }, h("b", {}, whe
 
 const times = (K, cls) => h("ul", { class: `kcs-times${cls ? ` ${cls}` : ""}`, role: "list" }, K.times.map((s) => h("li", {}, h("span", {}, s.school), h("b", {}, `${clock(s.start)} – ${clock(s.end)}`))));
 
+/** Ways to give to the district (kcs.json `give`; Brad, Dec. 8, 2026): each organization's purpose, where the money
+ *  goes and how to give (its own Donate button: there are several ways to give, so the tile links here, not to one). */
+const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
+function giveOrg(g) {
+  return h("div", { class: "kcs-give-org" },
+    h("div", { class: "kcs-give-head" }, g.logo ? h("span", { class: "kcs-give-logo" }, h("img", { src: g.logo, alt: `${g.name} logo` })) : null,
+      h("div", {}, h("h4", {}, g.name), h("p", {}, g.purpose))),
+    h("div", {}, h("b", {}, `Where the money goes: `), `${g.given} given to the schools so far, including`,
+      h("ul", { class: "kcs-give-list" }, g.given_for.map((x) => h("li", {}, x))),
+      g.focus ? h("p", { class: "tile-meta" }, `Focus: ${g.focus}`) : null),
+    h("div", { class: "kcs-give-ways" },
+      h("div", {}, h("h5", {}, "Online"), ext(g.donate, `♥ Donate to ${g.short} ↗`, "ccm-donate give-btn compact")),
+      h("div", {}, h("h5", {}, "By mail"), h("p", {}, `Checks payable to ${g.mail.payable}:`), h("address", {}, g.mail.lines.flatMap((l, i) => [i ? h("br") : null, l]))),
+      h("div", {}, h("h5", {}, "A class gift"), h("p", {}, g.class_gifts, " ", g.class_example, " "), ext(g.class_page, "Class honor roll ↗"))),
+    h("p", { class: "tile-meta" }, g.breakfast ? [`${g.short} also holds a breakfast to support local schools and students (last held ${md(g.breakfast.last, { month: "long", day: "numeric", year: "numeric" })}). `] : null,
+      "Questions: ", h("a", { href: tel(g.contact.phone) }, g.contact.phone), " · ", h("a", { href: `mailto:${g.contact.email}` }, g.contact.email), " · ", ext(g.site, "Website ↗")));
+}
+function giveCard(K) {
+  if (!K.give?.length) return null;
+  return h("section", { class: "card kcs-give", id: `${K.id}-give` }, h("h3", {}, `Give to ${K.name}`),
+    h("p", { class: "tile-meta" }, "Organizations that support the district's students and schools: what each is for, where the money goes, and how to give."),
+    K.give.map(giveOrg),
+    h("p", { class: "note" }, "From each organization's own website: ", K.give.flatMap((g, i) => [i ? ", " : null, ext(g.site, g.name)]), "."));
+}
+const giveBtn = (K) => (K.give?.length ? h("button", { type: "button", class: "ccm-donate give-btn compact", onclick: (ev) => { ev.stopPropagation(); openWindow(K.id, null, { at: `${K.id}-give` }); } }, "♥ Ways to give") : null);
+
 export function schoolTile(K, size, head) {
   const now = new Date(), t = today(K, now), off = nextChange(K, now);
   const top = head("school", K.color, K.name);
@@ -85,8 +112,8 @@ export function schoolTile(K, size, head) {
   const menus = K.menus ? h("a", { class: "ws-finder", href: K.menus, target: "_blank", rel: "noopener" }, "🍽 School menus ↗") : null;
   if (size === "xl") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top kcs-xl" },
     h("div", {}, status, offLine, K.times ? [h("div", { class: "mini-head" }, "School hours"), times(K, "compact")] : null),
-    h("div", {}, h("div", { class: "mini-head" }, "Coming up"), items, h("div", { class: "kcs-foot" }, meta, menus))));
-  return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? menus : h("div", { class: "kcs-foot" }, meta, menus));
+    h("div", {}, h("div", { class: "mini-head" }, "Coming up"), items, h("div", { class: "kcs-foot" }, meta, menus, giveBtn(K)))));
+  return h("div", { class: "tile-body" }, top, status, offLine, items, size === "m" ? menus : h("div", { class: "kcs-foot" }, meta, menus, giveBtn(K)));
 }
 
 export function renderSchool(K, sup) {
@@ -125,6 +152,7 @@ export function renderSchool(K, sup) {
       h("div", { class: "kcs-months" }, [...months].map(([k, evs]) => h("div", { class: `kcs-month${evs.every((e) => endOf(e) < d) ? " past" : ""}` },
         h("h4", {}, noon(`${k}-01`).toLocaleDateString("en-US", { month: "long", year: "numeric" })),
         h("ul", { role: "list" }, evs.map((e) => h("li", { class: `k-${e.kind}${endOf(e) < d ? " past" : ""}` }, h("b", {}, span(e).replace(/^[A-Z][a-z]{2} /, "")), " ", plain(e), e.makeup ? h("small", {}, " · possible make-up day") : null))))))),
+    giveCard(K),
     h("p", { class: "note" }, `From ${K.name}' `, ext(K.calendar_pdf, `${K.year} ${K.calendar_title}`), K.approved ? `, approved by ${K.approved_by} on ${md(K.approved, { month: "long", day: "numeric", year: "numeric" })}` : "", ". ",
       "Whether there's school today is worked out from that calendar (weekdays from the first day to the last, less holidays, workdays and breaks); weather closings aren't included, so check the district's announcements on stormy days."));
 }
