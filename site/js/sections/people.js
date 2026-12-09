@@ -103,9 +103,12 @@ function composition(id, title, sub, census, key) {
     name: g,
     parts: cats.map((c) => ({ label: c, value: census.geographies[g][key][c], color: colors[c] })),
   }))));
+  const people = census.geographies.Kannapolis[`${key}_people`]; // the Kannapolis share as people, where the data has it (commute)
+  if (people) body.append(h("p", { class: "tile-meta" }, `In Kannapolis: ${cats.filter((c) => people[c] != null).map((c) => `${c.toLowerCase()}, about ${(Math.round(people[c] / 100) * 100).toLocaleString("en-US")}`).join("; ")}, of about ${(Math.round(census.geographies.Kannapolis.workers / 100) * 100).toLocaleString("en-US")} workers (survey estimates).`));
   fig.append(dataTable(
-    [{ key: "cat", label: "Group" }, ...geos.map((g) => ({ key: g, label: g, num: true, format: (v) => pct(v) }))],
-    cats.map((c) => ({ cat: c, ...Object.fromEntries(geos.map((g) => [g, census.geographies[g][key][c]])) })),
+    [{ key: "cat", label: "Group" }, ...geos.map((g) => ({ key: g, label: g, num: true, format: (v) => pct(v) })),
+      ...(people ? [{ key: "people", label: "Kannapolis people", num: true, format: num }] : [])],
+    cats.map((c) => ({ cat: c, ...Object.fromEntries(geos.map((g) => [g, census.geographies[g][key][c]])), ...(people ? { people: people[c] } : {}) })),
   ));
 }
 

@@ -60,7 +60,8 @@ export function commuteTile(d, size, head, boundaries) {
 function howLink(census) {
   const c = census?.geographies?.Kannapolis?.commute;
   if (!c) return null;
-  const parts = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${Math.round(v)}% ${k.toLowerCase()}`).join(", ");
+  const n = census.geographies.Kannapolis.commute_people || {}, about = (k) => (n[k] ? ` (about ${(Math.round(n[k] / 100) * 100).toLocaleString("en-US")})` : "");
+  const parts = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${Math.round(v)}% ${k.toLowerCase()}${about(k)}`).join(", ");
   return h("button", { type: "button", class: "link-btn cm-link", onclick: () => {
     openWindow("people", null, { at: "commute" });
   } }, `How they get there: ${parts} ›`);
