@@ -2804,6 +2804,15 @@ body::before {
 .pr-legend i.route { background: #d62c2c; box-shadow: 0 0 0 1.5px #fff; }
 .pr-legend i.staging { background: #f0a020; }
 .pr-legend i.later { background: repeating-linear-gradient(90deg, #f0a020 0 7px, transparent 7px 11px); }
+/* Christmas Parade line-up */
+.pr-bands { font-size: 14px; line-height: 1.5; }
+.pr-lineup { list-style: none; margin: 8px 0; padding: 0; columns: 3 15em; column-gap: 22px; }
+.pr-lineup li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 6px; break-inside: avoid; font-size: 13.5px; line-height: 1.35; padding: 2px 0; }
+.pr-lineup li b { color: var(--text-muted); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.pr-lineup li.band span { font-weight: 700; }
+.pr-lineup li.band span::before { content: "🥁 "; }
+.pr-lineup small { color: var(--text-muted); }
+.pr-lineup .pr-lu-link { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
 /* Parade Road Closures */
 .prr-all { margin: 2px 0 12px; border: 0; cursor: pointer; font: inherit; font-weight: 650; }
 .prr-now { margin: 0 0 6px; font-size: 15px; font-weight: 700; line-height: 1.3; }

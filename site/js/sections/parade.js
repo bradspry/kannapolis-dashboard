@@ -118,6 +118,20 @@ function shopNotes(p, ed) {
       p.shop_posts?.editions ? ext(p.shop_posts.editions, "Their Facebook post ↗") : null));
 }
 
+/** The line-up (Brad, Dec. 10, 2026): every entry in parade order from the City's line-up PDF, the marching bands
+ *  picked out first so you know when to look up. */
+function lineupCard(p) {
+  const L = p.lineup;
+  if (!L?.entries?.length) return null;
+  const bands = L.entries.filter((e) => e.band);
+  return h("section", { class: "card", id: "pr-lineup" }, h("h3", {}, `The line-up: ${L.count} entries`),
+    h("p", {}, "In parade order, from the Grand Marshal at the front to Santa at the end."),
+    bands.length ? h("p", { class: "pr-bands" }, h("b", {}, `🥁 ${bands.length} bands: `), bands.map((e) => `${e.name} (#${e.n})`).join(" · ")) : null,
+    h("ol", { class: "pr-lineup", role: "list" }, L.entries.map((e) =>
+      h("li", { class: e.band ? "band" : null }, h("b", {}, e.to ? `${e.n}–${e.to}` : String(e.n)), h("span", {}, e.widget && document.getElementById(e.widget) ? h("button", { type: "button", class: "link-btn pr-lu-link", onclick: () => openWindow(e.widget) }, `${e.name} ›`) : e.name, e.to ? h("small", {}, ` ×${e.to - e.n + 1}`) : null)))),
+    h("p", { class: "tile-meta" }, "From the City's ", ext(L.source, `parade line-up (PDF, ${fmtDate(L.posted, { month: "short", day: "numeric" })})`), ". ", L.note));
+}
+
 export function renderParade(p, ed) {
   const root = document.getElementById("parade-body");
   const st = paradeStatus(p);
@@ -143,6 +157,7 @@ export function renderParade(p, ed) {
         h("ul", { class: "pr-parking", role: "list" }, p.parking.map((x) => h("li", { class: x.kind }, h("i", { "aria-hidden": "true" }), h("div", {}, h("b", {}, x.label), h("span", {}, x.where))))),
         h("p", {}, ext(p.links.map, "The City's parking map (restrooms, first aid, food vendors) ↗")))),
     h("section", { class: "card" }, h("h3", {}, "Watching"), h("p", {}, p.viewing), h("p", {}, p.amenities)),
+    lineupCard(p),
     h("section", { class: "card" }, h("h3", {}, "In the parade"),
       h("p", {}, p.awards, " "), h("div", { class: "pr-links" }, ext(p.links.apply, "Parade application ↗"), ext(p.links.rules, "Rules and regulations (PDF) ↗"), ext(p.links.safety, "Safety guidelines (PDF) ↗"))),
     h("p", { class: "note" }, "From the City's ", ext(p.links.page, "Christmas Parade page"), " and its parade parking map. ",
@@ -256,8 +271,7 @@ export function renderParadeRoads(p) {
       mapBox, roadsLegend(),
       h("p", { class: "tile-meta" }, "The City names whole streets, without end points: the map draws each along the parade, Laureate Way and West Avenue on the route and Main Street where the bands and floats line up.")),
     h("div", { class: "pr-two" },
-      h("section", { class: "card" }, h("h3", {}, `Closures on ${fmtDate(p.date, { month: "long", day: "numeric" })}`), roadsList(p), h("p", { class: "tile-meta" }, p.reopen),
-        h("div", { class: "pr-links" }, h("button", { type: "button", class: "link-btn", onclick: () => openWindow("incidents") }, "NCDOT Incidents ›"))),
+      h("section", { class: "card" }, h("h3", {}, `Closures on ${fmtDate(p.date, { month: "long", day: "numeric" })}`), roadsList(p), h("p", { class: "tile-meta" }, p.reopen)),
       h("section", { class: "card" }, h("h3", {}, "Parking"), parkingList(p), h("p", {}, ext(p.links.map, "The City's parking map ↗")))),
     h("p", { class: "note" }, "From the City's ", ext(p.links.page, "Christmas Parade page"), " and its parade parking map; street lines from OpenStreetMap. Plans can change for weather: call ", p.phone, "."));
   closureMap(mapBox, p);
