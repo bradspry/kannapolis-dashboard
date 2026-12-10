@@ -4265,7 +4265,7 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .cm-bars b { font-variant-numeric: tabular-nums; }
 .cm-l { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; align-items: center; }
 .cm-l > .cm-map { height: 100%; display: block; align-self: stretch; }
-.cm-map .mm-line { stroke-opacity: .5; } .cm-map .mm-dot { stroke-width: 3; }
+.cm-map .mm-line { stroke-opacity: .5; } .cm-map .mm-dot { stroke-width: 3; } .cm-map .mm-label { font-size: 48px; stroke-width: 12px; }
 .cm-split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; margin-top: 10px; }
 .cm-bigmap { height: 420px; border-radius: 12px; }
 @media (max-width: 720px) { .cm-split { grid-template-columns: 1fr; } .cm-bigmap { height: 320px; } }

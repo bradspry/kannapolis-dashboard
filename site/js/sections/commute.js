@@ -34,13 +34,13 @@ function stats(d, { compact = false } = {}) {
 }
 
 /** Lines from Kannapolis to each nearby place, as thick as its share. */
-function flowMap(d, list, boundaries, { labels = 4, cls = "mini" } = {}) {
+function flowMap(d, list, boundaries, { labels = 8, cls = "mini" } = {}) {
   const c = tokens().series[0], places = near(d, list, 35).slice(0, 8), max = places[0]?.workers || 1;
   return miniMap({
-    boundaries, cls: `cm-map ${cls}`, label: "Map of where Kannapolis residents work", pad: 0.1, aspect: 0.8,
+    boundaries, cls: `cm-map ${cls}`, label: "Map of where Kannapolis residents work", pad: 0.08, // framed to the places themselves (taller than wide), so the map fills its half of the tile (Brad, Dec. 10, 2026)
     lines: places.map((p) => ({ coords: [[d.home.lon, d.home.lat], [p.lon, p.lat]], stroke: c, width: 3 + 22 * Math.sqrt(p.workers / max), cls: "cm-flow" })),
     points: [{ lon: d.home.lon, lat: d.home.lat, r: 16, fill: "var(--text-primary)", label: null },
-      ...places.map((p, i) => ({ lon: p.lon, lat: p.lat, r: 7 + 9 * Math.sqrt(p.workers / max), fill: c, label: i < labels ? p.name.replace(/^Elsewhere in /, "") : null, title: `${p.name}: ${n0(p.workers)}` }))],
+      ...places.map((p, i) => ({ lon: p.lon, lat: p.lat, r: 7 + 9 * Math.sqrt(p.workers / max), fill: c, label: i < labels && !p.name.startsWith("Elsewhere in ") ? p.name : null, title: `${p.name}: ${n0(p.workers)}` }))],
     fit: [[d.home.lon, d.home.lat], ...places.map((p) => [p.lon, p.lat])],
   });
 }
