@@ -82,9 +82,9 @@ const whenText = (m, opts = { weekday: "long", month: "long", day: "numeric" }) 
   return `${d.toLocaleDateString("en-US", opts)}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 };
 /** "Next P&Z meeting: Tue, Dec 15" for the tile. */
-export function pzLine(meetings) {
+export function pzLine(meetings, { compact = false } = {}) {
   const { next } = pzMeetings(meetings);
-  return next ? h("p", { class: "tile-meta dv-pz-line" }, "🏛 Next Planning & Zoning meeting: ", h("b", {}, whenText(next, { weekday: "short", month: "short", day: "numeric" }))) : null;
+  return next ? h("p", { class: "tile-meta dv-pz-line" }, compact ? "🏛 Planning & Zoning: " : "🏛 Next Planning & Zoning meeting: ", h("b", { class: "nowrap" }, whenText(next, { weekday: "short", month: "short", day: "numeric" }).replace(":00 ", " "))) : null;
 }
 function pzCard(meetings) {
   const { next, past } = pzMeetings(meetings);
@@ -128,10 +128,10 @@ export function renderDevelopment(d, roads, boundaries, meetings) {
   fill(document.getElementById("development-body"),
     h("section", { class: "card dv-hero" }, stats(d),
       h("p", { class: "tile-meta" }, "From the City Planning Department's map of current and upcoming development", d.updated ? `, last updated ${asOf(d, true).replace("As of ", "")}; a project's stage may have changed since` : "", ".")),
+    pzCard(meetings), // above the map (Brad, Dec. 10, 2026)
     h("section", { class: "card" }, h("div", { class: "rd-two dv-two" }, mapBox,
       h("div", {}, h("h3", {}, "On the map"), h("p", { class: "tile-meta" }, "Every project, by kind; finished ones are smaller and faded. Zoom in to see the streets, and tap a dot for the project."),
         legend(kinds.map((k) => ({ label: k, color: KIND_COLOR[k] || "#888" })))))),
-    pzCard(meetings),
     STAGES.map((s) => {
       const list = d.projects.filter((p) => s.match(p.status));
       return list.length ? h("section", { class: "card" }, h("h3", {}, `${s.label} (${list.length})`), h("ul", { class: "dv-items", role: "list" }, list.map((p) => projectItem(p, select)))) : null;

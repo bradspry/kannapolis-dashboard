@@ -4325,3 +4325,5 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .dv-pz-past li { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .dv-pz-past li span { min-width: 120px; font-weight: 600; }
 .dv-pz-line { margin: 8px 0 0; }
+.dv-right { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; height: 100%; } /* the meeting line at the bottom right of the tile */
+.dv-right .dv-pz-line { margin: 0; text-align: right; }

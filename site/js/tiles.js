@@ -1197,8 +1197,11 @@ export function tileDefs(data, COLORS) {
         const top = size === "s" || !planner ? head("growth", DEV_COLOR, "City Planning: What's Being Built") : headWithChief("growth", DEV_COLOR, "City Planning: What's Being Built", planner, "Director of Planning");
         if (size === "s") return h("div", { class: "tile-body" }, head("growth", DEV_COLOR, "City Planning: What's Being Built"), dvStats(d, { compact: true, brief: true, tiny: true }));
         if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-m" }, dvStats(d, { compact: true, brief: true }), dvMap(d, roads, { cls: "mini" }))); // medium: the headline and the map; it fits
-        if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-l" }, h("div", {}, dvStats(d, { compact: true }), dvPz(data.meetings), dvList(d, 2)), dvMap(d, roads, { cls: "mini" })));
-        return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-xl" }, h("div", {}, dvStats(d), dvPz(data.meetings)), dvMap(d, roads, { cls: "mini" }), h("div", {}, h("div", { class: "mini-head" }, "Proposed and coming"), dvList(d, 6))));
+        // the next Planning & Zoning meeting at the bottom right, clear of the project list (Brad, Dec. 10, 2026)
+        if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-l" }, h("div", {}, dvStats(d, { compact: true }), dvList(d, 3)),
+          h("div", { class: "dv-right" }, dvMap(d, roads, { cls: "mini" }), dvPz(data.meetings, { compact: true }))));
+        return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-xl" }, h("div", {}, dvStats(d)), dvMap(d, roads, { cls: "mini" }),
+          h("div", { class: "dv-right" }, h("div", {}, h("div", { class: "mini-head" }, "Proposed and coming"), dvList(d, 5)), dvPz(data.meetings, { compact: true }))));
       },
     },
     stocks?.companies?.length && {
