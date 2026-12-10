@@ -233,7 +233,8 @@ export function closureMap(box, p, { interactive = true, labels = true, now = ne
       if (!labels) return;
       const [lon, lat] = c.line[Math.floor(c.line.length / 2)];
       const el = h("div", { class: `prr-label ${c.state}` }, h("b", {}, c.short), h("span", {}, fmtTime(c.time)));
-      const m = new maplibregl.Marker({ element: el, anchor: "left", offset: [10, 0] }).setLngLat([lon, lat]);
+      const left = c.street === "West Avenue"; // West Ave's label sits left of its line, clear of Main Street's (Brad, Dec. 10, 2026)
+      const m = new maplibregl.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? -10 : 10, 0] }).setLngLat([lon, lat]);
       if (interactive) m.setPopup(new maplibregl.Popup({ offset: 12 }).setText(`${c.when}: ${c.what}`));
       m.addTo(map);
     });
