@@ -99,10 +99,20 @@ def hits(xml: bytes) -> list[dict]:
     return out
 
 
+# Kept by hand: Kannapolis stories the headline/dateline rule misses (Kannapolis named only in the story).
+HAND_PICKED = {
+    # Brad, Dec. 10, 2026: Cabarrus County Schools also serves Kannapolis, and the $340 million school bond that failed in
+    # November 2026 would have funded Kannapolis City Schools too.
+    "https://www.charlotteobserver.com/news/local/education/article318477071.html",
+}
+
+
 def keep(h: dict) -> str | None:
     """Why a hit is left out, or None to keep it."""
     if not outlet(h["url"]):
         return "outlet"
+    if h["url"] in HAND_PICKED:
+        return None
     # In the headline, or a "KANNAPOLIS, N.C." dateline. A mention anywhere in Google's excerpt isn't enough: it is
     # often a "Most Read" sidebar on an unrelated story.
     if not (re.search(r"\b(Kannapolis|K-Town)\b", h["title"], re.I) or re.match(r"\W*KANNAPOLIS\b", h["excerpt"])):
