@@ -48,6 +48,7 @@ import { renderWaterSewer } from "./sections/watersewer.js";
 import { renderStormwater, refreshRainStatus, STORM_COLOR } from "./sections/stormwater.js";
 import { renderHomeless, HOMELESS_COLOR } from "./sections/homeless.js";
 import { renderRoads, ROADS_COLOR } from "./sections/roads.js";
+import { renderDevelopment, DEV_COLOR } from "./sections/development.js";
 import { renderSchoolBus, SCHOOL_BUS_YELLOW } from "./sections/schoolbus.js";
 import { renderRider, renderParatransit, renderShuttle, startLive as startTransitLive } from "./sections/transit.js";
 import { renderTrain, nextKey as trainKey, tick as trainTick } from "./sections/train.js";
@@ -123,7 +124,7 @@ function main() {
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
@@ -205,7 +206,8 @@ function main() {
   if (D.pickers) win("pickers", { title: "Kannapolis Pickers", icon: "tag", color: PICKERS_COLOR, render: () => renderPickers(D.pickers) });
   for (const id of SHOPS) if (D[id]) win(id, { title: D[id].name, icon: D[id].icon || "bag", color: D[id].color, render: () => renderShop(D[id]) });
   if (D.incidents?.events) win("incidents", { title: "NCDOT Incidents", icon: "cone", color: INCIDENTS_COLOR, render: () => renderIncidents(D.incidents) });
-  if (D.roads?.lines) win("roads", { title: "City Roads", icon: "road", color: ROADS_COLOR, render: () => renderRoads(D.roads) });
+  if (D.roads?.lines) win("roads", { title: "City Roads", icon: "road", color: ROADS_COLOR, render: () => renderRoads(D.roads, D.development) });
+  if (D.development?.projects?.length) win("development", { title: "City Planning: What's Being Built", icon: "growth", color: DEV_COLOR, render: () => renderDevelopment(D.development, D.roads, D.boundaries) });
   if (D.flights) win("flights", { title: "Flights", icon: "plane", color: D.flights.airport.color, render: () => renderFlights(D.flights) });
   if (D.train) win("train", { title: "NC By Train", icon: "train", color: "var(--icon-1)", render: () => renderTrain(D.train) });
   if (D.library) win("library", { title: "Cabarrus County Public Library", icon: "library", color: "var(--icon-6)", render: () => renderLibrary(D.library) });

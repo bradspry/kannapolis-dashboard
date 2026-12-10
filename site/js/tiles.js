@@ -46,6 +46,7 @@ import { qualityBadges as wsBadges, resultBars as wsResults, overflowRows as wsO
 import { STORM_COLOR, rainStatus as swStatus, reportButton as swReport, frisButton as swFris, creeks as swCreeks, tileFloodMap as swTileMap, legend as swLegend } from "./sections/stormwater.js";
 import { lakeRows as wlLakes, streamRows as wlStreams, tileWaterMap as wlTileMap, allLakes as wlAll, belowText as wlBelow, condition as wlCond, WATER_COLOR } from "./sections/water.js";
 import { districtRows as hmRows, changeLine as hmChange, miniChart as hmChart, latestOf as hmLatest, syShort as hmSy, HOMELESS_COLOR } from "./sections/homeless.js";
+import { stats as dvStats, devMap as dvMap, shortList as dvList, DEV_COLOR } from "./sections/development.js";
 import { reportButtons as rdReport, projectList as rdProjects, official as rdOfficial, roadMap as rdMap, headline as rdHead, topList as rdTop, share as rdShare, ROADS_COLOR } from "./sections/roads.js";
 import { districtsOf as sbDistricts, total as sbTotal, districtRows as sbRows, titleList as sbTitles, SCHOOL_BUS_YELLOW } from "./sections/schoolbus.js";
 import { routeMap as flMap, airlineLegend as flLegend, newLine as flNew, destList as flDests } from "./sections/flights.js";
@@ -113,7 +114,7 @@ function donut(parts, size = 92, stroke = 12) {
 const head = (iconName, color, title) => h("div", { class: "tile-head" }, chip(iconName, color), h("span", { class: "tile-title" }, title));
 
 /** Department chief for a tile header (photo, name, title), from the City org chart. */
-const chiefOf = (org, re) => org?.people?.find((p) => re.test(p.title));
+const chiefOf = (org, re) => org?.people?.find((p) => re.test(p.title) && !p.vacant && p.name); // a vacant post shows no one (Fire Chief, Dec. 9, 2026)
 const chiefBadge = (p, role) => (p ? h("div", { class: "tile-chief" },
   h("div", { class: "tile-chief-text" }, h("b", {}, p.name), h("span", {}, role)),
   p.photo ? h("img", { src: p.photo, alt: `${p.name}, ${role}`, loading: "lazy" }) : null) : null);
@@ -1186,6 +1187,18 @@ export function tileDefs(data, COLORS) {
           h("div", {}, rdHead(r), rdOfficial(r), rdReport(r, { compact: true }), h("div", { class: "mini-head" }, "Longest City streets"), rdTop(r.top_city, 4)),
           rdMap(r, { cls: "mini", thin: true }),
           h("div", {}, h("div", { class: "mini-head bb-mh" }, "In the works"), rdProjects(r, 5, { compact: true }))));
+      },
+    },
+    data.development?.projects?.length && {
+      id: "development", opens: "development", size: "l", label: "City Planning: What's Being Built",
+      build: (size) => {
+        // the Director of Planning in the header (not on the small tile), like City Roads' Streets director (Brad, Dec. 9, 2026)
+        const d = data.development, planner = org?.people?.find((p) => p.title === "Planning" && p.name && !p.vacant);
+        const top = size === "s" || !planner ? head("growth", DEV_COLOR, "City Planning: What's Being Built") : headWithChief("growth", DEV_COLOR, "City Planning: What's Being Built", planner, "Director of Planning");
+        if (size === "s") return h("div", { class: "tile-body" }, head("growth", DEV_COLOR, "City Planning: What's Being Built"), dvStats(d, { compact: true, brief: true, tiny: true }));
+        if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-m" }, dvStats(d, { compact: true, brief: true }), dvMap(d, roads, { cls: "mini" }))); // medium: the headline and the map; it fits
+        if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-l" }, h("div", {}, dvStats(d, { compact: true }), dvList(d, 3)), dvMap(d, roads, { cls: "mini" })));
+        return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-xl" }, h("div", {}, dvStats(d)), dvMap(d, roads, { cls: "mini" }), h("div", {}, h("div", { class: "mini-head" }, "Proposed and coming"), dvList(d, 6))));
       },
     },
     stocks?.companies?.length && {

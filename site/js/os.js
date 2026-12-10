@@ -11,7 +11,7 @@ import { trackWidget, trackTab } from "./analytics.js";
 import { icon } from "./icons.js";
 import { enableDrag, moveBy } from "./drag.js";
 import { TABS, defaultMembers, categoryOf, tabById, DEFAULT_PINNED, tabFromUrl } from "./tabs.js";
-import { BASE, STORIES } from "./pulse.js";
+import { BASE, STORIES, freshWidgets } from "./pulse.js";
 
 const KEY = "kdash-home-layout";          // Home tab: { order: [tile ids], hidden: [tile ids], sizes, spacers }
 const keyFor = (t) => (t === "home" ? KEY : `kdash-tab-${t}`); // other tabs: same shape; order = the tab's widgets
@@ -178,7 +178,7 @@ export function renderHome() {
             r.chapter.left && r.chapter.tab && r.chapter.tab !== tab ? h("button", { type: "button", class: "chapter-more", onclick: () => { setTab(r.chapter.tab); window.scrollTo({ top: 0 }); } }, `More in ${tabById(r.chapter.tab).name} ›`) : null), grid));
         cur = { ch: r.chapter, grid };
       }
-      const tile = makeTile(r.t, r.size, r.reason, r.joined); // a widget that came along with a timely chapter is lit like the rest
+      const tile = makeTile(r.t, r.size, r.reason, r.joined, r.fresh); // a widget that came along with a timely chapter is lit like the rest
       if (tile) cur.grid.append(tile);
     }
   } else {
@@ -228,7 +228,7 @@ function watchOffscreen(tile) {
 }
 
 /** One tile: the widget's content plus its open button and Edit-mode controls. Null if it has nothing to show. */
-function makeTile(t, size, note = null, lit = false) {
+function makeTile(t, size, note = null, lit = false, isNew = false) {
   let content;
   try { content = t.build(size); } catch (e) { console.error(`tile ${t.id}`, e); return null; }
   if (!content) return null;
@@ -240,6 +240,7 @@ function makeTile(t, size, note = null, lit = false) {
       "aria-label": `Open ${w?.title || t.opens}${t.label ? `: ${t.label}` : ""}${note ? `. Right now: ${note}` : ""}`,
       onclick: (e) => openWindow(t.opens, e.currentTarget.closest(".tile-w")) }),
     t.spacer ? null : h("span", { class: `tile-ear ear-${categoryOf(t.id)}`, "aria-hidden": "true" }),
+    isNew ? h("span", { class: "tile-new" }, "New") : null, // a widget's first two weeks (pulse.js NEW_WIDGETS)
     content,
     h("button", { class: "tile-top", type: "button", title: "Move to top", "aria-label": `Move the ${t.label || w?.title} widget to the top`,
       onclick: (e) => {
@@ -302,6 +303,9 @@ function rank(defs) {
       for (let k = 0; k < Math.min(c.guest, away.length); k++) themed.add(away[(dayNo + k) % away.length]);
     }
   }
+  // New widgets (pulse.js NEW_WIDGETS) join Home for their first two weeks, like a theme's, in their own chapter
+  const fresh = tab === "home" ? freshWidgets() : new Set();
+  for (const id of fresh) themed.add(id); // even over the site's "not on Home" list, as a theme does; a visitor's own hiding still wins
   const onHome = (t) => (t.home === "timely" ? everyJob || (timely[t.id]?.score || 0) >= 30 : t.home !== false);
   const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? onHome(t) || at.has(t.id) || themed.has(t.id) : at.has(t.id) || inStory.has(t.id)));
   const list = pool.map((t) => {
@@ -311,8 +315,10 @@ function rank(defs) {
     // the theme overrides the site's default "not on Home" list, but not a widget the visitor hid themselves
     const theme = themed.has(t.id), siteHidden = theme && (siteDefaults.home?.hidden || []).includes(t.id);
     const off = tab === "home" ? (hidden.has(t.id) && !siteHidden) || (!at.has(t.id) && !(everyJob && t.home === "timely") && !theme && !(p?.help && p.score >= 30)) : false; // Work Wednesday: every employer competes; `help` (food help today) joins Home when it has something to say
-    const reason = p?.score >= 30 ? p.reason : used >= 14 ? "You open this often" : null;
-    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place };
+    const isNew = fresh.has(t.id);
+    const reason = p?.score >= 30 ? p.reason : isNew ? "New on Kannapolis Talk" : used >= 14 ? "You open this often" : null;
+    // a new widget leans toward a bigger slot (+15), not enough to lead the page on its own
+    return { t, reason, timely: p?.score || 0, urgent: !!p?.urgent, night: !!p?.night, own: !!p?.own, help: !!p?.help, fresh: isNew, off, score: (p?.score || 0) + (BASE[t.id] ?? 10) + used + place + (isNew ? 15 : 0) };
   }).filter((r) => !r.off || r.timely >= 50).sort((a, b) => b.score - a.score);
   // Blank spaces you put on Home become deliberate pauses in the Smart layout too.
   return story(list, currentDefs.filter((t) => t.spacer).map((t) => ({ t, size: "s", reason: null, timely: 0 })));
@@ -378,7 +384,7 @@ function bandsNoSmall(n) {
  *  timely ones first, then by score (`rotate`: the rest take turns, a new order each day). The pinned widget always
  *  stays, and so do a chapter's `always` widgets. Notes how many were left out (`left`) for the chapter's "More in <tab> ›". */
 function trim(c, items, day) {
-  const keep = (r) => r.t.id === pinned || r.timely >= c.when;
+  const keep = (r) => r.t.id === pinned || r.timely >= c.when || r.fresh; // a new widget shows even on a quiet day
   let out = items;
   if (c.when != null) {
     const hot = items.filter(keep);
@@ -393,9 +399,10 @@ function trim(c, items, day) {
     // (summing the date first barely moved it: the same few won most days; Brad, Dec. 8, 2026).
     const hash = (id) => { let x = 0x811c9dc5; for (const ch of `${id}|${day}`) x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
       x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return (x ^ (x >>> 16)) >>> 0; };
-    const timely = out.filter((r) => r.timely >= 30 || r.t.id === pinned || c.always?.includes(r.t.id)).sort((a, b) => b.score - a.score); // `always`: never rotated out (Home's Surcee Scents)
+    const timely = out.filter((r) => r.timely >= 30 || r.fresh || r.t.id === pinned || c.always?.includes(r.t.id)).sort((a, b) => b.score - a.score); // `always`: never rotated out (Home's Surcee Scents)
     const rest = out.filter((r) => !timely.includes(r)).sort((a, b) => (c.rotate ? hash(a.t.id) - hash(b.t.id) : b.score - a.score));
-    const kept = new Set([...timely, ...rest].slice(0, c.strictCap ? c.cap : Math.max(c.cap, timely.length))); // strictCap: even timely ones past the cap wait their turn
+    const first = [...timely.filter((r) => r.fresh), ...timely.filter((r) => !r.fresh)]; // a new widget is never the one cut (Brad, Dec. 9, 2026)
+    const kept = new Set([...first, ...rest].slice(0, c.strictCap ? c.cap : Math.max(c.cap, timely.length))); // strictCap: even timely ones past the cap wait their turn
     out = out.filter((r) => kept.has(r));
   }
   out.left = items.length - out.length;

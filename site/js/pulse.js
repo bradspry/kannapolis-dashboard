@@ -563,7 +563,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -579,6 +579,18 @@ const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 /** Weekends are for fun (Brad, Dec. 5, 2026): on Saturday and Sunday Home opens with things to do, then places to eat
  *  and drink, then shops (`weekend`: their order at the top; the rest keep theirs below). */
 const WEEKEND = (changes) => ({ 6: changes, 0: changes });
+
+// New widgets (Brad, Dec. 9, 2026: "make sure newly created widgets make it to the home tab chapters", "featured in
+// existing chapters, not a new chapter"): for its first two weeks a new widget always joins Home in its own chapter,
+// isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
+// the day it went live, and make sure one of Home's chapters below lists it.
+export const NEW_WIDGETS = { development: "2026-12-09", "job-statejobs": "2026-12-09", "job-federal": "2026-12-09", "job-va": "2026-12-09", "job-waynebrothers": "2026-12-09" };
+export const NEW_DAYS = 14;
+/** The widgets still new on `now`'s date. */
+export const freshWidgets = (now = new Date()) => {
+  const day = now.toLocaleDateString("en-CA"), cut = new Date(now - NEW_DAYS * 864e5).toLocaleDateString("en-CA");
+  return new Set(Object.entries(NEW_WIDGETS).filter(([, d]) => d <= day && d > cut).map(([id]) => id));
+};
 
 export const STORIES = {
   // Home: the guides that change your day, six widgets at most per chapter (`cap`, the most timely first, then the
@@ -625,7 +637,7 @@ export const STORIES = {
     // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
     { id: "councilday", name: "City Council Meeting", blurb: "Tonight's agenda, public speaking and the live stream", ids: ["councilmeeting"], xl: ["councilmeeting"], phoneTall: ["councilmeeting"], when: 30, tab: "city" },
     { id: "hall", name: "City Hall", blurb: "Meetings and decisions", ids: ["meetings", "council", "org", "people", "budget",
-      "debt-service", "growth", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city",
+      "debt-service", "growth", "development", "land", "g-tax-rate", "g-debt-policy", "g-debt-limit", "g-owners"], big: ["council"], when: 30, cap: 6, tab: "city",
       // Town Hall Tuesday (Brad, Dec. 7, 2026): every Tuesday the City's government leads Home, the Council and its
       // meetings always, the rest taking turns week to week
       weekday: { 2: { name: "Town Hall Tuesday", blurb: "Your City government: the Council, its meetings, the budget and who runs the City", when: null, leads: true, rotate: true,
@@ -648,7 +660,7 @@ export const STORIES = {
     { id: "safety", name: "Public Safety", blurb: "Police and fire", ids: ["police", "fire"] },
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "org", "job-city"], big: ["council", "org"] },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },
-    { id: "growth", name: "People & Growth", blurb: "Who lives here and how the city is changing", ids: ["people", "growth", "land", "g-owners"] },
+    { id: "growth", name: "People & Growth", blurb: "Who lives here, how the city is changing and what's being built", ids: ["people", "growth", "development", "land", "g-owners"], big: ["development"] },
     { id: "community", name: "Community", blurb: "Neighbors in need: food help, rent help and housing, and students without a home", ids: ["ccm", "food", "homeless"], xl: ["ccm", "food", "homeless"], fixed: true },
     // Lower on City, and never moved to the top: its widgets have their own tabs (Entertainment, Transportation). Schools have their own tab, not here.
     { id: "downtown", name: "Downtown & Parks", blurb: "City-run events, parks, theaters and the shuttle", ids: ["events", "parade", "parks", "gem", "swanee", "shuttle"], big: ["gem"], noSmall: true, stays: true },

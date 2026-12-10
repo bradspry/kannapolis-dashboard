@@ -187,7 +187,7 @@ Every fact on the dashboard is cited and verified. The rules:
 Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a `source_url` that opens the official PDF at the cited page (for example `…FY%2027%20Adopted%20Budget.pdf#page=114`). The build fails if a row's citation is missing. The full registry is [`data/manual/sources.csv`](data/manual/sources.csv); its `widgets` column ties each source to the widgets it feeds, and every widget window ends with an automatic **Sources** line built from it. The table below is generated from the same registry on every build, so the README always cites every source:
 
 <!-- sources:start -->
-492 sources, generated from `data/manual/sources.csv`.
+496 sources, generated from `data/manual/sources.csv`.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -504,6 +504,10 @@ Every machine-parsed number in `data/manual/*.csv` has a `source` citation and a
 | [City of Kannapolis Streets (Transportation and Environmental Services)](https://www.kannapolisnc.gov/Government-Departments/Streets) | City of Kannapolis | Web page | Report a problem, official street and sidewalk miles, director, 25-MPH request, forms |
 | [City of Kannapolis City Projects list](https://www.kannapolisnc.gov/CityProjects) | City of Kannapolis | Web page | Street, sidewalk and NCDOT projects in Kannapolis |
 | [Duke Energy outdoor light outage map](https://salor-web.duke-energy.app/#/home/map) | Duke Energy | Web app | Report a streetlight out |
+| [City of Kannapolis Planning: development projects layer (ArcGIS)](https://maps.kannapolisnc.gov/arcgis/rest/services/Planning/Developments/FeatureServer/23) | City of Kannapolis Planning Department | ArcGIS REST service | City Planning: What's Being Built: each project's name, address, status, kind, what it adds (homes, square feet), rezoning case and place on the map; read weekly (the map server's robots.txt asks automated readers out of /arcgis/; Brad's exception, Dec. 9, 2026) |
+| [City of Kannapolis: 2026 Development in Kannapolis (story map)](https://storymaps.arcgis.com/stories/0f9c148eae464255a9953cafcfb0c773) | City of Kannapolis Planning Department | ArcGIS StoryMap | Where the development and resurfacing layers are published (linked from the Planning page) |
+| [City of Kannapolis: Planning Department](https://www.kannapolisnc.gov/Government-Departments/Planning) | City of Kannapolis | Web page | Richard Smith's title (Director of Planning) on the City Planning: What's Being Built tile, and the link to the development story map |
+| [City of Kannapolis: 2027 street resurfacing (ArcGIS Online)](https://services6.arcgis.com/U9SsvkRoA6RuruHj/arcgis/rest/services/Resurfacing2027/FeatureServer/31) | City of Kannapolis | ArcGIS REST service | The streets on the City's 2027 resurfacing list and their lines on the City Roads map; read weekly |
 | [Cook Cattle Farm family photo (provided to the dashboard)](https://cookcattlefarm.com) | Cook Cattle Farm | Image | Family photo |
 | [B&K Tea Cafe website and menu boards](https://www.bkteacafe.com/regularmenu) | B&K Tea Cafe | Web page | Menu and prices, most popular drinks and photos, logo, about |
 | [B&K Tea Cafe online ordering (Square)](https://bk-tea-and-coffee-company.square.site/?location=LM70TE8CHMHC2) | B&K Tea Cafe | Web page | Order pickup link |

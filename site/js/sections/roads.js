@@ -15,7 +15,8 @@ export const share = (r) => r.miles.city / (r.miles.city + r.miles.state);
 const decode = (r, flat) => { const [x0, y0] = r.origin, out = []; for (let i = 0; i < flat.length; i += 2) out.push([x0 + flat[i] / r.scale, y0 + flat[i + 1] / r.scale]); return out; };
 
 /** The whole city: every city street (blue) and state road (red, drawn on top), and the city limits. */
-export function roadMap(r, { cls = "", thin = false } = {}) {
+export const RESURFACE = "#f2b632"; // 2027 resurfacing, drawn over the streets
+export function roadMap(r, { cls = "", thin = false, resurface = null } = {}) {
   const rings = r.boundary.map((b) => decode(r, b));
   const P = projection(rings.flat(), { pad: 0.02 });
   const svg = svgEl("svg", { viewBox: `0 0 ${P.W} ${P.H}`, class: `rd-svg ${cls}`, role: "img", preserveAspectRatio: "xMidYMid meet",
@@ -23,6 +24,8 @@ export function roadMap(r, { cls = "", thin = false } = {}) {
   svg.append(svgEl("path", { class: "tr-city rd-limits", d: rings.map((ring) => pathOf(P.pt, ring) + "Z").join("") }));
   const layer = (lines, c, w) => svgEl("path", { class: "rd-roads", d: lines.map((l) => pathOf(P.pt, decode(r, l))).join(""), stroke: c, "stroke-width": w });
   svg.append(layer(r.lines.city, CITY_ROAD, thin ? 1.6 : 1.3), layer(r.lines.state, STATE_ROAD, thin ? 3.4 : 2.8));
+  if (resurface?.streets?.length) // the 2027 resurfacing streets (etl/build_development.py), on top and wide enough to find
+    svg.append(svgEl("path", { class: "rd-roads rd-resurface", d: resurface.streets.flatMap((st) => st.lines).map((l) => pathOf(P.pt, l)).join(""), stroke: RESURFACE, "stroke-width": 7 }));
   return h("div", { class: `rd-map ${cls}` }, svg);
 }
 
@@ -59,7 +62,13 @@ export function topList(list, n) {
 const TYPE_LABEL = { residential: "Residential streets", tertiary: "Collector roads (tertiary)", unclassified: "Minor roads (unclassified)", living_street: "Living streets",
   primary: "Primary routes", secondary: "Secondary routes", motorway: "Interstate", trunk: "Trunk routes", road: "Unclassified roads" };
 
-export function renderRoads(r) {
+/** "Is my street getting repaved?": the City's 2027 resurfacing list (Brad, Dec. 9, 2026), by street. */
+export function resurfaceList(res, { compact = false } = {}) {
+  return h("ul", { class: `rd-resurface-list${compact ? " compact" : ""}`, role: "list" }, res.streets.map((st) => h("li", {}, h("i", { style: { background: RESURFACE }, "aria-hidden": "true" }), st.name)));
+}
+
+export function renderRoads(r, dev) {
+  const res = dev?.resurfacing;
   const root = document.getElementById("roads-body");
   const types = Object.entries(r.by_type).filter(([k]) => !k.endsWith("_link"));
   const links = Object.entries(r.by_type).filter(([k]) => k.endsWith("_link")).reduce((s, [, v]) => s + v, 0);
@@ -77,8 +86,13 @@ export function renderRoads(r) {
     h("section", { class: "card rd-hero" }, headline(r), official(r),
       d ? h("p", { class: "gem-p" }, `NCDOT maintains the major corridors: ${d.ncdot_corridors.join(", ")}.`) : null,
       h("p", { class: "gem-p" }, "In North Carolina, NCDOT maintains interstates, US and NC routes and secondary state roads. A city maintains the local streets inside its limits, paid for partly by the state's Powell Bill street aid, which is shared out by each city's street miles and population.")),
-    h("section", { class: "card" }, h("div", { class: "rd-two" }, roadMap(r),
-      h("div", {}, legend([{ label: "City-maintained", color: CITY_ROAD, line: true }, { label: "State-maintained (NCDOT)", color: STATE_ROAD, line: true }]),
+    res?.streets?.length ? h("section", { class: "card rd-resurface-card" }, h("h3", {}, `${res.year} street resurfacing: ${res.streets.length} streets`),
+      h("p", {}, "Is your street getting repaved? These City streets are on the City's ", res.year, " resurfacing list (all or part of each), shown in gold on the map below:"),
+      resurfaceList(res),
+      h("p", { class: "tile-meta" }, "From the City's ", ext(dev.story, "2026 Development in Kannapolis story map"), " (its 2027 resurfacing map), read weekly. Dates aren't on the list; call the Streets Department for timing.")) : null,
+    h("section", { class: "card" }, h("div", { class: "rd-two" }, roadMap(r, { resurface: res }),
+      h("div", {}, legend([{ label: "City-maintained", color: CITY_ROAD, line: true }, { label: "State-maintained (NCDOT)", color: STATE_ROAD, line: true },
+        ...(res?.streets?.length ? [{ label: `${res.year} resurfacing`, color: RESURFACE, line: true }] : [])]),
         h("h3", {}, "Longest City streets"), topList(r.top_city, 10),
         h("h3", {}, "Longest state roads"), topList(r.top_state, 6)))),
     d ? h("section", { class: "card" }, h("h3", {}, "In the works"), projectList(r, 12),

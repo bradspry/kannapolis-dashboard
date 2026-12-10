@@ -4275,3 +4275,39 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .bc-photo { margin: 6px 0 14px; }
 .bc-photo img { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 12px; }
 .bc-photo figcaption { margin-top: 6px; }
+
+/* ---------- What's Being Built (development.js) and the Streets widget's 2027 resurfacing ---------- */
+.dv-stats { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: flex-end; }
+.dv-stat-row { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.dvb-more { color: var(--text-primary) !important; font-weight: 600; } /* not .dv-more: another widget uses that name */
+.dv-asof { margin-top: 2px; font-style: italic; }
+.dv-stat { display: grid; }
+.dv-stat b { font-size: 22px; line-height: 1.1; }
+.dv-stat.big b { font-size: 34px; }
+.dv-stat small { color: var(--muted); font-size: 12.5px; }
+.dv-stats.compact .dv-stat b { font-size: 18px; } .dv-stats.compact .dv-stat.big b { font-size: 26px; }
+.dv-map { width: 100%; } .dv-svg { width: 100%; height: auto; display: block; max-height: 420px; }
+.dv-map.mini .dv-svg { max-height: 220px; }
+.dv-dot { stroke: var(--surface-1, #111); stroke-width: 1.5; } .dv-dot.done { opacity: .55; }
+.dv-list, .dv-items { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.dv-list li, .dv-item { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 10px; align-items: start; }
+.dv-list span, .dv-item > div { display: grid; min-width: 0; }
+.dv-list small, .dv-item small { color: var(--muted); font-size: 12.5px; }
+.dv-kind { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+.dvb-meta { font-size: 12px !important; }
+.rd-resurface-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.rd-resurface-list li { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.rd-resurface-list i { width: 14px; height: 4px; border-radius: 2px; }
+.rd-resurface { opacity: .9; }
+.dv-zoommap { height: 100%; min-height: 380px; border-radius: 12px; overflow: hidden; }
+.dv-two { align-items: stretch; }
+.dv-pop { display: grid; gap: 2px; font-size: 13px; } .dv-pop b { font-size: 14px; } /* text color: the site's popup theme (light or dark) */
+@media (max-width: 860px) { .dv-zoommap { min-height: 300px; } }
+.dv-pick { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 6px 8px; margin: -6px -8px; border-radius: 10px; cursor: pointer;
+  grid-template-columns: 10px minmax(0, 1fr) auto !important; }
+.dv-pick:hover, .dv-pick:focus-visible { background: color-mix(in oklab, var(--surface-1) 60%, var(--accent) 12%); }
+.dv-go { opacity: 0; font-size: 14px; align-self: center; } .dv-pick:hover .dv-go, .dv-pick:focus-visible .dv-go { opacity: .9; }
+/* A new widget's first two weeks on Home (os.js makeTile, pulse.js NEW_WIDGETS): a small "New" badge on the tile's top edge */
+.tile-new { position: absolute; top: -9px; right: 18px; z-index: 2; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--accent); box-shadow: 0 2px 6px rgb(0 0 0 / .3); pointer-events: none; }
+.dv-m .dv-map.mini .dv-svg { max-height: 120px; } /* the medium tile: the map beside the headline, no taller than it */
