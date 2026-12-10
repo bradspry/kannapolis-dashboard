@@ -1588,6 +1588,34 @@ body.editing .tile-w:first-child .tile-top { opacity: .4; }
 .kcs-give-logo { flex: none; width: 92px; padding: 6px 8px; border-radius: 12px; background: #fff; display: grid; place-items: center; }
 .kcs-give-logo img { width: 100%; height: auto; display: block; }
 .kcs-give-list { margin: 6px 0; padding-left: 20px; }
+.kcs-give-areas { list-style: none; padding: 0; display: grid; gap: 10px; }
+.kcs-give-areas li { display: grid; gap: 4px; }
+.kcs-area-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; justify-content: space-between; }
+.kcs-area-choices { margin: 0; font-size: 13.5px; }
+.kcs-give-link { display: grid; gap: 10px; justify-items: start; }
+.kcs-give-link h4 { margin: 0 0 4px; }
+.kcs-give-link p { margin: 0; }
+.kcs-choice-chips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.kcs-choice-chips li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 999px; border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface-1) 70%, transparent); font-size: 13px; line-height: 1.4; }
+.kcs-choice-emoji { font-size: 15px; line-height: 1; }
+.kcs-area-choices .tile-meta { margin: 6px 0 0; }
+/* Teacher Appreciation's apple (schools.js teacherApple): big, beside its line; the leaf sways from where it meets the
+   stem and a glint brightens and fades on the apple's shoulder. Transform and opacity only; still under reduced motion. */
+.kcs-give-areas li.has-apple { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; }
+.tapple { position: relative; display: block; width: 88px; height: 96px; flex: none; }
+.tapple > svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .35)); }
+.tapple-leaf { position: absolute; left: 50px; top: 4px; width: 34px; height: 22px; transform-origin: 2px 21px;
+  animation: tapple-sway 3.4s ease-in-out infinite; will-change: transform; }
+.tapple-shine { position: absolute; left: 17px; top: 30px; width: 22px; height: 30px; opacity: .45;
+  animation: tapple-glint 2.8s ease-in-out infinite; will-change: opacity, transform; }
+.tapple-leaf svg, .tapple-shine svg { display: block; width: 100%; height: 100%; }
+@keyframes tapple-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@keyframes tapple-glint { 0%, 100% { opacity: .2; transform: translateY(2px) scale(.94); } 45% { opacity: .75; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tapple-leaf, .tapple-shine { animation: none; } }
+@media (max-width: 480px) { .tapple { width: 64px; height: 70px; } .tapple-leaf { left: 36px; top: 3px; width: 25px; height: 16px; transform-origin: 1px 15px; } .tapple-shine { left: 12px; top: 22px; width: 16px; height: 22px; } }
+.kcs-give-areas + .kcs-give-note { margin-top: 18px; } /* the notes stand apart from the areas (Brad, Dec. 9, 2026) */
+.kcs-give-note + .kcs-give-note { margin-top: 10px; }
 .kcs-give-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; }
 .kcs-give-ways h5 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
 .kcs-give-ways p { margin: 0 0 4px; }

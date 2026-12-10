@@ -77,17 +77,49 @@ const times = (K, cls) => h("ul", { class: `kcs-times${cls ? ` ${cls}` : ""}`, r
 /** Ways to give to the district (kcs.json `give`; Brad, Dec. 8, 2026): each organization's purpose, where the money
  *  goes and how to give (its own Donate button: there are several ways to give, so the tile links here, not to one). */
 const tel = (n) => `tel:${n.replace(/\D/g, "")}`;
+/** An apple for the teacher (Brad, Dec. 9, 2026): drawn here, its leaf swaying on the stem and a glint of light on its
+ *  shoulder. Each moving part is its own layer, moved by transform and opacity only; still under reduced motion. */
+function teacherApple() {
+  const svg = (w, hgt, body) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", `0 0 ${w} ${hgt}`); s.setAttribute("aria-hidden", "true"); s.innerHTML = body; return s; };
+  const apple = svg(96, 104, `<defs><radialGradient id="tapple-red" cx="38%" cy="38%" r="70%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#d62828"/><stop offset="1" stop-color="#8d0f14"/></radialGradient></defs>
+    <path d="M48 30 C 32 16, 6 24, 8 54 C 10 82, 28 102, 42 99 C 46 98, 50 98, 54 99 C 68 102, 86 82, 88 54 C 90 24, 64 16, 48 30 Z" fill="url(#tapple-red)"/>
+    <path d="M48 31 C 47 24, 49 17, 54 11" fill="none" stroke="#5b3a1e" stroke-width="4" stroke-linecap="round"/>`);
+  const leaf = svg(40, 26, `<defs><linearGradient id="tapple-leaf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2d6a1f"/><stop offset="1" stop-color="#6fbf3a"/></linearGradient></defs>
+    <path d="M1 25 C 6 8, 22 1, 39 4 C 33 18, 18 27, 1 25 Z" fill="url(#tapple-leaf)"/><path d="M2 24 C 13 17, 24 11, 36 6" fill="none" stroke="#244f18" stroke-width="1.2" opacity=".7"/>`);
+  const shine = svg(30, 40, `<ellipse cx="15" cy="20" rx="7" ry="15" transform="rotate(-24 15 20)" fill="#fff"/>`);
+  return h("span", { class: "tapple", role: "img", "aria-label": "An apple for the teacher" },
+    apple, h("span", { class: "tapple-leaf" }, leaf), h("span", { class: "tapple-shine" }, shine));
+}
+
 function giveOrg(g) {
+  // a platform where teachers post their own requests (DonorsChoose): what it is and a link to the live list there;
+  // its listings aren't read here (Brad, Dec. 9, 2026)
+  if (g.kind === "link") return h("div", { class: "kcs-give-org kcs-give-link" },
+    h("div", {}, h("h4", {}, g.name), h("p", {}, g.purpose)), ext(g.link, `♥ ${g.link_label}`, "ccm-donate give-btn compact"));
   return h("div", { class: "kcs-give-org" },
     h("div", { class: "kcs-give-head" }, g.logo ? h("span", { class: "kcs-give-logo" }, h("img", { src: g.logo, alt: `${g.name} logo` })) : null,
       h("div", {}, h("h4", {}, g.name), h("p", {}, g.purpose))),
-    h("div", {}, h("b", {}, `Where the money goes: `), `${g.given} given to the schools so far, including`,
+    // Where the money goes: a running total and examples (KEF), or the areas a gift can go to, each with its own
+    // donate page (A.L. Brown's WON1DER; Brad, Dec. 9, 2026)
+    g.given ? h("div", {}, h("b", {}, `Where the money goes: `), `${g.given} given to the schools so far, including`,
       h("ul", { class: "kcs-give-list" }, g.given_for.map((x) => h("li", {}, x))),
-      g.focus ? h("p", { class: "tile-meta" }, `Focus: ${g.focus}`) : null),
+      g.focus ? h("p", { class: "tile-meta" }, `Focus: ${g.focus}`) : null) : null,
+    g.areas ? h("div", {}, h("b", {}, "Where the money goes: "), "you choose the area",
+      h("ul", { class: "kcs-give-list kcs-give-areas" }, g.areas.map((a) => h("li", { class: a.icon === "apple" ? "has-apple" : null },
+        a.icon === "apple" ? teacherApple() : null,
+        h("div", { class: "kcs-area-head" }, h("span", {}, h("b", {}, a.name), `: ${a.for}`), ext(a.url, `♥ Give to ${a.name} ↗`, "ccm-donate give-btn compact")),
+        // the choices in the form's "Select your area" list, all shown (Brad, Dec. 9, 2026: not folded)
+        // each with an emoji (Brad, Dec. 9, 2026), as little chips
+        a.choices?.length ? h("div", { class: "kcs-area-choices" },
+          h("ul", { class: "kcs-choice-chips", role: "list", "aria-label": `${a.name}: areas you can choose` },
+            a.choices.map((c) => h("li", {}, a.icons?.[c] ? h("span", { class: "kcs-choice-emoji", "aria-hidden": "true" }, a.icons[c]) : null, c))),
+          a.choices_note ? h("p", { class: "tile-meta" }, a.choices_note) : null) : null))),
+      g.focus ? h("p", { class: "tile-meta kcs-give-note" }, g.focus) : null,
+      g.ways_note ? h("p", { class: "tile-meta kcs-give-note" }, g.ways_note) : null) : null,
     h("div", { class: "kcs-give-ways" },
-      h("div", {}, h("h5", {}, "Online"), ext(g.donate, `♥ Donate to ${g.short} ↗`, "ccm-donate give-btn compact")),
-      h("div", {}, h("h5", {}, "By mail"), h("p", {}, `Checks payable to ${g.mail.payable}:`), h("address", {}, g.mail.lines.flatMap((l, i) => [i ? h("br") : null, l]))),
-      h("div", {}, h("h5", {}, "A class gift"), h("p", {}, g.class_gifts, " ", g.class_example, " "), ext(g.class_page, "Class honor roll ↗"))),
+      g.donate ? h("div", {}, h("h5", {}, "Online"), ext(g.donate, `♥ Donate to ${g.short} ↗`, "ccm-donate give-btn compact")) : null,
+      h("div", {}, h("h5", {}, "By mail"), h("p", {}, g.mail.payable ? `Checks payable to ${g.mail.payable}:` : g.mail.note), h("address", {}, g.mail.lines.flatMap((l, i) => [i ? h("br") : null, l]))),
+      g.class_gifts ? h("div", {}, h("h5", {}, "A class gift"), h("p", {}, g.class_gifts, " ", g.class_example, " "), ext(g.class_page, "Class honor roll ↗")) : null),
     h("p", { class: "tile-meta" }, g.breakfast ? [`${g.short} also holds a breakfast to support local schools and students (last held ${md(g.breakfast.last, { month: "long", day: "numeric", year: "numeric" })}). `] : null,
       "Questions: ", h("a", { href: tel(g.contact.phone) }, g.contact.phone), " · ", h("a", { href: `mailto:${g.contact.email}` }, g.contact.email), " · ", ext(g.site, "Website ↗")));
 }
