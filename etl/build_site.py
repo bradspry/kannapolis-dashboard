@@ -145,7 +145,7 @@ TAB_PAGES = {
     "jobs": {"tab": "jobs", "image": "share/jobs.jpg", "title": "Kannapolis-Area Jobs",
              "description": "Openings at {employers} Kannapolis-area employers in one place, from the City and the schools to Atrium, Lilly and Macy's. "
                             "Includes school bus driver jobs. Updated daily."},
-    "transportation": {"tab": "transportation", "title": "Getting Around Kannapolis",
+    "transportation": {"tab": "transportation", "image": "share/transportation.jpg", "title": "Getting Around Kannapolis",
                        "description": "Getting around Kannapolis, NC: today's gas prices, Amtrak trains, Rider buses and paratransit, the downtown shuttle, "
                                       "road work and traffic incidents, flights and commuting."},
     "shopping": {"tab": "shopping", "title": "Shop Local in Kannapolis",
