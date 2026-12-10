@@ -162,3 +162,103 @@ export function routeMiles(p) {
   }
   return m;
 }
+
+// ---------- Parade Road Closures (Transportation; Brad, Dec. 10, 2026) ----------
+// A limited-time widget about the closures alone: from three days before the parade through parade night. The City's
+// page names whole streets (no end points), so the map draws each one along the parade: Laureate Way and West Avenue
+// on the route, Main Street as the staging area.
+export const ROADS_DAYS = 3;
+export const CLOSED_COLOR = ROUTE_COLOR, LATER_COLOR = STAGING_COLOR;
+
+/** null outside the widget's days; otherwise paradeStatus's answer. */
+export function roadsStatus(p, now = new Date()) {
+  const st = paradeStatus(p, now);
+  return st && st.days <= ROADS_DAYS ? st : null;
+}
+
+/** The route split at the Gem Theatre: [Laureate Way, West Avenue]. */
+function routeParts(p) {
+  const gem = p.pins.find((x) => /gem/i.test(x.name));
+  let at = 0, best = Infinity;
+  p.path.forEach(([x, y], i) => { const d = (x - gem.lon) ** 2 + (y - gem.lat) ** 2; if (d < best) { best = d; at = i; } });
+  return [p.path.slice(0, at + 1), p.path.slice(at)];
+}
+
+/** Each closure with its street, line and state now: "closed", "later" (today, not yet) or "ahead" (a day to come). */
+export function closureStreets(p, now = new Date()) {
+  const [laureate, west] = routeParts(p);
+  const lines = { "West Avenue": west, "Main Street": p.staging, "Laureate Way": laureate };
+  const today = localISO(now) === p.date, mins = now.getHours() * 60 + now.getMinutes();
+  return p.closures.map((c) => {
+    const street = Object.keys(lines).find((s) => c.what.startsWith(s)), [hh, mm] = c.time.split(":").map(Number);
+    const state = !today ? "ahead" : mins >= hh * 60 + mm ? "closed" : "later";
+    const when = state === "closed" ? `Closed since ${fmtTime(c.time)}` : state === "later" ? `Closes at ${fmtTime(c.time)}` : `Closes ${fmtTime(c.time)} ${fmtDate(p.date, { weekday: "short" })}`;
+    return { ...c, street, short: street?.replace("Avenue", "Ave").replace("Street", "St"), line: lines[street], state, when, head: c.what.split(". ")[0] };
+  }).filter((c) => c.line);
+}
+
+/** One line for the tile: what's closed now, or what closes next. */
+export function roadsLine(p, now = new Date()) {
+  const cs = closureStreets(p, now), closed = cs.filter((c) => c.state === "closed"), next = cs.find((c) => c.state !== "closed");
+  if (!closed.length) return `${cs.length} streets close ${fmtDate(p.date, { weekday: "long" })}, first at ${fmtTime(cs[0].time)}`;
+  return `${closed.map((c) => c.short).join(", ")} closed now` + (next ? ` · ${next.short} at ${fmtTime(next.time)}` : "");
+}
+
+/** The closed streets on a street map, red once closed and amber until then, each labeled with its time. */
+export function closureMap(box, p, { interactive = true, labels = true, now = new Date() } = {}) {
+  const cs = closureStreets(p, now), pts = cs.flatMap((c) => c.line), lons = pts.map((q) => q[0]), lats = pts.map((q) => q[1]);
+  makeMap(box, { interactive, attribution: interactive, bounds: [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]] }).then((map) => {
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => map.resize()).observe(box);
+    map.resize();
+    cs.forEach((c, i) => {
+      const id = `prr-${i}`, color = c.state === "closed" ? CLOSED_COLOR : LATER_COLOR;
+      map.addSource(id, { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c.line } } });
+      map.addLayer({ id: `${id}-case`, type: "line", source: id, paint: { "line-color": "#ffffff", "line-width": 10 }, layout: { "line-cap": "round", "line-join": "round" } });
+      map.addLayer({ id, type: "line", source: id, paint: { "line-color": color, "line-width": 7, ...(c.state === "closed" ? {} : { "line-dasharray": [1.6, 1] }) }, layout: { "line-join": "round" } });
+      if (!labels) return;
+      const [lon, lat] = c.line[Math.floor(c.line.length / 2)];
+      const el = h("div", { class: `prr-label ${c.state}` }, h("b", {}, c.short), h("span", {}, fmtTime(c.time)));
+      const m = new maplibregl.Marker({ element: el, anchor: "left", offset: [10, 0] }).setLngLat([lon, lat]);
+      if (interactive) m.setPopup(new maplibregl.Popup({ offset: 12 }).setText(`${c.when}: ${c.what}`));
+      m.addTo(map);
+    });
+  });
+}
+
+/** The map for the tiles: no zooming or popups, so a tap opens the window. */
+export function tileClosureMap(p, id, { labels = true } = {}) {
+  const box = h("div", { class: "map pr-tilemap", id, role: "img", "aria-label": `Map of the streets closed for the Christmas Parade: ${roadsLine(p)}` });
+  box.append(h("span", { class: "wl-credit" }, "© OpenFreeMap © OpenStreetMap"));
+  const go = (tries) => (box.isConnected ? closureMap(box, p, { interactive: false, labels }) : tries && requestAnimationFrame(() => go(tries - 1)));
+  requestAnimationFrame(() => go(120));
+  return box;
+}
+
+export const roadsLegend = () => h("div", { class: "pr-legend", "aria-hidden": "true" },
+  h("span", {}, h("i", { class: "route" }), "Closed now"), h("span", {}, h("i", { class: "later" }), "Closes later"));
+
+/** The closures with where each stands now. */
+export const roadsList = (p, { compact = false } = {}) =>
+  h("ul", { class: `pr-closures prr-list${compact ? " compact" : ""}`, role: "list" }, closureStreets(p).map((c) =>
+    h("li", { class: c.state }, h("b", {}, fmtTime(c.time)), h("span", {}, compact ? c.head : c.what, c.state === "ahead" ? null : h("small", {}, c.when)))));
+
+const parkingList = (p) => h("ul", { class: "pr-parking", role: "list" }, p.parking.map((x) => h("li", { class: x.kind }, h("i", { "aria-hidden": "true" }), h("div", {}, h("b", {}, x.label), h("span", {}, x.where)))));
+
+export function renderParadeRoads(p) {
+  const root = document.getElementById("parade-roads-body"), st = paradeStatus(p);
+  const mapBox = h("div", { class: "map pr-live", id: "prr-live-map", role: "img", "aria-label": `Map of the streets closed for the Christmas Parade: ${roadsLine(p)}` });
+  fill(root,
+    h("section", { class: "card" },
+      h("div", { class: "bb-next-label" }, st ? `Christmas Parade · ${st.label}` : "Christmas Parade"),
+      h("h3", {}, roadsLine(p)),
+      h("p", {}, `For the Christmas Parade on ${fmtDate(p.date)} at ${fmtTime(p.time)}, three downtown streets close in turn. ${p.reopen}`),
+      h("button", { type: "button", class: "btn-primary prr-all", onclick: () => openWindow("parade") }, "🎄 All Parade Info ›"),
+      mapBox, roadsLegend(),
+      h("p", { class: "tile-meta" }, "The City names whole streets, without end points: the map draws each along the parade, Laureate Way and West Avenue on the route and Main Street where the bands and floats line up.")),
+    h("div", { class: "pr-two" },
+      h("section", { class: "card" }, h("h3", {}, `Closures on ${fmtDate(p.date, { month: "long", day: "numeric" })}`), roadsList(p), h("p", { class: "tile-meta" }, p.reopen),
+        h("div", { class: "pr-links" }, h("button", { type: "button", class: "link-btn", onclick: () => openWindow("incidents") }, "NCDOT Incidents ›"))),
+      h("section", { class: "card" }, h("h3", {}, "Parking"), parkingList(p), h("p", {}, ext(p.links.map, "The City's parking map ↗")))),
+    h("p", { class: "note" }, "From the City's ", ext(p.links.page, "Christmas Parade page"), " and its parade parking map; street lines from OpenStreetMap. Plans can change for weather: call ", p.phone, "."));
+  closureMap(mapBox, p);
+}

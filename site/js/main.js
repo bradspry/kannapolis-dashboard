@@ -15,7 +15,7 @@ import { renderUtility } from "./sections/utility.js";
 import { renderParks } from "./sections/parks.js";
 import { renderGem } from "./sections/gem.js";
 import { renderSwanee } from "./sections/swanee.js";
-import { renderParade, refreshParadeForecast } from "./sections/parade.js";
+import { renderParade, refreshParadeForecast, renderParadeRoads } from "./sections/parade.js";
 import { renderIncidents, INCIDENTS_COLOR } from "./sections/incidents.js";
 import { renderShop, SHOPS } from "./sections/shop.js";
 import { renderFood, FOOD_COLOR } from "./sections/food.js";
@@ -220,6 +220,7 @@ function main() {
   if (D.drought) win("drought", { title: "Current Drought Conditions", icon: "drop", color: "var(--icon-1)", render: () => renderDrought(D.drought) });
   if (D.weatherMeta) win("weather", { title: "Weather", icon: "weather", color: "var(--icon-1)", render: () => renderWeather(weather(), D.boundaries) });
   if (D.parade) win("parade", { title: "Kannapolis Christmas Parade", icon: "parade", color: "var(--icon-2)", render: () => renderParade(D.parade, D.editions) });
+  if (D.parade) win("parade-roads", { title: "Parade Road Closures", icon: "cone", color: "#d62c2c", render: () => renderParadeRoads(D.parade) });
   if (D.events) win("events", { title: "Upcoming Events", icon: "events", color: "var(--icon-8)", render: () => renderEvents(D.events) });
   // City Council Meeting: only while the next meeting has its agenda and live stream posted (councilmeeting.js)
   const cm = nextCouncil(D);

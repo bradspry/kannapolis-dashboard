@@ -161,6 +161,8 @@ STANDING = {  # slug -> (window it opens while the widget is away, title, descri
                        "Kannapolis City Council meetings: watch the latest meeting, and see the next one's agenda and live stream once the City posts them, on Kannapolis Talk."),
     "videos": ("council", "City Council Meeting Videos",
                "Kannapolis City Council: watch the next meeting live or catch up on recordings, and reach every council member, on Kannapolis Talk."),
+    "parade-roads": ("incidents", "Parade Road Closures",
+                     "Which downtown Kannapolis streets close for the Christmas Parade, and when; after parade night, crashes, closures and roadwork from NCDOT, on Kannapolis Talk."),
     "parade": ("events", "Kannapolis Christmas Parade",
                "The Kannapolis Christmas Parade: its date, route and road closures appear once the City announces it; meanwhile, what's on the City's events calendar, on Kannapolis Talk."),
 }

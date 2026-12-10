@@ -6,7 +6,7 @@ import { chip, openWindow } from "./os.js";
 import { nextCouncil, councilTile } from "./sections/councilmeeting.js";
 import { fy, num, pct, usd, usdCompact } from "./format.js";
 import { upcomingEvents, whenLabel, fmtTime, evTitle } from "./sections/events.js";
-import { paradeStatus, paradeForecast, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime } from "./sections/parade.js";
+import { paradeStatus, paradeForecast, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime, roadsStatus, roadsLine, roadsList, roadsLegend, tileClosureMap } from "./sections/parade.js";
 import { datasets, ago, fmtDate, byPublisher, formatCounts, fmtCount, statusDot } from "./sections/about.js";
 import { weather, wxIcon } from "./weather.js";
 import { alertBanner, alertDetails } from "./sections/weather.js";
@@ -903,6 +903,23 @@ export function tileDefs(data, COLORS) {
           h("div", { class: "pr-mapcol" }, tileParadeMap(parade, `pr-tile-${size}`), prLegend()),
           h("div", {}, when, f ? h("div", {}, h("div", { class: "mini-head" }, "Parade Day Forecast"), h("p", { class: "tile-meta pr-fc" }, h("span", { "aria-hidden": "true" }, `${f.icon} `), f.short, f.pop >= 10 ? ` · ${f.pop}% rain` : "")) : null, gm, h("div", { class: "mini-head" }, "Road closures"), prClosures(parade, 3, { compact: size === "l" }),
             h("p", { class: "tile-meta" }, parade.reopen))));
+      },
+    },
+    parade && {
+      // Parade Road Closures (Brad, Dec. 10, 2026): three days before the parade through parade night, then it steps aside.
+      id: "parade-roads", opens: "parade-roads", size: "m", label: "Parade Road Closures",
+      build: (size) => {
+        const st = roadsStatus(parade);
+        if (!st) return null;
+        const top = head("cone", "#d62c2c", "Parade Road Closures");
+        const line = h("p", { class: "prr-now" }, roadsLine(parade));
+        const when = h("p", { class: "tile-meta" }, `Christmas Parade · ${st.label}`);
+        if (size === "s") return h("div", { class: "tile-body" }, top, line, when);
+        if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top pr-m" },
+          tileClosureMap(parade, "prr-tile-m", { labels: false }), h("div", {}, line, roadsList(parade, { compact: true }))));
+        return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top pr-${size}` },
+          h("div", { class: "pr-mapcol" }, tileClosureMap(parade, `prr-tile-${size}`), roadsLegend()),
+          h("div", {}, line, when, roadsList(parade, { compact: size === "l" }), h("p", { class: "tile-meta" }, parade.reopen))));
       },
     },
     gaugeTile({ id: "g-tax-rate", opens: "budget", label: "City Tax Rate" },

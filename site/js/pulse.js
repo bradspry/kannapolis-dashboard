@@ -14,6 +14,7 @@ import { recordings } from "./sections/boards.js";
 import { openToday, timeRange } from "./sections/food.js";
 import { nextSession } from "./sections/skateland.js";
 import { VENUE_WIDGET, evTitle } from "./sections/events.js";
+import { roadsStatus, roadsLine } from "./sections/parade.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -163,6 +164,12 @@ const RULES = {
     // Parade month (Brad, 2026-12-01: "it's December, let's put Parade tile on Home"): timely enough for Home's Out & About.
     if (ymd(now).slice(0, 7) === p.date.slice(0, 7)) return { score: 30, reason: `Christmas Parade ${new Date(`${p.date}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })} at ${t}` };
     return null;
+  },
+  "parade-roads"(D, now) {
+    // Parade Road Closures: shown three days ahead; on parade day it's the day's traffic news (West Avenue closes at 6 AM).
+    const st = D.parade && roadsStatus(D.parade, now);
+    if (!st) return null;
+    return { score: st.days === 0 ? 86 : st.days === 1 ? 58 : 36, reason: roadsLine(D.parade, now) };
   },
   events(D, now) {
     // An Explore Cabarrus event at a venue with its own widget (the ballpark, the Swanee, the Gem) is that widget's to announce
@@ -563,7 +570,7 @@ export const BASE = {
   weather: 34, waste: 30, events: 30, news: 26, meetings: 22, train: 20, gas: 22, utility: 20, police: 18, fire: 14,
   parks: 18, library: 18, gem: 20, swanee: 16, parade: 15, drought: 16, water: 16, stormwater: 12, council: 18, ktown: 12, compass: 28, districts: 12, kcs: 18, ccs: 16, rss: 14, kcsboard: 12, ccsboard: 11, rssboard: 10, commissioners: 14, rowan: 12, "cabarrus-legislators": 10, "rowan-legislators": 9, "us-house": 9, "us-senate": 8, alerts: 27, notices: 14, baseball: 14,
   councilmeeting: 20, editions: 14, ccm: 12, whataburger: 14, made: 10, stocks: 12, unemployment: 8, commuting: 6, rider: 12, shuttle: 9, paratransit: 13, flights: 12, homeless: 10, food: 12,
-  roads: 8, incidents: 14, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
+  roads: 8, incidents: 14, "parade-roads": 12, ellestique: 12, jems: 12, sweetest: 10, cardiacs: 10, cookcattle: 10, spicetea: 10, ktownmerch: 9, oldarmormerch: 9, lennon: 12, falls: 11, obits: 8, inspections: 9, sky: 10, marketplace: 12, surcee: 11, halfmoon: 12, venividivici: 12, douglas: 11, gaelicalley: 12, pickers: 9, provisions: 14, bktea: 12, girlgrind: 12, putthaus: 14, foxfire: 14, skateland: 14, southerntea: 11, people: 12, growth: 10, development: 10, budget: 12, "debt-service": 6, land: 8, org: 10, "g-tax-rate": 8, "g-debt-policy": 6,
   "g-debt-limit": 6, "g-owners": 6, about: 4, "school-bus": 6,
 };
 
@@ -585,6 +592,7 @@ const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
 export const NEW_WIDGETS = {
+  "parade-roads": "2026-12-10",
   development: "2026-12-09", "job-statejobs": "2026-12-09", "job-federal": "2026-12-09", "job-va": "2026-12-09", "job-waynebrothers": "2026-12-09",
   "job-zipline": "2026-12-09", "job-crownbio": "2026-12-09", // hidden until they post a local opening
   douglas: "2026-12-08", rccc: "2026-12-08", ccm: "2026-12-08",
@@ -626,10 +634,10 @@ export const STORIES = {
     // Weekends only: the Food & Drink tab's places, after Out & About (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery, a winery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
       weekday: WEEKEND({ ids: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
-    { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, guest: 1, tab: "transportation", // `guest`: one of its widgets Home doesn't usually carry visits each day, taking turns (Brad, Dec. 8, 2026)
+    { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["parade-roads", "incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads"], cap: 6, guest: 1, tab: "transportation", // `guest`: one of its widgets Home doesn't usually carry visits each day, taking turns (Brad, Dec. 8, 2026)
       // Getting Around Thursday (Brad, Dec. 7, 2026): every Thursday how Kannapolis gets around leads Home, Commuting first
       weekday: { 4: { name: "Getting Around Thursday", blurb: "Where Kannapolis commutes, and the trains, buses, gas and roads that get it there", leads: true,
-        ids: ["commuting", "train", "gas", "incidents", "rider", "paratransit", "shuttle", "flights", "roads"], big: ["commuting"], always: ["commuting"] },
+        ids: ["commuting", "parade-roads", "train", "gas", "incidents", "rider", "paratransit", "shuttle", "flights", "roads"], big: ["commuting"], always: ["commuting"] },
         // Friday Fill-Up (Brad, Dec. 7, 2026): every Friday the cheapest gas in town, full width: above Friday Night Out
         // in the morning, under it from noon
         5: { name: "Friday Fill-Up ⛽", blurb: "Fill up for the weekend: the cheapest gas in and around Kannapolis", ids: ["gas"], second: true, morning: true } } },
@@ -720,7 +728,7 @@ export const STORIES = {
   ],
   // Transportation: from your own street outward, to the next town and the next state.
   transportation: [
-    { id: "driving", name: "Driving", blurb: "Crashes and roadwork, gas prices and who keeps up the roads", ids: ["incidents", "gas", "roads"] },
+    { id: "driving", name: "Driving", blurb: "Crashes and roadwork, gas prices and who keeps up the roads", ids: ["parade-roads", "incidents", "gas", "roads"] },
     { id: "bus", name: "Buses & Shuttles", blurb: "Rider buses, door-to-door rides and the downtown shuttle", ids: ["rider", "paratransit", "shuttle"] },
     { id: "far", name: "Trains & Planes", blurb: "Amtrak from Kannapolis and flights from Concord", ids: ["train", "flights"], big: ["flights"] },
     { id: "commuting", name: "Commuting", blurb: "Where Kannapolis residents work, and where its workers come from", ids: ["commuting"], big: ["commuting"] },

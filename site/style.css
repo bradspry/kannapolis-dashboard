@@ -2803,6 +2803,16 @@ body::before {
 .pr-legend i { width: 18px; height: 5px; border-radius: 3px; }
 .pr-legend i.route { background: #d62c2c; box-shadow: 0 0 0 1.5px #fff; }
 .pr-legend i.staging { background: #f0a020; }
+.pr-legend i.later { background: repeating-linear-gradient(90deg, #f0a020 0 7px, transparent 7px 11px); }
+/* Parade Road Closures */
+.prr-all { margin: 2px 0 12px; border: 0; cursor: pointer; font: inherit; font-weight: 650; }
+.prr-now { margin: 0 0 6px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.prr-list li small { display: block; font-size: 12px; color: var(--text-secondary); }
+.prr-list li.closed small { color: var(--bad-text); font-weight: 650; }
+.prr-list li.closed b { color: var(--bad-text); }
+.prr-label { display: flex; flex-direction: column; padding: 3px 7px; border-radius: 7px; background: #fff; color: #1b1b1b; border-left: 4px solid #f0a020; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); font: 600 11.5px/1.2 var(--font, system-ui); white-space: nowrap; pointer-events: none; }
+.prr-label.closed { border-left-color: #d62c2c; }
+.prr-label b { font-size: 12.5px; }
 .pr-pin { display: flex; align-items: center; gap: 5px; font: 700 12px/1.2 var(--font, system-ui); color: #1b1b1b; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; white-space: nowrap; }
 .pr-pin i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); background: #555; color: #fff; font-size: 8px; font-style: normal; text-shadow: none; flex: none; }
 .pr-pin.start i { background: #2e9e4f; }

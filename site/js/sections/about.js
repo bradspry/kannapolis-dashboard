@@ -79,6 +79,7 @@ export function datasets(D) {
     ["CCS Board of Education", "ccsboard", D.ccsboard, "Daily", 2],
     ["RSS Board of Education", "rssboard", D.rssboard, "Daily", 2],
     ["Christmas Parade", "parade", D.parade, "Machine-parsed, each year", null],
+    ["Parade Road Closures", "parade-roads", D.parade, "Machine-parsed, each year", null],
     ["Waste collection", "waste", D.waste, "Machine-parsed", null],
     ["Utility billing", "utility", D.utility, "Machine-parsed", null],
     ["Cannon Ballers", "baseball", D.baseball, "Machine-parsed, each season", null],

@@ -36,7 +36,7 @@ export const DEFAULT_MEMBERS = {
   fun: ["weather", "gem", "swanee", "baseball", "parks", "events", "parade", "ktown", "editions", "library", "putthaus", "foxfire", "skateland"],
   jobs: ["school-bus", "unemployment", "stocks"], // plus every employer widget (job-*): see defaultMembers
   shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee", "falls"],
-  transportation: ["weather", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads", "commuting"],
+  transportation: ["weather", "parade-roads", "incidents", "rider", "train", "flights", "paratransit", "shuttle", "gas", "roads", "commuting"],
 };
 
 /** A tab's starting widgets, given every widget id. Jobs starts with all the employer widgets. */
