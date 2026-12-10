@@ -125,7 +125,10 @@ export function definePage(tabId, fn) { pagesByTab[tabId] = fn; }
 export function definePulse(fn, quiet = null, countdown = null) { pulseFn = fn; quietFn = quiet; countdownFn = countdown; }
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
 const storied = () => !!pulseFn && !!STORIES[tab]; // this tab has a Smart story (pulse.js STORIES)
-const mineMode = () => LOCAL && readJSON(modeKey(tab), null) === "mine"; // published: always Smart
+// "Mine" (your own saved arrangement) is off for now (Brad, Dec. 9, 2026: "no more 'mine' arrangement for now"): every
+// tab is Smart, published and local. Edit still shows the saved layout, for "Save as default". To bring it back,
+// restore: LOCAL && readJSON(modeKey(tab), null) === "mine", and the Arranged switch below.
+const mineMode = () => false;
 /** Smart: Home arranged and sized by the moment. Mine: the saved layout. Edit mode always shows Mine. */
 const smart = () => storied() && !mineMode() && !document.body.classList.contains("editing");
 function setMode(mode) {
@@ -182,11 +185,12 @@ export function renderHome() {
       if (tile) cur.grid.append(tile);
     }
   } else {
+    const fresh = freshWidgets(); // the "New" tab on the saved layout too (shown in Edit now that "Mine" is off)
     for (const t of defs) {
       if (hidden.has(t.id)) continue;
       let size = okSize(sizes[t.id]) ? sizes[t.id] : okSize(homeSizes[t.id]) ? homeSizes[t.id] : (t.size || "s");
       if (size === "xl" && phone()) size = "l"; // a phone grid is only 2 tiles wide
-      const tile = makeTile(t, size, why.get(t.id));
+      const tile = makeTile(t, size, why.get(t.id), false, fresh.has(t.id));
       if (tile) tiles.push(tile);
     }
   }
@@ -239,8 +243,8 @@ function makeTile(t, size, note = null, lit = false, isNew = false) {
     t.spacer ? null : h("button", { class: "tile-open", type: "button", "aria-haspopup": "dialog", title: note || null,
       "aria-label": `Open ${w?.title || t.opens}${t.label ? `: ${t.label}` : ""}${note ? `. Right now: ${note}` : ""}`,
       onclick: (e) => openWindow(t.opens, e.currentTarget.closest(".tile-w")) }),
-    t.spacer ? null : h("span", { class: `tile-ear ear-${categoryOf(t.id)}`, "aria-hidden": "true" }),
-    isNew ? h("span", { class: "tile-new" }, "New") : null, // a widget's first two weeks (pulse.js NEW_WIDGETS)
+    // the colored tab; in a widget's first week (pulse.js NEW_WIDGETS) it grows to read "New" (Brad, Dec. 9, 2026)
+    t.spacer ? null : h("span", { class: `tile-ear ear-${categoryOf(t.id)}${isNew ? " ear-new" : ""}`, "aria-hidden": "true" }, isNew ? "New" : null),
     content,
     h("button", { class: "tile-top", type: "button", title: "Move to top", "aria-label": `Move the ${t.label || w?.title} widget to the top`,
       onclick: (e) => {
@@ -303,9 +307,10 @@ function rank(defs) {
       for (let k = 0; k < Math.min(c.guest, away.length); k++) themed.add(away[(dayNo + k) % away.length]);
     }
   }
-  // New widgets (pulse.js NEW_WIDGETS) join Home for their first two weeks, like a theme's, in their own chapter
-  const fresh = tab === "home" ? freshWidgets() : new Set();
-  for (const id of fresh) themed.add(id); // even over the site's "not on Home" list, as a theme does; a visitor's own hiding still wins
+  // New widgets (pulse.js NEW_WIDGETS) join Home for their first week, like a theme's, in their own chapter
+  // (the "New" tab shows on every tab; only Home brings a new widget in on its own: Brad, Dec. 9, 2026)
+  const fresh = freshWidgets();
+  if (tab === "home") for (const id of fresh) themed.add(id); // even over the site's "not on Home" list, as a theme does; a visitor's own hiding still wins
   const onHome = (t) => (t.home === "timely" ? everyJob || (timely[t.id]?.score || 0) >= 30 : t.home !== false);
   const pool = currentDefs.filter((t) => !t.spacer && (tab === "home" ? onHome(t) || at.has(t.id) || themed.has(t.id) : at.has(t.id) || inStory.has(t.id)));
   const list = pool.map((t) => {
@@ -480,7 +485,8 @@ function story(list, blanks = []) {
   const out = [];
   let right = false;
   chs.forEach((ch, ci) => {
-    const big = new Set(ch.c.big || []), small = new Set(ch.c.small || []), isBig = (r) => (big.has(r.t.id) ? 1 : small.has(r.t.id) ? -1 : 0);
+    // a new widget (pulse.js NEW_WIDGETS) goes first in its chapter, in the biggest slot, on every tab (Brad, Dec. 9, 2026)
+    const big = new Set(ch.c.big || []), small = new Set(ch.c.small || []), isBig = (r) => (r.fresh ? 2 : big.has(r.t.id) ? 1 : small.has(r.t.id) ? -1 : 0);
     const order = (r) => { const i = ch.c.ids.indexOf(r.t.id); return i < 0 ? 999 : i; };
     // `big` widgets first (the large slots), `small` ones last (the smallest); a `fixed` chapter keeps its own order (County, State, Federal: Cabarrus left, Rowan right)
     let items = ch.items.sort((a, b) => isBig(b) - isBig(a) || (ch.c.fixed ? order(a) - order(b) : 0) || b.score - a.score);
@@ -579,8 +585,7 @@ function renderBrief(ranked) {
             : h("p", { class: "now-quiet" }, `Nothing out of the ordinary ${part}.`);
         })(),
       tab === "jobs" ? rssLink() : null,
-      LOCAL ? h("div", { class: "now-mode", role: "group", "aria-label": `Arrange ${tabById(tab).name}` },
-        h("span", { class: "now-mode-label" }, "Arranged:"), seg("smart", "Smart"), seg("mine", "Mine")) : null),
+      null), // the Arranged: Smart | Mine switch, off for now (mineMode above)
     ...(tab === "home" ? [countdownStrip()].filter(Boolean) : [])); // replaceChildren would print a null as "null"
 }
 

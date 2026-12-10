@@ -581,11 +581,20 @@ const BLACK_FRIDAY = { from: "2026-11-26", to: "2026-11-30" };
 const WEEKEND = (changes) => ({ 6: changes, 0: changes });
 
 // New widgets (Brad, Dec. 9, 2026: "make sure newly created widgets make it to the home tab chapters", "featured in
-// existing chapters, not a new chapter"): for its first two weeks a new widget always joins Home in its own chapter,
+// existing chapters, not a new chapter"): for its first week a new widget always joins Home in its own chapter,
 // isn't rotated out, leans toward a bigger slot and says "New on Kannapolis Talk" (os.js). Add each new widget here with
 // the day it went live, and make sure one of Home's chapters below lists it.
-export const NEW_WIDGETS = { development: "2026-12-09", "job-statejobs": "2026-12-09", "job-federal": "2026-12-09", "job-va": "2026-12-09", "job-waynebrothers": "2026-12-09" };
-export const NEW_DAYS = 14;
+export const NEW_WIDGETS = {
+  development: "2026-12-09", "job-statejobs": "2026-12-09", "job-federal": "2026-12-09", "job-va": "2026-12-09", "job-waynebrothers": "2026-12-09",
+  "job-zipline": "2026-12-09", "job-crownbio": "2026-12-09", // hidden until they post a local opening
+  douglas: "2026-12-08", rccc: "2026-12-08", ccm: "2026-12-08",
+  unemployment: "2026-12-07", commuting: "2026-12-07",
+  sky: "2026-12-06", obits: "2026-12-06", inspections: "2026-12-06",
+  falls: "2026-12-05", surcee: "2026-12-05",
+  southerntea: "2026-12-04",
+  foxfire: "2026-12-03", skateland: "2026-12-03",
+}; // dates: each widget's first commit (git log --diff-filter=A on its sections/*.js)
+export const NEW_DAYS = 7; // "New" means added this week: the last 7 days (Brad, Dec. 9, 2026; was two weeks)
 /** The widgets still new on `now`'s date. */
 export const freshWidgets = (now = new Date()) => {
   const day = now.toLocaleDateString("en-CA"), cut = new Date(now - NEW_DAYS * 864e5).toLocaleDateString("en-CA");
