@@ -20,6 +20,7 @@
 // 2026): the lead, the stories under it, In Brief and More News are Kannapolis stories (named in the story, and not
 // headlined about another town), or about a government that serves Kannapolis; other towns' stories go in Around Cabarrus.
 import { h } from "../ui.js";
+import { kannapolisFirst } from "./obits.js";
 import { current as currentNotices } from "./notices.js";
 import { gradeCard } from "./inspections.js";
 import { moonSvg } from "./sky.js";
@@ -159,7 +160,7 @@ export function frontPage(D, { open }) {
   const aroundEl = around.length ? h("section", { class: "fp-morebox fp-aroundbox" }, h("h3", { class: "fp-section" }, "Around Cabarrus"),
     h("ul", { class: "fp-cols", role: "list" }, around.map((s) => h("li", {}, head(s, "h4", "fp-h4"), credit(s, "fp-credit small", { date: true }))))) : null;
   // Obituaries: a band across the page, the five newest side by side (photo, name, age, town), from the Obituaries widget
-  const ob = (D.obits?.obits || []).slice(0, 5);
+  const ob = kannapolisFirst(D.obits?.obits || []).slice(0, 5); // Kannapolis people first (Brad, Dec. 9, 2026)
   const obitEl = ob.length ? h("section", { class: "fp-morebox fp-obits" }, h("h3", { class: "fp-section" }, "Obituaries"),
     h("ul", { class: "fp-obit-row", role: "list" }, ob.map((o) => h("li", {},
       o.thumb || o.photo ? h("img", { class: "fp-obit-face", src: o.thumb || o.photo, alt: "", loading: "lazy" }) : h("span", { class: "fp-obit-face", "aria-hidden": "true" }),

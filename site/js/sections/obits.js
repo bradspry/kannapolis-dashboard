@@ -12,6 +12,12 @@ const weekday = (s) => at(s).toLocaleDateString("en-US", { weekday: "short", mon
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 const homeName = (o, d) => o.home_name || (d.homes || []).find((x) => x.id === o.home)?.name || ""; // home_name: a Kannapolis-roots obituary's own home
 
+/** A Kannapolis person: Kannapolis roots, or a local obituary the build tied to Kannapolis (town, or a line such as "at her
+ *  home in Kannapolis"). Listed first; everyone else is kept (Brad, Dec. 9, 2026: Kannapolis first, everyone kept). */
+export const isKannapolis = (o) => !!(o.roots || o.kannapolis || o.town === "Kannapolis");
+/** Kannapolis people first, then the rest; each newest first (the build's order). */
+export const kannapolisFirst = (list) => [...list.filter(isKannapolis), ...list.filter((o) => !isKannapolis(o))];
+
 /** "88 · Concord" */
 const who = (o) => [o.age != null ? String(o.age) : null, o.town].filter(Boolean).join(" · ");
 
@@ -43,10 +49,26 @@ export function obitsTile(d, size, head) {
   const nameShort = (o) => o.name.replace(/\s+"[^"]+"/, "").split(" ").filter((w, i, a) => i === 0 || i === a.length - 1).join(" ").replace(/,$/, "");
   return h("div", { class: "tile-body ob-tile" }, head("flower", OBIT_COLOR, "Obituaries"),
     h("p", { class: "tile-meta" }, "From Kannapolis' funeral homes"),
-    h("ul", { class: `ob-list ${size}`, role: "list" }, (d.obits || []).slice(0, n).map(row)),
+    h("ul", { class: `ob-list ${size}`, role: "list" }, kannapolisFirst(d.obits || []).slice(0, n).map(row)),
     next.length ? [h("div", { class: "mini-head" }, "Services coming up"),
       h("ul", { class: "mini-list ob-svc", role: "list" }, next.map(({ o, date, list }) => h("li", {}, h("span", { class: "mini-date" }, weekday(date)),
         h("span", {}, ext(o.url, nameShort(o)), h("small", { class: "nt-sub" }, svcLine(list))))))] : null);
+}
+
+let only = false; // the window's All / Kannapolis chips
+
+/** Recent obituaries, Kannapolis people first, with All / Kannapolis chips (Kannapolis: only them). */
+function recentSection(d, card) {
+  const list = h("ul", { class: "ob-cards", role: "list" });
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "Show obituaries" });
+  const all = kannapolisFirst(d.obits || []), mine = all.filter(isKannapolis);
+  const draw = () => {
+    chips.replaceChildren(...[[false, `All (${all.length})`], [true, `Kannapolis (${mine.length})`]].map(([v, label]) =>
+      h("button", { class: "chip", type: "button", "aria-pressed": String(only === v), onclick: () => { only = v; draw(); } }, label)));
+    list.replaceChildren(...(only ? mine : all).map(card));
+  };
+  draw();
+  return h("section", { class: "card" }, h("div", { class: "ob-recent-head" }, h("h3", {}, "Recent obituaries"), chips), list);
 }
 
 export function renderObits(d) {
@@ -56,17 +78,17 @@ export function renderObits(d) {
       h("p", { class: "ob-dates" }, o.born ? `${long(o.born)} – ${long(o.died)}` : `Died ${long(o.died)}`),
       h("p", { class: "tile-meta" }, [o.age != null ? `${o.age}` : null, o.town, homeName(o, d)].filter(Boolean).join(" · ")),
       o.roots ? h("p", { class: "ob-roots" }, h("b", {}, "Kannapolis roots: "), `“${o.roots}”`) : null,
+      !o.roots && o.life ? h("p", { class: "ob-roots" }, h("b", {}, "Kannapolis life: "), `“${o.life}”`) : null,
       (o.services || []).filter((s) => s.date >= today()).map((s) => h("p", { class: "ob-svc-line" }, `${s.kind}: ${weekday(s.date)}${s.time ? `, ${s.time}` : ""}${s.place ? ` · ${s.place}` : ""}`)),
       ext(o.url, "Read the obituary ↗", "ob-more")));
   fill(document.getElementById("obits-body"),
     next.length ? h("section", { class: "card" }, h("h3", {}, "Services coming up"),
       h("ul", { class: "mini-list ob-svc", role: "list" }, next.map(({ o, date, list }) => h("li", {}, h("span", { class: "mini-date" }, weekday(date)),
         h("span", {}, ext(o.url, o.name), h("small", { class: "nt-sub" }, svcLine(list))))))) : null,
-    h("section", { class: "card" }, h("h3", {}, "Recent obituaries"),
-      h("ul", { class: "ob-cards", role: "list" }, (d.obits || []).map(card))),
+    recentSection(d, card),
     h("section", { class: "card" }, h("h3", {}, "Kannapolis' funeral homes"),
       h("ul", { class: "ob-homes", role: "list" }, (d.homes || []).map((x) => h("li", {}, ext(x.site + x.obits, `${x.name} ↗`)))),
       h("p", { class: "tile-meta" }, "Obituaries are the funeral homes' own, as they post them; each name opens the full obituary, the guestbook and flowers on the home's site. ",
         "Whitley's and Lady's are read daily (deaths in the last 45 days, and any service still ahead). Clark's and Brown's sites turn away automated readers, so theirs are only linked here. ",
-        "Obituaries marked Kannapolis roots are of people with ties here (lived, grew up or worked here, at Cannon Mills or Pillowtex, or went to A.L. Brown) from other funeral homes: Wilkinson's in Concord and Gordon's in Mt. Pleasant are checked daily, others come from a Google Alert or by hand. Each is the funeral home's own page, and the tie is quoted from the obituary.")));
+        "Obituaries marked Kannapolis roots are of people with ties here (lived, grew up or worked here, at Cannon Mills or Pillowtex, or went to A.L. Brown) from other funeral homes: Wilkinson's in Concord and Gordon's in Mt. Pleasant are checked daily, others come from a Google Alert or by hand. Each is the funeral home's own page, and the tie is quoted from the obituary. Kannapolis life quotes a local obituary's own line about a life here: born or raised here, a school, the mills, a church or work.")));
 }

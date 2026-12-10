@@ -213,6 +213,21 @@ def connection(page_text: str) -> str | None:
     return None
 
 
+# Kannapolis life (Brad, Dec. 9, 2026): for the Kannapolis homes' own obituaries, the first sentence with a life tie here
+# (born, raised or grew up here, a school, the mills, a church, work), quoted on the card. Plain residence ("of
+# Kannapolis", "at her home in Kannapolis") is left out: every local obituary says that.
+LIFE = re.compile(r"\b(born|raised|grew up|native|graduat\w*|educated|school\w*|Cannon Mills?|Fieldcrest|Pillowtex|church|"
+                  r"congregation|member of|worked|retired|career|employ\w*|taught|coached)\b", re.I)
+
+
+def life_tie(page_text: str) -> str | None:
+    for sentence in SENT.split(page_text):
+        sentence = sentence.strip()
+        if 20 < len(sentence) < 400 and CONN.search(sentence) and not NOT_CONN.search(sentence) and LIFE.search(sentence):
+            return sentence
+    return None
+
+
 ROOTS = MANUAL / "obits_roots.json"
 
 
@@ -298,6 +313,10 @@ def main() -> None:
             if o and home.get("roots_only"):
                 o.update(home="roots", home_name=home["name"], home_site=home["site"], roots=conn)
                 log(f"obits: Kannapolis roots: {o['name']} ({home['name']})")
+            elif o:
+                t = text(page)
+                o["life"], o["life_checked"] = life_tie(t), True
+                o["kannapolis"] = o.get("town") == "Kannapolis" or bool(connection(t))
             if o:
                 o["first_seen"] = known[u]["first_seen"] if u in known and known[u].get("first_seen") else today.isoformat()
                 o["modified"] = urls[u].get("modified")
@@ -306,6 +325,21 @@ def main() -> None:
                 log(f"obits: {home['name']}: no name or date of death found on {u}")
         log(f"obits: {home['name']}: {len(urls)} newest, {len(new)} new, {len(changed)} changed and read again")
         time.sleep(1)
+    # Kannapolis life for local obituaries read before it existed: each page read once more, 2 seconds apart
+    local_ids = {h["id"] for h in HOMES if not h.get("roots_only")}
+    # and whether each is a Kannapolis person (town Kannapolis, or any sentence tying them here, such as "at her home in
+    # Kannapolis"), so the widget can list them first (Brad, Dec. 9, 2026: Kannapolis first, everyone kept)
+    for o in [o for o in known.values() if o.get("home") in local_ids and "kannapolis" not in o and o["died"] >= (today - dt.timedelta(days=KEEP_DAYS)).isoformat()]:
+        if o.get("town") == "Kannapolis" or o.get("life"):
+            o["kannapolis"] = True
+            continue
+        time.sleep(2)
+        try:
+            t = text(fetch(o["url"]))
+            o["life"], o["life_checked"] = life_tie(t), True
+            o["kannapolis"] = bool(connection(t))
+        except Exception as e:  # noqa: BLE001
+            log(f"obits: couldn't check {o['url']} for a Kannapolis life line ({e})")
     # Kannapolis roots (hand-kept list): each page read once, then kept like the others
     roots = json.loads(ROOTS.read_text()).get("obits", []) if ROOTS.exists() else []
     for entry in roots:

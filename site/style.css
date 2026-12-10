@@ -4046,6 +4046,8 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .ob-photo.ob-noface { font-size: 26px; }
 .ob-card b a { color: inherit; }
 .ob-dates { margin: 2px 0; font-size: 13px; }
+.ob-recent-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+.ob-recent-head h3 { margin: 0; }
 .ob-roots { margin: 4px 0 0; font-size: 13.5px; color: var(--text-2, inherit); }
 .ob-svc-line { margin: 2px 0; font-size: 12.5px; }
 .ob-more { font-size: 12.5px; }
