@@ -17,7 +17,7 @@ alerts_pictures_rss,"Pictures on items in the WBTV, WSOC-TV and WCNC RSS feeds",
 city_news,City News,City of Kannapolis,Web page,https://www.kannapolisnc.gov/news,City news,news
 city_bids,Current RFPs and Bids,City of Kannapolis (Finance),Web page,https://www.kannapolisnc.gov/Government-Departments/Finance/Current-RFPs-and-Bids,"Open and closed bids and requests for proposals: number, title, bid document, due date, status, addenda (read daily)",notices
 city_events,Upcoming Events (RSS),City of Kannapolis,RSS,https://www.kannapolisnc.gov/DesktopModules/Events/EventRSS.aspx?mid=650&tabid=56,Upcoming events,events
-civicclerk,Public meetings portal (CivicClerk) and its API,City of Kannapolis,JSON API,https://kannapolisnc.portal.civicclerk.com,"Public meetings, agendas and minutes",meetings council councilmeeting
+civicclerk,Public meetings portal (CivicClerk) and its API,City of Kannapolis,JSON API,https://kannapolisnc.portal.civicclerk.com,"Public meetings, agendas and minutes",meetings council councilmeeting development
 acs_2024,"American Community Survey 2020-2024 5-year estimates: Kannapolis city, NC",U.S. Census Bureau,CSV,"https://data.census.gov/profile/Kannapolis_city,_North_Carolina?g=160XX00US3735200",People; homeowners gauge,people g-owners
 census_reporter,"Census Reporter profile and API (ACS tables B01001, B01002, B01003, B03002, B08301, B15003, B17001, B19013, B25003, B25064, B25077)",Census Reporter (U.S. Census Bureau data),CSV,https://censusreporter.org/profiles/16000US3735200-kannapolis-nc/,People (the API this dashboard calls),people
 gis_parcels,Tax Parcels (current),Cabarrus County GIS,ArcGIS REST,https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Tax_Parcels/MapServer/1,Growth & property,growth

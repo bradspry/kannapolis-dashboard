@@ -46,7 +46,7 @@ import { qualityBadges as wsBadges, resultBars as wsResults, overflowRows as wsO
 import { STORM_COLOR, rainStatus as swStatus, reportButton as swReport, frisButton as swFris, creeks as swCreeks, tileFloodMap as swTileMap, legend as swLegend } from "./sections/stormwater.js";
 import { lakeRows as wlLakes, streamRows as wlStreams, tileWaterMap as wlTileMap, allLakes as wlAll, belowText as wlBelow, condition as wlCond, WATER_COLOR } from "./sections/water.js";
 import { districtRows as hmRows, changeLine as hmChange, miniChart as hmChart, latestOf as hmLatest, syShort as hmSy, HOMELESS_COLOR } from "./sections/homeless.js";
-import { stats as dvStats, devMap as dvMap, shortList as dvList, DEV_COLOR } from "./sections/development.js";
+import { stats as dvStats, devMap as dvMap, shortList as dvList, pzLine as dvPz, DEV_COLOR } from "./sections/development.js";
 import { reportButtons as rdReport, projectList as rdProjects, official as rdOfficial, roadMap as rdMap, headline as rdHead, topList as rdTop, share as rdShare, ROADS_COLOR } from "./sections/roads.js";
 import { districtsOf as sbDistricts, total as sbTotal, districtRows as sbRows, titleList as sbTitles, SCHOOL_BUS_YELLOW } from "./sections/schoolbus.js";
 import { routeMap as flMap, airlineLegend as flLegend, newLine as flNew, destList as flDests } from "./sections/flights.js";
@@ -1197,8 +1197,8 @@ export function tileDefs(data, COLORS) {
         const top = size === "s" || !planner ? head("growth", DEV_COLOR, "City Planning: What's Being Built") : headWithChief("growth", DEV_COLOR, "City Planning: What's Being Built", planner, "Director of Planning");
         if (size === "s") return h("div", { class: "tile-body" }, head("growth", DEV_COLOR, "City Planning: What's Being Built"), dvStats(d, { compact: true, brief: true, tiny: true }));
         if (size === "m") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-m" }, dvStats(d, { compact: true, brief: true }), dvMap(d, roads, { cls: "mini" }))); // medium: the headline and the map; it fits
-        if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-l" }, h("div", {}, dvStats(d, { compact: true }), dvList(d, 3)), dvMap(d, roads, { cls: "mini" })));
-        return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-xl" }, h("div", {}, dvStats(d)), dvMap(d, roads, { cls: "mini" }), h("div", {}, h("div", { class: "mini-head" }, "Proposed and coming"), dvList(d, 6))));
+        if (size === "l") return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-l" }, h("div", {}, dvStats(d, { compact: true }), dvPz(data.meetings), dvList(d, 2)), dvMap(d, roads, { cls: "mini" })));
+        return h("div", { class: "tile-body" }, top, h("div", { class: "tile-split top dv-xl" }, h("div", {}, dvStats(d), dvPz(data.meetings)), dvMap(d, roads, { cls: "mini" }), h("div", {}, h("div", { class: "mini-head" }, "Proposed and coming"), dvList(d, 6))));
       },
     },
     stocks?.companies?.length && {

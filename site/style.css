@@ -4318,3 +4318,10 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 @keyframes ear-shine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { .tile-ear.ear-new::after { animation: none; display: none; } }
 .dv-m .dv-map.mini .dv-svg { max-height: 120px; } /* the medium tile: the map beside the headline, no taller than it */
+.dv-pz-next { display: grid; gap: 2px; margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in oklab, var(--surface-1) 75%, var(--accent) 8%); }
+.dv-pz-next b { font-size: 17px; }
+.dv-pz h4 { margin: 14px 0 6px; }
+.dv-pz-past { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.dv-pz-past li { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.dv-pz-past li span { min-width: 120px; font-weight: 600; }
+.dv-pz-line { margin: 8px 0 0; }

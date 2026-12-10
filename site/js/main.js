@@ -207,7 +207,7 @@ function main() {
   for (const id of SHOPS) if (D[id]) win(id, { title: D[id].name, icon: D[id].icon || "bag", color: D[id].color, render: () => renderShop(D[id]) });
   if (D.incidents?.events) win("incidents", { title: "NCDOT Incidents", icon: "cone", color: INCIDENTS_COLOR, render: () => renderIncidents(D.incidents) });
   if (D.roads?.lines) win("roads", { title: "City Roads", icon: "road", color: ROADS_COLOR, render: () => renderRoads(D.roads, D.development) });
-  if (D.development?.projects?.length) win("development", { title: "City Planning: What's Being Built", icon: "growth", color: DEV_COLOR, render: () => renderDevelopment(D.development, D.roads, D.boundaries) });
+  if (D.development?.projects?.length) win("development", { title: "City Planning: What's Being Built", icon: "growth", color: DEV_COLOR, render: () => renderDevelopment(D.development, D.roads, D.boundaries, D.meetings) });
   if (D.flights) win("flights", { title: "Flights", icon: "plane", color: D.flights.airport.color, render: () => renderFlights(D.flights) });
   if (D.train) win("train", { title: "NC By Train", icon: "train", color: "var(--icon-1)", render: () => renderTrain(D.train) });
   if (D.library) win("library", { title: "Cabarrus County Public Library", icon: "library", color: "var(--icon-6)", render: () => renderLibrary(D.library) });

@@ -4,6 +4,7 @@ import { h, fill, legend } from "../ui.js";
 import { projection, pathOf, svgEl } from "../minimap.js";
 import { makeMap, firstLabelLayer, maplibregl } from "../maps.js";
 import { tokens } from "../theme.js";
+import { openWindow } from "../os.js";
 
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 export const DEV_COLOR = "#c77d1e";
@@ -67,6 +68,39 @@ function projectItem(p, onSelect) {
     : h("div", { class: "dv-item" }, ...body));
 }
 
+/** The Planning & Zoning Commission's meetings, from the Public Meetings widget's data (meetings.json, the City's
+ *  CivicClerk portal): the next one with its agenda once posted, and the recent ones with their packets (Brad, Dec. 10, 2026). */
+const PZ = /planning\s*(and|&)\s*zoning/i;
+const localDate = (s) => { const [d, t = "00:00"] = s.split("T"), [y, m, dd] = d.split("-").map(Number), [hh, mm] = t.split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
+export function pzMeetings(meetings, now = new Date()) {
+  const all = (meetings?.meetings || []).filter((m) => PZ.test(`${m.category || ""} ${m.title}`) && !m.canceled).sort((a, b) => a.start.localeCompare(b.start));
+  const next = all.find((m) => localDate(m.start) >= new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  return { next, past: all.filter((m) => m !== next && localDate(m.start) < now).reverse() };
+}
+const whenText = (m, opts = { weekday: "long", month: "long", day: "numeric" }) => {
+  const d = localDate(m.start);
+  return `${d.toLocaleDateString("en-US", opts)}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+};
+/** "Next P&Z meeting: Tue, Dec 15" for the tile. */
+export function pzLine(meetings) {
+  const { next } = pzMeetings(meetings);
+  return next ? h("p", { class: "tile-meta dv-pz-line" }, "🏛 Next Planning & Zoning meeting: ", h("b", {}, whenText(next, { weekday: "short", month: "short", day: "numeric" }))) : null;
+}
+function pzCard(meetings) {
+  const { next, past } = pzMeetings(meetings);
+  if (!next && !past.length) return null;
+  const doc = (m) => m.agenda?.url ? h("a", { href: m.agenda.url, target: "_blank", rel: "noopener" }, `${m.agenda.type || "Agenda"} ↗`) : null;
+  return h("section", { class: "card dv-pz" }, h("h3", {}, "Planning & Zoning Commission"),
+    h("p", { class: "tile-meta" }, "Development cases (rezonings, site plans, subdivisions) go to the Planning & Zoning Commission, and many then to City Council, at public hearings anyone can speak at."),
+    next ? h("div", { class: "dv-pz-next" }, h("div", { class: "bb-next-label" }, "Next meeting"), h("b", {}, whenText(next)),
+      h("div", { class: "tile-meta" }, next.location || ""),
+      h("div", {}, doc(next) || ext(next.meeting_url, "Agenda not posted yet: the meeting's page ↗"))) : null,
+    past.length ? [h("h4", {}, "Recent meetings"), h("ul", { class: "dv-pz-past", role: "list" }, past.slice(0, 4).map((m) => h("li", {},
+      h("span", {}, whenText(m, { month: "short", day: "numeric", year: "numeric" }).replace(/, \d+:\d+ [AP]M$/, "")), doc(m) || ext(m.meeting_url, "Meeting page ↗"),
+      m.minutes?.url ? h("a", { href: m.minutes.url, target: "_blank", rel: "noopener" }, "Minutes ↗") : null)))] : null,
+    h("button", { class: "pill-btn", type: "button", onclick: () => openWindow("meetings") }, "📅 All City meetings (Public Meetings)"));
+}
+
 /** The tile's short list: proposed and in review first (what's newest), then approved, then under construction. */
 export function shortList(d, k) {
   return h("ul", { class: "dv-list compact", role: "list" }, d.projects.filter(inWorks).slice(0, k).map((p) => h("li", {},
@@ -74,7 +108,7 @@ export function shortList(d, k) {
     h("span", {}, h("b", {}, p.name), h("small", {}, [p.status, p.adds || p.type].filter(Boolean).join(" · "))))));
 }
 
-export function renderDevelopment(d, roads, boundaries) {
+export function renderDevelopment(d, roads, boundaries, meetings) {
   const kinds = [...new Set(d.projects.map((p) => p.kind).filter(Boolean))];
   // The window's map zooms down to the streets (Brad, Dec. 9, 2026): the site's MapLibre basemap with a dot per project
   const mapBox = h("div", { class: "map dv-zoommap", id: "dv-map", role: "img", "aria-label": `Map of ${d.projects.length} development projects in Kannapolis, by kind` });
@@ -97,6 +131,7 @@ export function renderDevelopment(d, roads, boundaries) {
     h("section", { class: "card" }, h("div", { class: "rd-two dv-two" }, mapBox,
       h("div", {}, h("h3", {}, "On the map"), h("p", { class: "tile-meta" }, "Every project, by kind; finished ones are smaller and faded. Zoom in to see the streets, and tap a dot for the project."),
         legend(kinds.map((k) => ({ label: k, color: KIND_COLOR[k] || "#888" })))))),
+    pzCard(meetings),
     STAGES.map((s) => {
       const list = d.projects.filter((p) => s.match(p.status));
       return list.length ? h("section", { class: "card" }, h("h3", {}, `${s.label} (${list.length})`), h("ul", { class: "dv-items", role: "list" }, list.map((p) => projectItem(p, select)))) : null;
