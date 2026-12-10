@@ -37,7 +37,14 @@ jobs:
         with:
           node-version: "22"
       - name: Font for the share-card pictures (Inter, close to the system font on Apple devices)
-        run: sudo apt-get install -y --no-install-recommends fonts-inter
+        # refresh the package lists first: a runner whose lists are stale can't find fonts-inter, and that failed a
+        # deploy (Dec. 10, 2026); try twice
+        run: |
+          for i in 1 2; do
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends fonts-inter && exit 0
+            sleep 10
+          done
+          exit 1
       # Kannapolis Pickers (eBay listings): eBay's API License allows listings no more than 6 hours old, and they're
       # never committed. The last copy rides in the Actions cache, and any build 30+ minutes later fetches anew: GitHub
       # runs the schedule hours apart, not every 15 minutes (Dec 2, 2026: reusing a 4.6-hour-old copy let the widget expire).
