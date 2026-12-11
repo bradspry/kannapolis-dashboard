@@ -11,11 +11,11 @@ import { join } from "node:path";
 const [exe, page, outDir, date, skipArg = "", workersArg = "5"] = process.argv.slice(2);
 const skip = new Set(skipArg.split(",").filter(Boolean));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const prof = mkdtempSync(join(tmpdir(), "kdash-cards-"));
-const args = ["--headless=new", "--hide-scrollbars", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--remote-debugging-port=0",
+let prof = mkdtempSync(join(tmpdir(), "kdash-cards-"));
+const args = (prof) => ["--headless=new", "--hide-scrollbars", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--remote-debugging-port=0",
   `--user-data-dir=${prof}`, "--window-size=1200,630", "about:blank"];
-if (process.env.GITHUB_ACTIONS) args.unshift("--no-sandbox");
-const chrome = spawn(exe, args, { stdio: "ignore" });
+const launch = () => spawn(exe, [...(process.env.GITHUB_ACTIONS ? ["--no-sandbox"] : []), ...args(prof)], { stdio: "ignore" });
+let chrome = launch();
 
 async function connect(wsUrl) {
   const ws = new WebSocket(wsUrl);
@@ -52,13 +52,23 @@ async function load(c, url) {
 }
 
 try {
+  // Chrome now and then doesn't start on GitHub's runners (Dec 10, 2026): give it 20 s, then one fresh try.
   let port;
-  for (let i = 0; i < 80 && !port; i++) {
-    await sleep(250);
-    const f = join(prof, "DevToolsActivePort");
-    if (existsSync(f)) port = readFileSync(f, "utf8").split("\n")[0].trim();
+  for (let attempt = 1; attempt <= 2 && !port; attempt++) {
+    if (attempt === 2) {
+      process.stderr.write("share cards: Chrome didn't start in 20 s, trying once more\n");
+      chrome.kill(); await sleep(300);
+      try { rmSync(prof, { recursive: true, force: true }); } catch { /* still closing */ }
+      prof = mkdtempSync(join(tmpdir(), "kdash-cards-"));
+      chrome = launch();
+    }
+    for (let i = 0; i < 80 && !port; i++) {
+      await sleep(250);
+      const f = join(prof, "DevToolsActivePort");
+      if (existsSync(f)) port = readFileSync(f, "utf8").split("\n")[0].trim();
+    }
   }
-  if (!port) throw new Error("Chrome didn't start");
+  if (!port) throw new Error("Chrome didn't start (tried twice)");
   const first = await open(port);
   await load(first, `${page}?cards`);
   let raw = null;

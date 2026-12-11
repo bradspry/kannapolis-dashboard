@@ -127,19 +127,19 @@ BASE_URL = "https://kannapolistalk.com/"
 # Each tab's own page (Brad, Dec. 8, 2026): the dashboard opening on that tab, with its own title, description and
 # link preview, for search engines and sharing. Slugs match site/js/tabs.js; descriptions name the tab's widgets.
 TAB_PAGES = {
-    "city": {"tab": "city", "title": "Kannapolis City Services & Government",
+    "city": {"tab": "city", "image": "share/city.jpg", "title": "Kannapolis City Services & Government",
              "description": "Kannapolis, NC city services and government in one place: trash and recycling pickup, utility bills, water and drought, "
                             "police and fire, City Council and county commissioners, the budget, growth, and food and housing help."},
-    "news": {"tab": "news", "title": "Kannapolis News",
+    "news": {"tab": "news", "image": "share/news.jpg", "title": "Kannapolis News",
              "description": "Kannapolis, NC news in one place: local headlines, the Cabarrus Compass, City announcements and public notices, obituaries, "
                             "and tonight's night sky, updated through the day."},
-    "schools": {"tab": "schools", "title": "Kannapolis-Area Schools",
+    "schools": {"tab": "schools", "image": "share/schools.jpg", "title": "Kannapolis-Area Schools",
                 "description": "Kannapolis City, Cabarrus County and Rowan-Salisbury schools: district calendars and days off, school board meetings "
                                "and members, students experiencing homelessness, and school jobs, including bus drivers."},
-    "food": {"tab": "food", "title": "Kannapolis Food & Drink",
+    "food": {"tab": "food", "image": "share/food.jpg", "title": "Kannapolis Food & Drink",
              "description": "Eat and drink in Kannapolis, NC: local coffee, bubble tea, burgers, a deli, a brewery and an Irish pub, restaurant "
                             "inspection grades, and free food help from pantries and suppers."},
-    "entertainment": {"tab": "fun", "title": "Things to Do in Kannapolis",
+    "entertainment": {"tab": "fun", "image": "share/entertainment.jpg", "title": "Things to Do in Kannapolis",
                       "description": "Things to do in Kannapolis, NC: events, the Christmas Parade, The Gem and Swanee theatres, Cannon Ballers baseball, "
                                      "parks, the library, a local podcast, mini golf, skating and more."},
     "jobs": {"tab": "jobs", "image": "share/jobs.jpg", "title": "Kannapolis-Area Jobs",
@@ -148,7 +148,7 @@ TAB_PAGES = {
     "transportation": {"tab": "transportation", "image": "share/transportation.jpg", "title": "Getting Around Kannapolis",
                        "description": "Getting around Kannapolis, NC: today's gas prices, Amtrak trains, Rider buses and paratransit, the downtown shuttle, "
                                       "road work and traffic incidents, flights and commuting."},
-    "shopping": {"tab": "shopping", "title": "Shop Local in Kannapolis",
+    "shopping": {"tab": "shopping", "image": "share/shopping.jpg", "title": "Shop Local in Kannapolis",
                  "description": "Shop local in Kannapolis, NC: downtown boutiques and gifts, books and yarn, candles, jewelry, spices and tea, sports cards, "
                                 "a 200-vendor market and more, with hours and what's new."},
 }
