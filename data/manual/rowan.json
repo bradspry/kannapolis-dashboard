@@ -7,27 +7,6 @@
   "regular": "Regular meetings: the 1st Monday at 3 PM and the 3rd Monday at 6 PM",
   "public_comment": "Public comment at every regular meeting: sign up with the Clerk to the Board 30 minutes before; three minutes per speaker.",
   "logo": "photos/local/rowan-county-logo.png",
-  "roster": {
-    "_why": "Rowan County's Commissioners page still listed the old board on Dec 8, 2026. Applied over the page's list only while the page still names a departed member. Chair and vice chair from the county's Dec 7 announcement (Facebook).",
-    "as_of": "2026-12-07",
-    "source": "https://www.salisburypost.com/2026/12/04/county-commission-preview-electees-to-be-sworn-in/",
-    "source_label": "Salisbury Post, Dec 4, 2026",
-    "left": [
-      "Greg Edds",
-      "Jim Greene",
-      "Judy Klusman"
-    ],
-    "joined": [
-      "Karla Foster Leonard",
-      "Jason Hinson",
-      "Daniel Lancaster"
-    ],
-    "term": "2026–2030",
-    "chair": "Mike Caskey",
-    "vice_chair": "Karla Foster Leonard",
-    "vice_chair_title": "Vice Chair",
-    "officers_source": "https://www.facebook.com/share/p/1CLBaMF8RY/"
-  },
   "announcement": "https://www.facebook.com/share/p/1CLBaMF8RY/",
   "board_photo": {
     "src": "photos/local/rowan-boc-board.jpg",

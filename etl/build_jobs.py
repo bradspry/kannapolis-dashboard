@@ -159,10 +159,11 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             # A week of failed reads: its old openings are dropped rather than shown as current (Brad, Dec. 8, 2026); the
             # widget then links the careers site, and the next good read brings it back.
             age = (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["fetched"])).days if old.get("fetched") else None
-            keep = old.get("jobs", []) if age is not None and age <= STALE_DAYS else []
+            fresh = age is not None and age <= STALE_DAYS
+            keep = old.get("jobs", []) if fresh else []
             out.append({**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]})
             log(f"jobs: {emp['name']} FAILED ({type(e).__name__}: {str(e)[:160]}); "
-                + (f"keeping results from {old['fetched']}" if keep else f"last good read {old.get('fetched') or 'never'}, over {STALE_DAYS} days ago: its openings are dropped, the careers site is linked"))
+                + (f"keeping results from {old['fetched']} ({len(keep)} openings)" if fresh else f"last good read {old.get('fetched') or 'never'}, over {STALE_DAYS} days ago: its openings are dropped, the careers site is linked"))
     for e in out:
         e.pop("scraper", None)
     total = sum(len(e["jobs"]) for e in out)

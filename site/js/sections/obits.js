@@ -82,7 +82,7 @@ export function renderObits(d) {
     h("div", {}, h("b", {}, ext(o.url, o.name)),
       h("p", { class: "ob-dates" }, o.born ? `${long(o.born)} – ${long(o.died)}` : `Died ${long(o.died)}`),
       h("p", { class: "tile-meta" }, [o.age != null ? `${o.age}` : null, o.town, homeName(o, d)].filter(Boolean).join(" · ")),
-      o.roots ? h("p", { class: "ob-roots" }, h("b", {}, "Kannapolis roots: "), `“${o.roots}”`) : null,
+      o.roots ? h("p", { class: "ob-roots" }, h("b", {}, o.tie === "family" ? "Kannapolis family: " : "Kannapolis roots: "), `“${o.roots}”`) : null, // family: a relative here (Brad, Dec. 11, 2026)
       !o.roots && o.life ? h("p", { class: "ob-roots" }, h("b", {}, `${lifeLabel(o.life)}: `), `“${o.life}”`) : null,
       (o.services || []).filter((s) => s.date >= today()).map((s) => h("p", { class: "ob-svc-line" }, `${s.kind}: ${weekday(s.date)}${s.time ? `, ${s.time}` : ""}${s.place ? ` · ${s.place}` : ""}`)),
       ext(o.url, "Read the obituary ↗", "ob-more")));
@@ -95,5 +95,5 @@ export function renderObits(d) {
       h("ul", { class: "ob-homes", role: "list" }, (d.homes || []).map((x) => h("li", {}, ext(x.site + x.obits, `${x.name} ↗`)))),
       h("p", { class: "tile-meta" }, "Obituaries are the funeral homes' own, as they post them; each name opens the full obituary, the guestbook and flowers on the home's site. ",
         "Whitley's and Lady's are read daily (deaths in the last 45 days, and any service still ahead). Clark's and Brown's sites turn away automated readers, so theirs are only linked here. ",
-        "Obituaries marked Kannapolis roots are of people with ties here (lived, grew up or worked here, at Cannon Mills or Pillowtex, or went to A.L. Brown) from other funeral homes: Wilkinson's in Concord and Gordon's in Mt. Pleasant are checked daily, others come from a Google Alert or by hand. Each is the funeral home's own page, and the tie is quoted from the obituary. Kannapolis life quotes a local obituary's own line about a life here: born or raised here, a school, the mills, a church or work.")));
+        "Obituaries marked Kannapolis roots are of people with ties here (lived, grew up or worked here, at Cannon Mills or Pillowtex, or went to A.L. Brown) from other funeral homes: Wilkinson's in Concord and Gordon's in Mt. Pleasant are checked daily, others come from a Google Alert or by hand. Kannapolis family marks one whose only tie is a relative here, named in the survivors. Each is the funeral home's own page, and the tie is quoted from the obituary. Kannapolis life quotes a local obituary's own line about a life here: born or raised here, a school, the mills, a church or work.")));
 }

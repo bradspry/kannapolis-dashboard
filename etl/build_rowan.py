@@ -53,17 +53,32 @@ def commissioners() -> list[dict]:
     with urllib.request.urlopen(urllib.request.Request(MEMBERS_PAGE, headers={"User-Agent": USER_AGENT}), timeout=30) as r:
         page = r.read().decode("utf-8", "replace")
     main = page[page.find('id="moduleContent"'):]
+    # Dec 11, 2026 layout: one editor block per commissioner, an <h2 class="subhead1"> "Name, Role" (the photo, when
+    # there is one, inside it), then an email link and "Terms:" (newest first). Per-member phones are gone; the board's
+    # line is the page's Contact Us "Phone:".
+    board_phone = re.search(r"Phone:\s*(?:<[^>]+>\s*)*([\d-]{12})", main)
     th, out = Thumbs("rowan", width=240), []
-    for part in re.split(r'(?=<img[^>]+(?:class="fr-fil|data-fr-image-pasted))', main)[1:]:
-        img = re.search(r'<img[^>]+src="([^"]+)"[^>]*alt="([^"]+)"', part)
-        t = re.sub(r"(\s*\|\s*)+", " | ", re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " | ", part[:4000]))))
-        m = re.match(r"\s*\|\s*([^|]+?) \| ([^|]+?) \| Phone: ([^|]+?) \|.*?(\w+ Term) \| (\d{4}-\d{4})", t)
-        email = re.search(r'mailto:([^"?]+)', part)
-        if not (img and m):
+    for part in re.split(r'(?=<h2[^>]*class="subhead1")', main)[1:]:
+        head = re.search(r"(?s)<h2[^>]*>(.*?)</h2>", part)
+        if not head:
             continue
-        src = img.group(1) if img.group(1).startswith("http") else SITE + img.group(1)
-        out.append({"name": m.group(1).strip(), "role": m.group(2).strip(), "phone": m.group(3).strip(), "email": email.group(1) if email else None,
-                    "term": m.group(5).replace("-", "–"), "photo": th.get(src)})
+        name_role = html.unescape(re.sub(r"<[^>]+>", "", head.group(1))).strip()
+        m = re.match(r"(.+?),\s*((?:Vice\s+)?Chair(?:man|woman)?|Commissioner)$", name_role)
+        terms = re.search(r"Terms:.*?(\d{4})\s*-\s*(\d{4})", re.sub(r"<[^>]+>", " ", part[:3000]), re.S)
+        if not (m and terms):
+            continue
+        start, end = int(terms.group(1)), int(terms.group(2))
+        if end != start + 4:  # the page's own typo "2026-3030"; its Overview says four-year terms
+            log(f"rowan: {m.group(1)}'s term reads {start}-{end} on the county's page; shown as {start}–{start + 4} (four-year terms)")
+            end = start + 4
+        img = re.search(r'<img[^>]+src="([^"]+)"', head.group(1))
+        email = re.search(r'mailto:([^"?]+)', part)
+        photo = None
+        if img:
+            src = img.group(1) if img.group(1).startswith("http") else SITE + img.group(1)
+            photo = th.get(src)
+        out.append({"name": m.group(1).strip(), "role": m.group(2).strip(), "phone": board_phone.group(1) if board_phone else None,
+                    "email": email.group(1) if email else None, "term": f"{start}–{end}", "photo": photo})
     th.prune()
     if len(out) < 3:
         raise RuntimeError(f"rowan: only {len(out)} commissioners read from {MEMBERS_PAGE}; its layout may have changed")

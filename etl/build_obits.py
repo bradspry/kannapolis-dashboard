@@ -213,6 +213,33 @@ def connection(page_text: str) -> str | None:
     return None
 
 
+# Kannapolis family (Brad, Dec. 11, 2026: "having a relative in Kannapolis is good enough"): for an obituary from a
+# funeral home outside Kannapolis with no tie of its own, the survivors' line naming someone here ("his brother, John
+# Propst of Kannapolis"). Quoted whole when short; a long survivors list is cut to its Kannapolis part(s).
+FAMILY = re.compile(r"\bsurviv\w*|\bcherish|\bleaves?\b|\bleft (?:to|behind)\b", re.I)
+HERE = re.compile(r"\b(?:of|in|from)\s+(?:the\s+)?Kannapolis\b|\(\s*Kannapolis\s*\)|,\s*Kannapolis\b(?!\s*,?\s*(?:NC|N\.C\.|North Carolina)?\s*\d)", re.I)
+KIN = re.compile(r"\b(?:wife|husband|spouse|sons?|daughters?|brothers?|sisters?|mother|father|parents|children|child|"
+                 r"grand\w+|great-grand\w+|nieces?|nephews?|aunts?|uncles?|cousins?|step\w+|\w+-in-law|siblings?)\b", re.I)
+NOT_FAMILY = re.compile(r"hospice|hospital|in lieu|memorials?|donations?|may be (?:made|sent)|funeral home|chapel|cemetery|"
+                        r"visitation|interment|burial|will be held|28081|28083", re.I)
+
+
+def family_tie(page_text: str) -> str | None:
+    for sentence in SENT.split(page_text):
+        sentence = sentence.strip()
+        if 20 < len(sentence) < 1500 and FAMILY.search(sentence) and KIN.search(sentence) and HERE.search(sentence) and not NOT_FAMILY.search(sentence):
+            if len(sentence) <= 300:
+                return sentence
+            part = "; ".join(p.strip(" ,") for p in sentence.split(";") if HERE.search(p))
+            if len(part) > 300:  # one long comma list: the words around the first "of Kannapolis"
+                at = HERE.search(part).start()
+                part = part[max(0, at - 200):at + 60]
+                part = part[part.find(" ") + 1:] if at > 200 else part
+                part = part[:part.rfind(" ")] if len(part) == at - max(0, at - 200) + 60 else part
+            return f"…{part}…"
+    return None
+
+
 # Kannapolis life (Brad, Dec. 9, 2026): for the Kannapolis homes' own obituaries, the first sentence with a life tie here
 # (born, raised or grew up here, a school, the mills, a church, work), quoted on the card. Plain residence ("of
 # Kannapolis", "at her home in Kannapolis") is left out: every local obituary says that.
@@ -272,7 +299,7 @@ def read_roots(url: str, entry: dict) -> dict | None:
                         "place": html.unescape((e.get("location") or {}).get("name") or "") or None})
     return {"name": html.unescape(person.get("name") or ""), "born": born.date().isoformat() if born else None,
             "died": died.date().isoformat(), "age": age, "town": entry.get("town"), "home": "roots",
-            "home_name": entry["home_name"], "home_site": entry.get("home_site"), "roots": entry.get("roots"),
+            "home_name": entry["home_name"], "home_site": entry.get("home_site"), "roots": entry.get("roots"), "tie": entry.get("tie", "roots"),
             "url": url, "photo": person.get("image"), "services": sorted(svc, key=lambda x: x["date"])}
 
 
@@ -303,7 +330,9 @@ def main() -> None:
                 conn = None
                 if home.get("roots_only"):
                     screened[u] = urls[u].get("modified") or ""
-                    conn = connection(text(page))
+                    conn, kind = connection(text(page)), "roots"
+                    if not conn:
+                        conn, kind = family_tie(text(page)), "family"
                     if not conn:
                         continue  # no Kannapolis connection: not shown
                 o = read_obit(home, u, urls[u], page=page)
@@ -311,12 +340,12 @@ def main() -> None:
                 log(f"obits: {home['name']}: couldn't read {u} ({e})")
                 continue
             if o and home.get("roots_only"):
-                o.update(home="roots", home_name=home["name"], home_site=home["site"], roots=conn)
-                log(f"obits: Kannapolis roots: {o['name']} ({home['name']})")
+                o.update(home="roots", home_name=home["name"], home_site=home["site"], roots=conn, tie=kind)
+                log(f"obits: Kannapolis {kind}: {o['name']} ({home['name']})")
             elif o:
                 t = text(page)
                 o["life"], o["life_checked"] = life_tie(t), True
-                o["kannapolis"] = o.get("town") == "Kannapolis" or bool(connection(t))
+                o["kannapolis"] = o.get("town") == "Kannapolis" or bool(connection(t)) or bool(family_tie(t))
             if o:
                 o["first_seen"] = known[u]["first_seen"] if u in known and known[u].get("first_seen") else today.isoformat()
                 o["modified"] = urls[u].get("modified")
@@ -345,17 +374,20 @@ def main() -> None:
     for entry in roots:
         u = entry["url"]
         if u in known:
-            known[u].update({k: entry.get(k) for k in ("town", "roots", "home_name", "home_site")})
+            known[u].update({k: entry.get(k) for k in ("town", "roots", "home_name", "home_site")}, tie=entry.get("tie", "roots"))
             continue
         try:
-            o = read_roots(u, entry)
+            # a funeral home that refuses this reader (Noble & Kelsey): the entry carries the page's own details, copied
+            # from Brad's saved copy of it
+            o = {**{k: entry.get(k) for k in ("name", "born", "died", "age", "town", "home_name", "home_site", "roots", "photo", "services")},
+                 "home": "roots", "tie": entry.get("tie", "roots"), "url": u} if entry.get("died") else read_roots(u, entry)
         except Exception as e:  # noqa: BLE001
             log(f"obits: couldn't read the Kannapolis-roots obituary {u} ({e})")
             continue
         if o:
             o["first_seen"] = today.isoformat()
             known[u] = o
-            log(f"obits: Kannapolis roots: {o['name']} ({entry['home_name']})")
+            log(f"obits: Kannapolis {o.get('tie', 'roots')}: {o['name']} ({entry['home_name']})")
         else:
             log(f"obits: no name or date of death found on {u}")
     # The Google Alert's obituary hits (build_alerts.py saves them to obit_hits.json): a funeral home's own page is read
@@ -386,12 +418,14 @@ def main() -> None:
             log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\": its page couldn't be read ({e}); needs a look ({u})")
             continue
         screened[u] = ""
-        conn = connection(text(page))
+        conn, kind = connection(text(page)), "roots"
+        if not conn:
+            conn, kind = family_tie(text(page)), "family"
         if not conn:
             continue
         site = re.search(r'<meta property="og:site_name" content="([^"]+)"', page)
         entry = {"home_name": html.unescape(site.group(1)) if site else host, "home_site": f"https://{urllib.parse.urlparse(u).netloc}",
-                 "town": None, "roots": conn}
+                 "town": None, "roots": conn, "tie": kind}
         try:
             o = read_roots(u, entry)
         except Exception:  # noqa: BLE001
@@ -399,7 +433,7 @@ def main() -> None:
         if o:
             o["first_seen"] = today.isoformat()
             known[u] = o
-            log(f"obits: Kannapolis roots (from the Google Alert): {o['name']} ({entry['home_name']})")
+            log(f"obits: Kannapolis {kind} (from the Google Alert): {o['name']} ({entry['home_name']})")
         else:
             leads_seen.add(u)
             log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\": a connection, but no name and dates this reader can use; needs a look ({u})")

@@ -1,5 +1,5 @@
 {
-  "_about": "Obituaries of people with Kannapolis roots who died elsewhere, posted by funeral homes outside Kannapolis (Brad sends them; added Dec. 9, 2026). Each funeral home page is read once by etl/build_obits.py (its schema.org data: name, dates, photo, services); `town` and `roots` are as the obituary states them, `roots` quoted word for word. Kept like the others: 45 days, or while a service is still ahead.",
+  "_about": "Obituaries of people with Kannapolis roots who died elsewhere, posted by funeral homes outside Kannapolis (Brad sends them; added Dec. 9, 2026). Each funeral home page is read once by etl/build_obits.py (its schema.org data: name, dates, photo, services); `town` and `roots` are as the obituary states them, `roots` quoted word for word. Kept like the others: 45 days, or while a service is still ahead. A funeral home that refuses the reader (403) gets its details by hand from Brad's saved copy of the page: name, born, died, age, photo and services as the page gives them, and `tie` \"family\" for a relative in Kannapolis (Brad, Dec. 11, 2026).",
   "obits": [
     {
       "url": "https://www.lancasterfuneralhome.com/obituaries/David-Bradford-Law?obId=50515470",
@@ -8,6 +8,47 @@
       "town": "Lancaster, S.C.",
       "roots": "He made his home in Kannapolis, North Carolina, until 1997, when he moved to Lancaster, South Carolina.",
       "added": "2026-12-09"
+    },
+    {
+      "url": "https://www.nobleandkelsey.com/obituaries/Dirwin-Lee-Propst?obId=50455390",
+      "home_name": "Noble & Kelsey Funeral Home",
+      "home_site": "https://www.nobleandkelsey.com",
+      "town": "Salisbury",
+      "tie": "family",
+      "roots": "…his loving siblings, Louise Hamilton (Brady) of Concord, Bobby Propst Sr. of Salisbury, Donald Propst Sr. of Kannapolis, Annie Littlejohn of Kannapolis, Greg Propst Sr. (Patricia) of Granite Quarry, Michael Propst (Valerie) of Landis, Raymond Propst of Kannapolis…",
+      "name": "Dirwin Lee Propst",
+      "born": "1953-06-10",
+      "died": "2026-11-28",
+      "age": 73,
+      "photo": "https://d1q40j6jx1d8h6.cloudfront.net/Obituaries/50455390/Thumbnail_1.jpg",
+      "services": [
+        {
+          "kind": "Public Walk-Thru",
+          "date": "2026-12-12",
+          "time": "1 PM",
+          "place": "A.R. Kelsey Memorial Chapel, Noble and Kelsey Funeral Home"
+        },
+        {
+          "kind": "Visitation",
+          "date": "2026-12-13",
+          "time": "1 PM",
+          "place": "Moore's Chapel AME Zion Church"
+        },
+        {
+          "kind": "Service",
+          "date": "2026-12-13",
+          "time": "2 PM",
+          "place": "Moore's Chapel AME Zion Church"
+        },
+        {
+          "kind": "Interment Information",
+          "date": "2026-12-14",
+          "time": "12:30 PM",
+          "place": "Salisbury National Cemetery"
+        }
+      ],
+      "source": "Brad's saved copy of the funeral home's page (webarchive), Dec. 11, 2026: the site refuses this reader",
+      "added": "2026-12-11"
     }
   ]
 }
