@@ -211,7 +211,8 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
         if not about:
             missing.append(w["id"])
             about = f"{w['title']} on Kannapolis Talk, the civic dashboard for Kannapolis, NC, from official sources and updated daily."
-        pages[w["id"]] = {"title": w["title"], "window": w["id"], "image": img or "share/home.jpg",
+        size = res.get("sizes", {}).get(w["id"]) if img else None
+        pages[w["id"]] = {"title": w["title"], "window": w["id"], "image": img or "share/home.jpg", "size": size or [1200, 630],
                           "description": f"{lead}{about}",
                           "alt": f"The {w['title']} widget on Kannapolis Talk" if img else None}
     log(f"share cards: {len(res['shots'])} of {len(pages)} widget pictures")

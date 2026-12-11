@@ -73,24 +73,47 @@ export function parseItem(t) {
 // blue, ordinances green, readings aqua, oaths gold, proclamations and recognitions magenta, reports and minutes gray.
 const KIND_COLOR = { "public hearing": 2, "set public hearing": 2, appointment: 7, appointments: 7, resolution: 1, ordinance: 6,
   "first reading": 3, "second reading": 3, "oath of office": 4, proclamation: 5, recognition: 5, presentation: 5 };
-const kindItem = ({ kind, title }) => h("li", {}, kind ? h("span", { class: "cm-kind", style: `--k: ${KIND_COLOR[kind.toLowerCase()] ? `var(--series-${KIND_COLOR[kind.toLowerCase()]})` : "var(--text-muted)"}` }, kind) : null, title);
+const kindItem = ({ kind, title, step }) => h("li", step ? { class: "cm-step" } : {}, step ? h("span", { class: "cm-step-icon", "aria-hidden": "true" }, step) : null, kind ? h("span", { class: "cm-kind", style: `--k: ${KIND_COLOR[kind.toLowerCase()] ? `var(--series-${KIND_COLOR[kind.toLowerCase()]})` : "var(--text-muted)"}` }, kind) : null, title);
 /** The tile's agenda: public hearings and the rest of the business, the appointments on one line, then the consent
  *  agenda's ordinances and resolutions (not its minutes or reports). */
 export function tileAgenda(n) {
   const sec = (re) => n.m.agenda_items.find((x) => re.test(x.section))?.items || [];
-  const biz = sec(/^business/i).map((t) => ({ ...parseItem(t), abbr: t.match(/\(([A-Z]{3,6})\)/)?.[1] })), cons = sec(/^consent/i).map(parseItem);
+  return [...business(sec(/^business/i)), ...consent(sec(/^consent/i))];
+}
+/** The business agenda's items, its appointments on one line where the first one was. */
+function business(items) {
+  const biz = items.map((t) => ({ ...parseItem(t), abbr: t.match(/\(([A-Z]{3,6})\)/)?.[1] }));
   const apps = biz.filter((x) => /^appointments?$/i.test(x.kind));
-  const appLine = apps.length ? [{ kind: apps.length > 1 ? "Appointments" : "Appointment", // a board's short name when the agenda gives one (WSACC)
-    title: apps.map((x) => x.abbr || x.title.replace(/\s+(board\s+)?appointments?$/i, "")).join(" · ") }] : [];
-  return [...biz.filter((x) => !apps.includes(x)), ...appLine, ...cons.filter((x) => /^(ordinance|resolution|set public hearing|first reading)$/i.test(x.kind || ""))];
+  const appLine = { kind: apps.length > 1 ? "Appointments" : "Appointment", // a board's short name when the agenda gives one (WSACC)
+    title: apps.map((x) => x.abbr || x.title.replace(/\s+(board\s+)?appointments?$/i, "")).join(" · ") };
+  return biz.flatMap((x) => (!apps.includes(x) ? [x] : x === apps[0] ? [appLine] : []));
+}
+/** The consent agenda's ordinances, resolutions and readings (not its minutes or reports). */
+const consent = (items) => items.map(parseItem).filter((x) => /^(ordinance|resolution|set public hearing|first reading)$/i.test(x.kind || ""));
+/** The portrait share picture's agenda (Brad, Dec. 11, 2026: "On the agenda", then the agenda in proper order, all
+ *  of it): every section as the meeting takes it up, from the call to order to adjournment; a section with items
+ *  lists them (the appointments on one line), one without is a plain line ("Pledge of Allegiance"). */
+// The meeting's own steps each with an emoji, so they stand out among the labeled items (Brad, Dec. 11, 2026)
+const STEP_ICONS = [[/call to order/i, "🏛️"], [/pledge/i, "🇺🇸"], [/adoption of agenda/i, "📋"], [/speakers from the floor/i, "🎤"],
+  [/manager/i, "💼"], [/comments/i, "💬"], [/adjourn/i, "👋"], [/closed session/i, "🔒"], [/invocation|prayer/i, "💭"]];
+const stepIcon = (section) => STEP_ICONS.find(([re]) => re.test(section))?.[1] || "▪️";
+export function agendaInOrder(n) {
+  const name = (t) => t.replace(/\s+-\s+.*$/, "").toLowerCase().replace(/(^|[\s/(])\S/g, (c) => c.toUpperCase())
+    .replace(/\b(And|Of|To|From|The|For)\b/g, (w) => w.toLowerCase());
+  return n.m.agenda_items.flatMap((x) => (!x.items.length ? [{ kind: null, title: name(x.section), step: stepIcon(x.section) }]
+    : /^business/i.test(x.section) ? business(x.items) : x.items.map(parseItem)));
 }
 /** Before the business: oaths of office, proclamations and recognitions. */
 export function ceremony(n) {
   return n.m.agenda_items.filter((x) => /oath|proclamation|recognition|presentation/i.test(x.section)).flatMap((x) => x.items).map(parseItem);
 }
 
+/** An agenda list that ends, when rows don't fit (fit.js) or weren't drawn, with "+ 3 more on the agenda". */
+const agendaList = (items, total = items.length) => h("ul", { class: "cm-items", role: "list", "data-fit-total": total },
+  items.map(kindItem), h("li", { class: "fit-more", "data-fit-more": "more on the agenda", style: "display: none" }));
+
 export function councilTile(n, size, head) {
-  const top = head("gavel", "var(--icon-1)", "City Council Meeting");
+  const top = head("gavel", "var(--icon-1)", "Upcoming City Council Meeting");
   const when = h("div", { class: "cm-when" }, h("div", { class: `bb-next-label${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)),
     h("div", { class: "cm-date" }, whenLine(n.start)));
   // Small and medium tiles have no room for a separate place line (Brad, Dec. 11, 2026: the buttons were cut off): the
@@ -107,11 +130,13 @@ export function councilTile(n, size, head) {
     `${n.start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${clockText(n.start)}`.toUpperCase()));
   if (size === "s") return h("div", { class: "tile-body" }, top, shortDate, placeLine(true), speaking(n, true));
   if (size === "m") return h("div", { class: "tile-body" }, top, date, placeLine(false, speakInline), buttons(n, { compact: true }));
-  const items = tileAgenda(n).slice(0, size === "xl" ? 9 : 7), cer = size === "xl" ? ceremony(n) : []; // fit.js drops rows that don't fit
+  const all = tileAgenda(n), items = all.slice(0, size === "xl" ? 9 : 7), cer = size === "xl" ? ceremony(n) : []; // fit.js drops rows that don't fit
   return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top cm-${size}` },
     h("div", {}, when, where(n), speaking(n, true), buttons(n, { compact: true }),
-      cer.length ? h("div", {}, h("div", { class: "mini-head" }, "Also on the agenda"), h("ul", { class: "cm-items cm-cer", role: "list" }, cer.map(kindItem))) : null),
-    h("div", {}, h("div", { class: "mini-head bb-mh" }, "On the agenda"), h("ul", { class: "cm-items", role: "list" }, items.map(kindItem)))));
+      cer.length ? h("div", { class: "cm-cer-wrap" }, h("div", { class: "mini-head" }, "Also on the agenda"), h("ul", { class: "cm-items cm-cer", role: "list" }, cer.map(kindItem))) : null),
+    h("div", { class: "cm-agenda-block" }, h("div", { class: "mini-head bb-mh" }, "On the agenda"), agendaList(items, all.length)),
+    size === "xl" ? h("div", { class: "cm-ordered-block" }, h("div", { class: "mini-head bb-mh" }, "On the agenda"), // shown only in the portrait share picture
+      agendaList(agendaInOrder(n))) : null));
 }
 
 export function renderCouncilMeeting(n) {

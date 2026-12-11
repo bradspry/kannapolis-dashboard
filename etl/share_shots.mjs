@@ -9,6 +9,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [exe, page, outDir, date, skipArg = "", workersArg = "5"] = process.argv.slice(2);
+// Widgets whose window offers a "Share image" download (site/js/share.js PORTRAIT): the same card at 1080×1350
+// (4:5, Facebook and Instagram's portrait) drawn at twice the pixels, 2160×2700, as share/w/<id>-portrait.jpg.
+const PORTRAIT = new Set(["councilmeeting"]);
+// Widgets whose Facebook picture is the wide (16:9) one itself, in place of the 1200×630 card (Brad, Dec. 11, 2026:
+// "I want this exact image to be the facebook share preview image, no changes"): it's written under the day's name too.
+const SHARE_WIDE = new Set(["councilmeeting"]);
 const skip = new Set(skipArg.split(",").filter(Boolean));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let prof = mkdtempSync(join(tmpdir(), "kdash-cards-"));
@@ -75,7 +81,7 @@ try {
   for (let i = 0; i < 40 && !raw; i++) { raw = await first.ev(`document.getElementById("cards-meta")?.textContent || null`); if (!raw) await sleep(250); }
   const widgets = JSON.parse(raw || "[]");
   const only = new Set((process.env.CARD_ONLY || "").split(",").filter(Boolean)); // for testing: just these widgets
-  const queue = widgets.filter((w) => !skip.has(w.id) && (!only.size || only.has(w.id))), shots = {};
+  const queue = widgets.filter((w) => !skip.has(w.id) && (!only.size || only.has(w.id))), shots = {}, sizes = {};
   const worker = async (c) => {
     for (let w; (w = queue.shift()); ) {
       try {
@@ -88,11 +94,32 @@ try {
         await c.ev(`document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; })`);
         for (let i = 0; i < 40 && !(await c.ev(`[...document.images].every((i) => i.complete)`)); i++) await sleep(250);
         await sleep(500); // images and fonts settle
+        await c.ev("window.__fitAll?.()"); await sleep(150); // fit lists to what's drawn now (fit.js)
         const shot = await c.send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
         if (shot?.result?.data) {
           const name = `share/w/${w.id}-${date}.jpg`;
           writeFileSync(join(outDir, `${w.id}-${date}.jpg`), Buffer.from(shot.result.data, "base64"));
           shots[w.id] = name;
+        }
+        for (const [shape, width, height] of PORTRAIT.has(w.id) ? [["portrait", 1080, 1350], ["wide", 1920, 1080]] : []) {
+          await c.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: false });
+          await load(c, `${page}?card=${encodeURIComponent(w.id)}&${shape}`);
+          let calm = 0;
+          for (let i = 0; i < 120 && calm < 4; i++) { await sleep(250); calm = (await c.ev("window.__mapsPending || 0")) > 0 ? 0 : calm + 1; }
+          await c.ev(`document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; })`);
+          for (let i = 0; i < 40 && !(await c.ev(`[...document.images].every((i) => i.complete)`)); i++) await sleep(250);
+          await sleep(500);
+          await c.ev("window.__fitAll?.()"); await sleep(150);
+          if (shape === "wide") { await c.ev("window.__fitWide?.()"); await sleep(150); } // type as large as fits, now that fonts are in
+          const tall = await c.send("Page.captureScreenshot", { format: "jpeg", quality: 90 });
+          await c.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+          if (tall?.result?.data) {
+            writeFileSync(join(outDir, `${w.id}-${shape}.jpg`), Buffer.from(tall.result.data, "base64"));
+            if (shape === "wide" && SHARE_WIDE.has(w.id)) {
+              writeFileSync(join(outDir, `${w.id}-${date}.jpg`), Buffer.from(tall.result.data, "base64"));
+              shots[w.id] = `share/w/${w.id}-${date}.jpg`; sizes[w.id] = [width * 2, height * 2];
+            }
+          }
         }
       } catch (e) { process.stderr.write(`card ${w.id}: ${e.message}\n`); }
     }
@@ -101,7 +128,7 @@ try {
   const pages = [first, ...(await Promise.all(Array.from({ length: Math.max(0, +workersArg - 1) }, () => open(port))))];
   await Promise.all(pages.map(worker));
   browser?.ws.close();
-  process.stdout.write(JSON.stringify({ widgets, shots }));
+  process.stdout.write(JSON.stringify({ widgets, shots, sizes })); // sizes: pictures that aren't 1200×630
 } finally {
   chrome.kill();
   await sleep(300);

@@ -157,7 +157,7 @@ SHARE_SLUG = {"food": "food-resources", "news": "city-news"}
 
 
 STANDING = {  # slug -> (window it opens while the widget is away, title, description)
-    "councilmeeting": ("council", "City Council Meeting",
+    "councilmeeting": ("council", "Upcoming City Council Meeting",
                        "Kannapolis City Council meetings: watch the latest meeting, and see the next one's agenda and live stream once the City posts them, on Kannapolis Talk."),
     "videos": ("council", "City Council Meeting Videos",
                "Kannapolis City Council: watch the next meeting live or catch up on recordings, and reach every council member, on Kannapolis Talk."),
@@ -218,8 +218,8 @@ def share_pages() -> None:
 <meta property="og:description" content="{e(p['description'])}" />
 <meta property="og:url" content="{url}" />
 <meta property="og:image" content="{img}" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="{p.get('size', [1200, 630])[0]}" />
+<meta property="og:image:height" content="{p.get('size', [1200, 630])[1]}" />
 <meta property="og:image:alt" content="{e(p.get('alt') or f"Kannapolis Talk's civic dashboard: {p['title']}")}" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="canonical" href="{url}" />

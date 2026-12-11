@@ -994,6 +994,26 @@ export function openFromHash() {
  *  ?cards writes the list of windows (id, title, today's reason) into the page as JSON for the build to read;
  *  ?card=<window id> draws a 1200×630 picture: the site's name, the day and the address over the widget's tile at XL.
  *  Returns true when the page is in either mode, so main.js stops there. */
+/** The wide card's tile as large as fits its 16:9 frame: the largest zoom, with the agenda in two columns or three,
+ *  whichever lets it be larger, at which the tile ends inside the frame. */
+function fitWide(grid) {
+  const frame = grid.closest(".card-frame"), list = grid.querySelector(".cm-ordered-block .cm-items");
+  const room = frame.clientWidth - 80, limit = () => frame.getBoundingClientRect().bottom - 36;
+  const fits = (z, cols) => {
+    grid.style.zoom = z; grid.style.width = `${room / z}px`;
+    if (list) list.style.columnCount = cols;
+    return (grid.querySelector(".tile-w")?.getBoundingClientRect().bottom ?? 0) <= limit();
+  };
+  let best = { z: 1, cols: 2 };
+  for (const cols of list ? [2, 3] : [2]) {
+    let lo = 1, hi = 3; // zoom between 1× and 3×, to within 0.02
+    if (!fits(lo, cols)) continue;
+    while (hi - lo > 0.02) { const mid = (lo + hi) / 2; if (fits(mid, cols)) lo = mid; else hi = mid; }
+    if (lo > best.z) best = { z: lo, cols };
+  }
+  fits(best.z, best.cols);
+}
+
 export function cardMode() {
   const q = new URLSearchParams(location.search);
   if (!q.has("cards") && !q.has("card")) return false;
@@ -1014,11 +1034,16 @@ export function cardMode() {
   const tile = t && makeTile(t, "xl");
   const brand = document.querySelector(".topbar .brand")?.cloneNode(true);
   const grid = h("div", { class: "home-grid card-grid" }, tile || h("p", { class: "error" }, `No widget called ${id}.`));
-  document.body.append(h("div", { class: "card-frame" },
+  // ?card=<id>&portrait: the same card, 1080×1350 (4:5, Facebook and Instagram's portrait), for the window's
+  // "Share image" download (etl/share_shots.mjs shoots it at twice the pixels).
+  // &wide: the same full agenda at 1350×1080, landscape
+  document.body.append(h("div", { class: `card-frame${q.has("portrait") || q.has("wide") ? " card-portrait" : ""}${q.has("wide") ? " card-wide" : ""}` },
     h("div", { class: "card-top" }, brand), grid)); // just the name and logo: no date or address pill (Brad, Dec. 10, 2026; the post's link shows the address)
   // The picture is kept and reshared for days: "today", "in 13 days" become dates (ui.js fixedDates), here and in
   // whatever the tile draws later (pictures, maps, late data).
   fixDatesIn(grid);
+  if (q.has("wide")) { fitWide(grid); document.fonts?.ready.then(() => fitWide(grid)); window.__fitWide = () => fitWide(grid); }
+  fitSoon(grid); // fit lists once the card is laid out (fit.js), not only at load
   new MutationObserver(() => fixDatesIn(grid)).observe(grid, { childList: true, subtree: true, characterData: true });
   return true;
 }
