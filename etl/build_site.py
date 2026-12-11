@@ -334,6 +334,10 @@ def main() -> None:
         shutil.copy2(SITE / rel, DIST / rel)
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
     # come back to it after a newer build is published (site/js/reload.js; Brad, Dec. 6, 2026).
+    # The front page's link picture carries a version too, as the tab pages' do: Facebook keeps a picture by its address
+    home_img = SITE / "share" / "home.jpg"
+    if home_img.is_file():
+        html = html.replace(f'{BASE_URL}share/home.jpg"', f'{BASE_URL}share/home.jpg?v={hashlib.sha1(home_img.read_bytes()).hexdigest()[:8]}"')
     build_id = hashlib.sha1(html.encode()).hexdigest()[:12]
     html = html.replace("</head>", f'  <meta name="kdash-build" content="{build_id}">\n</head>', 1)
     (DIST / "build.txt").write_text(build_id + "\n")

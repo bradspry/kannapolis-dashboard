@@ -92,8 +92,19 @@ def plain(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip(" -–—")
 
 
+def first_file(event_id: int, item: dict) -> str | None:
+    """An agenda item's first file on the portal, as the portal lists it: its Staff Report, else its first attachment
+    (Brad, Dec. 10, 2026). The portal page, not the file itself: the files' own addresses expire within a day."""
+    reports = sorted(item.get("reportsList") or [], key=lambda r: r.get("id") or 0)
+    if reports:
+        return f"{PORTAL}/event/{event_id}/files/report/{reports[0]['id']}"
+    att = sorted([a for a in item.get("attachmentsList") or [] if a.get("isPublished", True) and not a.get("isDeleted")], key=lambda a: a.get("sortOrder") or 0)
+    return f"{PORTAL}/event/{event_id}/files/attachment/{att[0]['id']}" if att else None
+
+
 def agenda_items(event_id: int) -> list[dict] | None:
-    """[{section, items: [text]}] in the agenda's order, or None when it can't be read."""
+    """[{section, items: [text], files: [portal page or None, one per item]}] in the agenda's order, or None when it
+    can't be read."""
     ev = get(f"Events/{event_id}", {})
     if not ev.get("agendaId"):
         return None
@@ -101,8 +112,9 @@ def agenda_items(event_id: int) -> list[dict] | None:
     out = []
     for it in sorted(m.get("items") or [], key=lambda x: x.get("sortOrder") or 0):
         kids = sorted(it.get("childItems") or [], key=lambda x: x.get("sortOrder") or 0)
+        kids = [k for k in kids if plain(k.get("agendaObjectItemName"))]  # showOnPublishAgenda is false even on published items
         out.append({"section": plain(it.get("agendaObjectItemName")),
-                    "items": [t for k in kids if (t := plain(k.get("agendaObjectItemName")))]})  # showOnPublishAgenda is false even on published items
+                    "items": [plain(k.get("agendaObjectItemName")) for k in kids], "files": [first_file(event_id, k) for k in kids]})
     return [x for x in out if x["section"]] or None
 
 

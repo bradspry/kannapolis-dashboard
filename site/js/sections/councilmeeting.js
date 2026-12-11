@@ -46,16 +46,49 @@ export function headline(n, max) {
 }
 const short = (t) => t.replace(/\s*\([^)]*\)\s*$/, "");
 
+// Tiles and share pictures (Brad, Dec. 10, 2026: "the agenda is hard to read"): each item as a small kind label and a
+// plain title, the case numbers and the clerk's long property descriptions left for the window.
+const KINDS = /^(SET PUBLIC HEARING|PUBLIC HEARING|FIRST READING|SECOND READING|APPOINTMENTS?|RESOLUTION|ORDINANCE|REPORT|MINUTES|PROCLAMATION|RECOGNITION|OATH OF OFFICE|PRESENTATION|CONTRACT|AGREEMENT)\b\s*-?\s*/i;
+const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+export function parseItem(t) {
+  const m = t.match(KINDS), kind = m ? cap1(m[1]) : null;
+  let title = (m ? t.slice(m[0].length) : t)
+    .replace(/^[A-Z]{1,3}-\d{4}-\d+\s*-?\s*/, "")             // "TA-2026-04 - Text Amendment", "TA-2026-05 Kannapolis…"
+    .replace(/\s*\((?:[A-Z]{1,3}-\d{4}-\d+|[A-Z]{3,6})\)/g, "")    // "(A-2026-11)", "(TPO)", "(PARTF)"
+    .replace(/\s+further identified as .*$/i, "").replace(/\s*\+\/-\s*/g, " ").replace(/\s+-\s+/g, ": ").trim();
+  return { kind, title };
+}
+// Each kind its own color (Brad, Dec. 10, 2026): hearings orange (your say), appointments violet (people), resolutions
+// blue, ordinances green, readings aqua, oaths gold, proclamations and recognitions magenta, reports and minutes gray.
+const KIND_COLOR = { "public hearing": 2, "set public hearing": 2, appointment: 7, appointments: 7, resolution: 1, ordinance: 6,
+  "first reading": 3, "second reading": 3, "oath of office": 4, proclamation: 5, recognition: 5, presentation: 5 };
+const kindItem = ({ kind, title }) => h("li", {}, kind ? h("span", { class: "cm-kind", style: `--k: ${KIND_COLOR[kind.toLowerCase()] ? `var(--series-${KIND_COLOR[kind.toLowerCase()]})` : "var(--text-muted)"}` }, kind) : null, title);
+/** The tile's agenda: public hearings and the rest of the business, the appointments on one line, then the consent
+ *  agenda's ordinances and resolutions (not its minutes or reports). */
+export function tileAgenda(n) {
+  const sec = (re) => n.m.agenda_items.find((x) => re.test(x.section))?.items || [];
+  const biz = sec(/^business/i).map((t) => ({ ...parseItem(t), abbr: t.match(/\(([A-Z]{3,6})\)/)?.[1] })), cons = sec(/^consent/i).map(parseItem);
+  const apps = biz.filter((x) => /^appointments?$/i.test(x.kind));
+  const appLine = apps.length ? [{ kind: apps.length > 1 ? "Appointments" : "Appointment", // a board's short name when the agenda gives one (WSACC)
+    title: apps.map((x) => x.abbr || x.title.replace(/\s+(board\s+)?appointments?$/i, "")).join(" · ") }] : [];
+  return [...biz.filter((x) => !apps.includes(x)), ...appLine, ...cons.filter((x) => /^(ordinance|resolution|set public hearing|first reading)$/i.test(x.kind || ""))];
+}
+/** Before the business: oaths of office, proclamations and recognitions. */
+export function ceremony(n) {
+  return n.m.agenda_items.filter((x) => /oath|proclamation|recognition|presentation/i.test(x.section)).flatMap((x) => x.items).map(parseItem);
+}
+
 export function councilTile(n, size, head) {
   const top = head("gavel", "var(--icon-1)", "City Council Meeting");
   const when = h("div", { class: "cm-when" }, h("div", { class: `bb-next-label${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)),
     h("div", { class: "cm-date" }, whenLine(n.start)));
   if (size === "s") return h("div", { class: "tile-body" }, top, when, speaking(n, true));
   if (size === "m") return h("div", { class: "tile-body" }, top, when, speaking(n, true), buttons(n, { compact: true }));
-  const items = headline(n, size === "xl" ? 9 : 7); // fit.js drops rows that don't fit
+  const items = tileAgenda(n).slice(0, size === "xl" ? 9 : 7), cer = size === "xl" ? ceremony(n) : []; // fit.js drops rows that don't fit
   return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top cm-${size}` },
-    h("div", {}, when, speaking(n, true), buttons(n, { compact: true })),
-    h("div", {}, h("div", { class: "mini-head bb-mh" }, "On the agenda"), h("ul", { class: "cm-items", role: "list" }, items.map((t) => h("li", {}, short(t)))))));
+    h("div", {}, when, speaking(n, true), buttons(n, { compact: true }),
+      cer.length ? h("div", {}, h("div", { class: "mini-head" }, "Also on the agenda"), h("ul", { class: "cm-items cm-cer", role: "list" }, cer.map(kindItem))) : null),
+    h("div", {}, h("div", { class: "mini-head bb-mh" }, "On the agenda"), h("ul", { class: "cm-items", role: "list" }, items.map(kindItem)))));
 }
 
 export function renderCouncilMeeting(n) {
@@ -71,7 +104,7 @@ export function renderCouncilMeeting(n) {
       h("p", { class: "tile-meta" }, ext(n.m.agenda.url, "Agenda packet (PDF) ↗"), " · ", ext(n.m.meeting_url, "Meeting files ↗"))),
     h("section", { class: "card" }, h("h3", {}, "Agenda"),
       h("ol", { class: "cm-agenda" }, n.m.agenda_items.map((s) => h("li", {}, h("b", {}, s.section),
-        s.items.length ? h("ol", { class: "cm-sub", type: "A" }, s.items.map((t) => h("li", {}, t))) : null)))),
+        s.items.length ? h("ol", { class: "cm-sub", type: "A" }, s.items.map((t, i) => h("li", {}, s.files?.[i] ? ext(s.files[i], t) : t))) : null)))), // each item's first file on the portal (Brad, Dec. 10, 2026)
     h("p", { class: "note" }, "Shown once the City has posted the meeting, its agenda and its live stream. The agenda is read from the City's ",
       ext(n.m.agenda_page || n.m.meeting_url, "CivicClerk portal"), " as published (the agenda packet has each item's details); the live stream is the City's YouTube ",
       ext("https://www.youtube.com/playlist?list=PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX", "City Council Meetings playlist"), ". Both are checked daily."));

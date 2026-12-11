@@ -21,7 +21,7 @@ CHANNEL = "https://www.youtube.com/@CityofKannapolis"
 PLAYLIST = "PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX"
 FEED = f"https://www.youtube.com/feeds/videos.xml?playlist_id={PLAYLIST}"
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "media": "http://search.yahoo.com/mrss/"}
-DATE_RE = re.compile(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})")
+DATE_RE = re.compile(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})\s*,\s*(\d{4})")  # "December 14 , 2026" (the City's Dec. 14, 2026 title) too
 
 
 def get(url: str, retries: int = 3) -> bytes:

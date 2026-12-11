@@ -999,11 +999,9 @@ export function cardMode() {
   document.body.classList.add("card-mode");
   const tile = t && makeTile(t, "xl");
   const brand = document.querySelector(".topbar .brand")?.cloneNode(true);
-  const day = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   const grid = h("div", { class: "home-grid card-grid" }, tile || h("p", { class: "error" }, `No widget called ${id}.`));
   document.body.append(h("div", { class: "card-frame" },
-    h("div", { class: "card-top" }, brand, h("span", { class: "card-right" }, h("span", { class: "card-day" }, day),
-      h("span", { class: "pill-btn primary card-domain" }, "kannapolistalk.com"))), grid));
+    h("div", { class: "card-top" }, brand), grid)); // just the name and logo: no date or address pill (Brad, Dec. 10, 2026; the post's link shows the address)
   // The picture is kept and reshared for days: "today", "in 13 days" become dates (ui.js fixedDates), here and in
   // whatever the tile draws later (pictures, maps, late data).
   fixDatesIn(grid);

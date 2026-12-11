@@ -3406,9 +3406,6 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 .card-frame { width: 1200px; height: 630px; box-sizing: border-box; padding: 26px 32px 32px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; }
 .card-top { display: flex; align-items: center; justify-content: space-between; }
 .card-top .brand-mark * { animation: none !important; }
-.card-right { display: flex; align-items: center; gap: 18px; }
-.card-day { font-size: 19px; font-weight: 650; color: var(--muted); }
-.card-domain { font-size: 20px; font-weight: 700; padding: 10px 20px; pointer-events: none; }
 .card-grid { transform: scale(1.25); transform-origin: 0 0; width: 909px; grid-auto-rows: 182px; }
 .card-grid .tile-w { animation: none !important; }
 .card-grid .tile-top, .card-grid .tile-pin, .card-grid .tile-grip, .card-grid .size-picker, .card-grid .tile-remove { display: none !important; }
@@ -3425,7 +3422,10 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 .cm-btns a { text-decoration: none; }
 .cm-hero h3 { margin-top: 0; }
 .cm-items { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--text-secondary); }
-.cm-items li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cm-items li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-primary); }
+.cm-kind { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 17px;
+  vertical-align: 1px; background: color-mix(in oklab, var(--k, var(--icon-1)) 24%, transparent); color: color-mix(in oklab, var(--k, var(--icon-1)) 72%, var(--text-primary)); }
+.cm-cer { margin-top: 6px; }
 .cm-agenda { margin: 4px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
 .cm-agenda > li > b { font-size: 14px; }
 .cm-sub { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-size: 14px; }

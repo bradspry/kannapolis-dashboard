@@ -192,7 +192,7 @@ const RULES = {
     // `own` (meeting day): its own chapter on Home, extra large, right under the day's lead (Brad, Dec. 7, 2026)
     if (n.live) return { score: 95, urgent: true, own: true, reason: "City Council meeting live now" };
     const speak = n.m.speakers ? ": public speaking, agenda and live stream" : ": agenda and live stream";
-    return { score: n.days === 0 ? 85 : n.days === 1 ? 70 : 55, own: n.days === 0, reason: `City Council ${dayWord(n, now).toLowerCase()} at ${clockText(n.start)}${speak}` };
+    return { score: n.days === 0 ? 85 : n.days === 1 ? 70 : 55, own: n.days === 0, reason: `City Council ${dayWord(n, now).replace(/^(Today|Tonight|Tomorrow)$/, (w) => w.toLowerCase())} at ${clockText(n.start)}${speak}` }; // "tonight", but "Monday"
   },
   meetings(D, now) {
     // City Council today (75) or tomorrow (50) reaches Home; other boards (Board of Adjustment, Planning and Zoning)
