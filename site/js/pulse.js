@@ -348,7 +348,8 @@ const RULES = {
     const n = (D.gas.notices || []).find((x) => ymd(now) >= (x.show_from || "") && ymd(now) <= x.until);
     if (n) {
       const days = Math.round((new Date(`${n.until}T12:00`) - new Date(`${ymd(now)}T12:00`)) / 864e5);
-      if (days <= 7) return { score: days <= 2 ? 78 : 64, reason: `${n.short}${days === 0 ? " (today)" : days === 1 ? " (tomorrow)" : ` (${days} days)`}` };
+      // A notice with its own words (`left`: "since Dec 1") is news, not a countdown: say those, not the days until it's taken down (Brad, Dec. 10, 2026)
+      if (days <= 7) return { score: days <= 2 ? 78 : 64, reason: `${n.short}${n.left ? ` (${n.left})` : days === 0 ? " (today)" : days === 1 ? " (tomorrow)" : ` (${days} days)`}` };
     }
     const t = g.trend;
     if (t && Math.abs(t.delta) >= 0.05) return { score: 46, reason: `Gas ${t.delta < 0 ? "down" : "up"} ${Math.round(Math.abs(t.delta) * 100)}¢ this week` };
