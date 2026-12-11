@@ -114,7 +114,7 @@ export function byPublisher(sources) {
 const PLURAL = { "Map tiles": "Map tile services", RSS: "RSS feeds", "ArcGIS REST": "ArcGIS REST services", GTFS: "GTFS feeds",
   "GTFS-realtime": "GTFS-realtime feeds", TopoJSON: "TopoJSON files", JSON: "JSON files", XML: "XML files", "Python (GitHub)": "Python scripts (GitHub)",
   "GeoJSON (Overpass)": "GeoJSON files (Overpass)", iCalendar: "iCalendar feeds", "Live audio": "Live audio streams", "Personal communication": "Personal communications" };
-const pluralWord = (w) => /^[A-Z]{2,5}$/.test(w) ? `${w}s` : /(s|x|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
+const pluralWord = (w) => w === "Data" ? w : /^(Geo|Topo)?JSON$|^XML$/.test(w) ? `${w} files` : /^[A-Z]{2,5}$/.test(w) ? `${w}s` : /(s|x|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
 export function fmtCount(format, n) {
   if (n === 1) return `${n} ${format === "Map tiles" ? "Map tile service" : format}`;
   if (PLURAL[format]) return `${n} ${PLURAL[format]}`;
@@ -151,7 +151,7 @@ export function renderAbout(D) {
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Filter sources by format" });
   const drawSources = () => {
     chips.replaceChildren(...[["All", nSources], ...formatCounts(sources)].map(([f, n]) =>
-      h("button", { class: "chip", type: "button", "aria-pressed": String(fmtFilter === f), onclick: () => { fmtFilter = f; drawSources(); } }, `${f} ${n}`)));
+      h("button", { class: "chip", type: "button", "aria-pressed": String(fmtFilter === f), onclick: () => { fmtFilter = f; drawSources(); } }, f === "All" ? `All ${n}` : fmtCount(f, n))));
     groupsWrap.replaceChildren(...byPublisher(sources).map(([pub, list]) => {
       const shown = list.filter((s) => fmtFilter === "All" || s.format === fmtFilter);
       if (!shown.length) return null;
