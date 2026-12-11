@@ -421,6 +421,7 @@ function storyToday(tab, now = new Date()) {
   const day = now.toLocaleDateString("en-CA");
   return STORIES[tab].map((c) => {
     const on = c.during && day >= c.during.from && day <= c.during.to, wd = c.weekday?.[now.getDay()];
+    if (c.dated) return { ...c, ...(c.dated(now) || { ids: [] }) }; // a chapter that depends on the day's data (Home's Parade Tomorrow); empty otherwise
     const d = on ? { ...c, ...c.during } : c;
     return wd && !(on && wd.notDuring) ? { ...d, ...wd } : d; // `notDuring`: the dated change wins (Cyber Monday over Marketing Monday)
   })
@@ -431,7 +432,8 @@ function story(list, blanks = []) {
   // A chapter's `during` ({ from, to, ...changes }) swaps in another name, blurb or widget list for those dates.
   const day = new Date().toLocaleDateString("en-CA");
   const chapters = storyToday(tab);
-  const chOf = new Map(chapters.flatMap((c) => c.ids.map((id) => [id, c])));
+  // `claims`: that chapter takes its widgets from the chapters they usually sit in (Parade Tomorrow takes the parade from Out & About)
+  const chOf = new Map([...chapters.filter((c) => !c.claims), ...chapters.filter((c) => c.claims)].flatMap((c) => c.ids.map((id) => [id, c])));
   const more = { id: "more", name: "More", blurb: "Everything else", ids: [], ...(tab === "home" ? { name: "Also Today", blurb: "", when: 30 } : {}) }, work = chapters.find((c) => c.id === "work") || more;
   const groups = new Map();
   // `nightOnly` (Tonight's Night Sky): in the daytime its widget goes to Also Today instead
@@ -450,12 +452,14 @@ function story(list, blanks = []) {
   }
   // A chapter with a `leads` window (Home's shops over the holiday shopping weekend) opens the tab while it's on.
   const today = new Date().toLocaleDateString("en-CA");
-  const featured = chs.find((ch) => ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
+  // An `event` chapter (Parade Tomorrow) opens above the day's theme, which follows it, and above the night sky.
+  const event = chs.find((ch) => ch.c.event);
+  const featured = chs.find((ch) => !ch.c.event && ch.c.leads && (ch.c.leads === true || (today >= ch.c.leads.from && today <= ch.c.leads.to)));
   // A `stays` chapter keeps its place even when it's timely (City's Downtown & Parks: those widgets lead other tabs).
   // Anything urgent (a tornado watch, a council meeting live now) outranks a featured chapter.
   const urgent = chs.find((ch) => ch.items.some((r) => r.urgent));
   const night = chs.find((ch) => ch.items.some((r) => r.night)); // Tonight's Night Sky, sunset to dawn (pulse.js sky)
-  const lead = urgent || night || featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
+  const lead = urgent || event || night || featured || chs.filter((ch) => !ch.c.last && !ch.c.stays).reduce((best, ch) => (!best || ch.items[0].score > best.items[0].score ? ch : best), null);
   chs = lead ? [lead, ...chs.filter((ch) => ch !== lead)] : chs;
   // A chapter with `rises` (Home's News) moves up to just under the lead while one of its widgets is that timely.
   const rising = chs.filter((ch) => ch !== lead && ch.c.rises && !ch.c.stays && Math.max(...ch.items.map((r) => r.timely || 0)) >= ch.c.rises);

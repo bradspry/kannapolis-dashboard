@@ -645,6 +645,15 @@ export const STORIES = {
         // Friday Night Out (Brad, Dec. 7, 2026): every Friday the night's movies, shows, games and places to eat and drink lead Home
         5: { name: "Friday Night Out", blurb: "Movies, shows, games, bowling, skating, and dinner and drinks downtown", leads: true, cap: 8,
           ids: ["events", "parade", "gem", "swanee", "baseball", "putthaus", "foxfire", "skateland", "gaelicalley", "venividivici", "whataburger", "made", "provisions"] } } },
+    // Parade Tomorrow / Parade Today (Brad, Dec. 10, 2026): the day before the Christmas Parade and on the day until it's
+    // over, the parade and its road closures get their own chapter at the top of Home: above the day's theme, and above the night sky on parade night (`event`).
+    { id: "parade", name: "Christmas Parade", blurb: "", ids: [], tab: "fun", claims: true, dated: (now) => {
+      const p = DATA?.parade, st = p && roadsStatus(p, now);
+      if (!st || st.days > 1) return null;
+      return { name: st.days ? "Parade Tomorrow" : "Parade Today", leads: true, event: true, weekend: 0,
+        blurb: st.days ? "Tomorrow's Christmas Parade, and the streets that close for it" : "Tonight's Christmas Parade, and the streets that close for it",
+        ids: ["parade", "parade-roads"], big: ["parade", "parade-roads"] }; // side by side (no shops: Brad, Dec. 10, 2026)
+    } },
     // News: rises to just under the opening chapter while news is breaking (`rises`: a widget in it at 40 or more:
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
@@ -793,7 +802,9 @@ export function countdowns(D, now = new Date()) {
 }
 
 /** { tileId: { score, reason } } for every widget with something timely. */
+let DATA = null; // the day's data, for chapters that depend on it (`dated`, below); pulses() runs before Home is laid out
 export function pulses(D, now = new Date()) {
+  DATA = D;
   const out = {};
   for (const [id, rule] of Object.entries(RULES)) {
     try { const r = rule(D, now); if (r?.score > 0 && r.reason) out[id] = r; } catch (e) { console.warn(`pulse ${id}`, e); }
