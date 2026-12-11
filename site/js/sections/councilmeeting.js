@@ -34,6 +34,17 @@ export function dayWord(n, now = new Date()) {
 }
 export const clockText = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
 
+// Where: CivicClerk leaves the Council's location blank, so the agenda's own cover is the source ("KANNAPOLIS CITY
+// HALL, 401 LAUREATE WAY, KANNAPOLIS, NC", Dec. 14, 2026 agenda packet); a location the City posts on CivicClerk wins.
+// (Brad, Dec. 11, 2026: "should have meeting location")
+const CITY_HALL = { name: "Kannapolis City Hall", address: "401 Laureate Way" };
+export const place = (n) => (n.m.location && !/^401 Laureate Way\b/i.test(n.m.location)
+  ? { name: null, address: n.m.location.replace(/,\s*Kannapolis$/i, "") } : CITY_HALL);
+const placeText = (n) => { const p = place(n); return [p.name, p.address].filter(Boolean).join(" · "); };
+const mapUrl = (n) => { const p = place(n);
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name, p.address, "Kannapolis, NC"].filter(Boolean).join(", "))}`; };
+const where = (n) => h("div", { class: "cm-where" }, "📍 ", placeText(n));
+
 const speaking = (n, compact) => (n.m.speakers ? h("p", { class: `cm-speak${compact ? " compact" : ""}` }, "🔔 Public Speaking Opportunity") : null);
 export const buttons = (n, { compact = false } = {}) => h("div", { class: "cm-btns" },
   ext(n.video.url, n.live ? "🔴 Watch live now ↗" : "▶ Live stream ↗", `btn-primary${compact ? " compact" : ""}`),
@@ -82,11 +93,11 @@ export function councilTile(n, size, head) {
   const top = head("gavel", "var(--icon-1)", "City Council Meeting");
   const when = h("div", { class: "cm-when" }, h("div", { class: `bb-next-label${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)),
     h("div", { class: "cm-date" }, whenLine(n.start)));
-  if (size === "s") return h("div", { class: "tile-body" }, top, when, speaking(n, true));
-  if (size === "m") return h("div", { class: "tile-body" }, top, when, speaking(n, true), buttons(n, { compact: true }));
+  if (size === "s") return h("div", { class: "tile-body" }, top, when, where(n), speaking(n, true));
+  if (size === "m") return h("div", { class: "tile-body" }, top, when, where(n), speaking(n, true), buttons(n, { compact: true }));
   const items = tileAgenda(n).slice(0, size === "xl" ? 9 : 7), cer = size === "xl" ? ceremony(n) : []; // fit.js drops rows that don't fit
   return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top cm-${size}` },
-    h("div", {}, when, speaking(n, true), buttons(n, { compact: true }),
+    h("div", {}, when, where(n), speaking(n, true), buttons(n, { compact: true }),
       cer.length ? h("div", {}, h("div", { class: "mini-head" }, "Also on the agenda"), h("ul", { class: "cm-items cm-cer", role: "list" }, cer.map(kindItem))) : null),
     h("div", {}, h("div", { class: "mini-head bb-mh" }, "On the agenda"), h("ul", { class: "cm-items", role: "list" }, items.map(kindItem)))));
 }
@@ -98,6 +109,7 @@ export function renderCouncilMeeting(n) {
       h("h3", {}, "Kannapolis City Council Meeting"),
       n.live ? h("p", { class: "cm-live-line" }, "● Live now") : null,
       h("p", { class: "cm-date big" }, "🗓 ", whenLine(n.start)),
+      h("p", { class: "cm-where big" }, "📍 ", placeText(n), " · ", ext(mapUrl(n), "Map ↗")),
       speaking(n),
       n.m.speakers ? h("p", { class: "tile-meta" }, "Speakers from the Floor is on the agenda: residents can speak to the Council.") : null,
       buttons(n),
@@ -106,6 +118,6 @@ export function renderCouncilMeeting(n) {
       h("ol", { class: "cm-agenda" }, n.m.agenda_items.map((s) => h("li", {}, h("b", {}, s.section),
         s.items.length ? h("ol", { class: "cm-sub", type: "A" }, s.items.map((t, i) => h("li", {}, s.files?.[i] ? ext(s.files[i], t) : t))) : null)))), // each item's first file on the portal (Brad, Dec. 10, 2026)
     h("p", { class: "note" }, "Shown once the City has posted the meeting, its agenda and its live stream. The agenda is read from the City's ",
-      ext(n.m.agenda_page || n.m.meeting_url, "CivicClerk portal"), " as published (the agenda packet has each item's details); the live stream is the City's YouTube ",
+      ext(n.m.agenda_page || n.m.meeting_url, "CivicClerk portal"), " as published (the agenda packet has each item's details, and its cover gives the meeting place); the live stream is the City's YouTube ",
       ext("https://www.youtube.com/playlist?list=PLVO_mqWw3g38u7X_oE4-9k0F2BN05dEaX", "City Council Meetings playlist"), ". Both are checked daily."));
 }
