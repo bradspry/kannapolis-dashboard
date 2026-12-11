@@ -41,7 +41,13 @@
    "about": {"@type": "City", "name": "Kannapolis", "sameAs": "https://en.wikipedia.org/wiki/Kannapolis,_North_Carolina",
      "containedInPlace": {"@type": "State", "name": "North Carolina"}}}
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%232a78d6'/><circle cx='6.6' cy='16.4' r='3.9' fill='white' fill-opacity='.25' stroke='white' stroke-width='1.1'/><path d='M3.4 14.6c2.2.6 4.6 2.4 5.9 4.9M4.6 13.2c1.9 1.2 4 3.6 4.7 6.5M10.3 15.4c-1.9.1-4.6 1.1-6.6 3.2' fill='none' stroke='white' stroke-width='.8'/><path d='M8.6 13.1C9.6 9 12 6.6 15.2 6.6' fill='none' stroke='white' stroke-width='.8'/><path d='M15.5 3.4V20.6' stroke='white' stroke-width='1.2' stroke-linecap='round'/><path d='M15.5 6.2c1.9 0 2.6 1.6 2.6 3.6s-.9 3.7-2.6 4.4c-1.7-.7-2.6-2.4-2.6-4.4s.7-3.6 2.6-3.6z' fill='white'/><ellipse cx='15.5' cy='16.4' rx='4.3' ry='1.35' fill='white'/></svg>" />
+  <!-- Site icon (Brad, Dec. 10, 2026): a rotary phone dial, for "Talk". Files that browsers, phones and Google can fetch. -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
 </head>
 <body>
   <a class="skip" href="#home">Skip to widgets</a>
@@ -49,26 +55,13 @@
     <div class="wrap topbar-row">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="34" height="34">
-            <defs>
-              <clipPath id="bm-cop-clip"><path d="M15.5 6.2c1.9 0 2.6 1.6 2.6 3.6s-.9 3.7-2.6 4.4c-1.7-.7-2.6-2.4-2.6-4.4s.7-3.6 2.6-3.6z" /></clipPath>
-              <clipPath id="bm-whorl-clip"><ellipse cx="15.5" cy="16.4" rx="4.3" ry="1.35" /></clipPath>
-            </defs>
-            <!-- yarn ball, rolling as it unwinds -->
-            <g class="bm-ball">
-              <circle cx="6.6" cy="16.4" r="3.9" class="bm-ball-body" />
-              <path class="bm-ball-wraps" d="M3.4 14.6c2.2.6 4.6 2.4 5.9 4.9M3 17.3c2 .1 4.6 1.2 6.3 2.8M4.6 13.2c1.9 1.2 4 3.6 4.7 6.5M7.8 12.7c-1.2 1.6-1.8 4.6-1.3 7.6M10.3 15.4c-1.9.1-4.6 1.1-6.6 3.2" />
-            </g>
-            <!-- the strand, travelling from the ball up to the spindle -->
-            <path class="bm-thread" d="M8.6 13.1C9.6 9 12 6.6 15.2 6.6" />
-            <!-- drop spindle: shaft, hook, cop of wound yarn, whorl -->
-            <path class="bm-shaft" d="M15.5 3.4V20.6" />
-            <path class="bm-hook" d="M15.5 3.4c0-1 1.3-1.2 1.5-.3" />
-            <path class="bm-cop" d="M15.5 6.2c1.9 0 2.6 1.6 2.6 3.6s-.9 3.7-2.6 4.4c-1.7-.7-2.6-2.4-2.6-4.4s.7-3.6 2.6-3.6z" />
-            <g clip-path="url(#bm-cop-clip)"><path class="bm-wraps" d="M12 5.4l7 -1.6M12 7.4l7 -1.6M12 9.4l7 -1.6M12 11.4l7 -1.6M12 13.4l7 -1.6M12 15.4l7 -1.6M12 17.4l7 -1.6" /></g>
-            <ellipse class="bm-whorl" cx="15.5" cy="16.4" rx="4.3" ry="1.35" />
-            <g clip-path="url(#bm-whorl-clip)"><rect class="bm-whorl-shine" x="13.6" y="14.8" width="1.6" height="3.2" rx=".8" /></g>
+          <!-- a rotary phone dial (for "Talk"): the plate turns to the finger stop and spins back, dialing 9-3-2 -->
+          <svg class="bm-plate" viewBox="0 0 24 24" width="44" height="44">
+            <circle cx="12" cy="12" r="9.6" class="bm-disc" />
+            <g class="bm-holes"><circle cx="17.67" cy="8.73" r="1.32" /><circle cx="15.28" cy="6.33" r="1.32" /><circle cx="12.00" cy="5.45" r="1.32" /><circle cx="8.73" cy="6.33" r="1.32" /><circle cx="6.33" cy="8.73" r="1.32" /><circle cx="5.45" cy="12.00" r="1.32" /><circle cx="6.33" cy="15.28" r="1.32" /><circle cx="8.72" cy="17.67" r="1.32" /><circle cx="12.00" cy="18.55" r="1.32" /><circle cx="15.28" cy="17.67" r="1.32" /></g>
+            <circle cx="12" cy="12" r="2.7" class="bm-hub" />
           </svg>
+          <svg class="bm-stop" viewBox="0 0 24 24" width="44" height="44"><path d="M19.15 13.92L22.24 14.74" /></svg>
         </span>
         <div>
           <h1>Kannapolis Talk</h1>

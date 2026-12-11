@@ -166,7 +166,7 @@ STANDING = {  # slug -> (window it opens while the widget is away, title, descri
     "parade": ("events", "Kannapolis Christmas Parade",
                "The Kannapolis Christmas Parade: its date, route and road closures appear once the City announces it; meanwhile, what's on the City's events calendar, on Kannapolis Talk."),
 }
-RESERVED = {"share", "thumbs", "geo", "photos", "assets", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
+RESERVED = {"share", "thumbs", "geo", "photos", "assets", "icons", "favicon.ico", "manifest.webmanifest", "index.html", "jobs.rss", *TAB_PAGES}  # addresses the site already uses
 
 
 def share_pages() -> None:
@@ -327,6 +327,11 @@ def main() -> None:
         (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SITE / rel, DIST / rel)
     log(f"site: published {len(PHOTOS)} photos to dist/photos/")
+    # The site icon (a rotary phone dial) where browsers, phones and Google look for it
+    shutil.rmtree(DIST / "icons", ignore_errors=True)
+    shutil.copytree(SITE / "icons", DIST / "icons")
+    for rel in ("favicon.ico", "manifest.webmanifest"):
+        shutil.copy2(SITE / rel, DIST / rel)
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
     # come back to it after a newer build is published (site/js/reload.js; Brad, Dec. 6, 2026).
     build_id = hashlib.sha1(html.encode()).hexdigest()[:12]

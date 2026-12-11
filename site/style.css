@@ -455,30 +455,19 @@ html.win-open { overflow: hidden; }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .brand h1 { font-size: clamp(18px, 3.4vw, 24px); font-weight: 650; letter-spacing: -.01em; line-height: 1.1; }
 .brand-sub { margin: 2px 0 0; font-size: clamp(10px, 1.6vw, 12px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-/* title icon: a drop spindle spinning yarn fed from a ball (a nod to Kannapolis's mill-town roots) */
-.brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); flex: none;
+/* title icon: a rotary phone dial (for "Talk"). The plate (its own layer: compositor-only) turns clockwise to the
+   finger stop and spins back, dialing 9-3-2, then rests (Brad, Dec. 10, 2026). */
+.brand-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); flex: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 4px 12px -4px var(--accent); }
-.brand-mark svg { display: block; overflow: visible; }
-.bm-ball-body { fill: rgba(255, 255, 255, .22); stroke: #fff; stroke-width: 1.1; }
-.bm-ball-wraps { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: .75; stroke-linecap: round; }
-.bm-thread { fill: none; stroke: #fff; stroke-width: .8; stroke-linecap: round; stroke-dasharray: 2.2 .55; }
-.bm-shaft, .bm-hook { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; }
-.bm-hook { stroke-width: .9; }
-.bm-cop { fill: #fff; }
-.bm-wraps { fill: none; stroke: color-mix(in oklab, var(--accent) 70%, #000); stroke-width: .55; stroke-linecap: round; opacity: .55; }
-.bm-whorl { fill: #fff; }
-.bm-whorl-shine { fill: color-mix(in oklab, var(--accent) 55%, #fff); opacity: .9; }
-/* Spinning: wraps stream around the cop, a highlight sweeps the whorl, the ball rolls, the strand feeds in. */
-.bm-wraps { animation: bm-spin .45s linear infinite; }
-.bm-whorl-shine { animation: bm-sweep .45s linear infinite; }
-.bm-ball { transform-box: view-box; transform-origin: 6.6px 16.4px; animation: bm-roll 7s linear infinite; }
-.bm-thread { animation: bm-feed .6s linear infinite; }
+.brand-mark svg { display: block; grid-area: 1 / 1; }
+.bm-disc { fill: #fff; }
+.bm-holes circle, .bm-hub { fill: var(--accent); }
+.bm-stop { position: relative; z-index: 1; } /* above the turning plate's layer */
+.bm-stop path { stroke: #0e3d78; stroke-width: 1.1; stroke-linecap: round; fill: none; }
+.bm-plate { transform-origin: 50% 50%; will-change: transform; animation: bm-dial 7.63s ease-in-out infinite; }
 .brand-mark.still * { animation-play-state: paused; } /* while the page scrolls (main.js) */
-@keyframes bm-spin { to { transform: translateY(-2px); } }
-@keyframes bm-sweep { from { transform: translateX(-3px); } to { transform: translateX(5px); } }
-@keyframes bm-roll { to { transform: rotate(-360deg); } }
-@keyframes bm-feed { to { stroke-dashoffset: -2.75; } }
-@media (prefers-reduced-motion: reduce) { .bm-wraps, .bm-whorl-shine, .bm-ball, .bm-thread { animation: none; } }
+@keyframes bm-dial { 0.00% { transform: rotate(0deg); } 3.28% { transform: rotate(0deg); } 12.18% { transform: rotate(285deg); } 13.75% { transform: rotate(285deg); } 25.07% { transform: rotate(0deg); } 28.35% { transform: rotate(0deg); } 31.63% { transform: rotate(105deg); } 33.20% { transform: rotate(105deg); } 37.38% { transform: rotate(0deg); } 40.65% { transform: rotate(0deg); } 43.00% { transform: rotate(75deg); } 44.57% { transform: rotate(75deg); } 47.55% { transform: rotate(0deg); } 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .bm-plate { animation: none; } }
 .eyebrow { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
 .topbar-actions { display: flex; gap: 8px; flex: none; }
 .pill-btn {
