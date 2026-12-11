@@ -109,15 +109,18 @@ export function byPublisher(sources) {
   return [...groups].sort((a, b) => b[1].length - a[1].length);
 }
 
-/** "99 Web pages", "1 Web page": a format name counted, plural when it should be. */
-const PLURAL = { "Map tiles": "Map tile services", "Web page": "Web pages", "JSON API": "JSON APIs", "ArcGIS REST": "ArcGIS REST services", RSS: "RSS feeds",
-  TopoJSON: "TopoJSON files", "Python (GitHub)": "Python scripts (GitHub)", "WMS image": "WMS images", GTFS: "GTFS feeds",
-  "GTFS-realtime": "GTFS-realtime feeds", "GeoJSON (Overpass)": "GeoJSON files (Overpass)" };
+/** "99 Web pages", "1 Web page": a format name counted, plural when it should be. The odd ones are named here; the
+ *  rest get a plural from their last word ("News article" → "News articles", "Image (PNG)" → "Images (PNG)"). */
+const PLURAL = { "Map tiles": "Map tile services", RSS: "RSS feeds", "ArcGIS REST": "ArcGIS REST services", GTFS: "GTFS feeds",
+  "GTFS-realtime": "GTFS-realtime feeds", TopoJSON: "TopoJSON files", JSON: "JSON files", XML: "XML files", "Python (GitHub)": "Python scripts (GitHub)",
+  "GeoJSON (Overpass)": "GeoJSON files (Overpass)", iCalendar: "iCalendar feeds", "Live audio": "Live audio streams", "Personal communication": "Personal communications" };
+const pluralWord = (w) => /^[A-Z]{2,5}$/.test(w) ? `${w}s` : /(s|x|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
 export function fmtCount(format, n) {
   if (n === 1) return `${n} ${format === "Map tiles" ? "Map tile service" : format}`;
   if (PLURAL[format]) return `${n} ${PLURAL[format]}`;
-  const m = format.match(/^([A-Z]{2,5})( \(.*\))?$/); // PNG, SVG (Wikimedia Commons), PDF, CSV, JPEG
-  return `${n} ${m ? `${m[1]}s${m[2] || ""}` : format}`;
+  const [, head, tail = ""] = format.match(/^(.*?)( \(.*\))?$/); // "SVG (Wikimedia Commons)": the plural goes before the brackets
+  const words = head.split(" ");
+  return `${n} ${[...words.slice(0, -1), pluralWord(words.at(-1))].join(" ")}${tail}`;
 }
 
 export function formatCounts(sources) {
