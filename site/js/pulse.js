@@ -659,7 +659,7 @@ export const STORIES = {
     // several newsrooms on one Kannapolis story, a new Kannapolis story from the Compass, a City closure notice).
     { id: "news", name: "News", blurb: "Local reporting, local TV and papers, and the City's announcements", ids: ["compass", "alerts", "news"], big: ["alerts"], rises: 40, tab: "news" }, // Local Headlines the large one (Brad, Dec. 8, 2026)
     // Only on a day something in them is timely:
-    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools" },
+    { id: "schools", name: "Schools", blurb: "School calendars: Kannapolis City, Cabarrus County and Rowan-Salisbury", ids: ["kcs", "ccs", "rss", "kcsboard", "ccsboard", "rssboard", "districts"], fill: ["districts"], big: ["kcs", "ccs", "rss"], fixed: true, phoneTall: true, when: 30, whole: ["kcs", "ccs", "rss"], tab: "schools" }, // fill: the district map beside a lone calendar (Brad, Dec. 11, 2026)
     // The City Council Meeting widget (agenda, public speaking, live stream): on meeting day its own chapter, extra
     // large, under the day's lead, and at the very top while the meeting is live; the days before, in Also Today.
     { id: "councilday", name: "City Council Meeting", blurb: "Tonight's agenda, public speaking and the live stream", ids: ["councilmeeting"], xl: ["councilmeeting"], phoneTall: ["councilmeeting"], when: 30, tab: "city" },

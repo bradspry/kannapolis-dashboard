@@ -411,6 +411,9 @@ function trim(c, items, day) {
     out = out.filter((r) => kept.has(r));
   }
   out.left = items.length - out.length;
+  const shown = new Set(out.map((r) => r.t.id));
+  const fill = (r) => { const i = c.fill?.indexOf(r.t.id) ?? -1; return i < 0 ? 99 : i; }; // a chapter's `fill`: its first choices for the hole
+  out.spare = items.filter((r) => !shown.has(r.t.id) && !r.t.spacer).sort((a, b) => fill(a) - fill(b) || b.score - a.score); // to fill a hole (layout below)
   return out;
 }
 
@@ -518,10 +521,21 @@ function story(list, blanks = []) {
     items = items.filter((r) => !wide.has(r.t.id));
     const hero = ci === 0 && items[0].timely >= 95 && !ch.c.noHero && !pinned1; // noHero: no full-width lead (Work Wednesday: more, smaller tiles)
     const bands = (k, lead) => (ch.c.noLarge ? bandsRows(k) : ch.c.noSmall ? bandsNoSmall(k) : bandsFor(k, lead)); // noLarge: medium and small only (Work Wednesday)
-    let names = [...(hero ? ["X"] : []), ...bands(items.length - (hero ? 1 : 0), ci === 0 && !hero)];
-    const larges = names.reduce((n, nm) => n + BANDS[nm].sizes.filter((x) => x === "l").length, 0);
-    if (larges < items.filter((r) => isBig(r) > 0).length && items.length - (hero ? 1 : 0) >= 2) // room for every `big` widget: open with two large
-      names = [...(hero ? ["X"] : []), "B1", ...bands(items.length - (hero ? 1 : 0) - 2, false)];
+    const plan = () => {
+      let nm = [...(hero ? ["X"] : []), ...bands(items.length - (hero ? 1 : 0), ci === 0 && !hero)];
+      const larges = nm.reduce((n, x) => n + BANDS[x].sizes.filter((y) => y === "l").length, 0);
+      if (larges < items.filter((r) => isBig(r) > 0).length && items.length - (hero ? 1 : 0) >= 2) // room for every `big` widget: open with two large
+        nm = [...(hero ? ["X"] : []), "B1", ...bands(items.length - (hero ? 1 : 0) - 2, false)];
+      return nm;
+    };
+    let names = plan();
+    // A lone medium closing the chapter leaves half a row empty (Brad, Dec. 11, 2026: Schools' three calendars, a hole
+    // at the bottom right): one of the chapter's widgets left out today joins it, in the empty half.
+    if (names.length > 1 && names.at(-1) === "M1" && ch.items.spare?.length) {
+      items.push(ch.items.spare[0]);
+      chapter.left = Math.max(0, chapter.left - 1);
+      names = plan();
+    }
     // The pin takes a medium slot, or a large one when the tab's layout sizes it large (Shopping's Surcee Scents); top-right, so its band opens
     const pinSize = pinned1 && sizes[pinned1.t.id] === "l" ? "l" : "m";
     if (pinned1) { const i = names.findIndex((nm) => BANDS[nm].sizes.includes(pinSize)); if (i > 0) names.unshift(...names.splice(i, 1)); }

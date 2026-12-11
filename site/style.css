@@ -3416,6 +3416,9 @@ body.card-mode > :not(.card-frame):not(dialog) { display: none !important; }
 .cm-date.big { font-size: 20px; margin: 6px 0; }
 .cm-where { font-size: 13px; color: var(--text-secondary); margin: 2px 0 0; }
 .cm-where.big { font-size: 15px; margin: 0 0 6px; }
+.cm-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; margin-top: 4px; }
+.cm-row .cm-speak { margin: 0; color: var(--text-primary); }
+.cm-soon { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-primary); }
 .cm-live, .cm-live-line { color: var(--bad-text); font-weight: 700; }
 .cm-live-line { margin: 0; }
 .cm-speak { margin: 6px 0 0; font-weight: 600; }

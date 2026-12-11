@@ -96,7 +96,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 **Layout:**
 
 - The chapter holding the most timely widget leads; the rest keep their order. Each chapter has a heading and a one-line lede: its most timely reason, or what it covers.
-- Within a chapter, the best-scored widgets take the biggest slots, in golden-ratio proportions (about 1 large : 1.6 medium : 2.6 small), packed into 4×2 bands with no gaps. The large feature alternates left and right from band to band.
+- Within a chapter, the best-scored widgets take the biggest slots, in golden-ratio proportions (about 1 large : 1.6 medium : 2.6 small), packed into 4×2 bands with no gaps. The large feature alternates left and right from band to band. A chapter that would end on a lone medium tile, half a row empty, brings in one of its widgets left out that day to fill it (Schools: the School District Map beside the third calendar).
 - The lead chapter opens with two large tiles side by side. Only something like a weather alert takes the full width.
 - On a phone, each chapter opens with one or two full-width mediums, then pairs of smalls.
 - Blank spaces you add to Home in Edit become pauses at chapter ends, spread by the golden ratio.

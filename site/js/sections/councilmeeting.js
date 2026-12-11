@@ -93,8 +93,20 @@ export function councilTile(n, size, head) {
   const top = head("gavel", "var(--icon-1)", "City Council Meeting");
   const when = h("div", { class: "cm-when" }, h("div", { class: `bb-next-label${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)),
     h("div", { class: "cm-date" }, whenLine(n.start)));
-  if (size === "s") return h("div", { class: "tile-body" }, top, when, where(n), speaking(n, true));
-  if (size === "m") return h("div", { class: "tile-body" }, top, when, where(n), speaking(n, true), buttons(n, { compact: true }));
+  // Small and medium tiles have no room for a separate place line (Brad, Dec. 11, 2026: the buttons were cut off): the
+  // date, then one line with the place, led by "Live now", "Tonight" or "Tomorrow" when it's that soon (the weekday
+  // label would only repeat the date).
+  const soon = n.live || n.days <= 1, p = place(n);
+  const placeLine = (short, ...more) => h("div", { class: "cm-where cm-row" },
+    h("span", {}, soon ? h("span", { class: `cm-soon${n.live ? " cm-live" : ""}` }, n.live ? "● Live now" : dayWord(n)) : null, soon ? " · " : null,
+      "📍 ", short ? (p.name || p.address).replace(/^Kannapolis /, "") : p.name || p.address), ...more);
+  const date = h("div", { class: "cm-when" }, h("div", { class: "cm-date" }, whenLine(n.start)));
+  const speakInline = n.m.speakers ? h("span", { class: "cm-speak compact" }, "🔔 Public Speaking Opportunity") : null;
+  // the small tile: a short date on one line ("MON, DEC 14 · 6 PM"), as the full one wraps to two on a phone
+  const shortDate = h("div", { class: "cm-when" }, h("div", { class: "cm-date" },
+    `${n.start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${clockText(n.start)}`.toUpperCase()));
+  if (size === "s") return h("div", { class: "tile-body" }, top, shortDate, placeLine(true), speaking(n, true));
+  if (size === "m") return h("div", { class: "tile-body" }, top, date, placeLine(false, speakInline), buttons(n, { compact: true }));
   const items = tileAgenda(n).slice(0, size === "xl" ? 9 : 7), cer = size === "xl" ? ceremony(n) : []; // fit.js drops rows that don't fit
   return h("div", { class: "tile-body" }, top, h("div", { class: `tile-split top cm-${size}` },
     h("div", {}, when, where(n), speaking(n, true), buttons(n, { compact: true }),
