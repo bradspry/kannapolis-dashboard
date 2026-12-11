@@ -150,6 +150,23 @@ def gas_share(g: dict, dist: Path, today: dt.date | None = None) -> dict | None:
 SKIP_WIDGETS = {"gas"}  # has its own card (gas_share)
 
 
+def describe(w: dict) -> str | None:
+    """A widget's own sentence for its share page (Brad, Dec. 10, 2026: every widget page said the same generic line)."""
+    import json
+    f = Path(__file__).resolve().parent.parent / "data" / "manual" / "share_descriptions.json"
+    own = json.loads(f.read_text()).get(w["id"]) if f.exists() else None
+    if own or not w["id"].startswith("job-"):
+        return own
+    # A job widget: the employer's own line (Federal, State Jobs) or its place, from jobs.json
+    jf = Path(__file__).resolve().parent.parent / "data" / "generated" / "jobs.json"
+    emp = next((e for e in json.loads(jf.read_text()).get("employers", []) if f"job-{e.get('slug')}" == w["id"]), {}) if jf.exists() else {}
+    if emp.get("subtitle"):
+        return f"{emp['subtitle']}, updated daily."
+    where = emp.get("where") or ""
+    where = f" ({where})" if where and where.split(",")[0] not in w["title"] else ""  # not "City of Kannapolis (Kannapolis)"
+    return f"Current job openings at {w['title']}{where}, read from the employer's own job listings."
+
+
 def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
     """{window id: {title, window, description, image, alt}} for every widget with a tile; pictures in dist/share/w/."""
     if not (os.environ.get("GITHUB_ACTIONS") or os.environ.get("KDASH_CARDS")):
@@ -184,16 +201,22 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
     except ValueError:
         log(f"share cards: the picture script failed ({(r.stderr or '').strip()[-300:]}); no widget share pages")
         return {}
-    pages = {}
+    pages, missing = {}, []
     for w in res["widgets"]:
         if w["id"] in SKIP_WIDGETS:
             continue
         img = res["shots"].get(w["id"])
         lead = f"{w['reason'].rstrip('.')}. " if w.get("reason") else ""
+        about = describe(w)
+        if not about:
+            missing.append(w["id"])
+            about = f"{w['title']} on Kannapolis Talk, the civic dashboard for Kannapolis, NC, from official sources and updated daily."
         pages[w["id"]] = {"title": w["title"], "window": w["id"], "image": img or "share/home.jpg",
-                          "description": f"{lead}{w['title']} on Kannapolis Talk, the civic dashboard for Kannapolis, NC, from official sources and updated daily.",
+                          "description": f"{lead}{about}",
                           "alt": f"The {w['title']} widget on Kannapolis Talk" if img else None}
     log(f"share cards: {len(res['shots'])} of {len(pages)} widget pictures")
+    if missing:
+        log(f"share cards: no description in data/manual/share_descriptions.json for {', '.join(missing)} (generic line used)")
     return pages
 
 
