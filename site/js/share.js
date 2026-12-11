@@ -8,6 +8,9 @@ export const SITE_URL = "https://kannapolistalk.com/";
 /** Widgets whose share page moved so a tab could have the address (Brad, Dec. 8, 2026): /food/ is the Food & Drink
  *  tab, /news/ the News tab. Matches etl/build_site.py SHARE_SLUG. */
 export const SHARE_SLUG = { food: "food-resources", news: "city-news" };
+/** Widgets with a full-size picture to download (Brad, Dec. 11, 2026: Facebook's preview crushes the resolution):
+ *  the 16:9 card the deploy draws at 3840×2160 (etl/share_shots.mjs PORTRAIT, councilmeeting-wide.jpg), and the name it saves under. */
+const DOWNLOADS = { councilmeeting: { src: "share/w/councilmeeting-wide.jpg", name: "kannapolis-city-council-meeting.jpg" } };
 
 export function shareBar(id, { title, text } = {}) {
   const slug = SHARE_SLUG[id] || id, url = `${SITE_URL}${slug}/`;
@@ -25,5 +28,17 @@ export function shareBar(id, { title, text } = {}) {
     native,
     h("a", { class: `${native ? "pill-btn" : "btn-primary"} share-btn`, href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, target: "_blank", rel: "noopener", onclick: () => trackShare(slug, "facebook") }, "Share to Facebook"),
     h("button", { type: "button", class: "pill-btn share-btn", onclick: copy }, "Copy link"),
+    downloadButton(id, slug),
     msg);
+}
+
+/** "Download image": the widget's full-size picture, from this site (so the browser saves it rather than opening it).
+ *  Shown once the picture is there: the local preview doesn't draw it, and a deploy whose pictures failed has none. */
+function downloadButton(id, slug) {
+  const d = DOWNLOADS[id];
+  if (!d) return null;
+  const src = new URL(d.src, location.origin + "/").href;
+  const a = h("a", { class: "pill-btn share-btn", href: src, download: d.name, hidden: true, onclick: () => trackShare(slug, "download") }, "Download image");
+  fetch(src, { method: "HEAD", cache: "no-store" }).then((r) => { if (r.ok) a.hidden = false; }).catch(() => {});
+  return a;
 }

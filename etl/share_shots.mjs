@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [exe, page, outDir, date, skipArg = "", workersArg = "5"] = process.argv.slice(2);
-// Widgets whose window offers a "Share image" download (site/js/share.js PORTRAIT): the same card at 1080×1350
+// Widgets whose window offers a "Download image" (site/js/share.js DOWNLOADS, the wide one): the same card at 1080×1350
 // (4:5, Facebook and Instagram's portrait) drawn at twice the pixels, 2160×2700, as share/w/<id>-portrait.jpg.
 const PORTRAIT = new Set(["councilmeeting"]);
 // Widgets whose Facebook picture is the wide (16:9) one itself, in place of the 1200×630 card (Brad, Dec. 11, 2026:
