@@ -250,6 +250,28 @@ def showers(page: str, today: dt.date) -> list[dict]:
         illum = next((block[i + 1] for i, x in enumerate(block) if x == "The Moon will be"), None)
         note = next((x for x in block if re.search(r"lunar conditions|moonlight|Moon is above", x, re.I) and len(x) < 200), None)
         out.append({"name": name, "peak": first.isoformat(), "peak_label": peak, "moon": f"{illum}%" if illum and illum.isdigit() else None, "moon_note": note})
+    rad = radiants(page, [s["name"] for s in out])
+    for s in out:
+        if s["name"] in rad:
+            s["radiant"] = rad[s["name"]]
+    return out
+
+
+def radiants(page: str, names: list[str]) -> dict[str, list[float]]:
+    """Each shower's radiant (right ascension and declination, degrees), from the data the AMS calendar page carries for
+    its own shower details ("07h 28m", "+33°"): each one belongs to the shower named last before it. The sky map points
+    there (Brad, Dec. 11, 2026)."""
+    raw = page.replace('\\"', '"')
+    at = sorted((m.start(), n) for n in names for m in re.finditer(re.escape(f'"{n}"'), raw))
+    out = {}
+    for m in re.finditer(r'"(\d{1,2})h (\d{1,2})m",(?:"dec",)?"([+\u2212-]?\d{1,2}(?:\.\d+)?)°"', raw):
+        owner = [n for pos, n in at if pos < m.start()]
+        if not owner or owner[-1] in out:
+            continue
+        ra = (int(m.group(1)) + int(m.group(2)) / 60) * 15
+        dec = float(m.group(3).replace("\u2212", "-"))
+        if 0 <= ra < 360 and -90 <= dec <= 90:
+            out[owner[-1]] = [round(ra, 2), dec]
     return out
 
 
@@ -319,7 +341,7 @@ def main() -> None:
         except Exception as e:
             log(f"sky: couldn't read the station's orbit file ({e}); keeping the last passes")
     out["passes"] = [p for p in out.get("passes", []) if p["start"] >= (now - dt.timedelta(minutes=10)).isoformat(timespec="seconds")]
-    if not out.get("showers") or old.get("date") != today.isoformat():
+    if not out.get("showers") or old.get("date") != today.isoformat() or not any("radiant" in s for s in out["showers"]):  # radiants added Dec. 11, 2026
         try:
             out["showers"] = showers(get(AMS, "text/html"), today)
         except Exception as e:

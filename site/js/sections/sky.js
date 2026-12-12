@@ -2,7 +2,7 @@
 // passes, a meteor shower's peak, clouds, and an aurora only in a storm strong enough to reach North Carolina. Only what's
 // likely to be seen. The moon is drawn at its phase; a few stars twinkle (opacity only, still for reduced motion).
 import { h, fill, CARD } from "../ui.js";
-import { starChart } from "./starchart.js";
+import { starChart, showerView, compassName } from "./starchart.js";
 import { openWindow } from "../os.js";
 
 export const SKY_COLOR = "#2b3a6b";
@@ -84,6 +84,7 @@ export function skyTile(d, size, head, map) {
 const PLANET_DOT = { Mercury: "#c9b8a0", Venus: "#fff4d6", Mars: "#ff8a5c", Jupiter: "#f3dcb0", Saturn: "#e8d28f" };
 const stat = (icon, big, small) => h("div", { class: "sk-stat" }, icon, h("div", {}, h("b", {}, big), h("small", {}, small)));
 const passTime = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const lookUp = (alt) => (alt > 35 ? `about ${Math.round(alt / 5) * 5}° up` : alt > 15 ? `low, about ${Math.round(alt / 5) * 5}° up` : "very low");
 const passDay = (iso) => new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
 export function renderSky(d, map) {
@@ -119,10 +120,13 @@ export function renderSky(d, map) {
     d.showers?.length ? h("section", { class: "card sk-card" }, h("h3", {}, "Meteor showers"),
       h("ul", { class: "sk-showers", role: "list" }, d.showers.filter((s) => s.peak >= today).slice(0, 4).map((s) => {
         const lit = parseFloat(s.moon) || 0;
-        return h("li", {}, h("div", {}, h("b", {}, `☄️ ${s.name}`), h("small", {}, `Peak night ${s.peak_label}`)),
-          h("div", { class: "sk-moonlight", title: s.moon_note || "" }, h("small", {}, `Moon ${s.moon || "?"} lit`), h("span", { class: "sk-bar" }, h("i", { style: `width:${lit}%` }))));
+        const v = showerView(s, d);
+        return h("li", {}, h("div", {}, h("b", {}, `☄️ ${s.name}`), h("small", {}, `Peak night ${s.peak_label}`),
+            v && v.alt > 0 ? h("small", { class: "sk-look" }, `🧭 Best about ${passTime(v.at)}: ${v.alt > 65 ? "look nearly straight up" : `face ${compassName(v.az)}, ${lookUp(v.alt)}`}`) : null),
+          h("div", { class: "sk-moonlight", title: s.moon_note || "" }, h("small", {}, `Moon ${s.moon || "?"} lit`), h("span", { class: "sk-bar" }, h("i", { style: `width:${lit}%` }))),
+          chart && v ? h("button", { type: "button", class: "pill-btn sk-watch", onclick: () => chart.playShower(s) }, "▶ Watch") : null);
       })),
-      h("p", { class: "sk-note" }, "Best after midnight, away from lights, looking up. The less moon, the more meteors. Peaks and moonlight from the ", ext(S.ams, "American Meteor Society"), ".")) : null,
+      h("p", { class: "sk-note" }, "Best after midnight, away from lights, looking up. Meteors show up all over the sky, but their trails point back to the radiant: face it and look about halfway up. Watch shows it on the map. The less moon, the more meteors. Peaks and moonlight from the ", ext(S.ams, "American Meteor Society"), ".")) : null,
     h("p", { class: "sk-sources" },
       "Sun and moon: the ", ext(S.usno, "U.S. Naval Observatory"), ". Planets: computed from ", ext(S.jpl, "JPL's planetary elements"),
       ". Space Station: computed from NASA's public orbit file (", ext(S.orbit, "Spot the Station"), "). Clouds: the ", ext(S.nws, "National Weather Service"),

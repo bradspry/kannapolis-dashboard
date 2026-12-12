@@ -51,6 +51,33 @@ function moonRaDec(t) {
   return eclToRaDec(Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b));
 }
 
+const COMPASS = ["north", "north-northeast", "northeast", "east-northeast", "east", "east-southeast", "southeast", "south-southeast",
+  "south", "south-southwest", "southwest", "west-southwest", "west", "west-northwest", "northwest", "north-northwest"];
+export const compassName = (az) => COMPASS[Math.round((((az % 360) + 360) % 360) / 22.5) % 16];
+/** The dark hours of the night that starts on `ymd` (the sun 12 degrees down, nautical twilight's end and start). */
+function nightOf(ymd, tz = "-05:00") {
+  let t = new Date(`${ymd}T16:00:00${tz}`), dark = null;
+  for (let k = 0; k < 24 * 12; k++, t = new Date(t.getTime() + 5 * 60e3)) {
+    const sun = altaz(...sunRaDec(t), t)[0];
+    if (!dark && sun < -12) dark = t;
+    else if (dark && sun > -12) return { dark, dawn: t };
+  }
+  return null;
+}
+/** A meteor shower's peak night as the sky map sees it (Brad, Dec. 11, 2026): the dark hours, and the time its radiant (the
+ *  point its meteors seem to fly out of, from the AMS calendar) is highest, with where to face then. */
+export function showerView(s, sky) {
+  if (!s?.radiant) return null;
+  const n = nightOf(s.peak, sky?.tz);
+  if (!n) return null;
+  let best = null;
+  for (let t = n.dark; t <= n.dawn; t = new Date(t.getTime() + 10 * 60e3)) {
+    const [alt, az] = altaz(s.radiant[0], s.radiant[1], t);
+    if (!best || alt > best.alt) best = { at: t, alt, az };
+  }
+  return { ...n, ...best };
+}
+
 const PLANET_COLORS = { Mercury: "#c9b8a0", Venus: "#fff4d6", Mars: "#ff8a5c", Jupiter: "#f3dcb0", Saturn: "#e8d28f" };
 /** A star's color from its B-V index: blue-white to white to yellow to orange. */
 function starColor(bv) {
@@ -73,11 +100,11 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
   const night = at(sky.date, sky.dark || "17:40"), dusk = new Date(night), dawn = at(nextDay, sky.dawn || "06:50");
   const span = Math.round((dawn - dusk) / 60e3);
   /** Back to tonight (after watching a pass on another night). */
-  const tonight = () => { pass = null; dusk.setTime(night.getTime()); slider.max = span; };
+  const tonight = () => { pass = null; shower = null; meteors = []; tilt = 25; dusk.setTime(night.getTime()); slider.max = span; };
   // An hour after dark; `live` (Home's extra-large tile at night): the sky right now, between dusk and dawn.
   const start = live ? Math.max(0, Math.min(span, Math.round((Date.now() - dusk) / 60e3))) : Math.min(60, span);
   const slider = h("input", { type: "range", min: 0, max: span, step: "any", value: start, class: "sc-slider", "aria-label": "Time of night" });
-  let pass = null, raf = 0, view = 180; // facing south: the planets, Orion, the moon's path
+  let pass = null, shower = null, meteors = [], raf = 0, view = 180, tilt = 25; // tilt: degrees up the middle of the view is // facing south: the planets, Orion, the moon's path
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const time = () => new Date(dusk.getTime() + Number(slider.value) * 60e3);
 
@@ -87,8 +114,9 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
     const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Standing on the ground facing `view` (an azimuth): a stereographic view 120 degrees across, centered 25 degrees up,
     // the horizon near the bottom; azimuth grows to the right (facing south, west is on the right).
-    const A0 = 25 * R, edge = (() => { const cc = Math.cos(A0) * Math.cos(60 * R), k = 2 / (1 + cc); return k * Math.sin(60 * R); })();
-    const S = (W / 2) / edge, hy = -(2 / (1 + Math.cos(A0))) * Math.sin(A0), Y0 = H * 0.86 + hy * S;
+    // Tilted up (a shower whose radiant is high), the middle of the view sits a little below center and the horizon may drop away.
+    const A0 = tilt * R, edge = (() => { const cc = Math.cos(A0) * Math.cos(60 * R), k = 2 / (1 + cc); return k * Math.sin(60 * R); })();
+    const S = (W / 2) / edge, hy = -(2 / (1 + Math.cos(A0))) * Math.sin(A0), Y0 = tilt > 25 ? H * 0.56 : H * 0.86 + hy * S;
     const xy = (alt, az) => {
       const a = alt * R, d = ((((az - view) % 360) + 540) % 360 - 180) * R;
       const cc = Math.sin(A0) * Math.sin(a) + Math.cos(A0) * Math.cos(a) * Math.cos(d);
@@ -156,6 +184,31 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
         c.fillText("Space Station", x + 7, y - 6);
       }
     }
+    // a meteor shower: its radiant marked, and meteors streaking out of it while it plays (only when it's above the horizon)
+    if (shower) {
+      const [ralt, raz] = altaz(shower.radiant[0], shower.radiant[1], t);
+      if (ralt > 0) {
+        const [rx, ry] = xy(ralt, raz), now = performance.now(), U = css / 640;
+        if (raf && Math.random() < 0.06 + 0.1 * Math.sin(ralt * R)) {
+          const th = Math.random() * 2 * Math.PI;
+          meteors.push({ th, d: (40 + Math.random() * 160) * U, len: (50 + Math.random() * 90) * U, born: now, life: 450 + Math.random() * 450 });
+        }
+        meteors = meteors.filter((m) => now - m.born < m.life);
+        for (const m of meteors) {
+          const f = (now - m.born) / m.life, head = m.d + m.len * f, tail = Math.max(m.d, head - m.len * 0.7);
+          const [cx, sx] = [Math.cos(m.th), Math.sin(m.th)];
+          const gm = c.createLinearGradient(rx + cx * tail, ry + sx * tail, rx + cx * head, ry + sx * head);
+          gm.addColorStop(0, "rgba(255,255,255,0)"); gm.addColorStop(1, `rgba(255,250,225,${0.95 * (1 - f * 0.6)})`);
+          c.strokeStyle = gm; c.lineWidth = 1.8 * U; c.lineCap = "round"; c.beginPath();
+          c.moveTo(rx + cx * tail, ry + sx * tail); c.lineTo(rx + cx * head, ry + sx * head); c.stroke();
+        }
+        c.strokeStyle = "rgba(255,214,120,0.9)"; c.lineWidth = 1.5; c.setLineDash([3, 3]);
+        c.beginPath(); c.arc(rx, ry, 11 * U + 4, 0, 2 * Math.PI); c.stroke(); c.setLineDash([]);
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r0 = 11 * U + 8, r1 = r0 + 7 * U; c.beginPath(); c.moveTo(rx + Math.cos(a) * r0, ry + Math.sin(a) * r0); c.lineTo(rx + Math.cos(a) * r1, ry + Math.sin(a) * r1); c.stroke(); }
+        c.fillStyle = "rgba(255,224,150,0.95)"; c.font = `600 ${Math.round(css / 44)}px system-ui, sans-serif`; c.textAlign = "center";
+        c.fillText(`${shower.name} radiant`, rx, ry + 11 * U + 18 * U + Math.round(css / 44));
+      }
+    }
     c.restore();
     // the ground: a treeline along the horizon (it turns with you), then dark ground
     const tree = (az) => 1.2 + 0.9 * Math.sin(az * 0.21) + 0.6 * Math.sin(az * 0.53 + 1.3) + 0.45 * Math.sin(az * 1.37 + 0.4) + 0.3 * Math.abs(Math.sin(az * 3.1));
@@ -178,15 +231,28 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
     const step = () => { const v = Number(slider.value) + minutesPerFrame; if (v >= to) { slider.value = to; draw(); stop(); then?.(); return; } slider.value = v; draw(); raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   };
-  const play = h("button", { type: "button", class: "pill-btn sc-play", onclick: () => { if (raf) return stop(); if (pass) { tonight(); slider.value = 0; } if (Number(slider.value) >= span) slider.value = 0; run(span, 1.5); } }, "▶ Play the night");
+  const play = h("button", { type: "button", class: "pill-btn sc-play", onclick: () => { if (raf) return stop(); if (pass || shower) { tonight(); slider.value = 0; } if (Number(slider.value) >= span) slider.value = 0; run(span, 1.5); } }, "▶ Play the night");
   /** Fly a Space Station pass: on its own clock (the slider spans a few minutes around it), facing where it's highest. */
   const playPass = (p) => {
-    stop(); pass = p;
+    stop(); pass = p; shower = null; tilt = 25;
     const top = p.track.reduce((a, b) => (b[0] > a[0] ? b : a), p.track[0]); view = Math.round(top[1]);
     facing.textContent = facingName();
     dusk.setTime(new Date(p.start).getTime() - 3 * 60e3); slider.max = 6 + p.minutes + 4; slider.value = 0;
     if (reduce) { slider.value = 3 + p.minutes / 2; draw(); return; }
     run(Number(slider.max), 0.06);
+  };
+  /** Watch a meteor shower (Brad, Dec. 11, 2026): its peak night when the radiant is highest, facing it, with meteors
+   *  flying out of it for a few seconds of the night; reduced motion gets the moment, the radiant marked, still. */
+  const playShower = (s) => {
+    const v = showerView(s, sky);
+    if (!v) return;
+    stop(); pass = null; shower = s; meteors = [];
+    view = Math.round(v.az); tilt = v.alt > 55 ? Math.min(57, v.alt - 30) : 25; // a radiant high overhead stays in view facing.textContent = facingName();
+    dusk.setTime(v.dark.getTime()); slider.max = Math.round((v.dawn - v.dark) / 60e3);
+    const at = Math.round((v.at - v.dark) / 60e3);
+    slider.value = Math.max(0, at - 20);
+    if (reduce) { slider.value = at; draw(); return; }
+    run(Math.min(Number(slider.max), at + 20), 0.06, () => { meteors = []; draw(); });
   };
   const nextPass = (sky.passes || [])[0];
   const passBtn = nextPass ? h("button", { type: "button", class: "pill-btn", onclick: () => playPass(nextPass) }, "🛰️ Next station pass") : null;
@@ -207,7 +273,7 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      setTimeout(() => { if (raf || pass) return; slider.value = 0; run(span, 2.5, () => { slider.value = start; draw(); }); }, 500);
+      setTimeout(() => { if (raf || pass || shower) return; slider.value = 0; run(span, 2.5, () => { slider.value = start; draw(); }); }, 500);
     }, { threshold: 0.5 });
     io.observe(canvas);
   }
@@ -216,6 +282,7 @@ export function starChart(sky, map, { live = false, autoplay = false } = {}) {
         h("button", { type: "button", class: "sc-arrow", "aria-label": "Turn right", onclick: () => turn(45) }, "›"))),
     h("div", { class: "sc-bar" }, label, slider, reduce ? null : play, passBtn),
     h("p", { class: "sc-hint" }, "Standing in Kannapolis, looking out at the horizon. Drag the sky or use ‹ › to turn around. Stars to magnitude 5, what a suburban yard shows on a clear night. The treeline is drawn for the picture."));
+  el.playShower = (sh) => { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); playShower(sh); };
   el.playPass = (p) => { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); playPass(p); };
   return el;
 }

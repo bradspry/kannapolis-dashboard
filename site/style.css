@@ -1255,8 +1255,7 @@ body.editing .spacer-label { display: block; font-size: 13px; color: var(--text-
 .kfd-facts li { padding: 5px 0; border-top: 1px solid var(--grid); color: var(--text-secondary); }
 .kfd-facts li:first-child { border-top: 0; }
 .kfd-facts b { color: var(--text-primary); }
-.kfd-permits summary { cursor: pointer; font-weight: 600; }
-.kfd-permits ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; font-size: 14px; }
+.kfd-permits ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; font-size: 14px; }
 @media (max-width: 860px) { .kfd-stations-wrap, .kfd-about { grid-template-columns: minmax(0, 1fr); } .kfd-map { min-height: 280px; } }
 .kfd-m-free .mini-head { margin-top: 0; }
 .kfd-m-free .kfd-free li { padding: 3px 0; }
@@ -4274,6 +4273,8 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .sk-showers li { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08); }
 .sk-showers li > div:first-child { display: flex; flex-direction: column; } .sk-showers small { color: var(--muted, #9aa); font-size: 12px; }
 .sk-moonlight { display: flex; flex-direction: column; gap: 4px; }
+.sk-showers .sk-look { color: var(--text-secondary, #c8cdd8); margin-top: 3px; } /* where to face on peak night (Brad, Dec. 11, 2026) */
+.sk-showers .sk-watch { align-self: flex-start; margin-top: auto; }
 .sk-bar { display: block; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
 .sk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f4ecd2, #fff8e0); border-radius: 3px; }
 .sk-note { margin: 10px 0 0; font-size: 12px; color: var(--muted, #9aa); }
