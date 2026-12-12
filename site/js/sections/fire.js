@@ -1,7 +1,9 @@
 // Kannapolis Fire: how to reach KFD, free help for residents, after a fire, and the five stations
 // (with "find my nearest station", computed on the device; the location is never sent anywhere).
 import { h, contactButtons, fill } from "../ui.js";
-import { makeMap, maplibregl } from "../maps.js";
+import { makeMap, firstLabelLayer, maplibregl } from "../maps.js";
+import { cityRings } from "../minimap.js";
+import { tokens } from "../theme.js";
 import { callButtons } from "./police.js";
 
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
@@ -30,7 +32,7 @@ export function stationList(fire, { compact = false } = {}) {
 /** "🎧 Listen to fire dispatch ↗": the scanner feed (kfd.json scanner), for the tile. */
 export const scannerLink = (fire) => (fire.scanner ? h("a", { class: "ws-finder", href: fire.scanner.url, target: "_blank", rel: "noopener" }, "🎧 Listen to fire dispatch ↗") : null);
 
-export function renderFire(fire, org) {
+export function renderFire(fire, org, boundaries) {
   const root = document.getElementById("fire-body");
   const marshal = fire.phones.find((p) => p.kind === "marshal");
   const chief = org?.people?.find((p) => /fire chief/i.test(p.title) && !p.vacant && p.name); // vacant since Dec. 9, 2026: no card
@@ -50,7 +52,7 @@ export function renderFire(fire, org) {
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
   });
 
-  const mapBox = h("div", { class: "map kfd-map", id: "kfd-map", role: "img", "aria-label": "Map of the five Kannapolis fire stations" });
+  const mapBox = h("div", { class: "map kfd-map", id: "kfd-map", role: "img", "aria-label": "Map of the five Kannapolis fire stations and the city limits" });
 
   fill(root, 
     callButtons(fire),
@@ -104,9 +106,16 @@ export function renderFire(fire, org) {
       h("a", { href: fire.page, target: "_blank", rel: "noopener" }, "Kannapolis Fire Department"),
       " website. Station locations mapped with the ", h("a", { href: fire.geocoder, target: "_blank", rel: "noopener" }, "U.S. Census Bureau geocoder"), "."));
 
-  // Stations map (after it's in the DOM so it can size itself).
-  const lats = fire.stations.map((s) => s.lat), lons = fire.stations.map((s) => s.lon);
-  makeMap(mapBox, { bounds: [[Math.min(...lons) - 0.02, Math.min(...lats) - 0.015], [Math.max(...lons) + 0.02, Math.max(...lats) + 0.015]] }).then((map) => {
+  // Stations map (after it's in the DOM so it can size itself), over the city limits dashed like the other widgets' maps
+  // (Brad, Dec. 11, 2026); it opens on the whole city, or on the stations if the limits didn't load.
+  const cityF = boundaries?.features?.find((f) => f.properties.year === "current");
+  const pts = [...(cityF ? cityRings(boundaries).flat() : []), ...fire.stations.map((s) => [s.lon, s.lat])];
+  const lons = pts.map((p) => p[0]), lats = pts.map((p) => p[1]), pad = cityF ? [0.005, 0.004] : [0.02, 0.015];
+  makeMap(mapBox, { bounds: [[Math.min(...lons) - pad[0], Math.min(...lats) - pad[1]], [Math.max(...lons) + pad[0], Math.max(...lats) + pad[1]]] }).then((map) => {
+    if (cityF) {
+      map.addSource("kfd-city", { type: "geojson", data: cityF });
+      map.addLayer({ id: "kfd-city", type: "line", source: "kfd-city", paint: { "line-color": tokens().text, "line-width": 1.6, "line-dasharray": [3, 2], "line-opacity": 0.75 } }, firstLabelLayer(map));
+    }
     fire.stations.forEach((s, i) => {
       const el = h("div", { class: "kfd-marker", title: s.name }, String(i + 1));
       new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat])
