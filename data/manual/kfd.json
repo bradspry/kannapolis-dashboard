@@ -167,5 +167,25 @@
       "note": "RadioReference's Cabarrus County database; Kannapolis's own channels there need a RadioReference Premium subscription.",
       "_source": "Its Cabarrus County page, read Dec. 1, 2026: Cabarrus Fire Dispatch 154.340; \"All Fire and EMS communications are cross-patched to the Concord TRS\"; the Kannapolis section marked Premium Subscription Required. Suggested by Brad."
     }
+  },
+  "waze": {
+    "text": "Whenever a Kannapolis fire truck has its emergency lights on, it can send an alert to drivers nearby: an “Emergency vehicle” warning in Waze and other navigation apps and systems, from HAAS Alert. When you see one, slow down and move over.",
+    "url": "https://www.facebook.com/share/p/1E21VEuAVv/",
+    "label": "KFD's post, Sept. 28, 2024 ↗",
+    "_source": "Kannapolis Fire Department Facebook post \"New Emergency Vehicle Notification System\" (Sept. 28, 2024; date from Brad): \"Anytime a fire truck has its emergency lights on, the system can send messages to area vehicle navigation system or various mobile applications, such as Waze\"; its picture shows Waze's \"Emergency vehicle, In 0.3 miles\" alert. Pointed out by Chuck Vavra in a Facebook comment; post found and sent by Brad, Dec. 11, 2026. 'Slow down and move over' is N.C.'s Move Over law in plain words (G.S. 20-157). The system is HAAS Alert (its Safety Cloud): a commenter named it in reply to 'What is this system called?' on KFD's post, HAAS Alert's own account answered there, and haasalert.com describes alerts sent to Waze when an equipped vehicle's lights are on (link sent by Brad, Dec. 11, 2026). Get Waze: its App Store and Google Play pages (\"Waze Navigation & Live Traffic\"), checked Dec. 11, 2026.",
+    "system": {
+      "label": "About HAAS Alert ↗",
+      "url": "https://haasalert.com/"
+    },
+    "apps": [
+      {
+        "label": "App Store (iPhone) ↗",
+        "url": "https://apps.apple.com/us/app/waze-navigation-live-traffic/id323229106"
+      },
+      {
+        "label": "Google Play (Android) ↗",
+        "url": "https://play.google.com/store/apps/details?id=com.waze"
+      }
+    ]
   }
 }

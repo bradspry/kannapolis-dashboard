@@ -68,6 +68,13 @@ export function renderFire(fire, org, boundaries) {
         fire.scanner.frequencies ? h("a", { class: "pill-btn", href: fire.scanner.frequencies.url, target: "_blank", rel: "noopener", title: fire.scanner.frequencies.note }, fire.scanner.frequencies.label) : null),
       fire.scanner.frequencies ? h("p", { class: "muted kfd-scanner-freq" }, fire.scanner.frequencies.note) : null) : null,
 
+    // Waze alerts from the trucks (Chuck Vavra's Facebook comment; KFD's own post, sent by Brad, Dec. 11, 2026)
+    fire.waze ? h("div", { class: "card kfd-scanner kfd-waze" },
+      h("div", {}, h("b", {}, "🚒 Driving? Waze warns you"), h("p", { class: "muted" }, fire.waze.text)),
+      h("div", { class: "kfd-scanner-btns" }, h("a", { class: "pill-btn", href: fire.waze.url, target: "_blank", rel: "noopener" }, fire.waze.label),
+        fire.waze.system ? h("a", { class: "pill-btn", href: fire.waze.system.url, target: "_blank", rel: "noopener" }, fire.waze.system.label) : null),
+      fire.waze.apps ? h("p", { class: "muted kfd-scanner-freq" }, "Get Waze: ", ...fire.waze.apps.flatMap((a, i) => [i ? " · " : null, h("a", { href: a.url, target: "_blank", rel: "noopener" }, a.label)])) : null) : null,
+
     h("h3", { class: "about-h" }, "Free for residents"),
     h("div", { class: "kfd-free-cards" }, fire.free.map((x) => h("div", { class: "card kfd-free-card" },
       h("b", {}, x.title), h("p", {}, x.text),
