@@ -105,6 +105,17 @@ HAND_PICKED = {
     # November 2026 would have funded Kannapolis City Schools too.
     "https://www.charlotteobserver.com/news/local/education/article318477071.html",
 }
+# Added by hand: stories the alert never carried (Kannapolis isn't named in them), each with the reason. Kept like any hit,
+# so they leave after DAYS like the rest.
+HAND_ADDED = [
+    # Brad, Dec. 12, 2026: Cabarrus students without a permanent home, and Cooperative Christian Ministry (the Crisis Center
+    # widget; it serves Kannapolis families) able to meet less than 10% of the need. WSOC-TV, Dec. 11, 2026, 8:21 PM.
+    {"title": "Hundreds of students lack permanent housing as need for help surges in Cabarrus County",
+     "url": "https://www.wsoctv.com/news/local/hundreds-students-lack-permanent-housing-need-help-surges-cabarrus-county/VWTQWYZW65FU3NKMKEGPIWM3BU/",
+     "date": "2026-12-11",
+     "excerpt": "Almost 600 Cabarrus County students are spending the holidays without a permanent home, and Cooperative Christian Ministry says its housing programs can serve less than 10% of the need."},
+]
+HAND_PICKED |= {h["url"] for h in HAND_ADDED}
 
 
 def keep(h: dict) -> str | None:
@@ -280,7 +291,7 @@ def main(seed: list[dict] | None = None) -> None:
                     new.append(h)
         except Exception as e:  # keep the last list
             log(f"alerts: {e}; keeping the last list")
-    for h in seed or []:
+    for h in [*(seed or []), *HAND_ADDED]:
         why = keep(h)
         if why:
             dropped[why] = dropped.get(why, 0) + 1
