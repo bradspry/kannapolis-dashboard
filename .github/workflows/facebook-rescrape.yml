@@ -23,4 +23,4 @@ jobs:
           if [ -z "$FB_APP_TOKEN" ]; then echo "No FB_APP_TOKEN secret."; exit 1; fi
           curl -s --max-time 30 -X POST "https://graph.facebook.com/v21.0/" \
             --data-urlencode "id=$URL" --data-urlencode "scrape=true" --data-urlencode "access_token=$FB_APP_TOKEN" \
-            | python3 -c 'import json,sys; d=json.load(sys.stdin); e=d.get("error"); print("Facebook:", e["message"] if e else f"{d.get(\"title\")} | {d.get(\"description\")} | {(d.get(\"image\") or [{}])[0].get(\"url\")}"); sys.exit(1 if e else 0)'
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); e=d.get("error"); print("Facebook:", e["message"] if e else " | ".join(str(x) for x in (d.get("title"), d.get("description"), (d.get("image") or [{}])[0].get("url")))); sys.exit(1 if e else 0)'
