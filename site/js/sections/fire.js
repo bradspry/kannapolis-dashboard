@@ -90,6 +90,11 @@ export function renderFire(fire, org, boundaries) {
         h("p", { class: "note" }, "Your location stays on your device; it's only used to measure the distance.")),
       h("div", { class: "card" }, mapBox)),
 
+    // Shown open, not folded away (Brad, Dec. 11, 2026: no collapsed sections), above About KFD
+    h("h3", { class: "about-h" }, "For businesses & events: permits and forms"),
+    h("div", { class: "card kfd-permits" },
+      h("ul", { role: "list" }, fire.permits.map((p) => h("li", {}, h("a", { href: p.url, target: "_blank", rel: "noopener" }, `${p.title} ↗`))))),
+
     h("h3", { class: "about-h" }, "About KFD"),
     h("div", { class: "card kfd-about" },
       h("div", { class: "kfd-iso" }, h("span", { class: "kfd-iso-badge", "aria-hidden": "true" }, "ISO 1"),
@@ -105,9 +110,6 @@ export function renderFire(fire, org, boundaries) {
       chief.photo ? h("img", { src: chief.photo, alt: "" }) : null,
       h("div", {}, h("b", {}, chief.name), h("span", {}, "Fire Chief")),
       contactButtons(chief, `${chief.name}, Fire Chief`)) : null,
-
-    h("details", { class: "card kfd-permits" }, h("summary", {}, "For businesses & events: permits and forms"),
-      h("ul", { role: "list" }, fire.permits.map((p) => h("li", {}, h("a", { href: p.url, target: "_blank", rel: "noopener" }, `${p.title} ↗`))))),
 
     h("p", { class: "note" }, "From the ",
       h("a", { href: fire.page, target: "_blank", rel: "noopener" }, "Kannapolis Fire Department"),
