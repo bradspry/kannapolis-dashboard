@@ -65,8 +65,8 @@ export function renderFire(fire, org, boundaries) {
     fire.scanner ? h("div", { class: "card kfd-scanner" },
       h("div", {}, h("b", {}, "🎧 Listen live: fire dispatch"), h("p", { class: "muted" }, `${fire.scanner.covers}. ${fire.scanner.note}`)),
       h("div", { class: "kfd-scanner-btns" }, h("a", { class: "btn-primary", href: fire.scanner.url, target: "_blank", rel: "noopener" }, "Listen on Broadcastify ↗"),
-        fire.scanner.frequencies ? h("a", { class: "pill-btn", href: fire.scanner.frequencies.url, target: "_blank", rel: "noopener", title: fire.scanner.frequencies.note }, fire.scanner.frequencies.label) : null),
-      fire.scanner.frequencies ? h("p", { class: "muted kfd-scanner-freq" }, fire.scanner.frequencies.note) : null) : null,
+        fire.scanner.frequencies ? h("a", { class: "pill-btn", href: fire.scanner.frequencies.url, target: "_blank", rel: "noopener" }, fire.scanner.frequencies.label) : null),
+      ) : null,
 
     // Waze alerts from the trucks (Chuck Vavra's Facebook comment; KFD's own post, sent by Brad, Dec. 11, 2026)
     fire.waze ? h("div", { class: "card kfd-scanner kfd-waze" },
