@@ -24,6 +24,7 @@ UA = USER_AGENT  # the City site accepts an honest, identifying User-Agent (chec
 NS = {"e": "https://www.dnnsoftware.com/dnnevents"}
 MEETING_WORDS = re.compile(r"\b(council|commission|board|committee|meeting|hearing)\b", re.I)
 MIN_SERIES = 3  # merge only real runs of 3+ identical events
+SEASON_GAP = 93  # even quarterly events fit; don't stretch this winter's run into next winter
 
 
 def is_meeting(o: dict) -> bool:
@@ -46,23 +47,33 @@ def fetch(retries: int = 3) -> bytes:
 
 
 def occurrences(xml: bytes) -> list[dict]:
-    out = []
+    out, skipped = [], 0
     for it in ET.fromstring(xml).iter("item"):
         g = lambda tag: (it.findtext(tag, namespaces=NS) or "").strip()  # noqa: E731
         begin = g("e:EventTimeBegin")
-        if not begin:
+        title = TITLE_DATE.sub("", g("title")).strip()
+        try:
+            start = dt.datetime.strptime(begin, "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            skipped += 1
             continue
-        start = dt.datetime.strptime(begin, "%Y-%m-%d %H:%M:%S")
+        if not title:
+            skipped += 1
+            continue
+        length = g("e:Duration")
+        duration = int(length) if length.isdecimal() else None
         out.append({
-            "title": TITLE_DATE.sub("", g("title")).strip(),
+            "title": title,
             "category": g("e:Category") or None,
             "location": g("e:LocationName") or None,
             "start": start,
-            "duration_min": int(g("e:Duration") or 0) or None,
+            "duration_min": duration or None,
             "all_day": g("e:AllDayEvent").lower() == "true",
             "canceled": g("e:Cancelled").lower() == "true",
             "url": g("link") or CALENDAR,
         })
+    if skipped:
+        log(f"events: couldn't read {skipped} City entries; retaining the valid ones")
     return out
 
 
@@ -96,9 +107,10 @@ def summarize(dates: list[dt.date], evening: bool) -> str:
     gaps = [(b - a).days for a, b in zip(dates, dates[1:])]
     if all(g == 7 for g in gaps):
         return f"Every {first:%A}, {span}"
-    every_day = [first + dt.timedelta(days=i) for i in range((last - first).days + 1)]
-    missing = [d for d in every_day if d not in set(dates)]
-    if len(missing) <= max(3, len(every_day) // 8):  # (almost) every day
+    days = (last - first).days + 1
+    if days - len(dates) <= max(3, days // 8):  # (almost) every day
+        scheduled = set(dates)
+        missing = [d for i in range(days) if (d := first + dt.timedelta(days=i)) not in scheduled]
         word = "Nightly" if evening else "Daily"
         return f"{word}, {span}" + (f" (not {except_text(missing)})" if missing else "")
     return f"{len(dates)} dates, {span}"
@@ -118,21 +130,43 @@ def explore_events(city: list[dict]) -> list[dict]:
     path = OUT / "explore.json"
     if not path.exists():
         return []
+    # Compare against every City listing, including canceled dates. A second
+    # listing must not silently reopen a City event the City has called off.
+    dates_by_title = {}
+    for c in city:
+        dates_by_title.setdefault(c["title"], set()).update(c["dates"])
+    city_words = [(dates, words(title)) for title, dates in dates_by_title.items()]
     out = []
     for e in json.loads(path.read_text()).get("events", []):
-        start, end = dt.date.fromisoformat(e["start"]), dt.date.fromisoformat(e["end"])
-        dates = [start + dt.timedelta(days=k) for k in range(min((end - start).days, 90) + 1)]
-        w = words(e["title"])
-        if any(set(c["dates"]) & {d.isoformat() for d in dates} and w and len(w & words(c["title"])) / min(len(w), len(words(c["title"])) or 1) >= 0.6
-               for c in city):
+        try:
+            start, end = dt.date.fromisoformat(e["start"]), dt.date.fromisoformat(e["end"])
+            if end < start or not all(isinstance(e.get(k), str) and e[k].strip() for k in ("title", "url")):
+                raise ValueError
+            opening = dt.time.fromisoformat(e["from"]) if e.get("from") else None
+            closing = dt.time.fromisoformat(e["to"]) if e.get("to") else None
+        except (KeyError, TypeError, ValueError):
+            log("events: couldn't read a county calendar entry; keeping the other dates")
             continue
+
         dur = None
-        if e.get("from") and e.get("to"):
-            a, b = (int(x[:2]) * 60 + int(x[3:]) for x in (e["from"], e["to"]))
-            dur = b - a if b > a else None
-        ev = {"title": e["title"], "category": "Events", "location": e["venue"], "time": e.get("from"), "duration_min": dur,
-              "start": f"{e['start']}T{e.get('from') or '00:00'}", "end": f"{e['end']}T{e.get('from') or '00:00'}",
-              "dates": [d.isoformat() for d in dates], "count": len(dates), "canceled": False, "url": e["url"], "source": "explore",
+        overnight = False
+        if opening and closing:
+            a, b = (x.hour * 60 + x.minute for x in (opening, closing))
+            # An evening that runs past midnight is not a second event the next evening.
+            overnight = (end - start).days == 1 and b < a
+            dur = (1440 + b - a) if overnight else (b - a if b > a else None)
+        n = 1 if overnight else min((end - start).days, 90) + 1
+        dates = [start + dt.timedelta(days=k) for k in range(n)]
+        iso = [d.isoformat() for d in dates]
+        w = words(e["title"])
+        if w and any(not ds.isdisjoint(iso) and other and len(w & other) / min(len(w), len(other)) >= 0.6
+                     for ds, other in city_words):
+            continue
+        first = e.get("from") or "00:00"
+        last = e["to"] if overnight else first
+        ev = {"title": e["title"], "category": "Events", "location": e.get("venue"), "time": e.get("from"), "duration_min": dur,
+              "start": f"{e['start']}T{first}", "end": f"{e['end']}T{last}",
+              "dates": iso, "count": len(dates), "canceled": False, "url": e["url"], "source": "explore",
               "admission": e.get("admission")}
         if len(dates) > 1:
             ev["recurrence"] = summarize(dates, evening=(e.get("from") or "") >= "17:00")
@@ -145,21 +179,32 @@ def main() -> None:
     if not occ:
         raise RuntimeError("Events feed had no items; the City's feed may have changed.")
     groups: dict[tuple, list[dict]] = {}
-    for o in occ:
+    seen = set()
+    city_listings = []
+    for o in sorted(occ, key=lambda o: (o["start"], o["title"], o["url"])):
+        exact = tuple(o.items())
+        if exact in seen:
+            continue
+        seen.add(exact)
+        city_listings.append({"title": o["title"], "dates": [o["start"].date().isoformat()]})
         key = (o["title"].lower(), (o["location"] or "").lower(), o["start"].strftime("%H:%M"), o["all_day"])
         groups.setdefault(key, []).append(o)
 
-    # Split small groups back into single events.
     batches = []
     for items in groups.values():
-        merge = len(items) >= MIN_SERIES and not any(is_meeting(o) for o in items)
-        batches.extend([items] if merge else [[o] for o in items])
+        runs = []
+        for o in items:
+            if not runs or (o["start"] - runs[-1][-1]["start"]).days > SEASON_GAP:
+                runs.append([])
+            runs[-1].append(o)
+        for run in runs:
+            merge = len(run) >= MIN_SERIES and not any(is_meeting(o) for o in run)
+            batches.extend([run] if merge else [[o] for o in run])
 
     events = []
     for items in batches:
-        items.sort(key=lambda o: o["start"])
         live = [o for o in items if not o["canceled"]]
-        first = items[0]
+        first, last = (live or items)[0], (live or items)[-1]
         dates = sorted({o["start"].date() for o in live})
         ev = {
             "title": first["title"],
@@ -169,7 +214,7 @@ def main() -> None:
             "time": None if first["all_day"] else first["start"].strftime("%H:%M"),
             "duration_min": first["duration_min"],
             "start": first["start"].strftime("%Y-%m-%dT%H:%M"),
-            "end": items[-1]["start"].strftime("%Y-%m-%dT%H:%M"),
+            "end": last["start"].strftime("%Y-%m-%dT%H:%M"),
             "dates": [d.isoformat() for d in dates],
             "count": len(dates),
             "canceled": not live,
@@ -185,14 +230,17 @@ def main() -> None:
         if closed and "celebration of lights" in ev["title"].lower():
             shut = [c for c in closed if c["date"] in ev["dates"]]
             if shut:
-                ev["dates"] = [d for d in ev["dates"] if d not in {c["date"] for c in shut}]
+                closed_dates = {c["date"] for c in shut}
+                ev["dates"] = [d for d in ev["dates"] if d not in closed_dates]
                 ev["count"] = len(ev["dates"])
                 ev["weather_closed"] = [{"date": c["date"], "why": c["why"]} for c in shut]
+                ev["canceled"] = not ev["dates"]
+                ev.pop("recurrence", None)
                 if len(ev["dates"]) > 1:
                     ev["recurrence"] = summarize([dt.date.fromisoformat(d) for d in ev["dates"]], evening=(ev["time"] or "") >= "17:00")
     city = len(events)
-    events += explore_events(events)
-    events.sort(key=lambda e: e["start"])
+    events += explore_events(city_listings)
+    events.sort(key=lambda e: (e["start"], e["title"], e["url"]))
     merged = sum(1 for e in events if e["count"] > 1)
     log(f"events: {len(occ)} feed items -> {city} City events ({merged} repeating series), plus {len(events) - city} from Explore Cabarrus")
     write_json("events.json", {"source": FEED, "calendar": CALENDAR, "feed_items": len(occ), "explore": "https://www.explorecabarrus.com/events/",
