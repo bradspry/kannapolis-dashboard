@@ -142,6 +142,16 @@ def noaa(cfg: dict) -> dict:
 def cube(cfg: dict) -> tuple[dict, str | None]:
     page = get(cfg["CUBE_HYDRO_URL"], timeout=20, retries=2)
     ts = re.search(r'id="FormView1_timestmpLabel"[^>]*>([^<]*)<', page)
+    # The page stopped updating on 2/16/2026 but still answers with that hour's table; an old hour fails the source
+    # (marked stale, reported) rather than passing it off as today's level. 2 days covers the UTC runner vs Eastern time.
+    when = None
+    if ts:
+        try:
+            when = dt.datetime.strptime(ts.group(1).strip(), "%m/%d/%Y %I:%M %p")
+        except ValueError:
+            pass
+    if when and dt.datetime.now() - when > dt.timedelta(days=2):
+        raise RuntimeError(f"Cube Hydro's levels are from {ts.group(1).strip()}")
     table = re.search(r'(?is)<table[^>]*id="GridView1".*?</table>', page)
     out = {}
     for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", table.group(0) if table else ""):
@@ -216,12 +226,13 @@ def main() -> None:
     for r in reservoirs:
         if r.get("elevation_ft") is not None and not r.get("stale"):
             entry[f"res:{r['id']}"] = r["elevation_ft"]
+    # A stale (kept) reading has no day-over-day change: against its own history entry it would always read "steady".
     for l in city:
-        l["change_in"] = trend(history, f"lake:{l['key']}", today, l.get("inches"))
+        l["change_in"] = trend(history, f"lake:{l['key']}", today, None if l.get("stale") else l.get("inches"))
     for s in streams.values():
-        s["change_cfs"] = trend(history, f"usgs:{s['site_no']}", today, s.get("flow_cfs"))
+        s["change_cfs"] = trend(history, f"usgs:{s['site_no']}", today, None if s.get("stale") else s.get("flow_cfs"))
     for r in reservoirs:
-        r["change_ft"] = trend(history, f"res:{r['id']}", today, r.get("elevation_ft"))
+        r["change_ft"] = trend(history, f"res:{r['id']}", today, None if r.get("stale") else r.get("elevation_ft"))
     if len(entry) > 1:
         history.append(entry)
     cutoff = (dt.date.today() - dt.timedelta(days=HISTORY_DAYS)).isoformat()
