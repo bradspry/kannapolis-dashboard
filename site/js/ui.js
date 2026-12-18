@@ -2,6 +2,10 @@
 // segmented bars and a hover tooltip.
 import { tokens } from "./theme.js";
 
+/** A link is kept only if it is web (http/https), email, phone, or a place on this site; a javascript: or other scheme from a feed is dropped.
+ *  Leading spaces/control characters and tabs/line breaks are ignored first, as browsers do when they read a link. */
+const linkOk = (v) => { const m = /^([a-z][a-z0-9+.-]*):/i.exec(String(v).replace(/^[\u0000-\u0020]+/, "").replace(/[\t\n\r]/g, "")); return !m || /^(https?|mailto|tel)$/i.test(m[1]); };
+
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   // Pictures load as they near the screen, without holding up the page (an attribute given below wins).
@@ -11,6 +15,7 @@ export function h(tag, attrs = {}, ...children) {
     if (k === "class") el.className = v;
     else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if ((k === "href" || k === "action") && !linkOk(v)) continue;
     else el.setAttribute(k, v === true ? "" : v);
   }
   for (const c of children.flat()) {

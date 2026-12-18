@@ -342,14 +342,15 @@ export function renderRider(t) {
     map.addSource("buses", { type: "geojson", data: liveFC() });
     map.addLayer({ id: "buses", type: "circle", source: "buses", paint: { "circle-radius": 8, "circle-color": ["get", "color"], "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 } });
     new maplibregl.Marker({ element: h("div", { class: "tr-hub-marker", title: t.rider.transit_center.name }, "R") }).setLngLat([t.rider.transit_center.lon, t.rider.transit_center.lat])
-      .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<b>${t.rider.transit_center.name}</b><br>${t.rider.transit_center.address}<br>Every route starts here.`)).addTo(map);
+      .setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(h("div", {}, h("b", {}, t.rider.transit_center.name), h("br"), t.rider.transit_center.address, h("br"), "Every route starts here."))).addTo(map);
     map.on("click", "stops", (e) => {
       const i = e.features[0].properties.i, deps = nextAt(t, i, new Date(), 3);
       new maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat).setDOMContent(h("div", { class: "tr-pop" }, h("b", {}, t.stops[i].name),
         deps.length ? h("ul", {}, deps.map((d) => h("li", {}, h("i", { style: { background: d.route.color } }), `${clock(d.at)} ${d.route.name.replace(/ Route$/, "")}`))) : h("div", {}, "No more buses today"))).addTo(map);
       showNear(i, "");
     });
-    map.on("click", "buses", (e) => { const p = e.features[0].properties; new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setHTML(`<b>${p.route}</b>${p.label ? `<br>Bus ${p.label}` : ""}`).addTo(map); });
+    // The bus name and number come straight from Passio's live feed, so they go in as text, never as markup.
+    map.on("click", "buses", (e) => { const p = e.features[0].properties; new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setDOMContent(h("div", {}, h("b", {}, p.route), p.label ? [h("br"), `Bus ${p.label}`] : null)).addTo(map); });
     for (const id of ["stops", "buses"]) { map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; }); map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; }); }
     applyFilter();
   });
@@ -433,6 +434,6 @@ export function renderShuttle(t) {
     map.addLayer({ id: "loop-casing", type: "line", source: "loop", paint: { "line-color": "#fff", "line-width": 9, "line-opacity": 0.8 }, layout: { "line-join": "round", "line-cap": "round" } });
     map.addLayer({ id: "loop", type: "line", source: "loop", paint: { "line-color": sh.color, "line-width": 5 }, layout: { "line-join": "round", "line-cap": "round" } });
     sh.stops.forEach((s, i) => new maplibregl.Marker({ element: h("div", { class: "sh-marker", title: s.name }, String(i + 1)) }).setLngLat([s.lon, s.lat])
-      .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<b>${i + 1}. ${s.name}</b><br>West Avenue Express stop`)).addTo(map));
+      .setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(h("div", {}, h("b", {}, `${i + 1}. ${s.name}`), h("br"), "West Avenue Express stop"))).addTo(map));
   });
 }

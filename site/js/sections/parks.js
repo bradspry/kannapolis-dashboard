@@ -249,7 +249,7 @@ export function renderParks(pr) {
   const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
   makeMap(mapBox, { bounds: [[Math.min(...lons) - 0.012, Math.min(...lats) - 0.01], [Math.max(...lons) + 0.012, Math.max(...lats) + 0.01]] }).then((map) => {
     markers = pts.map((p) => new maplibregl.Marker({ element: h("div", { class: "pk-marker", title: p.name }, "🌳") })
-      .setLngLat([p.lon, p.lat]).setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<b>${p.name}</b><br>${p.address}`)).addTo(map));
+      .setLngLat([p.lon, p.lat]).setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(h("div", {}, h("b", {}, p.name), h("br"), p.address))).addTo(map));
     draw();
   });
 }

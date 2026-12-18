@@ -128,7 +128,7 @@ export function renderFire(fire, org, boundaries) {
     fire.stations.forEach((s, i) => {
       const el = h("div", { class: "kfd-marker", title: s.name }, String(i + 1));
       new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat])
-        .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<b>${s.name}</b><br>${s.address}`)).addTo(map);
+        .setPopup(new maplibregl.Popup({ offset: 14 }).setDOMContent(h("div", {}, h("b", {}, s.name), h("br"), s.address))).addTo(map);
     });
   });
 }
