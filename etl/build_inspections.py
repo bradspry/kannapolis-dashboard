@@ -17,6 +17,7 @@ import datetime as dt
 import html
 import http.cookiejar
 import io
+import math
 import re
 import time
 import urllib.parse
@@ -63,28 +64,50 @@ def title(s: str) -> str:
 
 def main() -> None:
     try:
-        rows = list(csv.DictReader(io.StringIO(export())))
+        reader = csv.DictReader(io.StringIO(export()), strict=True)
+        required = ("Establishment Type", "State ID#", "Premises Name", "Premise Address 1",
+                    "Premise Address 2", "Premise ZIP", "Inspection Date", "Final Score", "Grade")
+        if any((reader.fieldnames or []).count(field) != 1 for field in required):
+            raise ValueError("missing or duplicate inspection columns")
+        rows = list(reader)
+        if any(None in row or None in row.values() for row in rows):
+            raise ValueError("incomplete inspection export")
     except Exception as e:
         log(f"inspections: couldn't read the lookup ({e}); keeping the last file")
         return
-    places: dict[str, dict] = {}
+    histories: dict[str, list] = {}
+    skipped = 0
     for r in rows:
         kind = (r.get("Establishment Type") or "").split(" - ")[0].strip()
         if kind not in FOOD:
             continue
         try:
             when = dt.datetime.strptime(r["Inspection Date"], "%m/%d/%Y").date().isoformat()
-            score = float(r["Final Score"]) if r.get("Final Score") not in (None, "") else None
+            score = float(r["Final Score"]) if r["Final Score"].strip() else None
+            sid = r["State ID#"].strip()
+            if not sid or not r["Premises Name"].strip() or (score is not None and not math.isfinite(score)):
+                raise ValueError("invalid inspection row")
         except ValueError:
+            skipped += 1
             continue
-        sid = r["State ID#"].strip()
-        p = places.setdefault(sid, {"id": sid, "name": title(r["Premises Name"]), "address": title(" ".join(x for x in (r["Premise Address 1"], r["Premise Address 2"]) if x)),
-                                    "zip": r["Premise ZIP"], "kind": FOOD[kind], "inspections": []})
-        p["inspections"].append({"date": when, "score": score, "grade": r["Grade"] if r["Grade"] in ("A", "B", "C") else None})
-    for p in places.values():
-        p["inspections"].sort(key=lambda x: x["date"], reverse=True)
-        p["inspections"] = [x for x in p["inspections"] if x["score"]][:6] or p["inspections"][:1]  # the newest few
-    out = sorted(places.values(), key=lambda p: p["inspections"][0]["date"], reverse=True)
+        inspection = {"date": when, "score": score, "grade": r["Grade"] if r["Grade"] in ("A", "B", "C") else None}
+        histories.setdefault(sid, []).append((inspection, kind, r))
+    if not histories:
+        log("inspections: no readable food inspections; keeping the last file")
+        return
+    if skipped:
+        log(f"inspections: couldn't read {skipped} food inspection rows")
+    out = []
+    for sid, history in histories.items():
+        history.sort(key=lambda entry: entry[0]["date"], reverse=True)
+        shown = [entry for entry in history if entry[0]["score"]][:6] or history[:1]
+        # Take the name and address from the same row as the displayed grade,
+        # not the first CSV row or a more recent unscored record.
+        _, kind, row = shown[0]
+        address = " ".join(x for x in (row["Premise Address 1"], row["Premise Address 2"]) if x)
+        out.append({"id": sid, "name": title(row["Premises Name"]), "address": title(address),
+                    "zip": row["Premise ZIP"], "kind": FOOD[kind], "inspections": [e[0] for e in shown]})
+    out.sort(key=lambda p: p["inspections"][0]["date"], reverse=True)
     log(f"inspections: {len(rows)} Kannapolis inspections in the export, {len(out)} places that serve food")
     write_json("inspections.json", {"source": URL, "places": out})
 
