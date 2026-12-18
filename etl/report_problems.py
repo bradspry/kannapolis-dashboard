@@ -24,6 +24,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "bradspry/kannapolis-dashboard")
 SECRETS = ("GOOGLE_ALERTS_FEED", "DRIVENC_API_KEY", "EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "FB_APP_TOKEN", "KDASH_CONTACT",
            "CENSUS_API_KEY", "GH_TOKEN", "GITHUB_TOKEN")
 STATE_RE = re.compile(r"<!-- kdash-state (\{.*?\}) -->", re.S)
+BOT_APP, BOT_USER = "app/github-actions", "github-actions[bot]"  # the workflow's token, as gh's issue list and GitHub's API name it
 
 
 def gh(*args: str, data: str | None = None) -> str:
@@ -39,8 +40,24 @@ def redact(text: str) -> str:
     return text[:600]
 
 
+def read_state(body: str) -> dict:
+    """The status table's rows, from the issue body. A row not in the reporter's own shape is dropped, so a hand-edited or
+    damaged table can't stop the reporting (every run would otherwise fail quietly before posting)."""
+    m = STATE_RE.search(body)
+    try:
+        rows = json.loads(m.group(1)) if m else {}
+    except ValueError:
+        return {}
+    if not isinstance(rows, dict):
+        return {}
+    return {k: v for k, v in rows.items() if isinstance(v, dict) and {"ok", "date", "run", "count"} <= v.keys()}
+
+
 def main() -> None:
-    wf = os.environ.get("GITHUB_WORKFLOW", "local")
+    # Refresh data and Refresh jobs run a short daily list and a weekly "everything" (KDASH_SCOPE): each keeps its own row, so a
+    # clean daily run can't clear a weekly-only source's failure. A one-off list (run by hand) keeps a row only while it fails.
+    workflow, scope = os.environ.get("GITHUB_WORKFLOW", "local"), " ".join(os.environ.get("KDASH_SCOPE", "").split())
+    wf = f"{workflow}: {scope}" if scope else workflow
     run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     today = dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     path = os.environ.get("KDASH_PROBLEMS", "")
@@ -48,11 +65,19 @@ def main() -> None:
     problems = list(dict.fromkeys(p for p in problems if p))
     if os.environ.get("JOB_STATUS") == "failure" and not problems:
         problems = ["A step of this run failed before its scrapers could report (see the run's log)."]
+    if os.environ.get("JOB_STATUS") == "cancelled" and not problems:  # superseded (Deploy) or stopped early: it checked nothing, so it clears nothing
+        print(f"report: {wf} cancelled; status unchanged"); return
 
-    found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", f'in:title "{TITLE}"', "--json", "number,title,state,body", "--limit", "5"))
-    issue = next((i for i in found if i["title"] == TITLE), None)
-    state = json.loads(STATE_RE.search(issue["body"]).group(1)) if issue and STATE_RE.search(issue["body"]) else {}
-    state[wf] = {"ok": not problems, "date": today, "run": run, "count": len(problems)}
+    # only the bot's own issue counts: the repository is public, so anyone can open an issue with this title
+    found = json.loads(gh("issue", "list", "-R", REPO, "--state", "all", "--search", f'in:title "{TITLE}" author:{BOT_APP}', "--json", "number,title,state,body,author", "--limit", "5"))
+    issue = next((i for i in found if i["title"] == TITLE and i["author"]["login"] == BOT_APP), None)
+    state = read_state(issue["body"]) if issue else {}
+    if scope:
+        state.pop(workflow, None)  # the workflow's one row from before it reported by scope
+    if problems or scope in ("", "everything", "daily"):
+        state[wf] = {"ok": not problems, "date": today, "run": run, "count": len(problems)}
+    else:
+        state.pop(wf, None)
     def status(v: dict) -> str:
         return "✅ clean" if v["ok"] else f"❌ {v['count']} problem{'s' if v['count'] != 1 else ''}"
     rows = "\n".join(f"| {k} | {status(v)} | {v['date']} | [run]({v['run']}) |" for k, v in sorted(state.items()))
@@ -76,8 +101,10 @@ def main() -> None:
         marker = f"<!-- kdash:{wf}:{today} -->"
         text = (f"**{wf}**, {today}: {len(problems)} problem{'s' if len(problems) != 1 else ''} ([run]({run}))\n\n"
                 + "\n".join(f"- `{p}`" for p in problems) + f"\n\n{marker}")
-        comments = json.loads(gh("api", f"repos/{REPO}/issues/{num}/comments?per_page=100"))
-        mine = next((c for c in comments if marker in c["body"]), None)
+        # only the comments touched since midnight here: GitHub lists the oldest first, and past 100 the day's comment is off the page
+        since = dt.datetime.combine(dt.date.fromisoformat(today), dt.time(), ZoneInfo("America/New_York")).astimezone(dt.timezone.utc)
+        comments = json.loads(gh("api", f"repos/{REPO}/issues/{num}/comments?per_page=100&since={since:%Y-%m-%dT%H:%M:%SZ}"))
+        mine = next((c for c in comments if marker in c["body"] and c["user"]["login"] == BOT_USER), None)  # not someone else's copy of the marker
         if mine:
             gh("api", "-X", "PATCH", f"repos/{REPO}/issues/comments/{mine['id']}", "-f", f"body={text}")
         else:

@@ -61,7 +61,7 @@ def _save_problems() -> None:
     path = os.environ.get("KDASH_PROBLEMS")
     if path and PROBLEMS:
         with open(path, "a", encoding="utf-8") as f:
-            f.write("".join(f"{m}\n" for m in PROBLEMS))
+            f.write("".join(" ".join(m.split()) + "\n" for m in PROBLEMS))  # one line each, as report_problems reads them (Playwright's errors run to several)
 
 
 def write_json(name: str, data) -> None:

@@ -299,7 +299,8 @@ Add `KDASH_CONTACT` (and `CENSUS_API_KEY` and `DRIVENC_API_KEY`, if used) under 
 
 Every scheduled workflow (data, news, jobs, gas and the deploy) ends by running `etl/report_problems.py`. Any source that
 couldn't be read, or step that failed, goes to one GitHub issue, **Harvester problems**: a comment per workflow per day
-listing what failed and why (GitHub emails it), and a table of each workflow's latest run. When every workflow runs
+listing what failed and why (GitHub emails it), and a table of each workflow's latest run (Refresh data's and Refresh
+jobs' daily and weekly runs each keep their own row, so a daily run doesn't clear a weekly-only source's failure). When every workflow runs
 clean, the issue closes itself; the next failure reopens it. Notices that a hand-kept snapshot changed (posted hours and
 the like) aren't included. Two kinds of notice also go there on purpose: a hand-kept page a source has moved past ("the hand-kept chart needs updating": the City's org chart watch) and a possible Kannapolis-roots obituary only Legacy.com carries ("needs a look": send its funeral home's own link). The repository is public, so the site's secrets are blanked out of every message.
 

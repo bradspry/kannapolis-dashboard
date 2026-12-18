@@ -90,6 +90,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
+          KDASH_SCOPE: ${{ (github.event.schedule == '30 10 * * *' || github.event.inputs.steps == 'daily') && 'daily' || github.event.inputs.steps || 'everything' }} # its own row in the issue: a daily run can't clear a Monday step's failure
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           GOOGLE_ALERTS_FEED: ${{ secrets.GOOGLE_ALERTS_FEED }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}

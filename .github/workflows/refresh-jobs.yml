@@ -64,5 +64,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
+          KDASH_SCOPE: ${{ (github.event.schedule == '0 11 * * 0,2-6' || github.event.inputs.employers == '--daily') && 'daily' || github.event.inputs.employers || 'everything' }} # its own row in the issue: a daily run can't clear a weekly-only employer's failure
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
         run: python etl/report_problems.py
