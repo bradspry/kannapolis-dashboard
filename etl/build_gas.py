@@ -22,7 +22,7 @@ import re
 import time
 import urllib.request
 
-from common import MANUAL, OUT, USER_AGENT, log, repo_constants, write_json
+from common import MANUAL, OUT, USER_AGENT, kannapolis_today, log, repo_constants, write_json
 
 REPO = "kannapolis-gas"
 NAMES = {"ZIP_CODES", "LIMIT", "MAX_PRICE_AGE_HOURS", "FUEL_GRADES", "AIRPORTS", "PINNED_STATIONS", "_AIRNAV_ROW"}
@@ -159,7 +159,8 @@ def main() -> None:
             log(f"gas: py-gasbuddy isn't usable here ({e}); keeping the last prices (pip install py-gasbuddy==0.7.2, Python 3.13+)")
             return
         raise
-    today = dt.date.today().isoformat()
+    day = kannapolis_today()
+    today = day.isoformat()
     grades, trend_area = {}, []
     for key in ("regular", "diesel"):
         g = cfg["FUEL_GRADES"][key]
@@ -182,12 +183,19 @@ def main() -> None:
             grades[key] = {**old, "stale": True}
     airports = info.get("airports", {})
     av = aviation(cfg, airports) or [{**x, "stale": True} for x in prev.get("aviation", [])]
-    history = [h for h in prev.get("history", []) if h["date"] != today]
-    entry = {"date": today, **{k: g["average"] for k, g in grades.items() if not g["stale"]}}
-    if len(entry) > 1:
-        history.append(entry)
-    cutoff = (dt.date.today() - dt.timedelta(days=HISTORY_DAYS)).isoformat()
-    history = sorted((h for h in history if h["date"] >= cutoff), key=lambda h: h["date"])
+    # A second attempt can fail for just one grade. Preserve actual same-day samples
+    # without carrying yesterday's prices forward as today's measurements.
+    cutoff = (day - dt.timedelta(days=HISTORY_DAYS)).isoformat()
+    history, observed = [], {}
+    for h in prev.get("history", []):
+        if h["date"] == today:
+            observed.update({k: h[k] for k in grades if h.get(k) is not None})
+        elif h["date"] >= cutoff:
+            history.append(h)
+    observed.update({k: g["average"] for k, g in grades.items() if not g["stale"]})
+    if observed:
+        history.append({"date": today, **{k: observed[k] for k in grades if k in observed}})
+    history.sort(key=lambda h: h["date"])
     for k, g in grades.items():
         g["trend"] = week_trend(history, k, today, None if g["stale"] else g["average"]) if not g["stale"] else g.get("trend")
     area = {a["area"]: a for a in trend_area} if trend_area else prev.get("area", {})
