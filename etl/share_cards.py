@@ -44,7 +44,11 @@ def render(doc: str, out: Path, w: int = 1200, h: int = 630) -> bool:
                 f"--window-size={w},{h}", f"--screenshot={out}", src.as_uri()]
         if os.environ.get("GITHUB_ACTIONS"):
             args.insert(1, "--no-sandbox")
-        subprocess.run(args, capture_output=True, timeout=90)
+        try:
+            subprocess.run(args, capture_output=True, timeout=90)
+        except subprocess.TimeoutExpired:  # a hung Chrome costs the picture, not the deploy
+            log("share cards: Chrome failed (timed out after 90 s); the share page uses the generic preview")
+            return False
     return out.exists() and out.stat().st_size > 1000
 
 
@@ -133,8 +137,9 @@ def gas_share(g: dict, dist: Path, today: dt.date | None = None) -> dict | None:
     desc = [f"Cheapest regular ${c['price']:.2f} at {c['name']}"]
     if dsl:
         desc.append(f"diesel ${dsl[0]['price']:.2f} at {dsl[0]['name']}")
-    if av:
-        desc.append(f"100LL avgas ${av[0]['price']:.2f}")
+    ll = next((a for a in av if "100LL" in (a.get("fuel") or "")), None)  # av is sorted by price, so av[0] may be Jet A
+    if ll:
+        desc.append(f"100LL avgas ${ll['price']:.2f}")
     text = ", ".join(desc) + ". " + (f"{n['short']}. " if n else "") + "The cheapest stations, a map and the week's trend, updated daily."
     log(f"share cards: gas {'drew ' + name if ok else 'no card'}")
     return {"title": f"Gas in Kannapolis: ${c['price']:.2f} regular at {c['name']}", "description": text,
@@ -194,6 +199,9 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
     try:
         r = subprocess.run([node, str(Path(__file__).with_name("share_shots.mjs")), exe, f"http://127.0.0.1:{srv.server_address[1]}/index.html",
                             str(out_dir), today.isoformat(), ",".join(sorted(SKIP_WIDGETS))], capture_output=True, text=True, timeout=1200)
+    except subprocess.TimeoutExpired:  # a hung Chrome costs the pictures, not the deploy
+        log("share cards: the picture script failed (timed out after 20 min); no widget share pages")
+        return {}
     finally:
         srv.shutdown()
     try:
@@ -230,6 +238,7 @@ def widget_shares(dist: Path, today: dt.date | None = None) -> dict:
 # the live site, then writes the list again with today's added.
 KEEP_DAYS = {"share/gas-": 30, "share/w/": 14, "share/t/": 14}  # prices go stale quickly; widget pictures are ~7 MB a day
 _DATED = __import__("re").compile(r"(\d{4}-\d{2}-\d{2})")
+_PICTURE = __import__("re").compile(r"share/(gas-[0-9.-]+\.png|[wt]/[A-Za-z0-9._-]+\.jpg)")  # the names this file writes: no other folder, no ".."
 
 
 def _keep(path: str, today: dt.date) -> bool:
@@ -251,7 +260,8 @@ def keep_published(dist: Path, base_url: str, today: dt.date | None = None) -> N
     except Exception as e:  # first deploy with the list, or the site is down: keep what's here
         log(f"share cards: no published list from the site ({e}); keeping only this build's pictures")
         listed = []
-    missing = [p for p in listed if _keep(p, today) and not (dist / p).exists()]
+    # only names of the shape this file writes, so a bad list can't place a file outside dist/share/
+    missing = [p for p in listed if isinstance(p, str) and _PICTURE.fullmatch(p) and _keep(p, today) and not (dist / p).exists()]
 
     def fetch(p: str) -> bool:
         try:
@@ -307,6 +317,8 @@ def tab_shares(dist: Path, tabs: dict[str, str], day: dt.date | None = None) -> 
             try:
                 r = subprocess.run([node, str(Path(__file__).with_name("share_shots.mjs")), exe, f"http://127.0.0.1:{srv.server_address[1]}/index.html",
                                     str(dist / "share" / "t"), day.isoformat()], capture_output=True, text=True, timeout=600, env=env)
+            except subprocess.TimeoutExpired as e:  # a hung Chrome costs today's pictures, not the deploy
+                r = subprocess.CompletedProcess(e.cmd, None, "", "timed out after 10 min")
             finally:
                 srv.shutdown()
             try:

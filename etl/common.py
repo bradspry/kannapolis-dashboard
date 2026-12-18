@@ -146,7 +146,10 @@ class Thumbs:
                 from PIL import Image
 
                 with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60) as r:
-                    im = Image.open(io.BytesIO(r.read()))
+                    raw = r.read(50_000_001)  # the largest seen is a 10 MB poster; an endless reply must not fill the runner's memory
+                    if len(raw) > 50_000_000:
+                        raise ValueError("over 50 MB")
+                    im = Image.open(io.BytesIO(raw))
                     im.load()
                 if im.mode in ("RGBA", "LA", "P"):  # transparent PNGs: flatten onto white
                     im = im.convert("RGBA")
