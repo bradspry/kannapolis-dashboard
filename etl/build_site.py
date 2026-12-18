@@ -27,6 +27,10 @@ CDN = {
 CDN_CSS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@6.19.0/dist/maplibre-gl.css"]
 ENTRY = "main.js"
 
+# Intermediate tables shared by harvesters, not by the browser. Their published results are
+# events/ballpark, falls, food and obits. Updating a cache alone should not change the bundle.
+ETL_ONLY = {"explore.json", "falls_catalog.json", "food_geo.json", "obit_hits.json"}
+
 IMPORT_RE = re.compile(r"""((?:\bfrom|\bimport)\s*)(["'])(\.{1,2}/[^"']+)\2""")
 
 
@@ -89,8 +93,11 @@ def build() -> tuple[str, dict[str, bytes]]:
     app_path = f"assets/app-{fingerprint(loader)}.js"
     assets = {app_path: loader}
 
+    PHOTOS.clear()  # repeated builds in a single process must not reuse old photo paths
     data = {}
     for f in sorted(OUT.glob("*.json")) + sorted(OUT.glob("*.geojson")):
+        if f.name in ETL_ONLY:
+            continue
         data[f.name] = inline_photos(json.loads(f.read_text()))
     if not data:
         log("site: warning — no data in data/generated/; run the other steps first")

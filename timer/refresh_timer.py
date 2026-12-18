@@ -48,7 +48,8 @@ def due(now):
         yield DAILY, "daily", (EVERYTHING, DAILY), nine
 
 
-def data(tok: str, now, dry: bool) -> None:
+def data(tok: str, now, dry: bool) -> bool:
+    """True when this tick starts (or would start) a refresh that includes all the news steps."""
     for name, steps, covers, since in due(now):
         runs = call(tok, f"{DATA}/runs?per_page=50&created=%3E%3D{since:%Y-%m-%dT%H:%M:%SZ}")["workflow_runs"]
         if any(r["display_title"] in covers and r["conclusion"] != "cancelled" for r in runs):
@@ -58,7 +59,8 @@ def data(tok: str, now, dry: bool) -> None:
         if not dry:
             call(tok, f"{DATA}/dispatches", {"ref": "main", "inputs": {"steps": steps} if steps else {}})
         say(f"{name}: {'due' if dry else 'started'}")
-        return
+        return True
+    return False
 
 
 def token() -> str:
@@ -91,21 +93,17 @@ def say(msg: str) -> None:
     print(f"{dt.datetime.now():%Y-%m-%d %H:%M} {msg}", flush=True)
 
 
-def main() -> int:
-    dry, bad, now = "--dry-run" in sys.argv[1:], 0, dt.datetime.now(dt.timezone.utc)
-    try:
-        tok = token()
-    except (OSError, subprocess.CalledProcessError) as e:
-        say(f"no GitHub token ({type(e).__name__})")
-        return 1
-    try:
-        data(tok, now, dry)
-    except (OSError, KeyError, ValueError) as e:
-        bad = 1
-        say(f"{DATA}: {type(e).__name__}: {e}")
+def periodic(now, read_runs, start, dry=False, covers_news=False) -> int:
+    """Check the interval jobs using only the supplied workflow history and dispatch callbacks."""
+    bad = 0
+    # The news threshold is shorter than the timer interval. A successful news dispatch
+    # must not skip the jobs check forever. Skip only the immediate, redundant build.
+    news_started = False
     for wf, minutes, inputs in JOBS:
+        if (wf == "refresh-news.yml" and covers_news) or (wf == "deploy.yml" and news_started):
+            continue
         try:
-            runs = [r for r in call(tok, f"{wf}/runs?per_page=10")["workflow_runs"] if r["conclusion"] != "cancelled"]
+            runs = [r for r in read_runs(wf) if r["conclusion"] != "cancelled"]
             age = (now - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))).total_seconds() / 60 if runs else 1e9
             busy = any(r["status"] != "completed" for r in runs)
             if busy or age < minutes:
@@ -113,14 +111,32 @@ def main() -> int:
                     say(f"{wf}: {'running now' if busy else f'last ran {age:.0f} min ago, not due'}")
                 continue
             if not dry:
-                call(tok, f"{wf}/dispatches", {"ref": "main", "inputs": inputs})
+                start(wf, inputs)
             say(f"{wf}: last ran {age:.0f} min ago, {'due' if dry else 'started'}")
             if wf == "refresh-news.yml":
-                break  # the site is rebuilt when it finishes; the rest wait for the next turn
+                news_started = True  # workflow_run rebuilds the site on completion
         except (OSError, KeyError, ValueError) as e:  # HTTPError and URLError are OSErrors
             bad = 1
             say(f"{wf}: {type(e).__name__}: {e}")
     return bad
+
+
+def main() -> int:
+    dry, bad, now = "--dry-run" in sys.argv[1:], 0, dt.datetime.now(dt.timezone.utc)
+    try:
+        tok = token()
+    except (OSError, subprocess.CalledProcessError) as e:
+        say(f"no GitHub token ({type(e).__name__})")
+        return 1
+    covers_news = False
+    try:
+        covers_news = data(tok, now, dry)
+    except (OSError, KeyError, ValueError) as e:
+        bad = 1
+        say(f"{DATA}: {type(e).__name__}: {e}")
+    return max(bad, periodic(now, lambda wf: call(tok, f"{wf}/runs?per_page=10")["workflow_runs"],
+                             lambda wf, inputs: call(tok, f"{wf}/dispatches", {"ref": "main", "inputs": inputs}),
+                             dry, covers_news))
 
 
 if __name__ == "__main__":
