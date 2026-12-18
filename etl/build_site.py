@@ -343,7 +343,7 @@ def jobs_rss() -> None:
 <title>Kannapolis Talk: Jobs</title>
 <link>{BASE_URL}?tab=jobs</link>
 <atom:link href="{BASE_URL}jobs.rss" rel="self" type="application/rss+xml" />
-<description>Job openings at {len(d.get("employers", []))} Kannapolis-area employers, read from each employer's own careers site. Newest first.</description>
+<description>Job openings at {sum(1 for e in d.get("employers", []) if e.get("jobs"))} Kannapolis-area employers, read from each employer's own careers site. Newest first.</description>
 <language>en-us</language>
 <lastBuildDate>{now}</lastBuildDate>
 <ttl>120</ttl>"""]
@@ -426,7 +426,7 @@ def main() -> None:
     log(f"site: wrote {out.relative_to(DIST.parent)} ({len(html.encode()) / 1024:.0f} KB)")
     # A page per tab (Brad, Dec. 8, 2026): /city/, /food/ … each opens the dashboard on its tab.
     jobs_file = OUT / "jobs.json"
-    n_emp = len(json.loads(jobs_file.read_text())["employers"]) if jobs_file.exists() else 0
+    n_emp = sum(1 for e in json.loads(jobs_file.read_text())["employers"] if e.get("jobs")) if jobs_file.exists() else 0  # those with openings: the Jobs tab hides the rest (main.js)
     for slug, p in TAB_PAGES.items():
         p = {**p, "description": p["description"].replace("{employers}", str(n_emp or "dozens of"))}
         (DIST / slug).mkdir(parents=True, exist_ok=True)

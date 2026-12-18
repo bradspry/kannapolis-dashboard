@@ -281,7 +281,7 @@ def main() -> None:
             log(f"{slug}: FAILED ({type(e).__name__}: {e}); keeping the last copy")
             continue
         for v in b["videos"][:6]:  # the previews shown: small copies (the feeds' images are up to 960px wide)
-            if v.get("thumb") and not v["thumb"].startswith("thumbs/"):
+            if v.get("thumb"):  # a thumbs/ path kept from the last copy (the feed couldn't be read) is marked in use, so prune keeps it
                 v["thumb"] = th.get(v["thumb"]) or v["thumb"]
         th.prune()
         today = dt.date.today().isoformat()

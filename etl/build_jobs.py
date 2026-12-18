@@ -106,7 +106,7 @@ def school_bus(employers: list[dict]) -> dict:
             continue
         jobs = sorted((j for j in e["jobs"] if keep.search(j["title"]) and not drop.search(j["title"])), key=lambda j: j["title"].lower())
         out.append({"slug": slug, "name": e["name"], "short": e.get("short") or e["name"], "careers": e.get("careers"),
-                    "fetched": e.get("fetched"), "error": bool(e.get("error")), "jobs": [{k: j[k] for k in ("title", "location", "url", "part_time")} for j in jobs]})
+                    "fetched": e.get("fetched"), "error": bool(e.get("error")), "jobs": [{**{k: j[k] for k in ("title", "location", "url", "part_time")}, **{k: j[k] for k in ("first_seen", "evening", "department") if j.get(k)}} for j in jobs]})  # the optional fields jobs.js tags() reads (the New tag needs first_seen)
     log(f"jobs: school bus: {', '.join(f'{d['name']} {len(d['jobs'])}' for d in out)}")
     return {"districts": out, "filter": "--school-bus"}
 
