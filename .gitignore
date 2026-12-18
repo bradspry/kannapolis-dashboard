@@ -11,6 +11,9 @@ dist/
 # kannapolis-travel checkout used by etl/build_flights.py (weekly)
 .kannapolis-travel/
 
+# write_json's temporary files (etl/common.py), left only by a run killed mid-write
+data/generated/*.tmp
+
 # eBay listings (etl/build_pickers.py): fetched at build time, never stored (eBay API License: no more than 6 hours old)
 data/generated/pickers.json
 
