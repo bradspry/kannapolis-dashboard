@@ -53,13 +53,20 @@ def text(fragment: str) -> str:
     return re.sub(r"(\s*\|\s*)+", " | ", re.sub(r"\s+", " ", t))
 
 
-def members(ch: str) -> list[dict]:
+def members(ch: str) -> tuple[list[dict], str | None]:
     page = get(f"/Members/MemberList/{ch}")
     session = re.search(r"(\d{4}-\d{4}) Session", text(page))
     out, seen = [], set()
-    for part in re.split(rf'(?=<a[^>]+href="/Members/Biography/{ch}/\d+")', page)[1:]:
-        mid = re.search(rf"/Members/Biography/{ch}/(\d+)", part).group(1)
-        t = text(part[:6000])
+    # Bound each profile before extracting contact fields. Otherwise an incomplete
+    # row can borrow a phone number from a differently formatted next link.
+    profiles = list(re.finditer(
+        rf"""<a\b[^>]*\shref\s*=\s*["']?(?:{re.escape(BASE)})?/Members/Biography/{ch}/(\d+)(?=[\s'"/?>#])""",
+        page, re.I,
+    ))
+    for i, profile in enumerate(profiles):
+        mid = profile.group(1)
+        end = profiles[i + 1].start() if i + 1 < len(profiles) else len(page)
+        t = text(page[profile.start():min(end, profile.start() + 6000)])
         m = re.search(r"\| ([^|]+?) \| \(([A-Z])\) \|(.*?)District (\d+) \|(.*?)\| Office \| : ([^|]+?) \|.*?Phone \| : ([^|]+?) \|", t)
         if not m or mid in seen:
             continue
