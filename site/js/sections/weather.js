@@ -125,7 +125,7 @@ export function renderWeather(w, boundaries) {
 
   const alertsBlock = w.alerts.length
     ? h("div", { class: "wx-alerts" }, w.alerts.map((a) => h("details", { class: `wx-alert-card ${severityClass(a.severity)}`, open: w.alerts.length === 1 },
-      h("summary", {}, h("span", { class: "wx-alert-icon", "aria-hidden": "true" }, "⚠"), h("b", {}, a.event),
+      h("summary", {}, h("span", { class: "wx-alert-icon", "aria-hidden": "true" }, "⚠"), h("b", {}, w.alertsCurrent ? a.event : `Saved: ${a.event}`),
         a.ends ? h("span", { class: "muted" }, ` until ${alertTime(a.ends)}`) : null),
       h("p", { class: "wx-alert-head" }, a.headline),
       Object.keys(a.parts || {}).length
@@ -135,7 +135,9 @@ export function renderWeather(w, boundaries) {
         : [a.description ? h("p", { class: "wx-alert-text" }, a.description) : null,
           a.instruction ? h("p", { class: "wx-alert-text" }, h("b", {}, "What to do: "), a.instruction) : null],
       a.sender ? h("p", { class: "muted wx-alert-from" }, `Issued by ${a.sender}.`) : null)))
-    : h("p", { class: "wx-ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "No active weather alerts for Kannapolis.");
+    : w.alertsCurrent
+      ? h("p", { class: "wx-ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "No active weather alerts for Kannapolis.")
+      : h("p", { class: "note" }, "Current alerts unavailable. Check the National Weather Service.");
 
   const hero = c ? h("div", { class: "card wx-hero" },
     h("div", { class: "wx-hero-main" },
@@ -195,7 +197,7 @@ export function renderWeather(w, boundaries) {
     h("p", { class: "note" }, "Forecast and alerts from the ",
       h("a", { href: w.meta.urls.page, target: "_blank", rel: "noopener" }, `National Weather Service (${w.meta.office})`),
       `; current conditions from ${w.meta.station.name} (${w.meta.station.id}). `,
-      w.source === "live" ? `Live, updated ${timeLabel(w.fetched)}; refreshes every 15 minutes.` : `Saved forecast from ${w.meta.generated}; live data unavailable.`));
+      w.source === "live" ? `Live, updated ${timeLabel(w.fetched)}; refreshes every 15 minutes.` : `Saved forecast from ${w.meta.generated}; live forecast unavailable.`));
 
   // Draw the line after it's in the DOM so it can measure its width.
   const width = chartBox.clientWidth || 600;

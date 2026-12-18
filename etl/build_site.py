@@ -28,6 +28,7 @@ CDN_CSS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@6.19.0/dist/maplibre-gl.css
 ENTRY = "main.js"
 
 IMPORT_RE = re.compile(r"""((?:\bfrom|\bimport)\s*)(["'])(\.{1,2}/[^"']+)\2""")
+NS_IMPORT_RE = re.compile(r"""\bimport\s*\*\s*as\s+(\w+)\s+from\s*(["'])([^"']+)\2""")
 
 
 def rewrite_imports(src: str, path: str) -> str:
@@ -37,6 +38,22 @@ def rewrite_imports(src: str, path: str) -> str:
 
 
 PHOTOS: set[str] = set()  # the photos the page uses, published beside it (dist/photos/) by main()
+
+
+def cdn_shims(sources: dict[str, str]) -> dict[str, str]:
+    """{"@observablehq/plot": a small module that loads it from jsDelivr, ...}. If jsDelivr is down or blocked, the shim
+    hands out nothing instead of failing, so the page still starts from the day's data and only its charts and maps
+    show "couldn't be displayed" (a failed import would stop every module, and leave the page blank). It exports each
+    name the code reads from the library: `Plot.barY`, `maplibregl.Marker` (the names it's imported as, or passed on as)."""
+    shims = {}
+    for name, url in CDN.items():
+        imports = [m.group(1) for src in sources.values() for m in NS_IMPORT_RE.finditer(src) if m.group(3) == name]
+        if len(imports) != sum(len(re.findall(rf"""\bfrom\s*["']{re.escape(name)}["']""", src)) for src in sources.values()):
+            raise SystemExit(f'site/js: import {name} only as `import * as X from "{name}"`, so its shim can see the names used')
+        used = sorted({m.group(1) for src in sources.values() for alias in set(imports) for m in re.finditer(rf"\b{alias}\.([A-Za-z_$][\w$]*)", src)})
+        shims[name] = (f"const m = await import({json.dumps(url)}).catch((e) => (console.warn({json.dumps(f'{name} unavailable:')}, e), {{}}));\n"
+                       f"export const {{ {', '.join(used)} }} = m;\n")
+    return shims
 
 
 def inline_photos(obj):
@@ -75,9 +92,10 @@ def build() -> tuple[str, dict[str, bytes]]:
     # browser as an import map ("kdash/os.js" -> the module), then starts kdash/main.js. Relative imports are renamed
     # to those names; the code is otherwise as written.
     sources = {f"kdash/{path}": rewrite_imports((js_dir / path).read_text(), path) for path in modules}
+    sources.update(cdn_shims(sources))  # Plot and MapLibre: each a shim that loads it from jsDelivr (cdn_shims)
     loader = ("(() => {\n"
               f"  const src = {json.dumps(sources, separators=(',', ':'))};\n"
-              f"  const imports = {json.dumps(CDN)};\n"
+              "  const imports = {};\n"
               "  for (const [name, code] of Object.entries(src)) imports[name] = URL.createObjectURL(new Blob([code], { type: \"text/javascript\" }));\n"
               "  const map = document.createElement(\"script\");\n"
               "  map.type = \"importmap\"; map.textContent = JSON.stringify({ imports });\n"

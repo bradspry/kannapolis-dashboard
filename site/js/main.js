@@ -3,7 +3,7 @@
 // dashboard is a single file that works offline-from-disk, on any web host, or over Wi-Fi.
 import { initTheme, onThemeChange, tokens } from "./theme.js";
 import { h } from "./ui.js";
-import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse, refreshNow, renderHome, invalidate, openFromHash, refreshWindow, setSources, cardMode } from "./os.js";
+import { initOS, defineWindow, defineTiles, definePage, openWindow, definePulse, refreshNow, renderHome, invalidate, openFromHash, refreshWindow, setSources, cardMode, streamingOnHome } from "./os.js";
 import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startReloadCheck } from "./reload.js";
@@ -263,7 +263,7 @@ function main() {
   setSources(D.budget.sources);
   startWeather(D.weatherMeta);
   onWeather(() => {
-    if (!document.body.classList.contains("is-dragging")) renderHome();
+    if (!document.body.classList.contains("is-dragging") && !streamingOnHome()) renderHome(); // not over a live council stream (refreshNow redraws after)
     refreshWindow("weather");
     refreshParadeForecast(D.parade); // the parade window's Parade Day Forecast
     refreshRainStatus(); // Stormwater & Flooding: flood alerts and rain chances
@@ -302,7 +302,7 @@ function main() {
     setInterval(() => {
       trainTick();
       const k = trainKey(D.train);
-      if (k !== key) { key = k; if (!document.body.classList.contains("is-dragging")) renderHome(); refreshWindow("train"); }
+      if (k !== key) { key = k; if (!document.body.classList.contains("is-dragging") && !streamingOnHome()) renderHome(); refreshWindow("train"); }
     }, 30000);
   }
 

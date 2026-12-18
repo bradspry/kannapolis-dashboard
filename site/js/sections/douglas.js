@@ -25,11 +25,11 @@ function glass(w, cls = "") {
     span.innerHTML = `<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M9 22h18v24a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="${c}" opacity=".9"/><path d="M9 22h18v24a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" class="g-line"/><path d="M27 27h3a4 4 0 0 1 0 12h-3" class="g-line"/><path d="M14 18c-1-3 2-4 1-7M20 18c-1-3 2-4 1-7" class="g-line thin"/></svg>`;
     return span;
   }
-  const g = GLASS[w.glass] || GLASS.white, [s0, s1] = g.stem;
+  const g = GLASS[w.glass] || GLASS.white, [s0, s1] = g.stem, [mx, my] = g.bowl.slice(1).split(" "); // the bowl's starting point ("M11 5 …")
   span.innerHTML = `<svg viewBox="0 0 40 64" aria-hidden="true"><defs><clipPath id="${id}"><path d="${g.bowl}"/></clipPath></defs>`
     + `<path d="${g.bowl}" class="g-glass"/><rect x="0" y="${g.level}" width="40" height="40" fill="${c}" clip-path="url(#${id})"/>`
     + `<path d="${g.bowl}" class="g-line"/><path d="M20 ${s0}V${s1}" class="g-line"/><path d="M11 ${s1 + 1.5}Q20 ${s1 - 1.5} 29 ${s1 + 1.5}" class="g-line"/>`
-    + `<path d="M${g.bowl.split(" ")[1]} ${Number(g.bowl.split(" ")[2]) + 3}" class="g-shine"/></svg>`;
+    + `<path d="M${mx} ${Number(my) + 3}" class="g-shine"/></svg>`;
   return span;
 }
 
