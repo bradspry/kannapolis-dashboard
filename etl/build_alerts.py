@@ -20,6 +20,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from common import OUT, USER_AGENT, Thumbs, face_focus, log, write_json
@@ -90,13 +91,28 @@ def fetch(url: str, retries: int = 3) -> bytes:
 
 def hits(xml: bytes) -> list[dict]:
     out = []
-    for e in ET.fromstring(xml).findall(f"{A}entry"):
-        href = e.find(f"{A}link").get("href", "")
-        url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0]
-        when = dt.datetime.fromisoformat(e.findtext(f"{A}published").replace("Z", "+00:00")).astimezone(ZONE)
-        out.append({"title": SUFFIX.sub("", plain(e.findtext(f"{A}title"))), "url": url, "date": when.date().isoformat(),
-                    "excerpt": plain(e.findtext(f"{A}content")).replace("\xa0", " ").removesuffix("...").strip()})
-    return out
+    entries = ET.fromstring(xml).findall(f"{A}entry")
+    for e in entries:
+        href = next((l.get("href") for l in e.findall(f"{A}link")
+                     if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
+        title = SUFFIX.sub("", plain(e.findtext(f"{A}title")))
+        # Atom allows updated without published. Require an offset so a runner's
+        # local timezone can never decide which day to assign to the story.
+        stamp = e.findtext(f"{A}published") or e.findtext(f"{A}updated") or ""
+        try:
+            when = dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00"))
+            url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0].strip()
+            if not when.tzinfo or not title or not urllib.parse.urlparse(url).hostname:
+                continue
+            day = when.astimezone(ZONE).date().isoformat()
+        except (ValueError, OverflowError):
+            continue
+        out.append((when, {"title": title, "url": url, "date": day,
+                           "excerpt": plain(e.findtext(f"{A}content")).removesuffix("...").strip()}))
+    if len(entries) != len(out):
+        log(f"alerts: couldn't read {len(entries) - len(out)} of {len(entries)} feed entries")
+    # Even if the feed changes order, the first publisher leads a same-day story.
+    return [h for _, h in sorted(out, key=lambda pair: (pair[0], pair[1]["url"]))]
 
 
 # Kept by hand: Kannapolis stories the headline/dateline rule misses (Kannapolis named only in the story).
@@ -147,10 +163,13 @@ def stem(w: str) -> str:
     return w[:-1] if len(w) > 3 and w[-1] == w[-2] else w
 
 
-def words(t: str) -> set[str]:
-    return {stem(w) for w in WORDS.findall(t.lower()) if w not in STOP and not w.isdigit()}
+# The same headline and URL are compared many times while merging feeds.
+@lru_cache(maxsize=512)
+def words(t: str) -> frozenset[str]:
+    return frozenset(stem(w) for w in WORDS.findall(t.lower()) if w not in STOP and not w.isdigit())
 
 
+@lru_cache(maxsize=512)
 def page_key(url: str) -> tuple[str, str]:
     """An outlet's story by its own address, without the section path: Queen City News files one story under two
     sections (/news/heartwarming-news/<slug>/ and /news/u-s/north-carolina/kannapolis/<slug>/), each headlined
@@ -173,6 +192,8 @@ def same_story(story: dict, h: dict) -> bool:
         return False  # an outlet's second page is a new development ("search for suspect", then "man arrested")
     d = dt.date.fromisoformat(h["date"])
     days = min(abs((dt.date.fromisoformat(story[k]) - d).days) for k in ("date", "updated") if story.get(k))
+    if days > 3:  # no headline rule below applies beyond the three-day window
+        return False
     wh = words(h["title"])
     for t in [story["title"], *(l["title"] for l in story["links"])]:
         wt = words(t)
@@ -197,10 +218,12 @@ def host_of(url: str) -> str:
     return urllib.parse.urlparse(url).netloc.lower().removeprefix("www.")
 
 
-def feed_pictures() -> dict[str, str]:
+def feed_pictures(wanted: set[str]) -> dict[str, str]:
     """{story url: picture url} from the stations' RSS feeds."""
     out = {}
     for dom, url in RSS.items():
+        if dom not in wanted:
+            continue
         try:
             xml = fetch(url).decode("utf-8", errors="replace")
         except Exception as e:  # noqa: BLE001
@@ -215,12 +238,16 @@ def feed_pictures() -> dict[str, str]:
 
 
 def wp_picture(url: str) -> str | None:
+    """The story's featured image, or None when it has none. Raises when the site couldn't be asked, so a timeout
+    isn't taken for "no picture"."""
     base = WP_API.get(host_of(url))
     if not base:
         return None
-    slug = [p for p in urllib.parse.urlparse(url).path.split("/") if p][-1]
+    slug = urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    if not slug:
+        return None
+    r = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?slug={urllib.parse.quote(slug)}&_embed=wp:featuredmedia&_fields=link,_embedded,_links"))
     try:
-        r = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?slug={urllib.parse.quote(slug)}&_embed=wp:featuredmedia&_fields=link,_embedded,_links"))
         media = (r[0].get("_embedded") or {}).get("wp:featuredmedia") or [] if r else []
         return media[0].get("source_url") if media and isinstance(media[0], dict) else None
     except Exception:  # noqa: BLE001
@@ -228,29 +255,61 @@ def wp_picture(url: str) -> str | None:
 
 
 def add_pictures(stories: list[dict]) -> None:
-    feeds = feed_pictures()
+    wanted = {host_of(l["url"]) for s in stories if not s.get("image") and not s.get("image_checked")
+              for l in s["links"]}
+    feeds = feed_pictures(wanted)
     th = Thumbs("alerts", width=480)
+    unasked = 0
     for s in stories:
         if s.get("image"):
             th.get(s["image"])  # keep its thumbnail
             continue
         if s.get("image_checked"):
             continue
+        missed = False
         for l in s["links"]:
-            src = feeds.get(l["url"].split("?")[0]) or wp_picture(l["url"])
+            try:
+                src = feeds.get(l["url"].split("?")[0]) or wp_picture(l["url"])
+            except Exception:  # noqa: BLE001
+                src, missed = None, True  # couldn't ask: ask again next run
             if src:
                 s["image"], s["image_from"] = th.get(src), l["outlet"]
                 if s["image"].startswith("thumbs/"):
                     s["focus"] = face_focus(OUT / s["image"])
                 break
         else:
-            if not any(host_of(l["url"]) in RSS for l in s["links"]):  # WordPress: asked once; a feed may still list it
+            unasked += missed
+            if not missed and not any(host_of(l["url"]) in RSS for l in s["links"]):  # WordPress: asked once; a feed may still list it
                 s["image_checked"] = True
     th.prune()
+    if unasked:
+        log(f"alerts: couldn't look up the outlet's picture for {unasked} stories; asking again next run")
     log(f"alerts: {sum(1 for s in stories if s.get('image'))} of {len(stories)} stories have the outlet's picture")
 
 
 OBIT = re.compile(r"obituar", re.I)
+
+
+def wp_hits() -> list[dict]:
+    """When the alert can't be read: the WordPress outlets' own search for "Kannapolis", as alert hits, so the same
+    rules (keep, same_story) pick from them."""
+    out = []
+    for dom, base in WP_API.items():
+        try:
+            posts = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?search=Kannapolis&per_page=20&_fields=link,title,date,excerpt"))
+        except Exception as e:  # noqa: BLE001
+            log(f"alerts: couldn't read {OUTLETS[dom]}'s WordPress search ({e})")
+            continue
+        for p in posts if isinstance(posts, list) else []:
+            try:
+                title, url = SUFFIX.sub("", plain(p["title"]["rendered"])), p["link"].strip()
+                day = dt.date.fromisoformat(p["date"][:10]).isoformat()  # the site's own (Eastern) date
+                text = plain(p.get("excerpt", {}).get("rendered")).removesuffix("[…]").strip()
+            except (KeyError, TypeError, AttributeError, ValueError):
+                continue
+            if title and urllib.parse.urlparse(url).hostname:
+                out.append((p["date"], {"title": title, "url": url, "date": day, "excerpt": text}))
+    return [h for _, h in sorted(out, key=lambda pair: (pair[0], pair[1]["url"]))]
 
 
 def save_obit_hits(got: list[dict]) -> None:
@@ -259,13 +318,15 @@ def save_obit_hits(got: list[dict]) -> None:
     home's own page for a Kannapolis connection (Legacy.com's become leads for Brad). They aren't news stories here."""
     path = OUT / "obit_hits.json"
     saved = json.loads(path.read_text()).get("hits", []) if path.exists() else []
-    seen = {h["url"] for h in saved}
-    fresh = [{"title": h["title"], "url": h["url"], "date": h["date"]} for h in got if OBIT.search(h["url"] + " " + h["title"]) and h["url"] not in seen]
-    cutoff = (dt.date.today() - dt.timedelta(days=60)).isoformat()
-    saved = [h for h in saved + fresh if h["date"] >= cutoff]
-    write_json("obit_hits.json", {"hits": saved})
-    if fresh:
-        log(f"alerts: {len(fresh)} obituary hit(s) saved for the Obituaries step")
+    cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=60)).isoformat()
+    by_url = {h["url"]: h for h in saved if h["date"] >= cutoff}
+    previous = len(by_url)
+    for h in got:
+        if h["date"] >= cutoff and OBIT.search(h["url"] + " " + h["title"]):
+            by_url.setdefault(h["url"], {k: h[k] for k in ("title", "url", "date")})
+    write_json("obit_hits.json", {"hits": list(by_url.values())})
+    if len(by_url) > previous:
+        log(f"alerts: {len(by_url) - previous} obituary hit(s) saved for the Obituaries step")
 
 
 def main(seed: list[dict] | None = None) -> None:
@@ -276,22 +337,18 @@ def main(seed: list[dict] | None = None) -> None:
         if not any(page_key(l["url"]) == page_key(m["url"]) for t in stories for l in t["links"] for m in s["links"]):
             stories.append(s)
     feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
-    new, dropped = [], {}
+    new, dropped, got = [], {}, []
     if not feed:
         log("alerts: GOOGLE_ALERTS_FEED not set; keeping the last list")
+        got = wp_hits()  # obituary leads stay the alert's only
     else:
         try:
             got = hits(fetch(feed))
             save_obit_hits(got)
-            for h in got:
-                why = keep(h)
-                if why:
-                    dropped[why] = dropped.get(why, 0) + 1
-                else:
-                    new.append(h)
         except Exception as e:  # keep the last list
-            log(f"alerts: {e}; keeping the last list")
-    for h in [*(seed or []), *HAND_ADDED]:
+            log(f"alerts: couldn't read the alert feed ({type(e).__name__}); keeping the last list")
+            got = wp_hits()
+    for h in [*got, *(seed or []), *HAND_ADDED]:
         why = keep(h)
         if why:
             dropped[why] = dropped.get(why, 0) + 1
@@ -307,11 +364,12 @@ def main(seed: list[dict] | None = None) -> None:
         if match:
             if all(l["outlet"] != link["outlet"] for l in match["links"]):
                 match["links"].append(link)
+                match.pop("image_checked", None)  # a new outlet can supply a picture
             match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
         else:
             stories.append({"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]})
         known.add(h["url"])
-    cutoff = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
+    cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
     stories = sorted((s for s in stories if s["date"] >= cutoff), key=lambda s: s["date"], reverse=True)
     if not stories and not prev.exists():
         raise RuntimeError("no area news stories yet")
