@@ -1,31 +1,69 @@
 // Cabarrus County Public Library: a catalog search box, plus upcoming events with Kannapolis's two
 // branches (KAN = Kannapolis Library, AFT = Afton Ridge) up front. Events come from the library's
 // public events calendar; the search box just opens the library catalog with the visitor's search.
-import { h, fill, CARD, cardNow } from "../ui.js";
+import { h, fill, CARD } from "../ui.js";
+import { DAY, kannapolisTime } from "../civic-time.js";
 
-const parse = (s) => { const [d, t = "00:00"] = s.split("T"); const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = t.split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
-const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-export const fmtTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
+// The library publishes local dates and times without an offset. Use UTC fields
+// for those civil values, never the browser's time zone or a fixed EST offset.
+const parse = (s) => new Date((s.includes("T") ? s : s + "T00:00") + "Z");
+const day0 = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+const localNow = (now) => {
+  const { day, minute } = kannapolisTime(now);
+  return new Date(day + minute * 60000);
+};
+export const fmtTime = (d) => d.toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).replace(":00", "");
 export function dayLabel(d, o = { weekday: "short", month: "short", day: "numeric" }) {
-  const diff = Math.round((day0(d) - day0(new Date())) / 864e5);
-  return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", o);
+  const diff = (+day0(d) - kannapolisTime().day) / DAY;
+  return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { ...o, timeZone: "UTC" });
 }
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
 const isLocal = (lib, e) => lib.kannapolis_branches.includes(e.branch);
 
 /** Programs still to come (not closures), soonest first; `local` keeps only KAN and AFT. */
 export function upcoming(lib, { local = false, branch = null, audience = null } = {}) {
-  const now = new Date();
-  return lib.events.map((e) => ({ ...e, _s: parse(e.start), _e: parse(e.end) }))
-    .filter((e) => !e.closure && e._e > now && (!local || isLocal(lib, e)) && (!branch || e.branch === branch)
-      && (!audience || e.audience.includes(audience)));
+  const now = localNow().toISOString().slice(0, 16);
+  return lib.events.filter((e) => !e.closure && e.end > now && (!local || isLocal(lib, e)) && (!branch || e.branch === branch)
+      && (!audience || e.audience.includes(audience)))
+    .map((e) => ({ ...e, _s: parse(e.start), _e: parse(e.end) }));
 }
 
+// A notice controls that date's hours, even if the feed encodes an early
+// closing as a zero-length event. A later midnight is an exclusive end.
+function notice(e) {
+  const _s = parse(e.start), _e = parse(e.end || e.start);
+  const first = +day0(_s), last = +day0(_e);
+  const until = last > first && +_e === last ? last : last + DAY;
+  const m = e.title.match(/\b(?:CLOSE[SD]?|CLOSING)(?:\s+EARLY)?\s+AT\s+(0?[1-9]|1[0-2])(?::([0-5]\d))?\s*([AP])\.?M\b/i);
+  const cutoff = m ? ((+m[1] % 12) + (m[3].toUpperCase() === "P" ? 12 : 0)) * 60 + Number(m[2] || 0) : null;
+  return { ...e, _s, _e, first, until, cutoff };
+}
+const covers = (c, day) => c.first <= day && day < c.until;
+
 /** Closures in the next two weeks ("All libraries closed", early closings). */
-export function closures(lib, days = 14) {
-  const now = new Date(), until = new Date(now.getTime() + days * 864e5);
-  return lib.events.filter((e) => e.closure).map((e) => ({ ...e, _s: parse(e.start), _e: parse(e.end) }))
-    .filter((e) => e._e > now && e._s < until);
+export function closures(lib, days = 14, now = new Date()) {
+  const start = +localNow(now);
+  return (lib.events || []).filter((e) => e.closure).map(notice)
+    .filter((c) => c.until > start && +c._s < start + days * DAY);
+}
+
+export function libraryToday(lib, now) {
+  const local = localNow(now), day = +day0(local);
+  const stamp = local.toISOString().slice(0, 16), today = stamp.slice(0, 10);
+  const here = new Set((lib.kannapolis_branches || []).map((b) => b.code || b));
+  // Match the hours calculation: a full-day closure wins, then the
+  // earliest cutoff. Prefer countywide notices on an otherwise equal day.
+  const closed = closures(lib, 1, now)
+    .filter((c) => covers(c, day) && (!c.branch || !here.size || here.has(c.branch)))
+    .sort((a, b) => (a.cutoff ?? -1) - (b.cutoff ?? -1) || Number(!!a.branch) - Number(!!b.branch))[0];
+  if (closed) {
+    const branch = closed.venue || lib.branches?.[closed.branch]?.short || "Library";
+    return { notice: closed.cutoff == null ? `${branch} closed today` : closed.title };
+  }
+  // Retire today’s programs at the same local end minute as the upcoming list.
+  const events = (lib.events || []).filter((e) => !e.closure && e.start?.slice(0, 10) === today
+    && e.end > stamp && (!here.size || here.has(e.branch)));
+  return { count: events.length };
 }
 
 export const branchBadge = (lib, code) => code
@@ -66,38 +104,38 @@ export function eventRow(lib, e, { showDay = true, dim = false, compact = false,
 }
 
 export function closureNote(lib, { compact = false } = {}) {
-  const c = closures(lib);
+  const c = closures(lib), { day } = kannapolisTime();
   if (!c.length) return null;
   return h("p", { class: `lib-closed${compact ? " compact" : ""}` }, h("span", { "aria-hidden": "true" }, "⚠️ "),
-    ...c.slice(0, compact ? 1 : 3).flatMap((x, i) => [i ? " · " : "", h("b", {}, dayLabel(x._s, { weekday: "short", month: "short", day: "numeric" })), ": ",
+    ...c.slice(0, compact ? 1 : 3).flatMap((x, i) => [i ? " · " : "", h("b", {}, covers(x, day) ? "Today" : dayLabel(x._s)), ": ",
       x.title.replace(/^ALL LIBRARIES /i, "All libraries ").replace(/\b(CLOSED?|AT|PM)\b/g, (w) => w.toLowerCase()).replace(/(\d)pm/i, "$1 p.m.")]));
 }
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-const at = (d, hm) => { const [hh, mm] = hm.split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm); };
+const at = (d, hm) => { const [hh, mm] = hm.split(":").map(Number); return new Date(+d + (hh * 60 + mm) * 60000); };
 /** Hours for one date: regular hours, cut short or cancelled by the calendar's closure notices. */
-function hoursOn(lib, code, d) {
-  const reg = lib.branches[code].hours?.[DAYS[d.getDay()]];
+function hoursOn(lib, code, d, notices) {
+  const reg = lib.branches[code].hours?.[DAYS[d.getUTCDay()]];
   if (!reg) return null;
-  let [open, close] = [at(d, reg[0]), at(d, reg[1])];
-  for (const c of closures(lib, 60)) {
-    if (day0(c._s).getTime() !== day0(d).getTime()) continue;
-    if (c.branch && c.branch !== code) continue;
-    const m = c.title.match(/CLOSE[SD]?\s+AT\s+(\d{1,2})(?::(\d\d))?\s*([AP])\.?M/i);
-    if (m) close = at(d, `${(+m[1] % 12) + (m[3].toUpperCase() === "P" ? 12 : 0)}:${m[2] || "00"}`);
-    else return null;
+  const open = at(d, reg[0]);
+  let close = at(d, reg[1]);
+  for (const c of notices) {
+    if (!covers(c, +d) || (c.branch && c.branch !== code)) continue;
+    if (c.cutoff == null) return null;
+    close = new Date(Math.min(+close, +d + c.cutoff * 60000));
   }
   return close > open ? [open, close] : null;
 }
 /** "Open now · until 8 PM" or "Closed · opens Mon 9 AM". */
 export function openStatus(lib, code) {
   if (!lib.branches[code].hours) return null;
-  const now = cardNow(), today = hoursOn(lib, code, now);
-  if (CARD) return today ? { open: true, text: `Open ${fmtTime(today[0])} – ${fmtTime(today[1])} today` } : { open: false, text: "Closed today" }; // a share picture: the day's hours
+  const instant = new Date(), now = localNow(instant), day = +day0(now);
+  const notices = closures(lib, 8, instant), today = hoursOn(lib, code, new Date(day), notices);
+  if (CARD) return today ? { open: true, text: `Open ${fmtTime(today[0])} – ${fmtTime(today[1])} today` } : { open: false, text: "Closed today" };
   if (today && now >= today[0] && now < today[1]) return { open: true, text: `Open until ${fmtTime(today[1])}` };
   for (let i = 0; i < 8; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), hrs = hoursOn(lib, code, d);
-    if (hrs && hrs[0] > now) return { open: false, text: `Closed · opens ${i === 0 ? "" : i === 1 ? "tomorrow " : `${d.toLocaleDateString("en-US", { weekday: "short" })} `}${fmtTime(hrs[0])}` };
+    const d = new Date(day + i * DAY), hrs = i ? hoursOn(lib, code, d, notices) : today;
+    if (hrs && hrs[0] > now) return { open: false, text: `Closed · opens ${i === 0 ? "" : i === 1 ? "tomorrow " : `${d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })} `}${fmtTime(hrs[0])}` };
   }
   return { open: false, text: "Closed" };
 }

@@ -12,6 +12,7 @@ import { ncSession, usSenate } from "./sections/sessions.js";
 import { homeschoolNext } from "./sections/foxfire.js";
 import { earlyClose } from "./sections/editions.js";
 import { recordings } from "./sections/boards.js";
+import { libraryToday } from "./sections/library.js";
 import { openToday, timeRange } from "./sections/food.js";
 import { nextSession } from "./sections/skateland.js";
 import { freshGallery } from "./sections/romanda.js";
@@ -395,11 +396,10 @@ const RULES = {
     return null;
   },
   library(D, now) {
-    const today = ymd(now), here = new Set((D.library?.kannapolis_branches || []).map((b) => b.code || b));
-    const ev = (D.library?.events || []).filter((e) => !e.closure && e.start?.slice(0, 10) === today && (!here.size || here.has(e.branch)));
-    const closed = (D.library?.events || []).find((e) => e.closure && e.start?.slice(0, 10) === today && (!here.size || here.has(e.branch)));
-    if (closed) return { score: 55, reason: `${closed.venue || "Library"} closed today` };
-    return ev.length ? { score: 34, reason: `${ev.length} event${ev.length > 1 ? "s" : ""} at the Kannapolis library today` } : null;
+    if (!D.library) return null;
+    const { notice, count } = libraryToday(D.library, now);
+    if (notice) return { score: 55, reason: notice };
+    return count ? { score: 34, reason: `${count} event${count > 1 ? "s" : ""} at the Kannapolis library today` } : null;
   },
   drought(D, now) {
     const c = D.drought?.city; if (!c?.level) return null;

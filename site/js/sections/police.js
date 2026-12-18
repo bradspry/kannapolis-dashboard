@@ -23,7 +23,7 @@ export function callButtons(dept, { compact = false } = {}) {
 
 /** Notices still open (e.g. a comment deadline). */
 export function activeNotices(police) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA");  // the local day, not UTC's, which turns over at 7 PM Eastern
   return (police.notices || []).filter((n) => !n.until || n.until >= today);
 }
 

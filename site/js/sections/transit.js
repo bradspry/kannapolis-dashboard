@@ -4,6 +4,8 @@
 import { h, fill } from "../ui.js";
 import { makeMap, maplibregl, firstLabelLayer } from "../maps.js";
 import { fetchFeed } from "../gtfsrt.js";
+import { clock, fmtDate, hm, holidayOn, nextAt, serviceStatus, shuttleStatus, upcomingHoliday } from "../transit-time.js";
+export { clock, holidays, nextAt, serviceStatus, shuttleStatus, upcomingHoliday } from "../transit-time.js";
 
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
@@ -11,68 +13,7 @@ const NS = "http://www.w3.org/2000/svg";
 const svgEl = (tag, attrs = {}) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v); return el; };
 const MILE_M = 1609.344;
 
-// ---------- time & service ----------
-const hm = (s) => { const [a, b] = s.split(":").map(Number); return a * 60 + b; };
-export function clock(min) {
-  const h24 = Math.floor(min / 60) % 24, m = min % 60;
-  return `${h24 % 12 || 12}:${String(m).padStart(2, "0")} ${h24 < 12 ? "AM" : "PM"}`;
-}
-const nowMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const nthWeekday = (y, m, wd, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((wd - d.getDay() + 7) % 7) + (n - 1) * 7); return d; };
-const lastWeekday = (y, m, wd) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - ((d.getDay() - wd + 7) % 7)); return d; };
-
-/** Rider's six no-service holidays for a year, as { "YYYY-MM-DD": name }. */
-export function holidays(y) {
-  return {
-    [ymd(new Date(y, 0, 1))]: "New Year's Day", [ymd(lastWeekday(y, 4, 1))]: "Memorial Day", [ymd(new Date(y, 6, 4))]: "July 4th",
-    [ymd(nthWeekday(y, 8, 1, 1))]: "Labor Day", [ymd(nthWeekday(y, 10, 4, 4))]: "Thanksgiving Day", [ymd(new Date(y, 11, 25))]: "Christmas Day",
-  };
-}
-const holidayOn = (d) => holidays(d.getFullYear())[ymd(d)] || null;
-const svcOf = (d) => (d.getDay() === 0 || d.getDay() === 6 ? "weekend" : "weekday");
-const dayName = (d, now) => { const t = new Date(now); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
-  const diff = Math.round((x - t) / 864e5); return diff === 0 ? "today" : diff === 1 ? "tomorrow" : x.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }); };
-
-/** Is a service with weekday/weekend hours (and Rider's holidays) running? { running, text, short }. */
-export function serviceStatus(hours, now = new Date(), { holidaysOff = true, label = "Buses", line = false } = {}) {
-  const today = holidaysOff ? holidayOn(now) : null;
-  const [o, c] = (hours[svcOf(now)] || []).map(hm);
-  if (!today && o != null && nowMin(now) >= o && nowMin(now) < c) return { running: true, text: line ? `${label} open until ${clock(c)}` : `${label} running now, until ${clock(c)}`, short: `Running until ${clock(c)}` };
-  for (let i = 0; i < 8; i++) {
-    const d = new Date(now); d.setDate(d.getDate() + i);
-    const hol = holidaysOff ? holidayOn(d) : null, [oo] = (hours[svcOf(d)] || []).map(hm);
-    if (hol || oo == null || (i === 0 && nowMin(now) >= oo)) continue;
-    const when = `${dayName(d, now)} at ${clock(oo)}`;
-    return { running: false, text: `${today ? `Closed today (${today}). ` : ""}${line ? `${label} opens ${when}` : `Next ${label.toLowerCase()} ${when}`}`, short: `${today ? today : "Not running"} · next ${when}`, holiday: today };
-  }
-  return { running: false, text: "No service scheduled", short: "No service scheduled" };
-}
-
-/** Next holiday within `days`, for a heads-up line. */
-export function upcomingHoliday(now = new Date(), days = 10) {
-  for (let i = 1; i <= days; i++) { const d = new Date(now); d.setDate(d.getDate() + i); const n = holidayOn(d); if (n) return { name: n, when: dayName(d, now) }; }
-  return null;
-}
-
 export const statusLine = (st, cls = "") => h("div", { class: `lib-status tr-status ${cls}` }, h("span", {}, h("i", { class: st.running ? "on" : "off", "aria-hidden": "true" }), st.text));
-
-// ---------- shuttle ----------
-/** West Avenue Express: running now / next run / off season. */
-export function shuttleStatus(sh, now = new Date()) {
-  const [o, c] = sh.hours.map(hm), [s0, s1] = sh.season.map((s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); });
-  const end = new Date(s1); end.setHours(23, 59);
-  const isDay = (d) => sh.days.includes(d.getDay()) && d >= new Date(s0.getFullYear(), s0.getMonth(), s0.getDate()) && d <= end;
-  if (isDay(now) && nowMin(now) >= o && nowMin(now) < c) return { running: true, text: `Running now, about every ${sh.every_minutes} minutes, until ${clock(c)}`, short: `Running until ${clock(c)}` };
-  for (let i = 0; i < 400; i++) {
-    const d = new Date(now); d.setDate(d.getDate() + i); d.setHours(12, 0, 0, 0);
-    if (!isDay(d) || (i === 0 && nowMin(now) >= o)) continue;
-    const when = `${dayName(d, now)}, ${clock(o)}–${clock(c)}`;
-    return { running: false, text: `Next: ${when}`, short: `Next ${when}` };
-  }
-  return { running: false, text: `Season over (it ran ${fmtDate(sh.season[0])}–${fmtDate(sh.season[1])}); watch for its return in the spring`, short: "Season over; back in the spring", off: true };
-}
-const fmtDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
 
 // ---------- geometry ----------
 function meters(a, b) { // [lon, lat] pairs
@@ -97,18 +38,6 @@ export function milesToRoute(t, lon, lat) {
 const localRoutes = (t) => t.routes.filter((r) => !/express/i.test(r.name));
 
 // ---------- schedule ----------
-/** Next departures from a stop (index), today, as [{ route, at (minutes), toward }]. */
-export function nextAt(t, stopIdx, now = new Date(), n = 4) {
-  if (holidayOn(now)) return [];
-  const svc = svcOf(now), m = nowMin(now), out = [];
-  for (const [ri, s, stops, times] of t.trips) {
-    if (s !== svc) continue;
-    const i = stops.indexOf(stopIdx);
-    if (i < 0 || i === stops.length - 1 || times[i] < m) continue;
-    out.push({ route: t.routes[ri], at: times[i], toward: t.stops[stops[stops.length - 1]].name });
-  }
-  return out.sort((a, b) => a.at - b.at).slice(0, n);
-}
 const nearestStop = (t, lon, lat) => t.stops.map((s, i) => ({ s, i, m: meters([lon, lat], [s.lon, s.lat]) })).sort((a, b) => a.m - b.m)[0];
 
 // ---------- live data (shared by tiles and windows) ----------
