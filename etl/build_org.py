@@ -20,7 +20,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, OUT, SITE, USER_AGENT, log, write_json
+from common import MANUAL, OUT, SITE, USER_AGENT, kannapolis_today, log, write_json
 
 STAFF_DIR = SITE / "photos" / "staff"
 ADMIN_PAGE = "https://www.kannapolisnc.gov/Government-Departments/Administration"
@@ -53,14 +53,17 @@ def watch(data: dict) -> None:
     news = OUT / "news.json"
     items = json.loads(news.read_text()).get("items", []) if news.exists() else []
     for n in items:
-        if n.get("date", "") > checked and POSITION_NEWS.search(n.get("title", "")):
+        # City News preserves undated releases but they cannot establish
+        # a change since the chart was last checked.
+        published = n.get("date")
+        if published and published > checked and POSITION_NEWS.search(n.get("title", "")):
             log(f"org: City release \"{n['title']}\" ({n['date']}) may change a position; the hand-kept chart needs updating ({n.get('url', '')})")
 
 
 def main() -> None:
     data = json.loads((MANUAL / "org_chart.json").read_text())
     ids = {p["id"] for p in data["people"]}
-    today = dt.date.today().isoformat()
+    today = kannapolis_today().isoformat()
     for p in data["people"]:
         nxt = p.pop("successor", None)  # an announced change with a date (Barnette, Dec. 23, 2026): shown ahead, applied on the day
         if nxt and today >= nxt["from"]:
