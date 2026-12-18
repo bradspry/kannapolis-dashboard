@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 
 from common import MANUAL, log, repo_constants, repo_file, write_json
 
@@ -21,14 +22,51 @@ P = "data/processed/north_carolina_"
 
 
 def rows(name: str) -> list[dict]:
-    return list(csv.DictReader(io.StringIO(repo_file(REPO, f"{P}{name}.csv"))))
+    # The statewide CSV can map distinct residence details to one display
+    # group. Key the source by detail, not the condensed group label.
+    # Never double-count a repeated row or silently choose between competing totals.
+    column = "residence" if name == "state_residence" else "leaid"
+    unique = {}
+    for row in csv.DictReader(io.StringIO(repo_file(REPO, f"{P}{name}.csv"))):
+        detail = row.get("residence_detail") if column == "residence" else None
+        key = (detail or row[column], row["school_year"])
+        if not all(key) or (key in unique and unique[key] != row):
+            raise ValueError(f"{name}: missing or conflicting school-year key")
+        unique[key] = row
+    return list(unique.values())
 
 
 def num(v: str | None) -> float | None:
     try:
-        return float(v) if v not in (None, "") else None
-    except ValueError:
+        value = float(v)
+        return value if math.isfinite(value) and value >= 0 else None
+    except (TypeError, ValueError):
         return None
+
+
+def chart_start(row: dict) -> int:
+    """The table label and the chart's x coordinate refer to the same school year."""
+    start = int(row["school_year_start"])
+    if row["school_year"] != f"{start}-{start + 1}":
+        raise ValueError("inconsistent school year and start")
+    return start
+
+
+def align_years(districts: list[dict], covid_years) -> None:
+    # The comparison table takes its labels from district zero and reads
+    # the same index for every district. Leave a gap, not a shifted count.
+    # State history is matched separately by label and may start later.
+    timeline = sorted({(y["start"], y["year"]) for d in districts for y in d["years"]})
+    for district in districts:
+        by_year = {y["year"]: y for y in district["years"]}
+        aligned = []
+        for start, year in timeline:
+            row = by_year.get(year)
+            if row is None:
+                row = {key: None for key in district["years"][0]}
+                row.update(year=year, start=start, covid=year in covid_years)
+            aligned.append(row)
+        district["years"] = aligned
 
 
 def main() -> None:
@@ -45,7 +83,7 @@ def main() -> None:
             n, e = num(r["homeless_enrolled"]), enroll.get((leaid, sy))
             pt, p517 = popn.get((leaid, sy), (None, None))
             poor = num(r["children_5_17_poverty"])
-            years.append({"year": sy, "start": int(r["school_year_start"]), "students": n, "status": r["homeless_status"],
+            years.append({"year": sy, "start": chart_start(r), "students": n, "status": r["homeless_status"],
                           "enrollment": e, "per_1000_enrolled": rate(n, e, 1000), "per_1000_children": rate(n, p517, 1000),
                           "per_100_poor": rate(n, poor, 100), "children_in_poverty": poor, "poverty_rate": num(r["saipe_poverty_rate_pct"]),
                           "population": pt, "children_5_17": p517, "subgrantee": r.get("mv_subgrantee") == "True",
@@ -58,20 +96,31 @@ def main() -> None:
             state_enr[r["school_year"]] = state_enr.get(r["school_year"], 0) + v
     by_year: dict[str, dict] = {}
     for r in res:
-        y = by_year.setdefault(r["school_year"], {"year": r["school_year"], "start": int(r["school_year_start"]), "students": 0, "residence": {}})
+        y = by_year.setdefault(r["school_year"], {"year": r["school_year"], "start": chart_start(r), "students": None, "residence": {}})
         v = num(r["students"])
-        y["residence"][r["residence"]] = v
+        group = r["residence"]
+        previous = y["residence"].setdefault(group, None)
         if v is not None:
-            y["students"] += v
+            y["residence"][group] = (previous or 0) + v
+            y["students"] = (y["students"] or 0) + v
     state = []
     for y in sorted(by_year.values(), key=lambda y: y["start"]):
         y["enrollment"] = state_enr.get(y["year"])
-        y["per_1000_enrolled"] = rate(y["students"] or None, y["enrollment"], 1000)
+        y["per_1000_enrolled"] = rate(y["students"], y["enrollment"], 1000)
         y["covid"] = y["year"] in cfg["COVID_YEARS"]
         state.append(y)
+    if not any(y["students"] is not None for y in state):
+        raise ValueError("state_residence: no reported counts")
+    if not districts or any(all(y["students"] is None for y in d["years"]) for d in districts):
+        raise ValueError("lea_homeless: missing district counts")
     last = districts[0]["years"][-1]
-    counts = ", ".join("%s %.0f" % (d["short"], d["years"][-1]["students"] or 0) for d in districts)
-    log(f"homeless: {counts} in {last['year']}; NC {state[-1]['students']:,.0f}")
+    counts = []
+    for d in [*districts, {"short": "NC", "years": state}]:
+        y = d["years"][-1]
+        total = f"{y['students']:,.0f}" if y["students"] is not None else "unreported"
+        counts.append(f"{d['short']} {total} ({y['year']})")
+    log("homeless: " + ", ".join(counts))
+    align_years(districts, cfg["COVID_YEARS"])
     contacts = json.loads((MANUAL / "homeless.json").read_text())
     for d in districts:  # who families call: each district's McKinney-Vento liaison (data/manual/homeless.json)
         d["liaison"] = contacts["liaisons"].get(d["leaid"])
