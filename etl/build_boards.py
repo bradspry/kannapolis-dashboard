@@ -68,10 +68,18 @@ def headshot(th: Thumbs, url: str | None) -> str | None:
 
 
 def keep_meetings(prev: dict, fresh: list[dict]) -> list[dict]:
-    """Meetings read before stay (so the last one held stays on the widget); fresh ones replace them by date."""
-    by = {m["date"]: m for m in prev.get("meetings", [])}
-    by.update({m["date"]: m for m in fresh})
-    return sorted(by.values(), key=lambda m: (m["date"], m.get("time") or ""))
+    """Keep earlier dates. A refreshed day can have both a work session and a business meeting."""
+    for m in fresh:
+        if dt.date.fromisoformat(m["date"]).isoformat() != m["date"] or not isinstance(m["kind"], str) or not m["kind"].strip():
+            raise ValueError("invalid meeting date or kind")
+        for field in ("time", "end", "closed"):
+            if m.get(field) is not None and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", m[field]):
+                raise ValueError("invalid meeting time")
+    days = {m["date"] for m in fresh}
+    kept = [m for m in prev.get("meetings", []) if m["date"] not in days]
+    # A corrected time for the same kind replaces the earlier listing, as before.
+    current = {(m["date"], m["kind"]): m for m in fresh}
+    return sorted([*kept, *current.values()], key=lambda m: (m["date"], m.get("time") or "", m["kind"]))
 
 
 def ordered(members: list[dict]) -> list[dict]:
@@ -201,12 +209,22 @@ def rss(prev: dict, th: Thumbs, hand: dict) -> dict:
     j = next((k for k, r in enumerate(rules) if re.search(r"courteous", r)), len(rules) - 1)
     meetings = []
     for line in get(f"{RSS_DATES}/export?format=txt", delay=1).splitlines():
-        m = re.match(r"\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s{2,}(\S.*?)\s{2,}(\S.*?)\s*$", line)
+        m = re.match(r"\s*([A-Z][a-z]+ \d{1,2}, \d{4})(?:\s{2,}|\t)(\S.*?)(?:\s{2,}|\t)(\S.*?)\s*$", line)
         if not m:
             continue
-        cancelled = "CANCEL" in m.group(2).upper()
-        meetings.append({"date": dt.datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat(), "kind": re.sub(r"\s+Meeting$", "", m.group(3).strip()) if "Work Session" in m.group(3) else m.group(3).strip(),
-                         "time": None if cancelled else clock(m.group(2)), "cancelled": cancelled or None, "place": hand["place"]})
+        try:
+            date = dt.datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+        except ValueError:
+            log("rss board: unreadable meeting date; skipping one row")
+            continue
+        # The status may be in the time column or a label on the meeting kind.
+        label = m.group(3).strip()
+        kind = re.sub(r"^cancell?ed\s*[:\-–—]\s*|\s*(?:\(cancell?ed\)|[\-–—]\s*cancell?ed)$", "", label, flags=re.I)
+        cancelled = "CANCEL" in m.group(2).upper() or kind != label
+        if "Work Session" in kind:
+            kind = re.sub(r"\s+Meeting$", "", kind)
+        meetings.append({"date": date, "kind": kind or label, "time": None if cancelled else clock(m.group(2)),
+                         "cancelled": cancelled or None, "place": hand["place"]})
     if not meetings:
         raise RuntimeError("rss board: no meeting dates in the district's Google Doc; its layout may have changed")
     videos = []
@@ -279,6 +297,20 @@ def main() -> None:
             b = fn(prev, th, hand[slug])
         except Exception as e:  # noqa: BLE001 - one district's site changing leaves the others (and keeps its last copy)
             log(f"{slug}: FAILED ({type(e).__name__}: {e}); keeping the last copy")
+            # CCS dates are maintained separately. A roster or minutes outage must not
+            # block a correction, or make the saved roster and photos look newly read.
+            if slug == "ccsboard" and prev.get("generated"):
+                try:
+                    fresh = hand[slug]["meetings"]
+                    if not fresh:
+                        continue
+                    meetings = keep_meetings(prev, fresh)
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    log("ccs board: hand-kept meetings unreadable; keeping the last dates")
+                else:
+                    if meetings != prev.get("meetings"):
+                        log("ccs board: using updated meeting dates with the saved board")
+                        write_json("ccsboard.json", {**prev, "meetings": meetings})
             continue
         for v in b["videos"][:6]:  # the previews shown: small copies (the feeds' images are up to 960px wide)
             if v.get("thumb") and not v["thumb"].startswith("thumbs/"):
