@@ -54,7 +54,7 @@ LEADERSHIP = re.compile(r"\b(sworn in|swear\w* in|take\w* office|took office|ele
 # summary that was still ahead when it was published. Weekdays ("moved to Saturday") count only with a word that looks
 # ahead (will, moved to, this weekend, tonight...), so a report of something that happened "Saturday" isn't an event.
 MONTH_NUM = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
-DATED = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b")
+DATED = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b(?:(?:,\s*|\s+)(\d{4})\b)?")
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 AHEAD = re.compile(r"\b(will|moved to|postponed|rescheduled|this (?:week|weekend|saturday|sunday|friday)|tonight|upcoming|join|ahead of|returns?)\b", re.I)
 
@@ -63,14 +63,22 @@ def event_date(text: str, published: str) -> str | None:
     import datetime as dt
     pub = dt.date.fromisoformat(published)
     found = []
+    cutoff = pub - dt.timedelta(days=60)
+    ahead = pub + dt.timedelta(days=305)
     for m in DATED.finditer(text):
         mon = MONTH_NUM[m.group(1)[:3].lower()]
+        day = int(m.group(2))
+        # Only infer a year when the publisher didn't specify one. Decide before
+        # constructing the date: Feb. 29 may be valid next year but not this year.
+        year = int(m.group(3)) if m.group(3) else pub.year
+        if not m.group(3) and (year, mon, day) < (cutoff.year, cutoff.month, cutoff.day):
+            year += 1  # "Jan. 3" in a December story
+        elif not m.group(3) and (year, mon, day) > (ahead.year, ahead.month, ahead.day):
+            year -= 1  # "Dec. 26" in a January story
         try:
-            d = dt.date(pub.year, mon, int(m.group(2)))
+            d = dt.date(year, mon, day)
         except ValueError:
             continue
-        if d < pub - dt.timedelta(days=60):  # "Jan. 3" in a December story: next year
-            d = d.replace(year=pub.year + 1)
         if d >= pub:
             found.append(d)
     if AHEAD.search(text):
@@ -78,8 +86,10 @@ def event_date(text: str, published: str) -> str | None:
             found.append(pub)
         if re.search(r"\bthis weekend\b", text, re.I):  # through that Sunday
             found.append(pub + dt.timedelta(days=(6 - pub.weekday()) % 7))
-        for w in re.findall(r"\b(" + "|".join(WEEKDAYS) + r")\b", text, re.I):
-            found.append(pub + dt.timedelta(days=(WEEKDAYS.index(w.lower()) - pub.weekday()) % 7))
+        for w in re.finditer(r"\b(" + "|".join(WEEKDAYS) + r")\b", text, re.I):
+            if DATED.match(text[w.end():].lstrip(", ")):
+                continue  # "Saturday, May 16" isn't necessarily this coming Saturday
+            found.append(pub + dt.timedelta(days=(WEEKDAYS.index(w.group(1).lower()) - pub.weekday()) % 7))
     return max(found).isoformat() if found else None
 
 
@@ -142,20 +152,27 @@ def inset(small: str, big: str) -> bool:
     0.8 or more anywhere counts as the same photo (that portrait scores 0.93; two different photos of one event, 0.61)."""
     import numpy as np
     from PIL import Image
-    def gray(p, h):
-        im = Image.open(OUT / p).convert("L")
+    def gray(im, h):
         return np.asarray(im.resize((max(1, round(im.width * h / im.height)), h)), dtype=float)
     def norm(m):
-        return (m - m.mean()) / (m.std() + 1e-6)
-    B = gray(big, 64)
+        # Last two axes = a single window; the leading axis can batch several windows.
+        return (m - m.mean(axis=(-2, -1), keepdims=True)) / (m.std(axis=(-2, -1), keepdims=True) + 1e-6)
+    with Image.open(OUT / small) as source:
+        small_image = source.convert("L")
+    with Image.open(OUT / big) as source:
+        B = gray(source.convert("L"), 64)
     for h in range(26, 65, 3):
-        S = gray(small, h)
+        S = gray(small_image, h)
         if S.shape[1] > B.shape[1]:
             continue
-        s, (sh, sw) = norm(S), S.shape
-        for y in range(0, B.shape[0] - sh + 1, 2):
-            for x in range(0, B.shape[1] - sw + 1, 2):
-                if (s * norm(B[y:y + sh, x:x + sw])).mean() >= 0.8:
+        s = norm(S)
+        # Same two-pixel stride and threshold. The view is zero-copy; limit working memory
+        # by normalizing just a few windows at a time, not the entire search grid.
+        windows = np.lib.stride_tricks.sliding_window_view(B, S.shape)[::2, ::2]
+        for row in windows:
+            for x in range(0, len(row), 32):
+                scores = (s * norm(row[x:x + 32])).mean(axis=(-2, -1))
+                if np.any(scores >= 0.8):
                     return True
     return False
 
@@ -199,10 +216,17 @@ def main() -> None:
         add({"title": s["title"], "date": s["date"], "dek": s.get("excerpt") or "", "image": s.get("image"), "focus": s.get("focus"), "image_from": s.get("image_from"), "byline": None,
              "kinds": ["press"], "kannapolis": True, "column": False, "service": False},
             [{**l, "widget": "alerts"} for l in s["links"]])
+    undated = 0
     for n in city.get("items", []):
+        if not n.get("date"):
+            # City News can show an undated item; ranking and merging cannot.
+            undated += 1
+            continue
         add({"title": n["title"], "date": n["date"], "dek": n.get("snippet") or "", "image": None, "byline": None,
              "kinds": ["city"], "kannapolis": True, "column": False, "service": bool(SERVICE.search(n["title"]))},
             [{"outlet": "City of Kannapolis", "url": n["url"], "title": n["title"], "widget": "news"}])
+    if undated:
+        log(f"frontpage: couldn't read {undated} City release date(s); kept those items in City News only")
     for i, s in enumerate(stories):
         s["id"] = f"s{i}"
         named = s["kannapolis"] or any(KANNAPOLIS.search(x.get("title", "")) for x in s["links"])

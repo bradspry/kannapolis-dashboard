@@ -44,21 +44,38 @@ def text(s: str | None) -> str:
 
 def parse(xml: bytes) -> list[dict]:
     posts = []
-    for it in ET.fromstring(xml).find("channel").findall("item"):
-        when = email.utils.parsedate_to_datetime(it.findtext("pubDate")).astimezone(ET_ZONE)
+    channel = ET.fromstring(xml).find("channel")
+    if channel is None:
+        raise ValueError("no RSS channel")
+    items = channel.findall("item")
+    for it in items:
+        title, url = text(it.findtext("title")), (it.findtext("link") or "").strip()
+        if not title or not url:
+            continue
+        try:
+            when = email.utils.parsedate_to_datetime(it.findtext("pubDate") or "")
+            if when.tzinfo is None:  # RSS -0000 is UTC, not the build machine's timezone
+                when = when.replace(tzinfo=dt.timezone.utc)
+            when = when.astimezone(dt.timezone.utc)
+            day = when.astimezone(ET_ZONE).date().isoformat()
+        except (ValueError, OverflowError):
+            continue
         enc = it.find("enclosure")
         body = text(it.findtext("content:encoded", namespaces=NS))
-        posts.append({
-            "title": text(it.findtext("title")),
-            "url": (it.findtext("link") or "").strip(),
-            "date": when.date().isoformat(),
+        posts.append((when, {
+            "title": title,
+            "url": url,
+            "date": day,
             "subtitle": text(it.findtext("description")),
             "byline": text(it.findtext("dc:creator", namespaces=NS)),
             "image": enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None,
             # Kannapolis in the headline, subtitle or story: the widget can show just those
-            "kannapolis": bool(re.search(r"\bKannapolis\b", f"{it.findtext('title')} {it.findtext('description')} {body}")),
-        })
-    return posts
+            "kannapolis": bool(re.search(r"\bKannapolis\b", f"{it.findtext('title')} {it.findtext('description')} {body}", re.I)),
+        }))
+    if len(items) != len(posts):
+        log(f"compass: couldn't read {len(items) - len(posts)} of {len(items)} feed entries")
+    # Newest publication wins even when a feed reorders repeated entries.
+    return [p for _, p in sorted(posts, key=lambda pair: (pair[0], pair[1]["url"]), reverse=True)]
 
 
 def main() -> None:
@@ -72,7 +89,7 @@ def main() -> None:
         new = []
     if not new and not old:
         raise RuntimeError("no Cabarrus Compass posts")
-    cutoff = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
+    cutoff = (dt.datetime.now(ET_ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
     seen = {h["url"] for h in info.get("hide", [])}  # posts hidden by hand (manual compass.json "hide")
     posts = []
     for p in new + old:  # newest copy of each post wins
