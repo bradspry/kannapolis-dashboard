@@ -13,10 +13,10 @@ named in CONGRESS."""
 from __future__ import annotations
 
 import datetime as dt
-import html
 import json
 import re
 import urllib.request
+from xml.etree import ElementTree as ET
 
 from common import MANUAL, OUT, USER_AGENT, Thumbs, face_crop, log, write_json
 
@@ -33,9 +33,16 @@ def get(url: str) -> str:
         return r.read().decode("utf-8-sig", "replace")
 
 
-def tag(x: str, name: str) -> str:
-    m = re.search(rf"<{name}[^>]*>(.*?)</{name}>", x, re.S)
-    return html.unescape(m.group(1)).strip() if m else ""
+def roster(url: str) -> ET.Element:
+    """A partial response is not a new roster, even if local rows closed before the interruption."""
+    try:
+        return ET.fromstring(get(url))
+    except ET.ParseError as exc:
+        raise RuntimeError("federal: incomplete member roster") from exc
+
+
+def tag(row: ET.Element, name: str) -> str:
+    return (row.findtext(".//" + name) or "").strip()
 
 
 def ordinal(n: int) -> str:
@@ -55,25 +62,36 @@ def districts(geoid: str) -> list[dict]:
 
 
 def representatives(state: str, wanted: list[dict], th: Thumbs) -> tuple[list[dict], int]:
-    xml = get(CLERK)
+    xml = roster(CLERK)
     congress = int(tag(xml, "congress-num") or 0)
-    lst = xml[xml.find("<committees>"):]  # the Clerk's committee list (members' assignments come before it)
-    names = {c: tag(body, "committee-fullname") for c, body in re.findall(r'<committee [^>]*comcode="(\w+)"[^>]*>(.*?)</committee>', lst, re.S)}
+    if not congress:
+        raise RuntimeError("federal: missing Congress in House roster")
+    names = {c.get("comcode"): tag(c, "committee-fullname") for c in xml.findall(".//committees/committee")}
     sites = house_sites(state)
     out = []
     for d in wanted:
         sd = f"{state}{d['district']:02d}"
-        m = next((x for x in re.findall(r"<member>(.*?)</member>", xml, re.S) if f"<statedistrict>{sd}</statedistrict>" in x), None)
-        info = tag(m, "member-info") if m else ""
-        if not info or not tag(info, "lastname"):
+        matches = [m for m in xml.iter("member") if tag(m, "statedistrict") == sd]
+        if len(matches) != 1:
+            raise RuntimeError(f"federal: expected one House record for {sd}")
+        m = matches[0]
+        info = m.find(".//member-info")
+        if info is None:
+            raise RuntimeError(f"federal: missing member data for {sd}")
+        bio, name, last = tag(info, "bioguideID"), tag(info, "official-name"), tag(info, "lastname")
+        # Preserve an explicit district record with an empty seat, not a missing district.
+        if (not bio and info.find(".//lastname") is not None
+                and all(label.lower() in ("", "vacant") for label in (name, last))):
             out.append({"id": sd, "chamber": "House", "district": d["district"], "share": d["share"], "vacant": True})
             continue
-        bio = tag(info, "bioguideID")
+        if not bio or not name or not last:
+            raise RuntimeError(f"federal: incomplete House member for {sd}")
+        sworn = next((date for el in info.iter("sworn-date") if re.fullmatch(r"\d{8}", date := el.get("date", ""))), None)
         out.append({"id": bio, "chamber": "House", "title": "Representative", "district": d["district"], "share": d["share"],
-                    "name": tag(info, "official-name"), "party": PARTY.get(tag(info, "party"), tag(info, "party")),
+                    "name": name, "party": PARTY.get(tag(info, "party"), tag(info, "party")),
                     "office": f"{tag(info, 'office-room')} {tag(info, 'office-building')}", "phone": tag(info, "phone"),
-                    "sworn": re.search(r'<sworn-date date="(\d{8})"', info).group(1) if re.search(r'<sworn-date date="(\d{8})"', info) else None,
-                    "committees": [names.get(c, c) for c in re.findall(r'<committee comcode="(\w+)"', m)],
+                    "sworn": sworn,
+                    "committees": [names.get(code) or code for c in m.iter("committee") if (code := c.get("comcode"))],
                     "website": sites.get(d["district"]), "photo": headshot(th, f"https://clerk.house.gov/images/members/{bio}.jpg"),
                     "page": f"https://clerk.house.gov/members/{bio}"})
     return out, congress
@@ -106,17 +124,21 @@ def headshot(th: Thumbs, url: str | None) -> str | None:
 
 
 def senators(state: str, photos: dict, th: Thumbs) -> list[dict]:
-    xml = get(SENATE)
+    xml = roster(SENATE)
     out = []
-    for m in re.findall(r"<member>(.*?)</member>", xml, re.S):
+    for m in xml.iter("member"):
         if tag(m, "state") != state:
             continue
         bio = tag(m, "bioguide_id")
+        if not bio or not tag(m, "last_name") or any(s["id"] == bio for s in out):
+            raise RuntimeError(f"federal: incomplete or duplicate Senate member for {state}")
         out.append({"id": bio, "chamber": "Senate", "title": "Senator", "name": f"{tag(m, 'first_name')} {tag(m, 'last_name')}",
                     "party": PARTY.get(tag(m, "party"), tag(m, "party")), "office": tag(m, "address"), "phone": tag(m, "phone"),
                     "contact": tag(m, "email"), "website": tag(m, "website"), "class": tag(m, "class"),
                     "photo": headshot(th, photos.get(bio))})
-    if len(out) != 2:
+    if not out or len(out) > 2:
+        raise RuntimeError(f"federal: unexpected Senate roster for {state}")
+    if len(out) == 1:
         log(f"federal: {len(out)} senators listed for {state}")
     return sorted(out, key=lambda s: s["name"].split()[-1])
 
@@ -129,8 +151,16 @@ def main() -> None:
     sens = senators(info["state"], info["senator_photos"], th)
     th.prune()
     if congress and congress != CONGRESS:
-        log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis's districts come from the Census file for the "
-            f"{ordinal(CONGRESS)}: check whether a newer district file exists and update CONGRESS")
+        newer = CENSUS.replace(f"_cd{CONGRESS}20_", f"_cd{congress}20_")
+        try:  # the Census Bureau posts a new Congress's district file some months in: a problem only once it's there to switch to
+            posted = f"GEOID_CD{congress}_20" in get(newer).split("\n", 1)[0]
+        except Exception:  # noqa: BLE001 - not posted yet (404) or not reachable today
+            posted = False
+        if posted:
+            log(f"federal: the House Clerk lists the {ordinal(congress)} Congress and the Census Bureau has posted its district file ({newer}); CONGRESS needs updating")
+        else:
+            log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis's districts come from the Census file for the "
+                f"{ordinal(CONGRESS)}: check whether a newer district file exists and update CONGRESS")
     log("federal: " + "; ".join(f"NC-{r['district']} ({r['share']:.0%} of Kannapolis): {r.get('name', 'vacant')}" for r in reps)
         + "; senators " + ", ".join(s["name"] for s in sens))
     write_json("federal.json", {"congress": congress, "district_congress": CONGRESS, "representatives": reps, "senators": sens,

@@ -14,25 +14,44 @@ DISTRICTS = ("kcs", "ccs", "rss")
 NO_SCHOOL = {"holiday", "workday", "break"}
 
 
-def days(e: dict) -> list[dt.date]:
-    a, b = dt.date.fromisoformat(e["date"]), dt.date.fromisoformat(e.get("end", e["date"]))
+def district_day(value: str) -> dt.date:
+    day = dt.date.fromisoformat(value)
+    if day.isoformat() != value:
+        raise ValueError(f"district calendar dates must use YYYY-MM-DD: {value}")
+    return day
+
+
+def bounds(e: dict) -> tuple[dt.date, dt.date]:
+    a, b = district_day(e["date"]), district_day(e.get("end", e["date"]))
     if b < a:
         raise ValueError(f"{e['title']} ends before it starts")
-    return [a + dt.timedelta(n) for n in range((b - a).days + 1)]
+    return a, b
 
 
 def build(slug: str) -> None:
     info = json.loads((MANUAL / f"{slug}.json").read_text())
-    off = set()
+    first, last = district_day(info["first_day"]), district_day(info["last_day"])
+    if last < first or first.weekday() > 4 or last.weekday() > 4:
+        raise ValueError(f"{slug}: invalid school year boundaries {first} to {last}")
+    off, ends = set(), {last}
     for e in info["events"]:
-        for end in {e["date"], e.get("end", e["date"])}:
-            if dt.date.fromisoformat(end).weekday() > 4 and not e.get("weekend_ok"):
+        a, b = bounds(e)  # check all ranges, including exams and early dismissals
+        for end in (a, b):
+            if end.weekday() > 4 and not e.get("weekend_ok"):
                 raise ValueError(f"{slug}: {e['title']} on {end} is a weekend")
         if e["kind"] in NO_SCHOOL:
-            off.update(d for d in days(e) if d.weekday() < 5)
-    first, last = dt.date.fromisoformat(info["first_day"]), dt.date.fromisoformat(info["last_day"])
+            start, stop = max(a, first), min(b, last)
+            off.update(start + dt.timedelta(n) for n in range((stop - start).days + 1))
+        elif e["kind"] in ("first", "last") and e["date"] != info[e["kind"] + "_day"]:
+            raise ValueError(f"{slug}: {e['title']} disagrees with the school year dates")
+        elif e["kind"] == "quarter":
+            ends.add(b)
+    if first in off or last in off:
+        raise ValueError(f"{slug}: first or last student day is marked as no school")
     student = [first + dt.timedelta(n) for n in range((last - first).days + 1)]
     student = [d for d in student if d.weekday() < 5 and d not in off]
+    if dt.date.today() > last - dt.timedelta(days=60):  # one school year, by hand: say so before the widget says "School's out for the summer" into the next
+        log(f"{slug}: the {info['year']} calendar ends {last}; data/manual/{slug}.json needs updating with the Board's next calendar")
     if not info.get("terms"):  # the calendar gives no count to check against (Rowan-Salisbury)
         log(f"{slug}: {info['year']} calendar, {len(info['events'])} dates, {len(student)} student days by its dates, unchecked ({first} to {last})")
         write_json(f"{slug}.json", {k: v for k, v in info.items() if not k.startswith("_")})
@@ -40,6 +59,18 @@ def build(slug: str) -> None:
     total = sum(t["days"] for t in info["terms"])
     if len(student) != total:
         raise ValueError(f"{slug}: the calendar implies {len(student)} student days, its own totals {total}; check the transcription")
+    # Check individual totals where the quarter markers identify the term boundaries.
+    # Some districts print only semester totals; others don't publish any breakdown.
+    terms = info["terms"]
+    cuts = sorted(ends)
+    if len(cuts) == 4 and len(terms) == 2 and all(t.get("name", "").lower().startswith("semester") for t in terms):
+        cuts = cuts[1::2]
+    if len(cuts) == len(terms):
+        expected = 0
+        for term, end in zip(terms, cuts):
+            expected += term["days"]
+            if sum(d <= end for d in student) != expected:
+                raise ValueError(f"{slug}: student days through {end} disagree with the term totals")
     info["student_days"] = total
     log(f"{slug}: {info['year']} calendar, {len(info['events'])} dates, {total} student days ({first} to {last})")
     write_json(f"{slug}.json", {k: v for k, v in info.items() if not k.startswith("_")})
