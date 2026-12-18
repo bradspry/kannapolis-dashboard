@@ -84,10 +84,13 @@ def podcast(feed: str) -> list[dict]:
 def main() -> None:
     info = json.loads((MANUAL / "ktown.json").read_text())
     vids = [v for v in videos(info["youtube_channel_id"]) if not v["short"]]
+    kept = {}  # video id -> its last-known audio, used only when the podcast feed can't be read
     try:
         pods = podcast(info["podcast_feed"])
     except Exception as e:  # noqa: BLE001 - the videos still stand on their own
-        log(f"ktown: podcast feed failed ({e}); videos only")
+        prev = OUT / "ktown.json"
+        kept = {ep["video"]["id"]: ep["audio"] for ep in json.loads(prev.read_text()).get("episodes", []) if ep.get("video")} if prev.exists() else {}
+        log(f"ktown: podcast feed failed ({e}); videos only, keeping their last-known audio")
         pods = []
     by_ep = {ep_number(p["title"]): p for p in pods if ep_number(p["title"]) is not None}
     by_title = {norm(p["title"]): p for p in pods}
@@ -100,7 +103,7 @@ def main() -> None:
             used.add(id(p))
         episodes.append({"ep": n, "title": clean_title(v["title"]), "full_title": v["title"], "published": v["published"][:10],
                          "video": {k: v[k] for k in ("id", "url", "thumb", "views")}, "summary": v["summary"],
-                         "audio": {"url": p["audio"], "page": p["page"], "seconds": p["seconds"]} if p and p["audio"] else None})
+                         "audio": {"url": p["audio"], "page": p["page"], "seconds": p["seconds"]} if p and p["audio"] else kept.get(v["id"])})
     # Podcast-only episodes fill in, but only ones newer than the oldest video shown: Podbean sometimes
     # gets an older episode late (EP 69 and 70 went up in October), and those aren't new.
     oldest = min((e["ep"] for e in episodes if e["ep"]), default=0)
