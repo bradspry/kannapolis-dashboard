@@ -45,8 +45,8 @@ jobs:
             echo "No news changes."
           else
             git commit -m "Refresh news ($(date -u "+%Y-%m-%d %H:%M") UTC)"
-            git pull --rebase
-            git push
+            # the maintainer may push in the second between pull and push: retry, as Refresh data does
+            for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
       - name: Report harvester problems (the "Harvester problems" issue; secrets blanked out)
         if: always()

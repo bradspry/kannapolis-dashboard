@@ -39,13 +39,17 @@ jobs:
           python-version: "3.12"
       - name: Install the scrapers' packages
         run: |
-          pip install requests playwright
+          pip install "requests==2.34.2" "playwright==1.66.0" # the versions in use Dec. 16, 2026 (kannapolis-jobs names none); Playwright brings its own Chromium build, so upgrade on purpose
           python -m playwright install --with-deps chromium
       - name: Harvest openings
         env:
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }} # who's calling, in every scraper's User-Agent (kannapolis-jobs/1.0 (...))
           USAJOBS_KEY: ${{ secrets.USAJOBS_KEY }} # the Salisbury VA's openings (USAJOBS Search API; its email is the one in KDASH_CONTACT)
-        run: python etl/build_jobs.py ${{ github.event.schedule == '0 11 * * 0,2-6' && '--daily' || github.event.inputs.employers }}
+          # through the environment, not pasted into the script: a dispatched input can't run commands (the server's token can only start workflows)
+          EMPLOYERS: ${{ github.event.schedule == '0 11 * * 0,2-6' && '--daily' || github.event.inputs.employers }}
+        run: |
+          set -f; case "$EMPLOYERS" in *[!a-z0-9\ -]*) echo "Employers are slugs separated by spaces, or --daily: $EMPLOYERS"; exit 1;; esac
+          python etl/build_jobs.py $EMPLOYERS
       - name: Eat Cakes Bakery (its Bakesy page needs a browser, so it rides along here)
         if: always()
         env:
@@ -61,8 +65,8 @@ jobs:
             echo "No job changes."
           else
             git commit -m "Refresh jobs and Eat Cakes Bakery ($(date -u +%Y-%m-%d))"
-            git pull --rebase
-            git push
+            # the maintainer may push in the second between pull and push: retry, as Refresh data does
+            for i in 1 2 3; do git pull --rebase && git push && break; [ "$i" = 3 ] && exit 1; sleep 15; done
           fi
       - name: Report harvester problems (the "Harvester problems" issue; secrets blanked out)
         if: always()
