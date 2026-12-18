@@ -14,7 +14,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, USER_AGENT, log, write_json
+from common import MANUAL, USER_AGENT, kannapolis_today, log, write_json
 
 BASE = "https://www.editionsbookstore.com"
 CRAWL_DELAY = 11  # robots.txt: Crawl-delay: 10
@@ -84,23 +84,46 @@ def pretty_authors(s: str) -> str | None:
 
 # ---------- events ----------
 
-DATE_RE = re.compile(r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(" + "|".join(MONTHS) + r")\s+(\d{1,2})"
-                     r"(?:\s*[-–]\s*(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(?:(" + "|".join(MONTHS) + r")\s+)?(\d{1,2}))?", re.I)
+WEEKDAY = r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?"
+MONTH = "(" + "|".join(MONTHS) + ")"
+DAY = r"(\d{1,2})(?:,?\s+(\d{4}))?"
+DATE_RE = re.compile(WEEKDAY + MONTH + r"\s+" + DAY
+                     + r"(?:\s*[-–]\s*" + WEEKDAY + "(?:" + MONTH + r"\s+)?" + DAY + ")?", re.I)
 TIME_RE = re.compile(r"^\d{1,2}(?::\d\d)?\s*(?:[-–]\s*\d{1,2}(?::\d\d)?\s*)?[ap]\.?m\.?$", re.I)
 RECUR_RE = re.compile(r"^(?:every\s+)?(mon|tues|wednes|thurs|fri|satur|sun)day(?:s| evenings?| mornings?| afternoons?| nights?)$", re.I)
 PLACE_RE = re.compile(r"^(?:at\s+)?editions$", re.I)
 
 
-def event_date(month: str, day: str, today: dt.date) -> dt.date:
-    d = dt.date(today.year, MONTHS.index(month.lower()) + 1, int(day))
-    return d.replace(year=d.year + 1) if d < today - dt.timedelta(days=120) else d
+def event_date(month: str, day: str, today: dt.date, year: str | None = None) -> dt.date:
+    m, d = MONTHS.index(month.lower()) + 1, int(day)
+    if year:
+        return dt.date(int(year), m, d)
+    # Choose the intended year before validating Feb 29. The reference
+    # preserves the existing look-back window; it is not the returned date.
+    offset = (dt.date(today.year, m, 1) + dt.timedelta(days=d - 1) - today).days
+    target = today.year - 1 if offset > 245 else today.year + 1 if offset < -120 else today.year
+    return dt.date(target, m, d)
+
+
+def event_span(match: re.Match, today: dt.date) -> tuple[dt.date, dt.date | None]:
+    month, day, year, end_month, end_day, end_year = match.groups()
+    # Use the known endpoint, not a second independent guess around today.
+    end = event_date(end_month or month, end_day, today, end_year) if end_year else None
+    start = event_date(month, day, end or today, year)
+    if end_day and end is None:
+        end = event_date(end_month or month, end_day, start)
+    if end and end < start:
+        raise ValueError("reversed event range")
+    return start, end
 
 
 def parse_events(page: str, today: dt.date) -> tuple[list[dict], str | None]:
-    body = page.split('id="custom-page"', 1)[-1].split("<footer", 1)[0]
+    page = re.split(r"<footer\b", page, maxsplit=1, flags=re.I)[0]
+    body = re.split(r"""<[^>]+\sid\s*=\s*["']custom-page["'][^>]*>""", page, maxsplit=1, flags=re.I)[-1]
     cal = re.search(r'<img[^>]*src="([^"]*calendar[^"]*)"', body, re.I)
     heads = list(re.finditer(r'<p[^>]*>\s*<span[^>]*font-size:\s*18pt[^>]*>(.*?)</span>\s*</p>', body, re.S))
     events = []
+    invalid = valid = 0
     for i, m in enumerate(heads):
         chunk = body[m.end(): heads[i + 1].start() if i + 1 < len(heads) else len(body)]
         parts = [p.strip() for p in text(m.group(1)).split("|") if p.strip()]
@@ -109,9 +132,12 @@ def parse_events(page: str, today: dt.date) -> tuple[list[dict], str | None]:
         for p in parts:
             dm = DATE_RE.fullmatch(p.strip(" ,"))
             if dm:
-                start = event_date(dm.group(1), dm.group(2), today)
-                if dm.group(4):
-                    end = event_date(dm.group(3) or dm.group(1), dm.group(4), today)
+                try:
+                    start, end = event_span(dm, today)
+                except ValueError:
+                    invalid += 1
+                    start = recurring = None
+                    break
             elif TIME_RE.match(p):
                 time_ = p.replace(" ", " ")
             elif RECUR_RE.match(p):
@@ -136,6 +162,7 @@ def parse_events(page: str, today: dt.date) -> tuple[list[dict], str | None]:
                 details.append(t)
         if not (start or recurring):
             continue
+        valid += 1
         if start and (end or start) < today:
             continue
         events.append({
@@ -143,6 +170,17 @@ def parse_events(page: str, today: dt.date) -> tuple[list[dict], str | None]:
             "time": time_, "recurring": recurring, "closed": bool(re.search(r"\bclos(ed|ure|ing)\b", title, re.I)),
             "details": details, "links": links,
         })
+    if invalid:
+        if not valid:
+            raise ValueError("Editions calendar has no readable event dates")
+        log(f"editions: couldn't read dates for {invalid} event(s); kept the other listings")
+    if not valid:
+        # Only a positive empty notice (or a calendar of completed events above)
+        # can retire the last closures. A missing section is not a fresh schedule.
+        notice = text(body)
+        if not re.fullmatch(r"(?:(?:upcoming |monthly )?events[:.]?\s+)?(?:there are )?no (?:upcoming )?events"
+                            r"(?: scheduled)?(?: at this time)?[.!]?", notice, re.I):
+            raise ValueError("Editions calendar has no readable events or explicit empty notice")
     events.sort(key=lambda e: (e["date"] is None, e["date"] or ""))
     return events, absurl(cal.group(1)) if cal else None
 
@@ -155,7 +193,7 @@ def monthly_menu(home: str) -> str | None:
 
 def main() -> None:
     info = json.loads((MANUAL / "editions.json").read_text())
-    today = dt.date.today()
+    today = kannapolis_today()
     books = parse_books(get("/page/NewArrivals"))
     if len(books) < 4:
         raise RuntimeError(f"Editions new arrivals: only {len(books)} books parsed; page layout may have changed")

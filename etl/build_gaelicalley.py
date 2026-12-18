@@ -64,6 +64,8 @@ def events(ics: str, today: str) -> list[dict]:
             continue
         e = {"name": html.unescape(re.sub(r"\\([,;\\])", r"\1", f["SUMMARY"][1])), "start": stamp(*f["DTSTART"]),
              "end": stamp(*f["DTEND"]) if "DTEND" in f else None, "url": f.get("URL", ("", ""))[1] or None}
+        if e["end"] and len(e["end"]) == 10:  # an all-day event's DTEND is the day after its last (RFC 5545); keep end inclusive
+            e["end"] = max(e["start"][:10], (dt.date.fromisoformat(e["end"]) - dt.timedelta(days=1)).isoformat())
         if (e["end"] or e["start"])[:10] >= today:
             out.append(e)
     return sorted(out, key=lambda e: e["start"])[:20]

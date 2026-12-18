@@ -97,7 +97,7 @@ def clean(s: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
-ARTICLE_START = re.compile(r"""<div\s+class=['"]article['"]\s*>""", re.I)
+ARTICLE_START = re.compile(r"""<div\b[^>]*?\sclass\s*=\s*['"](?:[^'"]*\s)?article(?:\s[^'"]*)?['"][^>]*>""", re.I)
 
 
 def parse(page: str) -> list[dict]:
