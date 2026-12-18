@@ -236,7 +236,11 @@ def main() -> None:
     if not key:
         log("incidents: DRIVENC_API_KEY not set; keeping the last incidents.json")
         return
-    events = fetch(key)
+    try:
+        events = fetch(key)
+    except RuntimeError as e:  # an outage or a bad key: the widget marks a copy more than 2 hours old as stale
+        log(f"incidents: couldn't read DriveNC ({e}); keeping the last incidents.json")
+        return
     rank = {"incident": 0, "closure": 1, "roadwork": 2}
     out = []
     for ev in filter(in_area, events):

@@ -70,11 +70,16 @@ jobs:
         with:
           path: data/generated/pickers.json
           key: pickers-${{ github.run_id }}
+      # Two commands: a DriveNC outage failed this step and so skipped the upload and the deploy (Dec. 11, 2026), holding
+      # back every other widget's fresh data. Its failure still reaches the Harvester problems issue, and the widget marks
+      # an incidents.json more than 2 hours old as stale. A failed site build still fails the job.
       - name: Fetch NCDOT incidents (DriveNC) and build the site
         env:
           DRIVENC_API_KEY: ${{ secrets.DRIVENC_API_KEY }}
           KDASH_CONTACT: ${{ secrets.KDASH_CONTACT }}
-        run: python etl/run_all.py incidents site
+        run: |
+          python etl/run_all.py incidents || echo "DriveNC fetch failed; building with the last incidents.json"
+          python etl/run_all.py site
       - name: Has the gas share card changed? (Facebook is asked to re-read /gas/ after the deploy)
         id: gas
         run: |
