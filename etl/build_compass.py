@@ -44,27 +44,87 @@ def text(s: str | None) -> str:
 
 def parse(xml: bytes) -> list[dict]:
     posts = []
-    for it in ET.fromstring(xml).find("channel").findall("item"):
-        when = email.utils.parsedate_to_datetime(it.findtext("pubDate")).astimezone(ET_ZONE)
+    channel = ET.fromstring(xml).find("channel")
+    if channel is None:
+        raise ValueError("no RSS channel")
+    items = channel.findall("item")
+    for it in items:
+        title, url = text(it.findtext("title")), (it.findtext("link") or "").strip()
+        if not title or not url:
+            continue
+        try:
+            when = email.utils.parsedate_to_datetime(it.findtext("pubDate") or "")
+            if when.tzinfo is None:  # RSS -0000 is UTC, not the build machine's timezone
+                when = when.replace(tzinfo=dt.timezone.utc)
+            when = when.astimezone(dt.timezone.utc)
+            day = when.astimezone(ET_ZONE).date().isoformat()
+        except (ValueError, OverflowError):
+            continue
         enc = it.find("enclosure")
+        image = enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None
         body = text(it.findtext("content:encoded", namespaces=NS))
-        posts.append({
-            "title": text(it.findtext("title")),
-            "url": (it.findtext("link") or "").strip(),
-            "date": when.date().isoformat(),
+        posts.append((when, {
+            "title": title,
+            "url": url,
+            "date": day,
+            "source_time": int(when.timestamp()),
             "subtitle": text(it.findtext("description")),
             "byline": text(it.findtext("dc:creator", namespaces=NS)),
-            "image": enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None,
+            "image": (image or "").strip() or None,
             # Kannapolis in the headline, subtitle or story: the widget can show just those
-            "kannapolis": bool(re.search(r"\bKannapolis\b", f"{it.findtext('title')} {it.findtext('description')} {body}")),
-        })
-    return posts
+            "kannapolis": bool(re.search(r"\bKannapolis\b", f"{it.findtext('title')} {it.findtext('description')} {body}", re.I)),
+        }))
+    if len(items) != len(posts):
+        log(f"compass: couldn't read {len(items) - len(posts)} of {len(items)} feed entries")
+    # Newest copy first. With equal timestamps use the most complete copy,
+    # then a stable tie-break, so feed order never decides the saved fields.
+    def rank(pair):
+        when, p = pair
+        details = (p["subtitle"], p["byline"], p["image"] or "")
+        return when, p["url"], sum(map(bool, details)), p["title"], details, p["kannapolis"]
+    return [p for _, p in sorted(posts, key=rank, reverse=True)]
+
+
+def saved_posts(data: dict) -> list[dict]:
+    """Salvage in-window candidates one at a time. A bad row must not claim a URL."""
+    if not isinstance(data, dict) or not isinstance(data.get("posts"), list):
+        raise ValueError("expected a Compass posts list")
+    rows = []
+    for p in data["posts"]:
+        if not isinstance(p, dict) or not all(isinstance(p.get(k), str) and p[k].strip() for k in ("url", "title", "date")):
+            continue
+        try:
+            if dt.datetime.fromisoformat(p["date"]).date().isoformat() != p["date"]:
+                continue
+        except ValueError:
+            continue
+        # Only use a sub-day ordering key consistent with this post's local
+        # publication day. Otherwise apply the existing date-only fallback.
+        stamp = p.get("source_time")
+        if "source_time" in p:
+            try:
+                exact = type(stamp) is int and dt.datetime.fromtimestamp(stamp, ET_ZONE).date().isoformat() == p["date"]
+            except (OSError, ValueError, OverflowError):
+                exact = False
+            if not exact:
+                p.pop("source_time")
+        for key in ("subtitle", "byline"):
+            if not isinstance(p.get(key), str):
+                p[key] = ""
+        if not isinstance(p.get("kannapolis"), bool):
+            p["kannapolis"] = bool(re.search(r"\bKannapolis\b", f"{p['title']} {p['subtitle']}", re.I))
+        if not isinstance(p.get("image"), str):
+            p["image"] = None
+        rows.append(p)
+    if len(rows) != len(data["posts"]):
+        log(f"compass: couldn't read {len(data['posts']) - len(rows)} of {len(data['posts'])} saved posts")
+    return rows
 
 
 def main() -> None:
     info = json.loads((MANUAL / "compass.json").read_text())
     prev = OUT / "compass.json"
-    old = json.loads(prev.read_text()).get("posts", []) if prev.exists() else []
+    old = saved_posts(json.loads(prev.read_text())) if prev.exists() else []
     try:
         new = parse(fetch(info["feed"]))
     except Exception as e:  # keep the last list
@@ -72,15 +132,27 @@ def main() -> None:
         new = []
     if not new and not old:
         raise RuntimeError("no Cabarrus Compass posts")
-    cutoff = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
-    seen = {h["url"] for h in info.get("hide", [])}  # posts hidden by hand (manual compass.json "hide")
-    posts = []
-    for p in new + old:  # newest copy of each post wins
-        if p["url"] in seen or p["date"] < cutoff:
+    cutoff = (dt.datetime.now(ET_ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
+    hidden = {h["url"] for h in info.get("hide", [])}
+
+    def order(post):
+        # Older saved posts have only the local day. Leave their original
+        # within-day order alone until the feed supplies an exact time.
+        stamp = post.get("source_time")
+        if type(stamp) is not int:
+            return post["date"], -1, ""
+        return post["date"], stamp, post["url"]
+
+    # A partial or replayed feed isn't necessarily newer than the archive.
+    # New rows come first so equal publication times still allow corrections.
+    chosen = {}
+    for p in new + old:
+        url = p["url"]
+        if url in hidden or p["date"] < cutoff:
             continue
-        seen.add(p["url"])
-        posts.append(p)
-    posts.sort(key=lambda p: p["date"], reverse=True)
+        if url not in chosen or order(p) > order(chosen[url]):
+            chosen[url] = p
+    posts = sorted(chosen.values(), key=order, reverse=True)
     th = Thumbs("compass", width=480)
     focus = {p["image"]: p["focus"] for p in old if p.get("image") and p.get("focus")}  # found on an earlier run (no face: look again; it is quick)
     for p in posts:

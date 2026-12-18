@@ -22,10 +22,20 @@ VENUE = "Atrium Health Ballpark"
 MONTHS = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
 
 
-def get(path: str) -> str:
-    req = urllib.request.Request(path if path.startswith("http") else SITE + path, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+def get(path: str, retries: int = 3) -> str:
+    last: Exception | None = None
+    for attempt in range(retries):
+        if attempt:
+            time.sleep(5 * attempt)
+        try:
+            req = urllib.request.Request(path if path.startswith("http") else SITE + path, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001
+            if getattr(e, "code", None) == 404:
+                raise  # not there: trying again won't help
+            last = e
+    raise RuntimeError(f"{path} after {retries} tries: {last}")
 
 
 def lines(page: str) -> list[str]:
@@ -82,12 +92,15 @@ def main() -> None:
     kept = {e["url"]: e for e in old.get("events", [])}
     today = dt.date.today()
     since = (today - dt.timedelta(days=120)).isoformat()
-    pages = []
+    pages, unread = [], False
     for sm in SITEMAPS:
         try:
             pages += re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", get(sm))
-        except Exception as e:  # noqa: BLE001 - the second sitemap may not exist
-            log(f"explore: {sm}: {e}")
+        except Exception as e:  # noqa: BLE001
+            if getattr(e, "code", None) == 404 and sm != SITEMAPS[0]:
+                continue  # the second sitemap may not exist
+            log(f"explore: couldn't read {sm} ({e})")
+            unread = True
     if not pages:
         raise RuntimeError("no event pages in Explore Cabarrus' sitemaps")
     todo = [(u, m) for u, m in pages if m[:10] >= since and checked.get(u, [None])[0] != m]
@@ -106,7 +119,8 @@ def main() -> None:
         else:
             kept.pop(u, None)
     events = sorted((e for e in kept.values() if e["end"] >= (today - dt.timedelta(days=1)).isoformat()), key=lambda e: (e["start"], e["from"] or ""))
-    checked = {u: v for u, v in checked.items() if any(u == p for p, _ in pages)}
+    if not unread:  # a sitemap that couldn't be read still has its pages: keep what's known of them
+        checked = {u: v for u, v in checked.items() if any(u == p for p, _ in pages)}
     park = [e for e in events if VENUE.lower() in e["venue"].lower()]
     log(f"explore: {len(todo)} event pages read; {len(events)} upcoming in Kannapolis, {len(park)} at {VENUE}: " + "; ".join(f"{e['start']} {e['title']}" for e in park[:6]))
     write_json("explore.json", {"source": f"{SITE}/events/", "events": events, "checked": checked})
