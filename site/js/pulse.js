@@ -17,7 +17,7 @@ import { nextSession } from "./sections/skateland.js";
 import { freshGallery } from "./sections/romanda.js";
 import { albumState, outNow, nearShow } from "./sections/marlowe.js";
 import { birthday, clintonShows } from "./sections/clinton.js";
-import { VENUE_WIDGET, evTitle } from "./sections/events.js";
+import { VENUE_WIDGET, evTitle, eventClock } from "./sections/events.js";
 import { roadsStatus, roadsLine } from "./sections/parade.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
@@ -220,14 +220,18 @@ const RULES = {
   },
   events(D, now) {
     // An Explore Cabarrus event at a venue with its own widget (the ballpark, the Swanee, the Gem) is that widget's to announce
-    const list = (D.events?.events || []).filter((e) => !e.canceled && !(e.source === "explore" && VENUE_WIDGET[(e.location || "").toLowerCase()]));
-    const today = ymd(now), tom = ymd(addDays(now, 1));
+    const list = (D.events?.events || []).filter((e) => !e.canceled &&
+      !(e.source === "explore" && typeof e.location === "string" && VENUE_WIDGET[e.location.toLowerCase()]));
+    if (!list.length) return null;
+    const { today, tomorrow, minute, weekend, continues } = eventClock(now);
     const on = (e, day) => (e.dates || [e.start?.slice(0, 10)]).includes(day);
-    const mins = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return 60 * h + m; };
-    const nowMin = 60 * now.getHours() + now.getMinutes();
-    const t = list.find((e) => on(e, today) && (!e.time || nowMin < mins(e.time) + (e.duration_min || 60))); // not over yet
-    if (t) return { score: isWeekend(now) ? 80 : 70, reason: `${t.time >= "15:00" ? "Tonight" : "Today"}: ${clip(evTitle(t))}` };
-    const m = list.find((e) => on(e, tom));
+    const active = list.find(continues);
+    const t = active || list.find((e) => on(e, today) && (!e.time || minute < clockMin(e.time) + (e.duration_min || 60)));
+    if (t) {
+      const when = active ? "On now" : t.time >= "15:00" ? "Tonight" : "Today";
+      return { score: weekend ? 80 : 70, reason: `${when}: ${clip(evTitle(t))}` };
+    }
+    const m = list.find((e) => on(e, tomorrow));
     if (m) return { score: 45, reason: `Tomorrow: ${clip(evTitle(m))}` };
     return null;
   },
