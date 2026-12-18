@@ -20,6 +20,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from common import OUT, USER_AGENT, Thumbs, face_focus, log, write_json
@@ -90,13 +91,28 @@ def fetch(url: str, retries: int = 3) -> bytes:
 
 def hits(xml: bytes) -> list[dict]:
     out = []
-    for e in ET.fromstring(xml).findall(f"{A}entry"):
-        href = e.find(f"{A}link").get("href", "")
-        url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0]
-        when = dt.datetime.fromisoformat(e.findtext(f"{A}published").replace("Z", "+00:00")).astimezone(ZONE)
-        out.append({"title": SUFFIX.sub("", plain(e.findtext(f"{A}title"))), "url": url, "date": when.date().isoformat(),
-                    "excerpt": plain(e.findtext(f"{A}content")).replace("\xa0", " ").removesuffix("...").strip()})
-    return out
+    entries = ET.fromstring(xml).findall(f"{A}entry")
+    for e in entries:
+        href = next((l.get("href") for l in e.findall(f"{A}link")
+                     if l.get("rel", "alternate") == "alternate" and l.get("href")), "")
+        title = SUFFIX.sub("", plain(e.findtext(f"{A}title")))
+        # Atom allows updated without published. Require an offset so a runner's
+        # local timezone can never decide which day to assign to the story.
+        stamp = e.findtext(f"{A}published") or e.findtext(f"{A}updated") or ""
+        try:
+            when = dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00"))
+            url = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("url", [href])[0].strip()
+            if not when.tzinfo or not title or not urllib.parse.urlparse(url).hostname:
+                continue
+            day = when.astimezone(ZONE).date().isoformat()
+        except (ValueError, OverflowError):
+            continue
+        out.append((when, {"title": title, "url": url, "date": day,
+                           "excerpt": plain(e.findtext(f"{A}content")).removesuffix("...").strip()}))
+    if len(entries) != len(out):
+        log(f"alerts: couldn't read {len(entries) - len(out)} of {len(entries)} feed entries")
+    # Even if the feed changes order, the first publisher leads a same-day story.
+    return [h for _, h in sorted(out, key=lambda pair: (pair[0], pair[1]["url"]))]
 
 
 # Kept by hand: Kannapolis stories the headline/dateline rule misses (Kannapolis named only in the story).
@@ -147,10 +163,13 @@ def stem(w: str) -> str:
     return w[:-1] if len(w) > 3 and w[-1] == w[-2] else w
 
 
-def words(t: str) -> set[str]:
-    return {stem(w) for w in WORDS.findall(t.lower()) if w not in STOP and not w.isdigit()}
+# The same headline and URL are compared many times while merging feeds.
+@lru_cache(maxsize=512)
+def words(t: str) -> frozenset[str]:
+    return frozenset(stem(w) for w in WORDS.findall(t.lower()) if w not in STOP and not w.isdigit())
 
 
+@lru_cache(maxsize=512)
 def page_key(url: str) -> tuple[str, str]:
     """An outlet's story by its own address, without the section path: Queen City News files one story under two
     sections (/news/heartwarming-news/<slug>/ and /news/u-s/north-carolina/kannapolis/<slug>/), each headlined
@@ -173,6 +192,8 @@ def same_story(story: dict, h: dict) -> bool:
         return False  # an outlet's second page is a new development ("search for suspect", then "man arrested")
     d = dt.date.fromisoformat(h["date"])
     days = min(abs((dt.date.fromisoformat(story[k]) - d).days) for k in ("date", "updated") if story.get(k))
+    if days > 3:  # no headline rule below applies beyond the three-day window
+        return False
     wh = words(h["title"])
     for t in [story["title"], *(l["title"] for l in story["links"])]:
         wt = words(t)
@@ -197,10 +218,12 @@ def host_of(url: str) -> str:
     return urllib.parse.urlparse(url).netloc.lower().removeprefix("www.")
 
 
-def feed_pictures() -> dict[str, str]:
+def feed_pictures(wanted: set[str]) -> dict[str, str]:
     """{story url: picture url} from the stations' RSS feeds."""
     out = {}
     for dom, url in RSS.items():
+        if dom not in wanted:
+            continue
         try:
             xml = fetch(url).decode("utf-8", errors="replace")
         except Exception as e:  # noqa: BLE001
@@ -218,7 +241,9 @@ def wp_picture(url: str) -> str | None:
     base = WP_API.get(host_of(url))
     if not base:
         return None
-    slug = [p for p in urllib.parse.urlparse(url).path.split("/") if p][-1]
+    slug = urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    if not slug:
+        return None
     try:
         r = json.loads(fetch(f"{base}/wp-json/wp/v2/posts?slug={urllib.parse.quote(slug)}&_embed=wp:featuredmedia&_fields=link,_embedded,_links"))
         media = (r[0].get("_embedded") or {}).get("wp:featuredmedia") or [] if r else []
@@ -228,7 +253,9 @@ def wp_picture(url: str) -> str | None:
 
 
 def add_pictures(stories: list[dict]) -> None:
-    feeds = feed_pictures()
+    wanted = {host_of(l["url"]) for s in stories if not s.get("image") and not s.get("image_checked")
+              for l in s["links"]}
+    feeds = feed_pictures(wanted)
     th = Thumbs("alerts", width=480)
     for s in stories:
         if s.get("image"):
@@ -259,13 +286,15 @@ def save_obit_hits(got: list[dict]) -> None:
     home's own page for a Kannapolis connection (Legacy.com's become leads for Brad). They aren't news stories here."""
     path = OUT / "obit_hits.json"
     saved = json.loads(path.read_text()).get("hits", []) if path.exists() else []
-    seen = {h["url"] for h in saved}
-    fresh = [{"title": h["title"], "url": h["url"], "date": h["date"]} for h in got if OBIT.search(h["url"] + " " + h["title"]) and h["url"] not in seen]
-    cutoff = (dt.date.today() - dt.timedelta(days=60)).isoformat()
-    saved = [h for h in saved + fresh if h["date"] >= cutoff]
-    write_json("obit_hits.json", {"hits": saved})
-    if fresh:
-        log(f"alerts: {len(fresh)} obituary hit(s) saved for the Obituaries step")
+    cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=60)).isoformat()
+    by_url = {h["url"]: h for h in saved if h["date"] >= cutoff}
+    previous = len(by_url)
+    for h in got:
+        if h["date"] >= cutoff and OBIT.search(h["url"] + " " + h["title"]):
+            by_url.setdefault(h["url"], {k: h[k] for k in ("title", "url", "date")})
+    write_json("obit_hits.json", {"hits": list(by_url.values())})
+    if len(by_url) > previous:
+        log(f"alerts: {len(by_url) - previous} obituary hit(s) saved for the Obituaries step")
 
 
 def main(seed: list[dict] | None = None) -> None:
@@ -290,7 +319,7 @@ def main(seed: list[dict] | None = None) -> None:
                 else:
                     new.append(h)
         except Exception as e:  # keep the last list
-            log(f"alerts: {e}; keeping the last list")
+            log(f"alerts: couldn't read the alert feed ({type(e).__name__}); keeping the last list")
     for h in [*(seed or []), *HAND_ADDED]:
         why = keep(h)
         if why:
@@ -307,11 +336,12 @@ def main(seed: list[dict] | None = None) -> None:
         if match:
             if all(l["outlet"] != link["outlet"] for l in match["links"]):
                 match["links"].append(link)
+                match.pop("image_checked", None)  # a new outlet can supply a picture
             match["excerpt"] = match.get("excerpt") or excerpt(h["excerpt"])  # another outlet's words when the first had none
         else:
             stories.append({"title": h["title"], "date": h["date"], "excerpt": excerpt(h["excerpt"]), "links": [link]})
         known.add(h["url"])
-    cutoff = (dt.date.today() - dt.timedelta(days=DAYS)).isoformat()
+    cutoff = (dt.datetime.now(ZONE).date() - dt.timedelta(days=DAYS)).isoformat()
     stories = sorted((s for s in stories if s["date"] >= cutoff), key=lambda s: s["date"], reverse=True)
     if not stories and not prev.exists():
         raise RuntimeError("no area news stories yet")

@@ -41,15 +41,18 @@ def parse_events(t: str, today: dt.date) -> list[dict]:
     if not m:
         return []
     out = []
-    for em in re.finditer(r"(\d{1,2})/(\d{1,2})\s+(.*?)(?=\s+\d{1,2}/\d{1,2}\s|$)", m.group(1)):
-        month, day, title = int(em.group(1)), int(em.group(2)), em.group(3).strip()
-        year = today.year
+    for em in re.finditer(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?\s+(.*?)(?=\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?\s|$)", m.group(1)):
+        month, day, title = int(em.group(1)), int(em.group(2)), em.group(4).strip()
+        posted = em.group(3)  # "1/1/27 CLOSED": the year as posted, two digits or four
+        year = int(posted) + (2000 if len(posted) == 2 else 0) if posted else today.year
         try:
             date = dt.date(year, month, day)
         except ValueError:
             continue
-        if date < today - dt.timedelta(days=60):
+        if not posted and date < today - dt.timedelta(days=60):
             date = dt.date(year + 1, month, day)
+        elif not posted and date > today + dt.timedelta(days=300):  # "12/19" still posted in January is last December's
+            date = dt.date(year - 1, month, day)
         time = None
         tm = re.search(r"(\d{1,2}(?::\d{2})?\s*[ap]\.?m)\s*(?:-|–|to)?\s*(until\.*|\d{1,2}(?::\d{2})?\s*[ap]\.?m)?", title, re.I)
         late = False
