@@ -46,11 +46,19 @@ def nc_sessions() -> list[dict]:
         d = re.search(r'cal-event-day-full">\s*([A-Za-z]+, [A-Za-z]+ \d{1,2}, \d{4})', day)
         if not d:
             continue
-        date = dt.datetime.strptime(d.group(1), "%A, %B %d, %Y").date().isoformat()
+        try:
+            date = dt.datetime.strptime(d.group(1), "%A, %B %d, %Y").date().isoformat()
+        except ValueError:
+            log("sessions: NC calendar day unreadable; skipping that date")
+            continue
         for ev in re.split(r'<div class="cal-event row">', day)[1:]:
             ch = re.search(r'fw-bold">\s*(House|Senate):', ev)
             title = re.search(r"fw-bold\">[^<]*</span>\s*(?:<a[^>]*>)?([^<]+)", ev)
             if not (ch and title and re.search(r"session convenes", title.group(1), re.I)):
+                continue
+            # Only a cancellation of the session itself, not e.g. an unrelated committee.
+            label = re.sub(r"[\s:(),.!\-–—]+", " ", html.unescape(title.group(1))).strip()
+            if re.fullmatch(r"cancell?ed session convenes|session convenes cancell?ed", label, re.I):
                 continue
             stream = re.search(r'href="([^"]+)"[^>]*title="Stream meeting"', ev)
             out.append({"date": date, "time": hhmm(ev[:ev.find("fw-bold")]), "chamber": ch.group(1), "title": title.group(1).strip(),
@@ -60,13 +68,19 @@ def nc_sessions() -> list[dict]:
 
 def us_senate() -> dict | None:
     page = get(SENATE)
-    nxt = re.search(r'id="proceedings_schedule".*?<h3>(.*?)</h3>\s*<span class="floor-schedule">(.*?)</span>', page, re.S)
+    # An empty upcoming block is not permission to use the previous meeting.
+    upcoming = page.partition('id="proceedings_schedule"')[2].partition('id="proceedings_schedule_2"')[0]
+    nxt = re.search(r'<h3>(.*?)</h3>\s*<span class="floor-schedule">(.*?)</span>', upcoming, re.S)
     prev = re.search(r'id="proceedings_schedule_2".*?<span class="floor-schedule">(.*?)</span>', page, re.S)
     if not nxt:
         return None
-    try:
-        date = dt.datetime.strptime(text(nxt.group(1)), "%A, %b %d, %Y").date().isoformat()
-    except ValueError:
+    for fmt in ("%A, %b %d, %Y", "%A, %B %d, %Y"):
+        try:
+            date = dt.datetime.strptime(text(nxt.group(1)), fmt).date().isoformat()
+            break
+        except ValueError:
+            continue
+    else:
         return None
     return {"date": date, "time": hhmm(nxt.group(2)), "note": text(nxt.group(2)), "previous": text(prev.group(1)) if prev else None,
             "webcast": "https://www.senate.gov/legislative/floor_activity_pail.htm", "source": SENATE}
@@ -80,10 +94,21 @@ def us_house() -> dict | None:
     xml = get(HOUSE + link.group(1))
     week = re.search(r'week-date="([\d-]+)"', xml)
     bills = []
+    skipped = 0
     for it in re.findall(r"<floor-item [^>]*remove-date=\"\"[^>]*>(.*?)</floor-item>", xml, re.S):
-        num, title = text(re.search(r"<legis-num>(.*?)</legis-num>", it, re.S).group(1)), text(re.search(r"<floor-text>(.*?)</floor-text>", it, re.S).group(1))
+        number = re.search(r"<legis-num>(.*?)</legis-num>", it, re.S)
+        description = re.search(r"<floor-text>(.*?)</floor-text>", it, re.S)
+        title = text(description.group(1)) if description else ""
+        if not number or not title:
+            skipped += 1
+            continue
+        num = text(number.group(1))
         doc = re.search(r'doc-url="([^"]+)"', it)
         bills.append({"num": num, "title": re.sub(r",? as amended$", "", title), "url": doc.group(1).replace(" ", "%20").replace("http://", "https://") if doc else None})
+    if skipped:
+        log(f"sessions: {skipped} U.S. House floor items unreadable")
+        if not bills:
+            return None
     return {"week": week.group(1) if week else None, "bills": bills, "live": "https://live.house.gov/", "source": HOUSE}
 
 
