@@ -64,12 +64,20 @@ def _save_problems() -> None:
             f.write("".join(f"{m}\n" for m in PROBLEMS))
 
 
+def kannapolis_today() -> dt.date:
+    """The day in Kannapolis: GitHub's runners are on UTC, so an evening run's dt.date.today() is already tomorrow."""
+    from zoneinfo import ZoneInfo
+    return dt.datetime.now(ZoneInfo("America/New_York")).date()
+
+
 def write_json(name: str, data) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if isinstance(data, dict) and not name.endswith(".geojson"):
-        data = {"generated": dt.date.today().isoformat(), **data}
+        data = {"generated": kannapolis_today().isoformat(), **data}
     path = OUT / name
-    path.write_text(json.dumps(data, separators=(",", ":")))
+    tmp = path.with_name(path.name + ".tmp")  # write then rename: a run killed mid-write leaves the last good file, not half of one
+    tmp.write_text(json.dumps(data, separators=(",", ":")))
+    os.replace(tmp, path)
     log(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size / 1024:.0f} KB)")
 
 

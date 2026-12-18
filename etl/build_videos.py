@@ -124,7 +124,9 @@ def main() -> None:
             try:
                 v["agenda_items"] = bm.agenda_items(m["id"])
                 read += 1
-            except Exception as e:  # noqa: BLE001 - the recording still shows
+            except Exception as e:  # noqa: BLE001 - the recording still shows, with the last agenda items read if any
+                if old.get("agenda_items"):
+                    v["agenda_items"] = old["agenda_items"]
                 log(f"videos: no agenda items for {v['date']} ({e})")
     videos.sort(key=lambda v: v["date"], reverse=True)
     log(f"videos: {sum(bool(v.get('agenda')) for v in videos)} with agendas, {sum(bool(v.get('agenda_items')) for v in videos)} with agenda items ({read} read now)")
