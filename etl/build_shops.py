@@ -671,6 +671,16 @@ def good_picture(thumb: str | None) -> bool:
     return sum(1 for x in range(cols.width) if cols.getpixel((x, 0)) > 0) >= 0.6 * cols.width
 
 
+def product_image(images) -> str | None:
+    """schema.org/image may be one URL or ImageObject, or an ordered list of them."""
+    for item in images if isinstance(images, list) else [images]:
+        candidates = (item.get("contentUrl"), item.get("url")) if isinstance(item, dict) else (item,)
+        for url in candidates:
+            if isinstance(url, str) and url.strip():
+                return url.strip()
+    return None
+
+
 def falls_piece(site: str, u: str, check_picture: bool = True) -> dict | None:
     """One product page: its schema.org Product, if the piece is in a store's case ("Item is in stock"; not sold out, not
     "Ships in ... days" from a supplier) and priced (not "Call for Price"). Every piece shown, the hand-picked ones too, is
@@ -706,7 +716,7 @@ def falls_piece(site: str, u: str, check_picture: bool = True) -> dict | None:
     elif 10 <= len(first) <= 70 and not first.islower():  # "Sterling Silver Historical Kannapolis Charm/Pendant" -> "Historical Kannapolis Charm"
         name = re.sub(r"^Sterling Silver (?=Historical)|/Pendant$", "", first)
     price = float(d["offers"]["price"])
-    image = (d.get("image") or [None])[0]
+    image = product_image(d.get("image"))
     if check_picture:
         image = FALLS_THUMBS.get(image)
         if not good_picture(image):
@@ -825,9 +835,21 @@ def ktown_for(info: dict) -> list[dict]:
     path = OUT / "ktown.json"
     if not ids or not path.exists():
         return []
-    eps = [e for e in json.loads(path.read_text()).get("episodes", []) if e.get("video", {}).get("id") in ids]
-    return [{"ep": e["ep"], "title": e["title"], "date": e["published"], "url": e["video"]["url"], "thumb": e["video"]["thumb"],
-             "summary": e.get("summary", "")} for e in sorted(eps, key=lambda e: e["published"], reverse=True)]
+    data = json.loads(path.read_text())
+    episodes = data.get("episodes") if isinstance(data, dict) else None
+    matches = []
+    for e in episodes if isinstance(episodes, list) else []:
+        # build_ktown also emits podcast-only episodes with video: null.
+        # They aren't candidates for these hand-picked video links.
+        video = e.get("video") if isinstance(e, dict) else None
+        if not isinstance(video, dict) or not isinstance(video.get("id"), str) or video["id"] not in ids:
+            continue
+        if not all(isinstance(field, str) and field.strip()
+                   for field in (e.get("title"), e.get("published"), video.get("url"))):
+            continue
+        matches.append({"ep": e.get("ep"), "title": e["title"], "date": e["published"], "url": video["url"],
+                        "thumb": video.get("thumb"), "summary": e.get("summary", "")})
+    return sorted(matches, key=lambda e: e["date"], reverse=True)
 
 
 STATIC_SNAPSHOTS = ["bktea", "putthaus", "girlgrind", "southerntea"]  # shops written straight from data/manual (no page carries their menu as text)
