@@ -6,7 +6,7 @@ import { videoCard } from "./clips.js";
 const DAY_MS = 86400000;
 const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
-const md = (s) => parseDay(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const md = (s) => (s ? parseDay(s).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const isSpecial = (f) => !f.rating || /matinee/i.test(f.title);
 
@@ -15,7 +15,7 @@ export function gemLineup(gem) {
   const t = today();
   const live = gem.films.filter((f) => !f.end || parseDay(f.end) >= t);
   const films = live.filter((f) => !isSpecial(f));
-  const now = films.find((f) => !f.start || parseDay(f.start) <= t) || null;
+  const now = films.find((f) => (!f.start && !f.dates) || (f.start && parseDay(f.start) <= t)) || null; // no dates at all is the Now Playing page's fallback; dates the build couldn't read aren't "now"
   return { now, next: films.filter((f) => f !== now), specials: live.filter(isSpecial) };
 }
 
@@ -131,13 +131,13 @@ export function renderGem(gem) {
       trailerPoster(f, "md"),
       h("div", {},
         h("b", {}, f.title, " ", rating(f), " ", tomato(f.rt)),
-        h("div", { class: "gem-when" }, `${md(f.start)}–${md(f.end)} · ${whenText(f)}`),
+        h("div", { class: "gem-when" }, f.start ? `${md(f.start)}–${md(f.end)} · ${whenText(f)}` : f.dates || ""),
         f.description ? h("p", {}, f.description) : null,
         f.note ? h("p", { class: "gem-warn" }, h("span", { "aria-hidden": "true" }, "⚠ "), f.note) : null,
         trailerButton(f.trailer, { compact: true }))))) : null,
     specials.length ? h("h3", { class: "about-h" }, "Special screenings") : null,
     ...specials.map((f) => h("section", { class: "card gem-card" }, poster(f, "sm"),
-      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, `${md(f.start)}–${md(f.end)}`),
+      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, f.start ? `${md(f.start)}–${md(f.end)}` : f.dates || ""),
         f.schedule ? h("ul", { class: "pk-rules" }, f.schedule.map((s) => { const x = extraFor(f, s); return h("li", {}, s, x ? [" ", tomato(x.rt), " ", trailerButton(x.trailer, { compact: true })] : null); })) : (f.description ? h("p", {}, f.description) : null)))),
 
     h("div", { class: "grid" },

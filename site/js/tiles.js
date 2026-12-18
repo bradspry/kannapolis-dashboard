@@ -713,7 +713,7 @@ export function tileDefs(data, COLORS) {
         const md = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
         const rows = next.flatMap((f) => {
           const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
-          if (!shows.length) return [{ date: md(f.start), label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
+          if (!shows.length) return [{ date: f.start ? md(f.start) : f.dates || "", label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
           return shows.map(([, time, mon, day, film]) => {
             const x = (f.extras || []).find((e) => film.includes(e.film));
             return { date: `${mon} ${day}`, label: film, time, rt: x?.rt };
