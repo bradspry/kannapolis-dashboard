@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import MANUAL, OUT, log, write_json  # noqa: E402
+from common import MANUAL, OUT, kannapolis_today, log, write_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 KJ = Path(os.environ.get("KANNAPOLIS_JOBS", ROOT / ".kannapolis-jobs"))
@@ -131,7 +131,7 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
     prev_file = OUT / "jobs.json"
     prev_all = json.loads(prev_file.read_text()) if prev_file.exists() else {}
     prev = {e["slug"]: e for e in prev_all.get("employers", [])}
-    today = dt.date.today().isoformat()
+    today = kannapolis_today().isoformat()  # Kannapolis's day: an evening run on UTC would date new jobs tomorrow
     tracking_since = prev_all.get("tracking_since") or today  # the first run with first_seen dates is the baseline
     out, failed = [], []
     for emp in info["employers"]:

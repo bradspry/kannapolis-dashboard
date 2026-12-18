@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from common import MANUAL, OUT, USER_AGENT, log, write_json
+from common import MANUAL, OUT, USER_AGENT, kannapolis_today, log, write_json
 
 WL = "https://docs.cabarruscounty.us/WebLink"
 AGENDA_FOLDERS = {  # folder id -> (meeting kind it holds, cover or full)
@@ -102,8 +102,23 @@ def minutes(years: set[int]) -> dict[str, str]:
             continue
         for title, link in rss_items(int(fid.group(1))):
             m = re.search(r"(\d{4})\s+(\d{2})\s+(\d{2})", title)
-            if m:
+            if m and link:
                 out.setdefault(f"{m.group(1)}-{m.group(2)}-{m.group(3)}", urllib.parse.urljoin(WL + "/", link))
+    return out
+
+
+def retained_minutes(records: dict[str, str], cutoff: dt.date, today: dt.date) -> dict[str, str]:
+    """An approved record can establish a past meeting, never a future one."""
+    out = {}
+    for key, link in records.items():
+        if not isinstance(key, str) or not isinstance(link, str) or not link.strip():
+            continue
+        try:
+            day = dt.date.fromisoformat(key)
+        except ValueError:
+            continue
+        if key == day.isoformat() and cutoff <= day <= today:
+            out[key] = link
     return out
 
 
@@ -128,31 +143,66 @@ def videos(channel_id: str) -> dict[str, dict]:
 
 def main() -> None:
     info = json.loads((MANUAL / "commissioners.json").read_text())
-    today = dt.date.today()
-    cutoff = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
+    today = kannapolis_today()
+    cutoff_date = today - dt.timedelta(days=KEEP_DAYS)
+    cutoff = cutoff_date.isoformat()
     sched = {s["date"]: s for s in info["schedule"]}
-    ag = agendas()
+    # A future packet or livestream is not the resolution with the times and rooms.
+    if not any(date >= today.isoformat() for date in sched):
+        log("commissioners: no upcoming meeting in the schedule; data/manual/commissioners.json needs updating with next year's schedule resolution")
+
     prev_file = OUT / "commissioners.json"
     prev = json.loads(prev_file.read_text()) if prev_file.exists() else {}
-    vids = {m["date"]: m["video"] for m in prev.get("meetings", []) if m.get("video")}
-    vids.update(videos(info["channel_id"]))
-    mins = minutes({today.year - 1, today.year})
+    old = {m["date"]: m for m in prev.get("meetings", []) if m["date"] >= cutoff}
+
+    def read(source, fetch, *args):
+        try:
+            return fetch(*args)
+        except (RuntimeError, OSError, ValueError, ET.ParseError) as exc:
+            log(f"commissioners: couldn't read {source} ({type(exc).__name__}); using saved {source} where available")
+            return None  # an empty but readable archive is different from a failed request
+
+    ag = read("agendas", agendas)
+    fresh = read("videos", videos, info["channel_id"])
+    # A 400-day window still includes the end of the year before last each January.
+    mins = read("minutes", minutes, set(range(cutoff_date.year, today.year + 1)))
+    if ag is None and fresh is None and mins is None:
+        raise RuntimeError("commissioners: no readable external source; keeping the last snapshot")
+
+    # The video feed is rolling. Only retain the other links on actual read failures.
+    vids = {d: m["video"] for d, m in old.items() if m.get("video")}
+    vids.update(fresh or {})
+    if ag is None:
+        ag = {}
+        for d, row in old.items():
+            if not row.get("agenda"):
+                continue
+            # A saved future packet must not re-create a date removed from the schedule.
+            if d >= today.isoformat() and (d not in sched or row.get("kind") != sched[d].get("kind")):
+                continue
+            ag[d] = {"kind": row.get("kind"), "full": row["agenda"], "cover": row.get("agenda_cover")}
+    if mins is None:
+        mins = {d: m["minutes"] for d, m in old.items() if m.get("minutes")}
+    mins = retained_minutes(mins, cutoff_date, today)
+    # The annual resolution can roll off before the 400-day archive does.
+    # Today's minutes may annotate a known meeting, not advertise a new one.
+    past_minutes = {d for d in mins if d < today.isoformat()}
     meetings = []
-    for date in sorted(set(sched) | set(ag) | set(vids), reverse=True):
+    for date in sorted(set(sched) | set(ag) | set(vids) | past_minutes, reverse=True):
         if date < cutoff:
             continue
         s, a, v = sched.get(date, {}), ag.get(date, {}), vids.get(date)
-        kind = s.get("kind") or (v or {}).get("kind") or a.get("kind") or "Meeting"
+        saved = old.get(date, {})
+        archived_kind = saved.get("kind") if date in past_minutes and saved.get("minutes") == mins[date] else None
+        kind = s.get("kind") or (v or {}).get("kind") or a.get("kind") or archived_kind or "Meeting"
         meetings.append({"date": date, "time": s.get("time"), "kind": kind, "room": s.get("room"), "note": s.get("note"),
                          "agenda": a.get("full") or a.get("cover"), "agenda_cover": a.get("cover") if a.get("full") else None,
                          "minutes": mins.get(date), "video": v})
-    if not any(m["date"] >= today.isoformat() for m in meetings):
-        log("commissioners: no upcoming meeting in the schedule: add next year's schedule resolution to data/manual/commissioners.json")
     nxt = next((m for m in reversed(meetings) if m["date"] >= today.isoformat()), None)
     log(f"commissioners: {len(meetings)} meetings, {sum(bool(m['agenda']) for m in meetings)} agendas, {sum(bool(m['video']) for m in meetings)} videos, "
         f"{sum(bool(m['minutes']) for m in meetings)} minutes; next {nxt['date'] + ' ' + nxt['kind'] if nxt else 'none'}")
     write_json("commissioners.json", {**{k: v for k, v in info.items() if k not in ("schedule",) and not k.startswith("_")}, "meetings": meetings,
-                                      "videos_page": info["channel"] + "/videos", "generated": dt.datetime.now().strftime("%Y-%m-%d")})
+                                      "videos_page": info["channel"] + "/videos", "generated": today.isoformat()})
 
 
 if __name__ == "__main__":

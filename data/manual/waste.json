@@ -1,5 +1,5 @@
 {
-  "_source": "Machine-parsed from the City's Garbage, Recycling & Yard Waste page (services, set-out rules, holiday delays, carts, leaf season, Christmas trees, phone, addresses, Director Michael Rattler) and its What's My Day? page (CARTology), with the CARTology app listings. Checked against the sources on November 29, 2026: phone, both addresses, the director and the Thanksgiving and Christmas delays confirmed.",
+  "_source": "Machine-parsed from the City's Garbage, Recycling & Yard Waste page (services, set-out rules, holiday delays, carts, leaf season, Christmas trees, phone, addresses, Director Michael Rattler) and its What's My Day? page (CARTology), with the CARTology app listings. Checked against the sources on November 29, 2026: phone, both addresses, the director and the Thanksgiving and Christmas delays confirmed. Christmas yard-waste days (December 23-25) rechecked December 16, 2026.",
   "name": "Garbage, Recycling & Yard Waste",
   "missed": {
     "phone": "704-920-4444",
@@ -155,6 +155,10 @@
     {
       "date": "2026-11-27",
       "name": "Thanksgiving"
+    },
+    {
+      "date": "2026-12-23",
+      "name": "Christmas"
     },
     {
       "date": "2026-12-24",
