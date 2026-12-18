@@ -7,16 +7,38 @@ from __future__ import annotations
 import datetime as dt
 import json
 
-from common import MANUAL, SITE, write_json
+from common import MANUAL, SITE, log, write_json
+
+
+def calendar_date(value: str) -> dt.date:
+    day = dt.date.fromisoformat(value)
+    if day.isoformat() != value:
+        raise ValueError(f"waste.json: expected YYYY-MM-DD, got {value}")
+    return day
 
 
 def main() -> None:
     info = json.loads((MANUAL / "waste.json").read_text())
+    # The two lists are maintained separately. Refreshing one must not silence the
+    # reminder for the other or reorder its holiday spans.
+    expiring = []
     for key in ("delay_holidays", "yard_holidays"):
-        for h in info[key]:
-            dt.date.fromisoformat(h["date"])  # raises on a bad date
+        holidays = {}
+        for item in info[key]:
+            day = calendar_date(item["date"])
+            if day in holidays and holidays[day] != item:
+                raise ValueError(f"waste.json: conflicting entries in {key} for {day}")
+            holidays[day] = item
+        if not holidays:
+            raise ValueError(f"waste.json: no dates in {key}")
+        info[key] = [holidays[day] for day in sorted(holidays)]
+        last = max(holidays)
+        if last < dt.date.today() + dt.timedelta(days=45):
+            expiring.append(f"{key} ends {last}")
+    if expiring:
+        log(f"waste: {', '.join(expiring)}; data/manual/waste.json needs updating with next year's holidays from the City's Garbage page")
     ls = info["leaf_season"]
-    if dt.date.fromisoformat(ls["start"]) >= dt.date.fromisoformat(ls["end"]):
+    if calendar_date(ls["start"]) >= calendar_date(ls["end"]):
         raise ValueError("waste.json: leaf season ends before it starts")
     if "@" not in info["missed"]["email"] or not info["missed"]["phone"]:
         raise ValueError("waste.json: missed-pickup contact is incomplete")

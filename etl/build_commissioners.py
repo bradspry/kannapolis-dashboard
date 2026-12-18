@@ -147,7 +147,7 @@ def main() -> None:
                          "agenda": a.get("full") or a.get("cover"), "agenda_cover": a.get("cover") if a.get("full") else None,
                          "minutes": mins.get(date), "video": v})
     if not any(m["date"] >= today.isoformat() for m in meetings):
-        log("commissioners: no upcoming meeting in the schedule: add next year's schedule resolution to data/manual/commissioners.json")
+        log("commissioners: no upcoming meeting in the schedule; data/manual/commissioners.json needs updating with next year's schedule resolution")
     nxt = next((m for m in reversed(meetings) if m["date"] >= today.isoformat()), None)
     log(f"commissioners: {len(meetings)} meetings, {sum(bool(m['agenda']) for m in meetings)} agendas, {sum(bool(m['video']) for m in meetings)} videos, "
         f"{sum(bool(m['minutes']) for m in meetings)} minutes; next {nxt['date'] + ' ' + nxt['kind'] if nxt else 'none'}")

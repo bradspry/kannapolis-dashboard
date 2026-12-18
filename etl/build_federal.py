@@ -129,8 +129,16 @@ def main() -> None:
     sens = senators(info["state"], info["senator_photos"], th)
     th.prune()
     if congress and congress != CONGRESS:
-        log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis's districts come from the Census file for the "
-            f"{ordinal(CONGRESS)}: check whether a newer district file exists and update CONGRESS")
+        newer = CENSUS.replace(f"_cd{CONGRESS}20_", f"_cd{congress}20_")
+        try:  # the Census Bureau posts a new Congress's district file some months in: a problem only once it's there to switch to
+            posted = f"GEOID_CD{congress}_20" in get(newer).split("\n", 1)[0]
+        except Exception:  # noqa: BLE001 - not posted yet (404) or not reachable today
+            posted = False
+        if posted:
+            log(f"federal: the House Clerk lists the {ordinal(congress)} Congress and the Census Bureau has posted its district file ({newer}); CONGRESS needs updating")
+        else:
+            log(f"federal: the House Clerk lists the {ordinal(congress)} Congress, but Kannapolis's districts come from the Census file for the "
+                f"{ordinal(CONGRESS)}: check whether a newer district file exists and update CONGRESS")
     log("federal: " + "; ".join(f"NC-{r['district']} ({r['share']:.0%} of Kannapolis): {r.get('name', 'vacant')}" for r in reps)
         + "; senators " + ", ".join(s["name"] for s in sens))
     write_json("federal.json", {"congress": congress, "district_congress": CONGRESS, "representatives": reps, "senators": sens,
