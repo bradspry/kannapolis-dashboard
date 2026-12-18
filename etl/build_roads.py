@@ -43,6 +43,15 @@ def get(url: str, data: bytes | None = None, retries: int = 3) -> bytes:
     raise RuntimeError(f"{url} failed: {last}")
 
 
+def overpass(query: str) -> list:
+    """The ways an Overpass query returns. A query that runs out of time or memory still answers HTTP 200, with a
+    "remark" and few or no elements; that's a failed read, not an empty map."""
+    d = json.loads(get(OVERPASS, urllib.parse.urlencode({"data": query}).encode()))
+    if d.get("remark"):
+        raise RuntimeError(f"Overpass: {d['remark']}")
+    return d["elements"]
+
+
 def boundary(cfg: dict) -> list[list[list[float]]]:
     q = urllib.parse.urlencode({"where": f"MunicipalBoundaryNameUpperCase = '{cfg['BOUNDARY_NAME']}'", "outFields": "MunicipalBoundaryName,ChangeYear", "f": "geojson"})
     feats = json.loads(get(f"{cfg['BOUNDARY_URL']}?{q}"))["features"]
@@ -105,7 +114,9 @@ def major_roads(bbox, origin) -> dict:
     kinds = "|".join(MAJOR.values())
     query = f'[out:json][timeout:120];way["highway"~"^({kinds})$"]({s},{w},{n},{e});out geom tags;'
     try:
-        ways = json.loads(get(OVERPASS, urllib.parse.urlencode({"data": query}).encode()))["elements"]
+        ways = overpass(query)
+        if not ways:
+            raise RuntimeError("Overpass: no roads in the answer")
     except Exception as ex:  # noqa: BLE001
         log(f"roads: couldn't read the major roads ({ex}); keeping the last set")
         try:
@@ -131,7 +142,7 @@ def main() -> None:
     s, w, n, e = min(ys), min(xs), max(ys), max(xs)
     query = (f'[out:json][timeout:150];way["highway"~"^({DRIVE})$"]["area"!="yes"]["motor_vehicle"!="no"]["motorcar"!="no"]'
              f'["access"!~"^(private|no)$"]({s},{w},{n},{e});out geom tags;')
-    ways = json.loads(get(OVERPASS, urllib.parse.urlencode({"data": query}).encode()))["elements"]
+    ways = overpass(query)
     state_types, skip = set(cfg["STATE_TYPES"]), set(cfg["SKIP_TYPES"])
     out = {"city": [], "state": []}
     mi = {"city": 0.0, "state": 0.0}
