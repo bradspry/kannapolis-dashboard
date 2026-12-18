@@ -33,6 +33,18 @@ def base_code(code: str) -> str:
     return code[:-3] if code.endswith("-CZ") else code
 
 
+def polygons(rings: list) -> list:
+    """Esri rings -> GeoJSON Polygon coordinates, one per part: a multi-part district lists several clockwise outer
+    rings, each followed by its counter-clockwise holes. Packed into one Polygon, the extra parts would draw as holes."""
+    out = []
+    for r in rings:
+        if sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1])) < 0 or not out:  # clockwise = outer
+            out.append([r])
+        else:
+            out[-1].append(r)
+    return out
+
+
 def main() -> None:
     log("zoning: acres by district")
     stats = arcgis.query(SERVICE, LAYER, groupByFieldsForStatistics="ZONINGCODE",
@@ -58,9 +70,10 @@ def main() -> None:
         if not g or not g.get("rings"):
             continue
         code = (f["attributes"]["ZONINGCODE"] or "").strip().upper()
-        geo.append({"type": "Feature",
-                    "properties": {"code": code, "category": CATEGORIES.get(base_code(code), "Other")},
-                    "geometry": {"type": "Polygon", "coordinates": g["rings"]}})
+        for poly in polygons(g["rings"]):
+            geo.append({"type": "Feature",
+                        "properties": {"code": code, "category": CATEGORIES.get(base_code(code), "Other")},
+                        "geometry": {"type": "Polygon", "coordinates": poly}})
     write_json("zoning.geojson", {"type": "FeatureCollection", "features": geo})
 
     total = sum(by_cat.values())
