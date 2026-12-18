@@ -19,9 +19,11 @@ import json
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 
 from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
 
+LOCAL = ZoneInfo("America/New_York")
 NEWS_FEED = "https://www.milb.com/kannapolis/feeds/news/rss.xml"
 NEWS_RECAPS, NEWS_OTHER = 6, 8  # the newest game recaps, and every announcement or feature (up to 8)
 DC = "{http://purl.org/dc/elements/1.1/}"
@@ -44,25 +46,58 @@ def news() -> list[dict] | None:
     except Exception as e:  # noqa: BLE001
         log(f"baseball: couldn't read the team news feed ({e}); keeping the last copy")
         return None
-    th = Thumbs("baseball", width=480)
-    out = []
-    for it in root.find("channel").findall("item"):
+    channel = root.find("channel")
+    if channel is None:
+        log("baseball: couldn't read the team news channel; keeping the last copy")
+        return None
+    rows, skipped = [], 0
+    for it in channel.findall("item"):
         title, summary = _plain(it.findtext("title")), _plain(it.findtext("description"))
         byline = _plain(it.findtext(DC + "creator"))
-        if not title or not (TEAM.search(byline) or TEAM.search(f"{title} {summary}")):
+        if not title:
+            skipped += 1
+            continue
+        if not (TEAM.search(byline) or TEAM.search(f"{title} {summary}")):
             continue  # someone else's notice the team passed along
-        pub = it.findtext("pubDate")
+        url = (it.findtext("link") or "").strip()
+        if not url:
+            skipped += 1
+            continue
+        pub = (it.findtext("pubDate") or "").strip()
+        instant, day = dt.datetime.min.replace(tzinfo=dt.timezone.utc), None
+        if pub:
+            try:
+                instant = email.utils.parsedate_to_datetime(pub)
+                if instant.tzinfo is None:
+                    instant = instant.replace(tzinfo=dt.timezone.utc)  # RSS -0000
+                instant = instant.astimezone(dt.timezone.utc)
+                day = instant.astimezone(LOCAL).date().isoformat()
+            except (ValueError, OverflowError):
+                skipped += 1
+                continue
         img = it.find("image")
-        out.append({
-            "title": title, "summary": summary, "byline": byline, "url": (it.findtext("link") or "").strip(),
-            "date": email.utils.parsedate_to_datetime(pub).date().isoformat() if pub else None,
-            "recap": bool(RECAP.search(title)) and not NOT_RECAP.search(title),
-            "image": th.get(img.get("href")) if img is not None and img.get("href") else None,
-        })
-    out.sort(key=lambda n: n["date"] or "", reverse=True)
-    recaps = [n for n in out if n["recap"]][:NEWS_RECAPS]
-    other = [n for n in out if not n["recap"]][:NEWS_OTHER]
-    out = sorted(recaps + other, key=lambda n: n["date"] or "", reverse=True)
+        image = (img.get("href") or "").strip() if img is not None else ""
+        rows.append((instant, url, title, summary, byline, image, day))
+    if skipped:
+        log(f"baseball: couldn't read {skipped} team news entries")
+        if not rows:
+            return None
+
+    # Sort by publication instant, not the displayed day. One link consumes
+    # one slot even if the feed repeats it; only fetch the selected images.
+    out, seen = [], set()
+    left = {True: NEWS_RECAPS, False: NEWS_OTHER}
+    th = Thumbs("baseball", width=480)
+    for _, url, title, summary, byline, image, day in sorted(rows, reverse=True):
+        if url in seen:
+            continue
+        seen.add(url)
+        recap = bool(RECAP.search(title)) and not NOT_RECAP.search(title)
+        if not left[recap]:
+            continue
+        left[recap] -= 1
+        out.append({"title": title, "summary": summary, "byline": byline, "url": url, "date": day,
+                    "recap": recap, "image": th.get(image) if image else None})
     th.prune()
     log(f"baseball: {len(out)} team news items ({sum(not n['recap'] for n in out)} not game recaps)")
     return out
