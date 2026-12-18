@@ -7,5 +7,9 @@ After=network-online.target
 [Service]
 Type=oneshot
 User=ec2-user
+# The run can't gain root (sudo), gets its own /tmp and can't change the system's files
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
 ExecStart=/home/ec2-user/kdash/gas-venv/bin/python /home/ec2-user/kdash/gas_prices.py
 TimeoutStartSec=45min

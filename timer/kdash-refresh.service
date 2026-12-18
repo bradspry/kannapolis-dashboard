@@ -7,5 +7,9 @@ After=network-online.target
 [Service]
 Type=oneshot
 User=ec2-user
+# The run can't gain root (sudo), gets its own /tmp and can't change the system's files
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
 ExecStart=/usr/bin/python3 /home/ec2-user/kdash/refresh_timer.py
 TimeoutStartSec=10min

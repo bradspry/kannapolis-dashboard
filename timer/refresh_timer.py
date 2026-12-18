@@ -81,7 +81,9 @@ def call(tok: str, path: str, body=None):
                 return json.loads(raw) if raw else None
         except urllib.error.HTTPError:
             raise
-        except OSError:
+        except OSError as e:
+            if body is not None and not isinstance(e, urllib.error.URLError):
+                raise  # sent, then no answer (urllib wraps only errors before sending): GitHub may have queued the run, and sending it again would queue a second one
             if attempt == 4:
                 raise
             time.sleep(30)
