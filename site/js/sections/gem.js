@@ -6,7 +6,7 @@ import { videoCard } from "./clips.js";
 const DAY_MS = 86400000;
 const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
-const md = (s) => parseDay(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const md = (s) => (s ? parseDay(s).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const isSpecial = (f) => !f.rating || /matinee/i.test(f.title);
 
@@ -15,16 +15,23 @@ export function gemLineup(gem) {
   const t = today();
   const live = gem.films.filter((f) => !f.end || parseDay(f.end) >= t);
   const films = live.filter((f) => !isSpecial(f));
-  const now = films.find((f) => !f.start || parseDay(f.start) <= t) || null;
+  const now = films.find((f) => (!f.start && !f.dates) || (f.start && parseDay(f.start) <= t)) || null; // no dates at all is the Now Playing page's fallback; dates the build couldn't read aren't "now"
   return { now, next: films.filter((f) => f !== now), specials: live.filter(isSpecial) };
 }
 
 export function whenText(f) {
-  if (!f?.start) return "";
+  if (!f?.start || !f.end) return "";
   const t = today(), s = parseDay(f.start), e = parseDay(f.end);
   if (s > t) { const d = Math.round((s - t) / DAY_MS); return `Starts ${md(f.start)}${d <= 7 ? ` (in ${d} day${d === 1 ? "" : "s"})` : ""}`; }
   const left = Math.round((e - t) / DAY_MS);
   return left === 0 ? "Last day today" : `Through ${md(f.end)} · ${left + 1} days left`;
+}
+
+function listingDates(f, detail = false) {
+  if (!f.start) return f.dates || "";
+  if (!f.end) return md(f.start);
+  const range = `${md(f.start)}–${md(f.end)}`;
+  return detail ? `${range} · ${whenText(f)}` : range;
 }
 
 export function poster(f, size = "md") {
@@ -80,13 +87,19 @@ export function countdown(gem, { compact = false, mini = false } = {}) {
   const tick = () => {
     if (!box.isConnected && box.dataset.started) { clearInterval(timer); return; }
     box.dataset.started = "1";
-    let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const remaining = target - Date.now();
+    if (remaining <= 0) {
+      clearInterval(timer);
+      box.remove();
+      return false;
+    }
+    const s = Math.ceil(remaining / 1000);
     const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
     for (const u of units) { const t = String(v[u.k]).padStart(2, "0"); if (u.n.textContent !== t) u.n.textContent = t; }
   };
   const timer = setInterval(tick, 1000);
-  tick();
-  return box;
+  // Midnight may fall between selecting the film and the first tick.
+  return tick() === false ? null : box;
 }
 
 export function ticketsButton(gem, label = "Showtimes & tickets") {
@@ -131,13 +144,13 @@ export function renderGem(gem) {
       trailerPoster(f, "md"),
       h("div", {},
         h("b", {}, f.title, " ", rating(f), " ", tomato(f.rt)),
-        h("div", { class: "gem-when" }, `${md(f.start)}–${md(f.end)} · ${whenText(f)}`),
+        h("div", { class: "gem-when" }, listingDates(f, true)),
         f.description ? h("p", {}, f.description) : null,
         f.note ? h("p", { class: "gem-warn" }, h("span", { "aria-hidden": "true" }, "⚠ "), f.note) : null,
         trailerButton(f.trailer, { compact: true }))))) : null,
     specials.length ? h("h3", { class: "about-h" }, "Special screenings") : null,
     ...specials.map((f) => h("section", { class: "card gem-card" }, poster(f, "sm"),
-      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, `${md(f.start)}–${md(f.end)}`),
+      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, listingDates(f)),
         f.schedule ? h("ul", { class: "pk-rules" }, f.schedule.map((s) => { const x = extraFor(f, s); return h("li", {}, s, x ? [" ", tomato(x.rt), " ", trailerButton(x.trailer, { compact: true })] : null); })) : (f.description ? h("p", {}, f.description) : null)))),
 
     h("div", { class: "grid" },

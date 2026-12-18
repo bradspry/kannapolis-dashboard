@@ -713,7 +713,7 @@ export function tileDefs(data, COLORS) {
         const md = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
         const rows = next.flatMap((f) => {
           const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
-          if (!shows.length) return [{ date: md(f.start), label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
+          if (!shows.length) return [{ date: f.start ? md(f.start) : f.dates || "", label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
           return shows.map(([, time, mon, day, film]) => {
             const x = (f.extras || []).find((e) => film.includes(e.film));
             return { date: `${mon} ${day}`, label: film, time, rt: x?.rt };
@@ -722,8 +722,11 @@ export function tileDefs(data, COLORS) {
         const nextList = (n) => h("ul", { class: "mini-list" }, rows.slice(0, n).map((r) =>
           h("li", {}, h("span", { class: "mini-date" }, r.date), h("span", {}, r.label, r.time ? h("small", { class: "tile-meta" }, ` · ${r.time}`) : null, r.rt ? [" ", tomato(r.rt)] : null))));
         if (size === "s") return h("div", { class: "tile-body" }, ...top, nowBlock("sm"));
-        if (size === "m") return h("div", { class: "tile-body" }, ...top,
-          h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(gemCountdown(gem, { mini: true }) ? [gemCountdown(gem, { mini: true })] : [soonHead("mini-head bb-mh"), next.length ? nextList(2) : null]), ticketsButton(gem, "Tickets"))));
+        if (size === "m") {
+          const timer = gemCountdown(gem, { mini: true });
+          return h("div", { class: "tile-body" }, ...top,
+            h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(timer ? [timer] : [soonHead("mini-head bb-mh"), next.length ? nextList(2) : null]), ticketsButton(gem, "Tickets"))));
+        }
         if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
           const nb = nowBlock("md");
           (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
