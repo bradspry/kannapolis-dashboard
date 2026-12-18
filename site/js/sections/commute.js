@@ -98,7 +98,10 @@ export function renderCommute(d, census) {
     const extra = dir === "out"
       ? (d.out_to_sc ? `Plus ${n0(d.out_to_sc)} who work in South Carolina.` : "")
       : (d.in_from_states.length ? `Plus ${n0(d.in_from_states.reduce((s, x) => s + x.workers, 0))} who live in other states: ${d.in_from_states.map((x) => `${x.name} ${n0(x.workers)}`).join(", ")}.` : "");
-    fill(listBox, bars(list, 15), h("p", { class: "tile-meta" }, `${n0(dir === "out" ? d.out_other : d.in_other)} more elsewhere in North Carolina. ${extra}`));
+    // The export keeps up to 25 NC places; its "other" count excludes all of them, not just the visible bars.
+    const limit = 15;
+    const other = list.slice(limit).reduce((n, p) => n + p.workers, (dir === "out" ? d.out_other : d.in_other) ?? 0);
+    fill(listBox, bars(list, limit), h("p", { class: "tile-meta" }, `${n0(other)} more elsewhere in North Carolina. ${extra}`));
     bigMap(mapBox, d, list);
   };
   const groups = [["commute_out", "Commute out"], ["commute_in", "Commute in"], ["live_and_work", "Live & work here"]];
