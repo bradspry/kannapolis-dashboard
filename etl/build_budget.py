@@ -31,6 +31,9 @@ DEBT_SERVICE_FY2027 = {"General Fund": 13362195, "Water and Sewer Fund": 7143207
 def debt_service() -> list[dict]:
     items = [{k: (n(v) if k in {"principal", "interest", "other"} else (v or None)) for k, v in r.items()}
              for r in rows("debt_service_fy2027.csv")]
+    for line, item in enumerate(items, 2):
+        if item.get("fund") not in DEBT_SERVICE_FY2027:
+            raise ValueError(f"debt_service_fy2027.csv line {line}: fund has no ordinance total")
     for fund, expected in DEBT_SERVICE_FY2027.items():
         got = sum(i["principal"] + i["interest"] + i["other"] for i in items if i["fund"] == fund)
         if got != expected:
@@ -52,15 +55,40 @@ def main() -> None:
     def typed(name, numeric):
         return [{k: (n(v) if k in numeric else v) for k, v in r.items()} for r in rows(name)]
 
+    def annual(name, required, optional=()):
+        # The tax calculator, population trend and debt summary read the last
+        # row as current. Backfilled rows must not change which year that is.
+        history = typed(name, {"fiscal_year", *required, *optional})
+        if not history:
+            raise ValueError(f"{name}: empty annual history")
+        seen = set()
+        for line, row in enumerate(history, 2):
+            year = row.get("fiscal_year")
+            if type(year) is not int or not 1000 <= year <= 9999 or year in seen:
+                raise ValueError(f"{name} line {line}: invalid or duplicate fiscal year {year}")
+            seen.add(year)
+            for field in required:
+                if row.get(field) is None:
+                    raise ValueError(f"{name} FY{year}: missing {field}")
+        return sorted(history, key=lambda row: row["fiscal_year"])
+
+    tax = annual("tax_rate_history.csv", ("rate_per_100",), ("assessed_value", "levy"))
+    if not any(row.get("assessed_value") for row in tax):
+        raise ValueError("tax_rate_history.csv: no assessed values for the tax base")
+    debt = annual("debt_history.csv", (
+        "total_debt", "governmental_debt", "business_debt", "debt_per_capita",
+        "debt_limit", "net_debt_applicable", "legal_debt_margin", "population"))
+    for row in debt:
+        if row["governmental_debt"] + row["business_debt"] != row["total_debt"]:
+            raise ValueError(f"debt_history.csv FY{row['fiscal_year']}: components do not equal total debt")
+
     write_json("budget.json", {
         "sources": sources,
         "general_fund_by_function": typed("general_fund_by_function.csv", {"fiscal_year", "amount"}),
         "general_fund_revenue": typed("general_fund_revenue.csv", {"fiscal_year", "amount"}),
         "funds_fy2027": typed("funds_fy2027.csv", {"amount"}),
-        "tax_rate_history": typed("tax_rate_history.csv", {"fiscal_year", "rate_per_100", "assessed_value", "levy"}),
-        "debt_history": typed("debt_history.csv", {
-            "fiscal_year", "total_debt", "governmental_debt", "business_debt", "debt_per_capita",
-            "debt_limit", "net_debt_applicable", "legal_debt_margin", "population"}),
+        "tax_rate_history": tax,
+        "debt_history": debt,
         "debt_service_fy2027": debt_service(),
         "debt_service_ordinance_fy2027": DEBT_SERVICE_FY2027,
         "headline": {"total_budget_fy2027": 134747543, "full_time_positions_fy2027": 454,
