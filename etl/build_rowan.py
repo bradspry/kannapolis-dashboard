@@ -18,8 +18,8 @@ import time
 import urllib.parse
 import urllib.request
 
-from build_meetings import clean_title  # canceled-meeting titles, as CivicClerk writes them
-from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
+from build_meetings import clean_title, documents, event_pages
+from common import MANUAL, OUT, USER_AGENT, Thumbs, kannapolis_today, log, write_json
 
 API = "https://rowancountync.api.civicclerk.com/v1"
 PAST_DAYS, FUTURE_DAYS = 400, 180
@@ -39,7 +39,7 @@ def get(path: str, params: dict, retries: int = 3) -> dict:
     raise RuntimeError(f"Rowan CivicClerk request failed: {last}")
 
 
-def file_url(fid: int) -> str:
+def file_url(fid: int | str) -> str:
     return f"{API}/Meetings/GetMeetingFileStream(fileId={fid},plainText=false)"
 
 
@@ -110,16 +110,12 @@ def apply_roster(board: list[dict], r: dict | None) -> tuple[list[dict], dict | 
 def main() -> None:
     info = json.loads((MANUAL / "rowan.json").read_text())
     portal = info["portal"]
-    today = dt.date.today()
+    today = kannapolis_today()
     lo, hi = (today - dt.timedelta(days=PAST_DAYS)).isoformat(), (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
-    events, skip = [], 0
-    while skip < 1000:  # CivicClerk sends 15 events a page, whatever $top asks
-        page = get("Events", {"$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z and categoryName eq '{CATEGORY}'",
-                              "$orderby": "startDateTime desc", "$skip": skip}).get("value", [])
-        if not page:
-            break
-        events += page
-        skip += len(page)
+    events = event_pages(get, {
+        "$filter": f"startDateTime ge {lo}T00:00:00Z and startDateTime le {hi}T23:59:59Z and categoryName eq '{CATEGORY}'",
+        "$orderby": "startDateTime desc",
+    }, limit=1000)
     meetings = []
     for ev in events:
         if not ev.get("isPublished", True) or ev.get("isDeleted"):
@@ -129,10 +125,10 @@ def main() -> None:
         if not start:
             continue
         files = {}
-        for f in sorted(ev.get("publishedFiles") or [], key=lambda f: f.get("sort") or 0):
-            t = (f.get("type") or "").lower()
-            if f.get("fileId") and t not in files:
-                files[t] = f["fileId"]
+        for f in documents(ev.get("publishedFiles"), "fileId", "sort"):
+            label = f.get("type")
+            if isinstance(label, str):
+                files.setdefault(label.strip().lower(), f["fileId"])
         loc = ev.get("eventLocation") or {}
         media = (ev.get("externalMediaUrl") or "").strip()
         vid = re.search(r"vimeo\.com/(\d+)", media)
@@ -161,7 +157,7 @@ def main() -> None:
         board = json.loads(prev.read_text()).get("members", []) if prev.exists() else []
     board, roster_note = apply_roster(board, info.get("roster"))
     write_json("rowan.json", {**{k: v for k, v in info.items() if k not in ("_source", "roster")}, "meetings": meetings, "members": board, "roster_note": roster_note, "members_page": MEMBERS_PAGE,
-                              "generated": dt.datetime.now().strftime("%Y-%m-%d")})
+                              "generated": today.isoformat()})
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import timedelta
 
 from common import OUT, USER_AGENT, log, write_json
 import build_meetings as bm
@@ -55,14 +56,10 @@ def older_council_meetings(dates: list[str], known: dict) -> dict[str, dict]:
     want = sorted(d for d in dates if d not in known)
     if not want:
         return {}
-    events, skip = [], 0
-    while skip < 2000:  # CivicClerk may send a page at a time, whatever $top asks
-        page = bm.get("Events", {"$filter": f"startDateTime ge {want[0]}T00:00:00Z and startDateTime le {want[-1]}T23:59:59Z",
-                                 "$orderby": "startDateTime asc", "$top": 200, "$skip": skip}).get("value", [])
-        if not page:
-            break
-        events += page
-        skip += len(page)
+    events = bm.event_pages(bm.get, {
+        "$filter": f"startDateTime ge {want[0]}T00:00:00Z and startDateTime le {want[-1]}T23:59:59Z",
+        "$orderby": "startDateTime asc", "$top": 200,
+    })
     out = {}
     for ev in events:
         if ev.get("isPublished", True) and not ev.get("isDeleted"):
@@ -86,16 +83,25 @@ def main() -> None:
         d = DATE_RE.search(title)
         if not (vid and d):
             continue
-        date = dt.datetime.strptime(f"{d.group(1)} {d.group(2)} {d.group(3)}", "%B %d %Y").date().isoformat()
+        try:
+            date = dt.datetime.strptime(f"{d.group(1)} {d.group(2)} {d.group(3)}", "%B %d %Y").date().isoformat()
+        except ValueError:
+            # An impossible date in one title is no more usable than a missing date.
+            log("videos: skipping a recording with an invalid calendar date")
+            continue
         g = e.find("media:group", NS)
         stats = g.find("media:community/media:statistics", NS) if g is not None else None
+        try:
+            views = max(0, int(stats.get("views", "0"))) if stats is not None else 0
+        except ValueError:
+            views = 0  # View counts are optional; keep the recording and agenda.
         m = cal.get(date) or {}
         videos.append({"_m": m,
             "id": vid, "title": title, "date": date,
             "start": m.get("start") or f"{date}T18:00",  # Council meets at 6 p.m.; the calendar has the real time
             "url": f"https://www.youtube.com/watch?v={vid}",
             "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-            "views": int(stats.get("views")) if stats is not None and stats.get("views") else 0,
+            "views": views,
             "posted": e.findtext("a:published", "", NS)[:10],
             "agenda": (m.get("agenda") or {}).get("url"),
             "minutes": (m.get("minutes") or {}).get("url") if isinstance(m.get("minutes"), dict) else m.get("minutes"),
@@ -107,24 +113,36 @@ def main() -> None:
         older = older_council_meetings([v["date"] for v in videos if not v["_m"]], cal)
     except Exception as e:  # noqa: BLE001
         log(f"videos: couldn't look up older meetings in CivicClerk ({e})")
-        older = {}
-    today = dt.date.today().isoformat()
+        older = None  # a failed lookup is not confirmation that the archive has no entry
+    day = bm.kannapolis_today()
+    today = day.isoformat()
+    archive_before = (day - timedelta(days=bm.PAST_DAYS)).isoformat()
     read = 0
     for v in videos:
-        m = v.pop("_m") or older.get(v["date"]) or {}
+        m = v.pop("_m") or (older or {}).get(v["date"]) or {}
         if m and not v["agenda"]:
             v.update({"start": m.get("start") or v["start"], "agenda": (m.get("agenda") or {}).get("url"),
                       "minutes": (m.get("minutes") or {}).get("url") if isinstance(m.get("minutes"), dict) else m.get("minutes"),
                       "meeting_url": m.get("meeting_url")})
         # The agenda's sections and items: kept from earlier runs once the meeting is past; read when new or upcoming.
         old = prev.get(v["id"], {})
-        if old.get("agenda_items") and v["date"] < today:
+        if old.get("date") not in (None, v["date"]):
+            old = {}  # A reused recording id is not sufficient to identify a meeting.
+        if not m and older is None and v["date"] < archive_before and old.get("date") == v["date"]:
+            # Outside the calendar's coverage, retain only the meeting metadata
+            # for this exact recording and date, not the old feed title or views.
+            v.update({k: old[k] for k in ("start", "agenda", "minutes", "meeting_url") if old.get(k)})
+        if v["agenda"] and old.get("agenda") not in (None, v["agenda"]):
+            old = {}  # The recording now links to a replacement agenda.
+        if v["agenda"] and old.get("agenda_items") and v["date"] < today:
             v["agenda_items"] = old["agenda_items"]
         elif m.get("id") and v["agenda"]:
             try:
                 v["agenda_items"] = bm.agenda_items(m["id"])
                 read += 1
-            except Exception as e:  # noqa: BLE001 - the recording still shows
+            except Exception as e:  # noqa: BLE001 - the recording still shows, with the last agenda items read if any
+                if old.get("agenda_items"):
+                    v["agenda_items"] = old["agenda_items"]
                 log(f"videos: no agenda items for {v['date']} ({e})")
     videos.sort(key=lambda v: v["date"], reverse=True)
     log(f"videos: {sum(bool(v.get('agenda')) for v in videos)} with agendas, {sum(bool(v.get('agenda_items')) for v in videos)} with agenda items ({read} read now)")
