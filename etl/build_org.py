@@ -20,13 +20,17 @@ import re
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, OUT, SITE, USER_AGENT, log, write_json
+from common import MANUAL, OUT, SITE, USER_AGENT, kannapolis_today, log, write_json
 
 STAFF_DIR = SITE / "photos" / "staff"
 ADMIN_PAGE = "https://www.kannapolisnc.gov/Government-Departments/Administration"
 CITY = "https://www.kannapolisnc.gov"
 CHART_LINK = re.compile(r'href="([^"]*Organizational[^"]*\.(?:png|pdf|jpe?g)[^"]*)"', re.I)
-POSITION_NEWS = re.compile(r"\b(named|appointed|appoints|promoted|retires|retiring|hired|selected|sworn in)\b", re.I)
+POSITION_NEWS = re.compile(
+    r"\b(named|appointed|appoints|promoted|retires|retiring|hired|selected|sworn in|"
+    r"announces? (?:(?:his|her|their) )?retirement(?=$|[^\w\s]| (?:after|from|effective|following|in|on|as)\b)|"
+    r"retire from|takes? (?:the )?oath of office)\b", re.I
+)
 
 
 def _norm(url: str) -> str:
@@ -51,16 +55,42 @@ def watch(data: dict) -> None:
         log(f"org: couldn't check for a new org chart ({e})")
     checked = data.get("checked", "")
     news = OUT / "news.json"
-    items = json.loads(news.read_text()).get("items", []) if news.exists() else []
+    # News is advisory. An unavailable snapshot must not delay an already
+    # announced change in the hand-kept chart.
+    try:
+        snapshot = json.loads(news.read_text())
+    except FileNotFoundError:
+        return
+    except (OSError, ValueError):
+        log("org: couldn't read City news for personnel changes")
+        return
+    items = snapshot.get("items") if isinstance(snapshot, dict) else None
+    if not isinstance(items, list):
+        log("org: couldn't read City news for personnel changes")
+        return
+    skipped = 0
     for n in items:
-        if n.get("date", "") > checked and POSITION_NEWS.search(n.get("title", "")):
+        if not isinstance(n, dict) or not isinstance(n.get("title"), str):
+            skipped += 1
+            continue
+        # Undated releases cannot establish a change since the last check.
+        if n.get("date") in (None, ""):
+            continue
+        try:
+            published = dt.date.fromisoformat(n["date"]).isoformat()
+        except (ValueError, TypeError):
+            skipped += 1
+            continue
+        if published > checked and POSITION_NEWS.search(n["title"]):
             log(f"org: City release \"{n['title']}\" ({n['date']}) may change a position; the hand-kept chart needs updating ({n.get('url', '')})")
+    if skipped:
+        log(f"org: couldn't read {skipped} City news items for personnel changes")
 
 
 def main() -> None:
     data = json.loads((MANUAL / "org_chart.json").read_text())
     ids = {p["id"] for p in data["people"]}
-    today = dt.date.today().isoformat()
+    today = kannapolis_today().isoformat()
     for p in data["people"]:
         nxt = p.pop("successor", None)  # an announced change with a date (Barnette, Dec. 23, 2026): shown ahead, applied on the day
         if nxt and today >= nxt["from"]:
