@@ -34,7 +34,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, OUT, USER_AGENT, Thumbs, log, write_json
+from common import MANUAL, OUT, USER_AGENT, Thumbs, kannapolis_today, log, write_json
 
 HOMES = [
     {"id": "whitleys", "name": "Whitley's Funeral Home", "site": "https://www.whitleysfuneralhome.com", "kind": "tukios", "list": "/obituary-sitemap.xml", "obits": "/obituaries"},
@@ -50,6 +50,8 @@ HOMES = [
 ]
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 MON = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
+WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+WEEKDAYS.update({day[:3] for day in WEEKDAYS} | {"tues", "thurs"})
 KEEP_DAYS = 45
 SERVICE_WORDS = r"Visitation|Funeral Service|Funeral|Memorial Service|Memorial|Graveside Service|Graveside|Burial|Interment|Celebration of Life|Homegoing Service|Viewing|Wake|Rosary|Mass|Entombment|Committal"
 
@@ -117,21 +119,25 @@ def services(L: list[str], died: str | None = None) -> list[dict]:
     for k, line in enumerate(L):
         if not re.fullmatch(rf"(?:{SERVICE_WORDS})", line, re.I):
             continue
-        block = L[k + 1:k + 9]
+        block = []
+        for row in L[k + 1:k + 9]:
+            if re.fullmatch(rf"(?:{SERVICE_WORDS})", row, re.I):
+                break  # Never borrow a date, time or place from the next service.
+            block.append(row)
         d = next((date(x) for x in block[:3] if date(x)), None)
-        split = None
         if not d and died and len(block) > 1 and re.fullmatch(MONTHS, block[0]) and re.fullmatch(r"\d{1,2}", block[1]):
-            y = int(died[:4])
             try:
-                cand = dt.date(y, dt.datetime.strptime(block[0], "%B").month, int(block[1]))
-                d = (cand if cand.isoformat() >= died else cand.replace(year=y + 1)).isoformat()
-                split = block[:3]
+                anchor = dt.date.fromisoformat(died)
+                month, day = dt.datetime.strptime(block[0], "%B").month, int(block[1])
+                year = anchor.year + int((month, day) < (anchor.month, anchor.day))
+                d = dt.date(year, month, day).isoformat()
             except ValueError:
-                d = None
+                continue
+            block = block[2:]
+            if block and block[0].lower().rstrip(".") in WEEKDAYS:
+                block = block[1:]
         if not d:
             continue
-        if split:
-            block = [x for x in block if x not in split]
         when = next((x for x in block[:4] if re.search(r"\d{1,2}(:\d\d)?\s*[ap]\.?m", x, re.I)), None)
         rest = [x for x in block if not date(x) and x != when and not re.fullmatch(rf"(?:{SERVICE_WORDS})", x, re.I)]
         place = rest[0] if rest and len(rest[0]) < 80 and not re.search(r"get directions|add to calendar|\(eastern", rest[0], re.I) else None
@@ -258,11 +264,12 @@ def life_tie(page_text: str) -> str | None:
 ROOTS = MANUAL / "obits_roots.json"
 
 
-def read_roots(url: str, entry: dict) -> dict | None:
+def read_roots(url: str, entry: dict, *, page: str | None = None) -> dict | None:
     """An obituary of someone with Kannapolis roots, from another funeral home's page: its schema.org data (a Person with
     name, birth and death dates and picture; an Event for each service). Town and the Kannapolis connection come from
     the hand-kept entry, as the obituary states them."""
-    page = fetch(url)
+    if page is None:  # Hand-kept entries do not have a page yet.
+        page = fetch(url)
     person, events = None, []
     dec = json.JSONDecoder()
     for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
@@ -315,7 +322,7 @@ def main() -> None:
     known = {o["url"]: o for o in old.get("obits", [])}
     screened = old.get("screened", {})  # nearby homes' obituaries already checked for a Kannapolis connection: url -> modified
     leads_seen = set(old.get("leads_seen", []))
-    today = dt.date.today()
+    today = kannapolis_today()
     for home in HOMES:
         if home["kind"] == "link":
             continue
@@ -433,7 +440,8 @@ def main() -> None:
         entry = {"home_name": html.unescape(site.group(1)) if site else host, "home_site": f"https://{urllib.parse.urlparse(u).netloc}",
                  "town": None, "roots": conn, "tie": kind}
         try:
-            o = read_roots(u, entry)
+            # Read the record from the very version that established a local tie.
+            o = read_roots(u, entry, page=page)
         except Exception:  # noqa: BLE001
             o = None
         if o:
@@ -444,7 +452,7 @@ def main() -> None:
             leads_seen.add(u)
             log(f"obits: possible Kannapolis-roots obituary to check, \"{hit['title']}\": a connection, but no name and dates this reader can use; needs a look ({u})")
     since = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
-    keep = [o for o in known.values() if o["died"] >= since or any(s["date"] >= today.isoformat() for s in o.get("services", []))]
+    keep = [o for o in known.values() if o["died"] >= since or any(s["date"] >= today.isoformat() for s in (o.get("services") or []))]
     for o in keep:  # pages read before the town was tidied
         if o.get("town"):
             o["town"] = re.sub(r",?\s*(NC|N\.C\.|North Carolina)$", "", o["town"]).strip() or None

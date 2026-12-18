@@ -17,7 +17,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import OUT, USER_AGENT, log, write_json
+from common import OUT, USER_AGENT, kannapolis_today, log, write_json
 
 SITE = "https://www.kannapolisnc.gov"
 BIDS = f"{SITE}/Government-Departments/Finance/Current-RFPs-and-Bids"
@@ -73,7 +73,7 @@ def hearings() -> list[dict]:
     p = OUT / "meetings.json"
     if not p.exists():
         return []
-    today = dt.date.today().isoformat()
+    today = kannapolis_today().isoformat()  # Kannapolis's day, so tonight's hearings stay listed through the evening
     out = []
     for m in json.loads(p.read_text()).get("meetings", []):
         if m.get("canceled") or not m.get("start") or m["start"][:10] < today:

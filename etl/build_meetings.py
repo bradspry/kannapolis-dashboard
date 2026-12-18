@@ -16,7 +16,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import USER_AGENT, log, write_json
+from common import OUT, USER_AGENT, kannapolis_today, log, write_json
 
 API = "https://kannapolisnc.api.civicclerk.com/v1"
 PORTAL = "https://kannapolisnc.portal.civicclerk.com"
@@ -119,7 +119,7 @@ def agenda_items(event_id: int) -> list[dict] | None:
 
 
 def main() -> None:
-    today = dt.date.today()
+    today = kannapolis_today()  # Kannapolis's day: on a UTC runner, tonight's meeting would be "yesterday" by 7 PM
     lo = (today - dt.timedelta(days=PAST_DAYS)).isoformat()
     hi = (today + dt.timedelta(days=FUTURE_DAYS)).isoformat()
     log(f"meetings: CivicClerk events {lo} .. {hi}")
@@ -137,6 +137,8 @@ def main() -> None:
         skip += len(page)
     events = [e for e in raw if e.get("isPublished", True) and not e.get("isDeleted")]
     meetings = [meeting(e) for e in events]
+    prev_file = OUT / "meetings.json"  # the last run's agendas, kept for a meeting whose agenda can't be read this time
+    prev = {m["id"]: m for m in json.loads(prev_file.read_text()).get("meetings", [])} if prev_file.exists() else {}
     for m in meetings:  # the next few weeks' meetings (every board) with a published agenda: read the agenda itself
         when = dt.date.fromisoformat(m["start"][:10]) if m["start"] else None
         if m["canceled"] or not m["agenda"] or not when or not (today <= when <= today + dt.timedelta(days=COUNCIL_AHEAD_DAYS)):
@@ -148,8 +150,10 @@ def main() -> None:
             m["speakers"] = any(re.search(r"speakers? from the floor|public comment", x["section"], re.I) for x in m["agenda_items"] or [])
             log(f"meetings: {m['title']} {m['start']}: agenda read, {sum(len(x['items']) for x in m['agenda_items'] or [])} items"
                 f"{', speakers from the floor' if m['speakers'] else ''}")
-        except Exception as e:  # the meeting still shows; the widget waits for its agenda
-            log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e})")
+        except Exception as e:  # the meeting still shows; the widget waits for its agenda (or keeps the last one read)
+            kept = {k: prev[m["id"]][k] for k in ("agenda_items", "agenda_page", "speakers") if k in prev.get(m["id"], {})}
+            m.update(kept)
+            log(f"meetings: couldn't read the agenda for {m['title']} {m['start']} ({e}){'; keeping the last' if kept else ''}")
     log(f"meetings: {len(meetings)} meetings, {sum(1 for m in meetings if m['agenda'])} with agendas")
     write_json("meetings.json", {
         "source": PORTAL,
