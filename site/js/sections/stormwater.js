@@ -18,14 +18,15 @@ export const floodAlert = () => weather()?.alerts?.find((a) => /flood/i.test(a.e
 
 /** One line on what the sky is doing: a flood alert, rain likely today, or all clear. */
 export function rainStatus({ compact = false } = {}) {
-  const a = floodAlert(), today = weather()?.days?.[0];
+  const a = floodAlert(), today = weather()?.days?.[0], current = weather()?.alertsCurrent;
   if (a) {
     const until = a.ends ? ` until ${a.ends.toLocaleString("en-US", { weekday: "short", hour: "numeric", ...(a.ends.getMinutes() ? { minute: "2-digit" } : {}) })}` : "";
-    return h("div", { class: "sw-status alert" }, h("b", {}, `⚠️ ${a.event}${until}`), compact ? null : h("span", {}, "Never drive through flooded roads: turn around, don't drown."));
+    return h("div", { class: "sw-status alert" }, h("b", {}, `⚠️ ${current ? "" : "Saved: "}${a.event}${until}`), compact ? null : h("span", {}, "Never drive through flooded roads: turn around, don't drown."));
   }
   if (today?.pop >= 50) return h("div", { class: "sw-status rain" }, h("b", {}, `🌧️ ${today.pop}% chance of rain ${today.name === "Tonight" ? "tonight" : "today"}`),
     compact ? null : h("span", {}, "Clear leaves from the storm drain near you so water can get in."));
-  return h("div", { class: "sw-status" }, h("b", {}, "✓ No flood alerts"), compact ? null : h("span", {}, weather() ? "National Weather Service, live" : "Checking the National Weather Service…"));
+  return h("div", { class: "sw-status" }, h("b", {}, current ? "✓ No flood alerts" : "Current flood alerts unavailable"),
+    compact ? null : h("span", {}, current ? "National Weather Service, live" : "Check the National Weather Service."));
 }
 
 /** When the weather updates, swap in a fresh alert/rain line instead of redrawing the window (and its map). */

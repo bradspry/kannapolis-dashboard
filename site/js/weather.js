@@ -33,6 +33,16 @@ export function alertParts(desc = "") {
   return parts;
 }
 
+const validUntil = a => Math.min(...[a.expires, a.ends].filter(t => t != null)
+  .map(t => typeof t === "string" ? Date.parse(t) : NaN));
+const validMessage = a => typeof a?.event === "string" && a.event.trim() && Number.isFinite(validUntil(a))
+  && (a.status == null || ["Actual", "Exercise", "System", "Test", "Draft"].includes(a.status))
+  && (a.messageType == null || ["Alert", "Update", "Cancel", "Ack", "Error"].includes(a.messageType));
+const activeMessage = (a, now) => validMessage(a)
+  && (!a.status || a.status === "Actual") && (!a.messageType || ["Alert", "Update"].includes(a.messageType))
+  // CAP expires is the message's freshness limit, not the event's expected end.
+  && validUntil(a) > now;
+
 export function normalize(meta, raw, source) {
   const fc = raw.forecast || [];
   const hr = (raw.hourly || []).map((p) => ({
@@ -72,12 +82,17 @@ export function normalize(meta, raw, source) {
       days.push({ name: p.name, day: null, night: p, hi: null, lo: p.temp, pop: p.pop });
     }
   }
-  const alerts = (raw.alerts || []).map((a) => ({
+  const messages = Array.isArray(raw.alerts) ? raw.alerts : [];
+  const alerts = messages.filter(a => activeMessage(a, now)).map((a) => ({
     event: a.event, headline: a.headline, severity: a.severity, urgency: a.urgency,
-    ends: a.ends || a.expires ? new Date(a.ends || a.expires) : null, description: a.description, instruction: a.instruction,
+    ends: a.ends ? new Date(a.ends) : null, description: a.description, instruction: a.instruction,
     sender: a.senderName, onset: a.onset ? new Date(a.onset) : null, parts: alertParts(a.description),
   }));
-  return { source, fetched: source === "live" ? now : null, meta, current, hourly: upcoming, days, periods, alerts };
+  // A well-formed cancellation, exercise or expired entry can be omitted
+  // from the display without making the live response incomplete.
+  const alertsCurrent = (raw.alertsCurrent ?? source === "live") && Array.isArray(raw.alerts)
+    && messages.every(validMessage);
+  return { source, fetched: source === "live" ? now : null, meta, current, hourly: upcoming, days, periods, alerts, alertsCurrent };
 }
 
 async function getJSON(url) {
@@ -92,12 +107,13 @@ async function getJSON(url) {
 
 async function fetchLive(meta) {
   const [fc, hr, al, ob] = await Promise.allSettled([meta.urls.forecast, meta.urls.hourly, meta.urls.alerts, meta.urls.observation].map(getJSON));
-  if (fc.status !== "fulfilled" || hr.status !== "fulfilled") throw new Error("forecast unavailable");
+  const features = al.value?.features;
+  const alerts = Array.isArray(features) ? features.map(f => f?.properties) : null;
   return {
-    forecast: fc.value.properties.periods,
-    hourly: hr.value.properties.periods.slice(0, 48),
-    alerts: al.status === "fulfilled" ? (al.value.features || []).map((f) => f.properties) : [],
-    observation: ob.status === "fulfilled" ? ob.value.properties : null,
+    forecast: fc.value?.properties?.periods,
+    hourly: Array.isArray(hr.value?.properties?.periods) ? hr.value.properties.periods.slice(0, 48) : null,
+    alerts: alerts?.length && !alerts.some(validMessage) ? null : alerts,
+    observation: ob.value?.properties ?? null,
   };
 }
 
@@ -109,11 +125,19 @@ export function onWeather(fn) { listeners.add(fn); }
 /** Show the snapshot right away, then switch to live data and keep it fresh. */
 export function startWeather(meta) {
   if (!meta) return;
+  let lastAlerts = meta.snapshot.alerts;
   state = normalize(meta, meta.snapshot, "snapshot");
   const refresh = async () => {
     if (document.hidden) return;
     try {
-      state = normalize(meta, await fetchLive(meta), "live");
+      const live = await fetchLive(meta);
+      // An unavailable feed is not a confirmed empty response. Forecast and
+      // alert availability are independent; never drop a live warning with it.
+      const hasForecast = Array.isArray(live.forecast) && Array.isArray(live.hourly);
+      if (live.alerts !== null) lastAlerts = live.alerts;
+      state = normalize(meta, {
+        ...(hasForecast ? live : meta.snapshot), alerts: lastAlerts, alertsCurrent: live.alerts !== null,
+      }, hasForecast ? "live" : "snapshot");
       listeners.forEach((fn) => fn(state));
     } catch (e) {
       console.warn("Live weather unavailable; showing the saved forecast.", e.message);
