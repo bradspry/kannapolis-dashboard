@@ -6,7 +6,7 @@ import { videoCard } from "./clips.js";
 const DAY_MS = 86400000;
 const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
-const md = (s) => parseDay(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const md = (s) => (s ? parseDay(s).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
 const tel = (n) => `tel:${n.replace(/[^0-9]/g, "")}`;
 const isSpecial = (f) => !f.rating || /matinee/i.test(f.title);
 
@@ -15,16 +15,24 @@ export function gemLineup(gem) {
   const t = today();
   const live = gem.films.filter((f) => !f.end || parseDay(f.end) >= t);
   const films = live.filter((f) => !isSpecial(f));
-  const now = films.find((f) => !f.start || parseDay(f.start) <= t) || null;
+  const now = films.find((f) => (!f.start && !f.dates) || (f.start && parseDay(f.start) <= t)) || null; // no dates at all is the Now Playing page's fallback; dates the build couldn't read aren't "now"
   return { now, next: films.filter((f) => f !== now), specials: live.filter(isSpecial) };
 }
 
 export function whenText(f) {
   if (!f?.start) return "";
-  const t = today(), s = parseDay(f.start), e = parseDay(f.end);
+  const t = today(), s = parseDay(f.start);
   if (s > t) { const d = Math.round((s - t) / DAY_MS); return `Starts ${md(f.start)}${d <= 7 ? ` (in ${d} day${d === 1 ? "" : "s"})` : ""}`; }
-  const left = Math.round((e - t) / DAY_MS);
+  if (!f.end) return "";
+  const left = Math.round((parseDay(f.end) - t) / DAY_MS);
   return left === 0 ? "Last day today" : `Through ${md(f.end)} · ${left + 1} days left`;
+}
+
+function listingDates(f, detail = false) {
+  if (!f.start) return f.dates || "";
+  if (!f.end) return md(f.start);
+  const range = `${md(f.start)}–${md(f.end)}`;
+  return detail ? `${range} · ${whenText(f)}` : range;
 }
 
 export function poster(f, size = "md") {
@@ -62,7 +70,7 @@ export function countdownFilm(gem, now = new Date()) {
   return (gem.films || []).find((f) => f.countdown && f.start && parseDay(f.start) > now) || null;
 }
 let cdFont = false;
-export function countdown(gem, { compact = false, mini = false } = {}) {
+export function countdown(gem, { compact = false, mini = false, onOpen } = {}) {
   const f = countdownFilm(gem);
   if (!f) return null;
   const target = parseDay(f.start), opens = target.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -78,15 +86,23 @@ export function countdown(gem, { compact = false, mini = false } = {}) {
     h("div", { class: "gem-cd-digits", "aria-hidden": "true" }, units.map((u) => u.el)),
     h("div", { class: "gem-cd-sub" }, `until it opens at the Gem · ${opens}`));
   const tick = () => {
-    if (!box.isConnected && box.dataset.started) { clearInterval(timer); return; }
+    const started = box.dataset.started;
+    if (!box.isConnected && started) { clearInterval(timer); return; }
     box.dataset.started = "1";
-    let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const remaining = target - Date.now();
+    if (remaining <= 0) {
+      clearInterval(timer);
+      box.remove();
+      if (started) onOpen?.(); // An already-due initial tick returns null to its caller instead.
+      return false;
+    }
+    const s = Math.ceil(remaining / 1000);
     const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
     for (const u of units) { const t = String(v[u.k]).padStart(2, "0"); if (u.n.textContent !== t) u.n.textContent = t; }
   };
   const timer = setInterval(tick, 1000);
-  tick();
-  return box;
+  // Midnight may fall between selecting the film and the first tick.
+  return tick() === false ? null : box;
 }
 
 export function ticketsButton(gem, label = "Showtimes & tickets") {
@@ -107,8 +123,76 @@ function historyCard(gem) {
       " by Mary Ruffin Hanbury (2019), which cites newspaper reports of the time, the architects' drawings and the county deed book."));
 }
 
+// The smallest tile has no visible countdown. Check only on minute boundaries,
+// including midnight, and stop after unmount. Share cards remain static.
+function watchOpening(gem, tile, draw) {
+  if (CARD) return;
+  // Use the same instant to pick an opening and calculate the next
+  // minute boundary. Re-reading the clock can skip midnight entirely.
+  const now = Date.now();
+  const opening = countdownFilm(gem, new Date(now));
+  if (!opening) return;
+  const schedule = (stamp) => setTimeout(() => {
+    if (!tile.isConnected) return;
+    const tick = Date.now();
+    if (countdownFilm(gem, new Date(tick)) !== opening) draw();
+    else schedule(tick);
+  }, 60000 - stamp % 60000);
+  schedule(now);
+}
+
+/** Gem home tile. Keep the header owned by the tile registry. */
+export function buildGemTile(gem, size, top) {
+  const tile = h("div", { class: "tile-body" });
+  // At opening, use the same lineup and fallback as a newly built tile.
+  const draw = () => {
+    const timer = size === "s" ? null : countdown(gem, { compact: true, mini: size === "m", onOpen: draw });
+    // Arm first: if midnight passes during construction, either the
+    // lineup already reflects it or the pending check will redraw it.
+    if (size === "s") watchOpening(gem, tile, draw);
+    const { now, next: films, specials } = gemLineup(gem);
+    // Coming soon: the next films and the special screenings (Christmas matinees) by start date; no heading when empty
+    const next = [...films, ...specials.filter((f) => f.start)].sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+    const soonHead = (cls) => (next.length ? h("div", { class: cls }, "Coming soon") : null);
+    const nowBlock = (ps) => now ? h("div", { class: "gem-tile-now" }, poster(now, ps),
+      h("div", {}, h("div", { class: "bb-next-label" }, "Now showing"), h("div", { class: "gem-tile-title" }, now.title, " ", rating(now), " ", tomato(now.rt)),
+        h("div", { class: "tile-meta" }, whenText(now)))) : h("p", { class: "tile-meta" }, "See the ticket page for what's showing.");
+    // A special with a schedule ("12 p.m. Dec. 21 - Elf", from the Gem's listing) becomes one row per screening, with
+    // that film's Rotten Tomatoes score (its extras); anything else is one row on its start date (or its dates text when
+    // it has no start date yet).
+    const rows = next.flatMap((f) => {
+      const shows = (f.schedule || []).map((line) => line.match(/^(.+?)\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s+[-–]\s+(.+)$/)).filter(Boolean);
+      if (!shows.length) return [{ date: f.start ? md(f.start) : f.dates || "", label: `${f.title}${f.rating ? ` (${f.rating})` : ""}` }];
+      return shows.map(([, time, mon, day, film]) => {
+        const x = (f.extras || []).find((e) => film.includes(e.film));
+        return { date: `${mon} ${day}`, label: film, time, rt: x?.rt };
+      });
+    });
+    const nextList = (n) => h("ul", { class: "mini-list" }, rows.slice(0, n).map((r) =>
+      h("li", {}, h("span", { class: "mini-date" }, r.date), h("span", {}, r.label, r.time ? h("small", { class: "tile-meta" }, ` · ${r.time}`) : null, r.rt ? [" ", tomato(r.rt)] : null))));
+    if (size === "s") {
+      return fill(tile, top, nowBlock("sm"));
+    }
+    if (size === "m") {
+      return fill(tile, top,
+        h("div", { class: "tile-split top" }, nowBlock("sm"), h("div", {}, ...(timer ? [timer] : [soonHead("mini-head bb-mh"), next.length ? nextList(2) : null]), ticketsButton(gem, "Tickets"))));
+    }
+    if (size === "l") { // the buttons sit with the film they're for, under its title, above Coming soon
+      const nb = nowBlock("md");
+      (nb.lastElementChild || nb).append(h("div", { class: "gem-actions gem-tile-actions" }, ticketsButton(gem), trailerButton(now?.trailer, { compact: true })));
+      return fill(tile, top, nb, timer, soonHead("mini-head"), next.length ? nextList(5) : null);
+    }
+    return fill(tile, top,
+      h("div", { class: "gem-strip" }, [now, ...next].filter(Boolean).slice(0, 4).map((f, i) => h("div", { class: "gem-strip-item" }, trailerPoster(f, "md"),
+        h("b", {}, f.title), h("small", {}, i === 0 && f === now ? "Now showing" : whenText(f), f.rt?.score != null ? ` · 🍅 ${f.rt.score}%` : "")))),
+      h("div", { class: "gem-xl-foot" }, ticketsButton(gem), timer));
+  };
+  return draw();
+}
+
 export function renderGem(gem) {
   const root = document.getElementById("gem-body");
+  const timer = countdown(gem, { onOpen: () => renderGem(gem) });
   const { now, next, specials } = gemLineup(gem);
 
   const hero = now ? h("section", { class: "card gem-hero" },
@@ -125,19 +209,19 @@ export function renderGem(gem) {
 
   fill(root, 
     hero,
-    countdown(gem),
+    timer,
     next.length ? h("h3", { class: "about-h" }, "Coming soon") : null,
     next.length ? h("div", { class: "gem-next" }, next.map((f) => h("article", { class: "card gem-card" },
       trailerPoster(f, "md"),
       h("div", {},
         h("b", {}, f.title, " ", rating(f), " ", tomato(f.rt)),
-        h("div", { class: "gem-when" }, `${md(f.start)}–${md(f.end)} · ${whenText(f)}`),
+        h("div", { class: "gem-when" }, listingDates(f, true)),
         f.description ? h("p", {}, f.description) : null,
         f.note ? h("p", { class: "gem-warn" }, h("span", { "aria-hidden": "true" }, "⚠ "), f.note) : null,
         trailerButton(f.trailer, { compact: true }))))) : null,
     specials.length ? h("h3", { class: "about-h" }, "Special screenings") : null,
     ...specials.map((f) => h("section", { class: "card gem-card" }, poster(f, "sm"),
-      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, `${md(f.start)}–${md(f.end)}`),
+      h("div", {}, h("b", {}, f.title), h("div", { class: "gem-when" }, listingDates(f)),
         f.schedule ? h("ul", { class: "pk-rules" }, f.schedule.map((s) => { const x = extraFor(f, s); return h("li", {}, s, x ? [" ", tomato(x.rt), " ", trailerButton(x.trailer, { compact: true })] : null); })) : (f.description ? h("p", {}, f.description) : null)))),
 
     h("div", { class: "grid" },
