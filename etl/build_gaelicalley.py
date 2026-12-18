@@ -44,23 +44,52 @@ def cocktails(page: str) -> list[dict]:
 
 
 def stamp(params: str, v: str) -> str:
-    if len(v) == 8:  # an all-day event
-        return f"{v[:4]}-{v[4:6]}-{v[6:]}"
-    t = dt.datetime.strptime(v.rstrip("Z"), "%Y%m%dT%H%M%S")
+    if len(v) == 8:  # validate the all-day date before considering its horizon
+        return dt.datetime.strptime(v, "%Y%m%d").date().isoformat()
+    v = v.upper()
+    t = dt.datetime.strptime(v.removesuffix("Z"), "%Y%m%dT%H%M%S")
     if v.endswith("Z"):
         t = t.replace(tzinfo=dt.timezone.utc).astimezone(LOCAL)
+    elif zone := re.search(r';TZID="?([^";]+)"?(?:;|$)', params, re.I):
+        t = t.replace(tzinfo=ZoneInfo(zone.group(1))).astimezone(LOCAL)
     return t.strftime("%Y-%m-%dT%H:%M")
 
 
+def event_fields(ics: str) -> list[dict]:
+    """Read direct VEVENT properties, not nested alarm titles (RFC 5545 §§3.5–3.6)."""
+    stack, rows = [], []
+    complete = False
+    for line in re.sub(r"\r?\n[ \t]", "", ics.lstrip("\ufeff")).splitlines():
+        key, sep, value = line.partition(":")
+        if not sep:
+            continue
+        name, _, params = key.partition(";")
+        name, value = name.upper(), value.strip()
+        if name == "BEGIN":
+            component = value.upper()
+            if not stack and component != "VCALENDAR":
+                raise RuntimeError("expected a calendar")
+            stack.append(component)
+            if stack == ["VCALENDAR", "VEVENT"]:
+                rows.append({})
+        elif name == "END":
+            if not stack or stack.pop() != value.upper():
+                raise RuntimeError("unmatched calendar component")
+            if not stack:
+                complete = True
+        elif stack == ["VCALENDAR", "VEVENT"]:
+            rows[-1][name] = (";" + params, value)
+    if stack or not complete:
+        raise RuntimeError("incomplete calendar")
+    return rows
+
+
 def events(ics: str, today: str) -> list[dict]:
-    if "BEGIN:VCALENDAR" not in ics:
-        if ics.strip():
-            raise RuntimeError("the calendar feed isn't iCalendar")
+    if not ics.strip():
         return []  # the feed is empty while nothing is scheduled
     out = []
-    for block in re.sub(r"\r?\n[ \t]", "", ics).split("BEGIN:VEVENT")[1:]:
-        f = {m.group(1): (m.group(2), m.group(3).strip()) for m in re.finditer(r"(?m)^([A-Z-]+)((?:;[^:\r\n]*)?):(.*)$", block.split("END:VEVENT")[0])}
-        if "SUMMARY" not in f or "DTSTART" not in f or f.get("STATUS", ("", ""))[1] == "CANCELLED":
+    for f in event_fields(ics):
+        if "SUMMARY" not in f or "DTSTART" not in f or f.get("STATUS", ("", ""))[1].upper() == "CANCELLED":
             continue
         e = {"name": html.unescape(re.sub(r"\\([,;\\])", r"\1", f["SUMMARY"][1])), "start": stamp(*f["DTSTART"]),
              "end": stamp(*f["DTEND"]) if "DTEND" in f else None, "url": f.get("URL", ("", ""))[1] or None}
