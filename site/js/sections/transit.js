@@ -115,17 +115,56 @@ const nearestStop = (t, lon, lat) => t.stops.map((s, i) => ({ s, i, m: meters([l
 const live = { vehicles: null, alerts: [], at: null, timer: null, listeners: new Set() };
 export const liveState = () => live;
 export function onLive(fn) { live.listeners.add(fn); return () => live.listeners.delete(fn); }
+// GTFS Realtime recommends vehicle positions no older than 90 seconds,
+// even if the feed itself is being republished with a newer header.
+const POSITION_AGE = 90;
+const seconds = () => Math.floor(Date.now() / 1000);
+function setPositions(rows, now) {
+  live.vehicles = rows.filter(v => now - v.timestamp <= POSITION_AGE);
+  const latest = live.vehicles.reduce((time, v) => Math.max(time, v.timestamp), 0);
+  live.at = live.vehicles.length ? new Date(latest * 1000) : null;
+}
+
 /** Poll Rider's live feeds every 30 s (alerts every 2 min) while the page is visible. */
 export function startLive(t) {
   if (live.timer) return;
   live.tracker = t.rider.links.tracker;
   let n = 0;
-  const tick = async () => {
+  const notify = () => live.listeners.forEach((fn) => { try { fn(live); } catch (e) { console.warn(e); } });
+  // A failed poll is not a new observation. Prefer the newest snapshot,
+  // with request order as the tie-breaker when the feed clock repeats.
+  const channel = (url, apply) => {
+    let lastStamp = 0, lastIndex = 0;
+    return async (index, requested) => {
+      const feed = await fetchFeed(url);
+      if (!feed) return;
+      const now = seconds(), stamp = Math.min(feed.timestamp ?? requested, now);
+      if (stamp < lastStamp || (stamp === lastStamp && index <= lastIndex)) return;
+      lastIndex = index;
+      lastStamp = stamp;
+      apply(feed, stamp, now);
+      notify();
+    };
+  };
+  const positions = channel(t.rider.realtime.vehicles, (feed, stamp, now) => {
+    const rows = feed.vehicles.filter(v => v.lat && v.lon).map(v => ({
+      ...v, timestamp: Math.min(v.timestamp ?? stamp, now),
+    }));
+    setPositions(rows, now);
+  });
+  const alerts = channel(t.rider.realtime.alerts, feed => {
+    live.alerts = feed.alerts.filter(a => a.header || a.description);
+  });
+  const tick = () => {
     if (document.hidden) return;
-    const [vp, al] = await Promise.all([fetchFeed(t.rider.realtime.vehicles), n++ % 4 === 0 ? fetchFeed(t.rider.realtime.alerts) : Promise.resolve(null)]);
-    if (vp) { live.vehicles = vp.vehicles.filter((v) => v.lat && v.lon); live.at = new Date(); }
-    if (al) live.alerts = al.alerts.filter((a) => a.header || a.description);
-    live.listeners.forEach((fn) => { try { fn(live); } catch (e) { console.warn(e); } });
+    const requested = seconds();
+    // Retire old positions even if the request fails or never finishes.
+    const stale = live.vehicles?.some(v => requested - v.timestamp > POSITION_AGE);
+    if (stale) setPositions(live.vehicles, requested);
+    // Alert windows can also change while the last good feed is retained.
+    if (stale || live.alerts.length) notify();
+    positions(++n, requested);
+    if (n % 4 === 1) alerts(n, requested);
   };
   tick();
   live.timer = setInterval(tick, 30000);
@@ -150,8 +189,11 @@ export function liveCount(cls = "tile-meta tr-count") {
 }
 
 export function alertList(t, { compact = false } = {}) {
-  if (!live.alerts.length) return null;
-  return h("div", { class: `tr-alerts${compact ? " compact" : ""}` }, live.alerts.slice(0, compact ? 1 : 6).map((a) => h("div", { class: "wx-alert warning tr-alert" },
+  const now = Math.floor(Date.now() / 1000);
+  const alerts = live.alerts.filter(a => !a.periods?.length || a.periods.some(({ start, end }) =>
+    (start == null || start <= now) && (end == null || now < end)));
+  if (!alerts.length) return null;
+  return h("div", { class: `tr-alerts${compact ? " compact" : ""}` }, alerts.slice(0, compact ? 1 : 6).map((a) => h("div", { class: "wx-alert warning tr-alert" },
     h("b", {}, "⚠️ ", a.header || "Service alert"), compact ? null : (a.description ? h("p", {}, a.description) : null),
     !compact && a.routeIds.length ? h("small", {}, a.routeIds.map((id) => routeById(t, id)?.name).filter(Boolean).join(", ")) : null,
     !compact && a.url ? ext(a.url, "More ↗") : null)));
