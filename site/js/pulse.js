@@ -19,6 +19,7 @@ import { albumState, outNow, nearShow } from "./sections/marlowe.js";
 import { birthday, clintonShows } from "./sections/clinton.js";
 import { VENUE_WIDGET, evTitle } from "./sections/events.js";
 import { roadsStatus, roadsLine } from "./sections/parade.js";
+import { shuttleStatus } from "./transit-time.js";
 
 const ymd = (d) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -508,10 +509,10 @@ const RULES = {
     // West Avenue Express: its season, days and hours (transit.json). Running now (50: enough to reach Home, where
     // it has no tile), or later today (on its own tabs).
     const sh = D.transit?.shuttle;
-    if (!sh?.hours || !sh.days?.includes(now.getDay()) || ymd(now) < sh.season[0] || ymd(now) > sh.season[1]) return null;
-    const at = 60 * now.getHours() + now.getMinutes(), [o, c] = sh.hours.map(clockMin);
-    if (at >= o && at < c) return { score: 50, reason: `West Avenue Express running until ${clock(sh.hours[1])}` };
-    return at < o ? { score: 30, reason: `West Avenue Express tonight, ${clock(sh.hours[0]).replace(/ PM$/, "")}–${clock(sh.hours[1])}` } : null;
+    if (!sh?.hours || !sh.days || !sh.season) return null;
+    const status = shuttleStatus(sh, now);
+    if (status.running) return { score: 50, reason: `West Avenue Express running until ${clock(sh.hours[1])}` };
+    return status.laterToday ? { score: 30, reason: `West Avenue Express tonight, ${clock(sh.hours[0]).replace(/ PM$/, "")}–${clock(sh.hours[1])}` } : null;
   },
   whataburger(D, now) {
     const h = now.getHours();
