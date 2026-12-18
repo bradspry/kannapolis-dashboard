@@ -24,10 +24,18 @@ MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augus
 DATE = re.compile(r"\b(" + "|".join(MONTHS) + r")\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?(?:,?\s*(\d{4}))?", re.I)
 
 
-def get(path: str) -> str:
-    req = urllib.request.Request(BASE + path, headers={"User-Agent": USER_AGENT, "Accept": "text/html", "Accept-Encoding": "identity"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+def get(path: str, retries: int = 3) -> str:
+    last: Exception | None = None
+    for attempt in range(retries):
+        if attempt:
+            time.sleep(5 * attempt)  # a one-off timeout shouldn't cost a day of closings
+        try:
+            req = urllib.request.Request(BASE + path, headers={"User-Agent": USER_AGENT, "Accept": "text/html", "Accept-Encoding": "identity"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise RuntimeError(f"{path} after {retries} tries: {last}")
 
 
 def lines(page: str) -> list[str]:
@@ -51,6 +59,8 @@ def when(month: str, day: int, year: str | None, today: dt.date) -> dt.date:
     if year:
         return dt.date(int(year), m, day)
     d = dt.date(today.year, m, day)
+    if (d - today).days > 180:  # "December 23" still posted in January is last December's, not next
+        return d.replace(year=today.year - 1)
     return d.replace(year=today.year + 1) if (today - d).days > 180 else d  # "January 1" read in December
 
 

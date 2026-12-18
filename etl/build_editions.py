@@ -93,6 +93,8 @@ PLACE_RE = re.compile(r"^(?:at\s+)?editions$", re.I)
 
 def event_date(month: str, day: str, today: dt.date) -> dt.date:
     d = dt.date(today.year, MONTHS.index(month.lower()) + 1, int(day))
+    if d > today + dt.timedelta(days=245):  # "December 24" still posted in January is last December's
+        return d.replace(year=d.year - 1)
     return d.replace(year=d.year + 1) if d < today - dt.timedelta(days=120) else d
 
 
