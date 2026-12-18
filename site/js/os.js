@@ -564,14 +564,15 @@ function story(list, blanks = []) {
 }
 
 let homeKey = "";
+/** A council meeting is playing live on Home: a redraw would restart the stream (councilmeeting.js livePlayer). */
+export const streamingOnHome = () => [...document.querySelectorAll(".cm-live-player")].some((p) => p.isConnected && p.closest("#home") && +p.dataset.end > Date.now());
 let nowItems = [];            // what Right now lists, kept for the "More in Kannapolis" footer (moreFooter)
 let fromLink = false;         // this visit began at a shared link or bookmark (#widget)
 const keyOf = (ranked) => (smart() ? "S" : "M") + ranked.map((r) => `${r.t.id}:${r.size}:${r.reason || ""}`).join("|");
 /** Re-render Home when the moment has moved on (a new reason, or a new order in Smart). */
 export function refreshNow() {
   if (!storied() || document.body.classList.contains("is-dragging") || document.body.classList.contains("editing")) return;
-  // not while a council meeting plays live on Home: a redraw would restart the stream (councilmeeting.js livePlayer)
-  if ([...document.querySelectorAll(".cm-live-player")].some((p) => p.isConnected && p.closest("#home") && +p.dataset.end > Date.now())) return;
+  if (streamingOnHome()) return; // not while a council meeting plays live on Home
   if (keyOf(rank(ordered(currentDefs))) !== homeKey) renderHome();
 }
 
@@ -771,6 +772,7 @@ function sourcesFooter(id) {
 
 function renderWindow(id) {
   const w = windows.get(id);
+  document.getElementById(id)?.querySelectorAll(":scope > p.error").forEach((p) => p.remove()); // the last draw's note: this draw decides again
   try { w.render(); } catch (e) {
     console.error(`Failed to render ${id}:`, e);
     document.getElementById(id)?.prepend(h("p", { class: "error" }, "Part of this widget couldn't be displayed."));
@@ -1031,7 +1033,9 @@ export function openFromHash() {
   const [id, part] = location.hash.slice(1).split("/"); // #crossword/car-town: a window, and which part of it (its def.part)
   if (windows.has(id)) {
     history.replaceState(null, "", location.pathname + location.search);
-    if (part) windows.get(id).part?.(decodeURIComponent(part));
+    let p = null;
+    try { p = part && decodeURIComponent(part); } catch { /* a garbled link (#crossword/50%): open the window without the part */ }
+    if (p) windows.get(id).part?.(p);
     openWindow(id, null, { via: "url" });
   }
 }
