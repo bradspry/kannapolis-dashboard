@@ -22,7 +22,9 @@ marked "weekly" in data/manual/jobs.json and left out of the daily run (Dec 2026
 from __future__ import annotations
 
 import ast
+import contextlib
 import datetime as dt
+import html
 import importlib
 import json
 import os
@@ -37,6 +39,10 @@ from common import MANUAL, OUT, log, write_json  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 KJ = Path(os.environ.get("KANNAPOLIS_JOBS", ROOT / ".kannapolis-jobs"))
 STALE_DAYS = 7  # a failing employer's last good openings are shown this long, then dropped
+# Atrium, Food Lion and Chick-fil-A Supply catch their own request errors, print this line and hand back whatever they
+# had read, so a timeout looked like "no openings" (Dec. 17, 2026: Chick-fil-A Supply's 2 openings vanished from the
+# Jobs tab). kannapolis-jobs' page_ok() raises instead, "so it's never mistaken for no openings"; this does the same.
+REQUEST_FAILED_RE = re.compile(r"^\s*Request failed\b.*$", re.MULTILINE)
 
 # Same patterns as kannapolis-jobs' --part-time and --evening filters (run.py, which can't be imported
 # here because it also loads the Indeed modules). Keep in step with that file.
@@ -56,20 +62,40 @@ EVENING_RE = re.compile(
 )
 
 
+class _Echo:
+    """The scraper's console output, passed through to the run's log and kept to be read afterwards."""
+
+    def __init__(self, out):
+        self.out, self.text = out, []
+
+    def write(self, s: str) -> int:
+        self.text.append(s)
+        return self.out.write(s)
+
+    def flush(self) -> None:
+        self.out.flush()
+
+
 def harvest(scraper_path: str) -> list[dict]:
     module, cls = scraper_path.rsplit(".", 1)
     scraper = getattr(importlib.import_module(f"scrapers.{module}"), cls)()
+    echo = _Echo(sys.stdout)
+    with contextlib.redirect_stdout(echo):
+        found = list(scraper.fetch(""))
+    if failed := REQUEST_FAILED_RE.search("".join(echo.text)):  # a partial list is not the employer's whole list either
+        raise RuntimeError(f"{failed.group(0).strip()[:160]}: keeping the last list")
     seen, jobs = set(), []
-    for j in scraper.fetch(""):
-        url = (j.url or "").strip()
-        title = re.sub(r"\s+", " ", j.title or "").strip()
+    for j in found:
+        url = (j.url or "").strip()  # left as the scraper gives it: first_seen is matched by URL
+        # Some scrapers hand back raw HTML text (Corning: "Health &amp; Safety"); decoded here so the tab and jobs.rss show "&".
+        title = re.sub(r"\s+", " ", html.unescape(j.title or "")).strip()
         if not title or url in seen:
             continue
         seen.add(url)
         sched = getattr(j, "schedule", "") or ""  # when the source says (Target); otherwise the title tells
-        jobs.append({"title": title, "location": re.sub(r"\s+", " ", j.location or "").strip(), "url": url,
+        jobs.append({"title": title, "location": re.sub(r"\s+", " ", html.unescape(j.location or "")).strip(), "url": url,
                      "part_time": bool(PART_TIME_RE.search(title)) or bool(re.match(r"part[\s-]*time", sched, re.I)), "evening": bool(EVENING_RE.search(title)),
-                     **({"department": dept} if (dept := re.sub(r"\s+", " ", getattr(j, "department", "") or "").strip()) else {}),
+                     **({"department": dept} if (dept := re.sub(r"\s+", " ", html.unescape(getattr(j, "department", "") or "")).strip()) else {}),
                      **({"schedule": sched} if sched else {})})
     jobs.sort(key=lambda x: x["title"].lower())
     return jobs
@@ -179,7 +205,12 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
     log(f"jobs: {total} openings at {len(out)} employers" + (f"; failed: {', '.join(failed)}" if failed else ""))
     new = sum(1 for e in out for j in e["jobs"] if j.get("first_seen") == today)
     log(f"jobs: {new} new since the last harvest (tracking since {tracking_since})")
-    write_json("jobs.json", {"repo": info["repo"], "sectors": info["sectors"], "tracking_since": tracking_since, "employers": out, "school_bus": school_bus(out)})
+    try:  # the widget reads its rules from kannapolis-jobs' run.py; if those move, the harvest above is still written
+        sb = school_bus(out)
+    except Exception as e:  # noqa: BLE001
+        log(f"jobs: school bus FAILED ({type(e).__name__}: {e}); keeping the last list")
+        sb = prev_all.get("school_bus")
+    write_json("jobs.json", {"repo": info["repo"], "sectors": info["sectors"], "tracking_since": tracking_since, "employers": out, "school_bus": sb})
     if len(failed) > len(info["employers"]) // 2:
         raise SystemExit(f"jobs: {len(failed)} of {len(info['employers'])} employers failed")
 
