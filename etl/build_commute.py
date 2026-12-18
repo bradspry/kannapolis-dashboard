@@ -41,7 +41,12 @@ TOP = 25
 def rows(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=300) as r:
-        yield from csv.DictReader(io.TextIOWrapper(gzip.GzipFile(fileobj=r), encoding="utf-8"))
+        records = csv.DictReader(io.TextIOWrapper(gzip.GzipFile(fileobj=r), encoding="utf-8"))
+        first = next(records, None)
+        if first is None:
+            raise RuntimeError(f"LODES: no data rows in {url.rsplit('/', 1)[-1]}")
+        yield first
+        yield from records
 
 
 def latest_year() -> int:
@@ -57,13 +62,53 @@ def short(name: str) -> str:
     return re.sub(r" (city|town|village)$", "", name.replace(", NC", ""))
 
 
+def complete_counts(data: dict) -> bool:
+    """Do not cache a broken summary until next year's release."""
+    def count(n):
+        if type(n) is not int or n < 0:
+            raise ValueError("invalid worker count")
+        return n
+
+    def workers(rows):
+        if not isinstance(rows, list):
+            raise ValueError("missing worker counts")
+        return sum(count(r["workers"]) for r in rows)
+
+    try:
+        groups = ("live_and_work", "commute_out", "commute_in")
+        t = {key: count(data["totals"][key]) for key in (*groups, "jobs_here", "residents_working")}
+        local = t["live_and_work"]
+        outgoing = workers(data["out"]) + count(data["out_other"])
+        incoming = workers(data["in"]) + count(data["in_other"])
+        # A statewide file with no Kannapolis movements is not usable for this city.
+        if local + incoming + outgoing <= 0:
+            return False
+        if (incoming + workers(data["in_from_states"]) != t["commute_in"]
+                or outgoing + count(data["out_to_sc"]) != t["commute_out"]
+                or local + t["commute_in"] != t["jobs_here"]
+                or local + t["commute_out"] != t["residents_working"]):
+            return False
+        for group in groups:
+            for key, bins in BANDS.items():
+                rows = data["bands"][group][key]
+                if len(rows) != len(bins) or workers(rows) != t[group]:
+                    return False
+    except (KeyError, ValueError, TypeError):
+        return False
+    return True
+
+
 def main() -> None:
     year = latest_year()
     try:
         prev = json.loads((OUT / "commute.json").read_text())
     except (OSError, ValueError):
         prev = {}
-    if prev.get("year") == year:
+    saved = prev.get("year") if isinstance(prev, dict) else None
+    if type(saved) is int and saved > year:
+        log(f"commute: LODES listing ends in {year}; keeping the last {saved} summary")
+        return
+    if type(saved) is int and saved == year and complete_counts(prev):
         log(f"commute: LODES {year} already read")
         return
 
@@ -109,8 +154,12 @@ def main() -> None:
             to_sc += int(r["S000"])
             out_bands.update({c: int(r[c]) for c in COLS})
 
+    def ranked(c: Counter) -> list:
+        # Equal counts, including a tie at place 25, must not depend on CSV row order.
+        return sorted(c.items(), key=lambda pair: (-pair[1], pair[0]))
+
     def top(c: Counter) -> list:
-        return [{"name": k[0], "county": k[1], "kind": k[2], "lon": where[k][0], "lat": where[k][1], "workers": n} for k, n in c.most_common(TOP)]
+        return [{"name": k[0], "county": k[1], "kind": k[2], "lon": where[k][0], "lat": where[k][1], "workers": n} for k, n in ranked(c)[:TOP]]
 
     def split(c: Counter) -> dict:
         return {b: [{"label": label, "workers": c[col]} for col, label in cols] for b, cols in BANDS.items()}
@@ -118,16 +167,20 @@ def main() -> None:
     total_out = sum(out.values()) + to_sc
     total_in = sum(inn.values()) + sum(from_states.values())
     home = where[("Kannapolis", "Cabarrus and Rowan counties", "home")]
-    write_json("commute.json", {
+    destinations, origins = top(out), top(inn)
+    summary = {
         "source": PAGE, "tool": "https://onthemap.ces.census.gov/", "year": year, "jobs": "primary",
         "home": {"lon": home[0], "lat": home[1]},
         "totals": {"live_and_work": both["total"], "commute_out": total_out, "commute_in": total_in,
                    "residents_working": both["total"] + total_out, "jobs_here": both["total"] + total_in},
-        "out": top(out), "out_other": sum(out.values()) - sum(n for _, n in out.most_common(TOP)), "out_to_sc": to_sc,
-        "in": top(inn), "in_other": sum(inn.values()) - sum(n for _, n in inn.most_common(TOP)),
-        "in_from_states": [{"name": k, "workers": n} for k, n in from_states.most_common()],
+        "out": destinations, "out_other": sum(out.values()) - sum(r["workers"] for r in destinations), "out_to_sc": to_sc,
+        "in": origins, "in_other": sum(inn.values()) - sum(r["workers"] for r in origins),
+        "in_from_states": [{"name": k, "workers": n} for k, n in ranked(from_states)],
         "bands": {"live_and_work": split(both), "commute_out": split(out_bands), "commute_in": split(in_bands)},
-    })
+    }
+    if not complete_counts(summary):
+        raise RuntimeError(f"LODES: incomplete or inconsistent counts for {year}")
+    write_json("commute.json", summary)
     log(f"commute: LODES {year}: {both['total']:,} live and work in Kannapolis, {total_out:,} commute out, {total_in:,} commute in")
 
 
