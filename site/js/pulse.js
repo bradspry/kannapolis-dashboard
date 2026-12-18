@@ -271,7 +271,7 @@ const RULES = {
     const soon = all.filter((b) => d <= b.last), away = all.filter((b) => d > b.last && d <= b.back);
     if (soon.length) {
       const week = soon.some((b) => Math.round((new Date(`${b.last}T12:00`) - new Date(`${d}T12:00`)) / 864e5) <= 6);
-      const last = group((b) => b.last).map(([s, bs]) => `${names(bs)} ${s === d ? "today" : wd(s)}`).join(", ");
+      const last = group((b) => b.last).filter(([s]) => s >= d).map(([s, bs]) => `${names(bs)} ${s === d ? "today" : wd(s)}`).join(", ");
       return { score: week ? 60 : 32, reason: `Winter break: last day ${last}${soon.some((b) => b.early) ? " (early dismissal)" : ""}` };
     }
     const backSoon = away.filter((b) => Math.round((new Date(`${b.back}T12:00`) - new Date(`${d}T12:00`)) / 864e5) <= 3);
@@ -367,7 +367,8 @@ const RULES = {
       const when = d.getDate() === now.getDate() ? (d.getHours() < 12 ? "this morning" : "tonight") : (d.getHours() < 12 ? "tomorrow morning" : "tomorrow night");
       return at({ score: Math.round(54 * cloudy), reason: `Space Station passes over ${when} at ${hm}, ${p.max}° high` });
     }
-    if (m && (new Date(`${m.peak}T12:00`) - now) / 864e5 < 1.5) return at({ score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` });
+    const until = m && (new Date(`${m.peak}T12:00`) - now) / 864e5; // a peak already past (sky.json keeps it the day after): nothing
+    if (m && until > 0 && until < 1.5) return at({ score: Math.round(30 * cloudy), reason: `${m.name} meteor shower peaks tomorrow night` });
     return night ? { score: 34, reason: night, night: true } : null;
   },
   baseball(D, now) {
@@ -387,7 +388,7 @@ const RULES = {
   },
   swanee(D, now) {
     const today = ymd(now);
-    const e = (D.swanee?.events || []).filter((x) => x.start).sort((a, b) => a.start.localeCompare(b.start)).find((x) => x.start.slice(0, 10) >= today);
+    const e = (D.swanee?.events || []).filter((x) => x.start).sort((a, b) => a.start.localeCompare(b.start)).find((x) => x.start.slice(0, 10) >= today && !(x.end && new Date(x.end) <= now)); // not one that has ended
     if (!e) return null;
     const d = e.start.slice(0, 10);
     if (d === today) return { score: 66, reason: `Tonight at the Swanee: ${clip(e.title, 36)}` };
