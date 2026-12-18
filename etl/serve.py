@@ -24,6 +24,10 @@ from common import DIST, MANUAL, OUT, SITE, log
 WATCH = [SITE, OUT, MANUAL]
 LAYOUT = MANUAL / "home_layout.json"
 TILE_ID = re.compile(r"^[a-z0-9-]{1,40}$")
+# The names this computer is reached by on the Wi-Fi (os.js LOCAL), anchored at both ends so a DNS-rebinding name like
+# localhost.evil.example or 10.evil.example doesn't pass
+LOCAL_HOST = re.compile(r"^(localhost|127(\.\d{1,3}){3}|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}"
+                        r"|([a-z0-9-]+\.)+local|\[::1\])(:\d{1,5})?$")
 
 
 def clean_layout(body: bytes) -> dict:
@@ -114,10 +118,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path != "/api/layout":
             self.send_error(404)
             return
+        # Only the dashboard's own page may save: it sends JSON from the address it was loaded from. Another website can't
+        # send JSON here without a CORS preflight (which this server never approves), and a DNS-rebinding page arrives with
+        # its own host name. (Anyone on the same Wi-Fi can still post directly; that's the point of the LAN preview.)
+        host = (self.headers.get("Host") or "").lower()
+        origin = self.headers.get("Origin")
+        if self.headers.get_content_type() != "application/json" or not LOCAL_HOST.fullmatch(host) or (origin and origin.lower() != f"http://{host}"):
+            self.send_json(403, {"ok": False, "error": "only the dashboard's own page can save the layout"})
+            return
         try:
             length = int(self.headers.get("Content-Length") or 0)
             if length > 100000:
                 raise ValueError("too large")
+            if length < 0:  # rfile.read(-1) would read until the client hangs up, past the size cap
+                raise ValueError("bad Content-Length")
             layout = clean_layout(self.rfile.read(length))
         except Exception as e:
             self.send_json(400, {"ok": False, "error": str(e)})
