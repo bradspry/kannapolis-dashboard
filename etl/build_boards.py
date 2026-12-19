@@ -292,14 +292,19 @@ def main() -> None:
     prev_file = OUT / "superintendents.json"
     prev = json.loads(prev_file.read_text()) if prev_file.exists() else {}
     th = Thumbs("supt", width=360)
+    ok = False
     try:
         sup = superintendents(th)
-        th.prune()
+        ok = True
     except Exception as e:  # noqa: BLE001
         log(f"superintendents: FAILED ({type(e).__name__}: {e}); keeping the last copy")
         sup = {}
     sup["kcs"] = {k: v for k, v in hand["kcs_superintendent"].items() if k != "checked"}
     sup = {k: sup.get(k) or prev.get(k) for k in ("kcs", "ccs", "rss") if sup.get(k) or prev.get(k)}
+    if ok:  # after the merge, so a district kept from the last copy keeps its photo
+        for v in sup.values():
+            th.get(v.get("photo"))
+        th.prune()
     log("superintendents: " + "; ".join(f"{k} {v['name']}" for k, v in sup.items()))
     write_json("superintendents.json", sup)
 

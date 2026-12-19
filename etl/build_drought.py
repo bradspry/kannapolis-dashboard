@@ -12,7 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from common import MANUAL, USER_AGENT, log, write_json
+from common import MANUAL, OUT, USER_AGENT, log, write_json
 
 CITY_PAGE = "https://www.kannapolisnc.gov/drought"
 USDM_API = "https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent"
@@ -42,13 +42,16 @@ MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", 
 DATE = r"[A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4}"
 
 
-def day(s: str) -> str:
-    """'December 18, 2026' as 2026-12-18, by the month's first three letters: the City's page has typos
-    ('Decemember 18, 2026', Dec. 18, 2026)."""
+def day(s: str) -> dt.date | None:
+    """'November 3, 2026', 'Nov. 3, 2026' or 'Sept 5, 2026' -> the date (None if it isn't one), by the month's first
+    three letters: the City's page has typos ('Decemember 18, 2026')."""
     m = re.match(r"([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})", s.strip())
     if not m or m.group(1)[:3].lower() not in MONTHS:
-        raise ValueError(f"drought: can't read the date {s!r}")
-    return dt.date(int(m.group(3)), MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2))).isoformat()
+        return None
+    try:
+        return dt.date(int(m.group(3)), MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2)))
+    except ValueError:
+        return None
 
 
 def city_status() -> dict:
@@ -62,11 +65,14 @@ def city_status() -> dict:
     lifted = re.search(rf"lifts? all drought[- ]related water restrictions,?\s+effective\s+({DATE})", head, re.I)
     m = re.search(rf"Level\s*(\d)\s*,?\s*(.+?)\s+effective\s+({DATE})", head)
     if lifted and (not m or lifted.start() < m.start()):
-        level, name, effective = 0, "No Water Restrictions", day(lifted.group(1))
+        level, name, stamp = 0, "No Water Restrictions", lifted.group(1)
     elif m:
-        level, name, effective = int(m.group(1)), m.group(2).strip(" ,."), day(m.group(3))
+        level, name, stamp = int(m.group(1)), m.group(2).strip(" ,."), m.group(3)
     else:
         raise RuntimeError("drought: couldn't find the City's current level on kannapolisnc.gov/drought; page layout may have changed")
+    if not day(stamp):
+        raise RuntimeError(f"drought: couldn't read the date {stamp!r} on kannapolisnc.gov/drought")
+    effective = day(stamp).isoformat()
     # Drought news: each headline link, paired with the date that comes just before it.
     sec = body.split("Drought News", 1)[-1].split("What Does This Mean", 1)[0]
     news, seen = [], set()
@@ -76,10 +82,10 @@ def city_status() -> dict:
         if not title or title == "(read more)" or url in seen:
             continue
         dates = re.findall(rf"({DATE})", text(sec[:link.start()]))
-        if not dates:
+        if not dates or not day(dates[-1]):
             continue
         seen.add(url)
-        news.append({"date": day(dates[-1]), "title": title, "url": url})
+        news.append({"date": day(dates[-1]).isoformat(), "title": title, "url": url})
     return {"level": level, "name": name, "effective": effective, "news": news[:8]}
 
 
@@ -99,12 +105,23 @@ def usdm(fips: str) -> list[dict]:
 
 def main() -> None:
     info = json.loads((MANUAL / "drought.json").read_text())
+    try:  # the last USDM weeks, kept for a county the data service can't answer for today
+        prev = {c["fips"]: c.get("weeks") for c in json.loads((OUT / "drought.json").read_text()).get("counties", [])}
+    except Exception:  # noqa: BLE001
+        prev = {}
     city = city_status()
     if str(city["level"]) not in info["levels"]:
         raise RuntimeError(f"drought: the City is at Level {city['level']}, which drought.json doesn't describe")
     counties = []
     for fips, name in COUNTIES:
-        counties.append({"fips": fips, "name": name, "weeks": usdm(fips)})
+        try:
+            weeks = usdm(fips)
+        except Exception as e:  # noqa: BLE001
+            if not prev.get(fips):
+                raise
+            weeks = prev[fips]
+            log(f"drought: USDM for {name} failed ({e}); keeping the last {len(weeks)} weeks")
+        counties.append({"fips": fips, "name": name, "weeks": weeks})
         time.sleep(1)
     now = counties[0]["weeks"][-1]
     log(f"drought: City Level {city['level']} ({city['name']}) since {city['effective']}; "
