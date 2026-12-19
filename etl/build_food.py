@@ -89,10 +89,11 @@ def locate(address: str) -> dict | None:
     num, name, place = parts
     q = urllib.parse.urlencode({"where": f"addressnum={int(num)} AND road_name LIKE '{name[0].replace(chr(39), '')}%'", "outFields": "FullStreetName,City",
                                 "outSR": 4326, "returnGeometry": "true", "f": "json"})
+    err = False
     try:
         feats = get_json(f"{COUNTY}?{q}").get("features") or []
     except Exception:  # noqa: BLE001
-        feats = []
+        feats, err = [], True
     feats = [f for f in feats if all(w in (f["attributes"]["FullStreetName"] or "").upper() for w in name[:2])
              and (not place or (f["attributes"]["City"] or "").upper() == place or place == "MT. PLEASANT")]
     if len(feats) >= 1 and len({(round(f["geometry"]["x"], 4), round(f["geometry"]["y"], 4)) for f in feats}) == 1:
@@ -104,11 +105,11 @@ def locate(address: str) -> dict | None:
     try:
         ms = get_json(f"{CENSUS}?{urllib.parse.urlencode({'address': a, 'benchmark': 'Public_AR_Current', 'format': 'json'})}")["result"]["addressMatches"]
     except Exception:  # noqa: BLE001
-        ms = []
+        ms, err = [], True
     for m in ms:  # the Census geocoder can "match" another street (416 Martin Luther King Jr Ave -> 416 Kingfield Dr): check
         if m["matchedAddress"].split()[0] == num and all(w in m["matchedAddress"].upper() for w in name[:2]):
             return {"lon": round(m["coordinates"]["x"], 6), "lat": round(m["coordinates"]["y"], 6), "via": "U.S. Census geocoder"}
-    return None
+    return {"error": True} if err else None  # a lookup that couldn't be made isn't "no match"
 
 
 def geocode(groups: dict) -> None:
@@ -122,7 +123,11 @@ def geocode(groups: dict) -> None:
                 c = cache.get(loc["address"])
                 if c is None or (c.get("none") and (today - dt.date.fromisoformat(c["tried"])).days >= 30):
                     found = locate(loc["address"])
-                    c = cache[loc["address"]] = found or {"none": True, "tried": today.isoformat()}
+                    if found and found.get("error"):  # not cached as "none", so the next run asks again
+                        log(f"food: couldn't look up {loc['address']}; trying again next run")
+                        c = c or {"none": True}
+                    else:
+                        c = cache[loc["address"]] = found or {"none": True, "tried": today.isoformat()}
                     looked += 1
                     time.sleep(0.3)
                 if not c.get("none"):

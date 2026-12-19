@@ -16,6 +16,7 @@ import html
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -125,8 +126,11 @@ def _live(url: str) -> bool:
         req = urllib.request.Request(f"https://www.youtube.com/oembed?format=json&url={urllib.parse.quote(url, safe='')}", headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status == 200
-    except Exception:
-        return False
+    except Exception as e:
+        if isinstance(e, urllib.error.HTTPError) and e.code in (400, 401, 403, 404):  # oEmbed's answer for a removed, private or no-embedding video
+            return False
+        log(f"gem: couldn't check trailer {url} ({e}); keeping it")  # a rate limit or a timeout says nothing about the video
+        return True
 
 
 def tomatometer(x: dict) -> dict | None:

@@ -40,10 +40,18 @@ def chart(sym: str, start: dt.date) -> dict:
         raise RuntimeError(f"stocks: {sym} failed: {last}")
     m = res["meta"]
     closes = res["indicators"]["quote"][0]["close"]
+    ts = res.get("timestamp") or []
+    local = lambda t: dt.datetime.fromtimestamp(t + m.get("gmtoffset", 0), dt.timezone.utc).date().isoformat()  # noqa: E731
+    rmt, session = m.get("regularMarketTime") or 0, (m.get("currentTradingPeriod") or {}).get("regular") or {}
     days = {}
-    for t, c in zip(res.get("timestamp") or [], closes):
+    for t, c in zip(ts, closes):
+        # Yahoo can leave the newest day's close null until later; once that session is over (not while the market
+        # is open), its close is the last regular-market price in meta, from the same day.
+        if c is None and t == ts[-1] and m.get("regularMarketPrice") is not None and local(rmt) == local(t) \
+                and not session.get("start", 0) <= rmt < session.get("end", float("inf")):
+            c = m["regularMarketPrice"]
         if c is not None:  # Yahoo leaves gaps as null
-            days[dt.datetime.fromtimestamp(t + m.get("gmtoffset", 0), dt.timezone.utc).date().isoformat()] = round(c, 4)
+            days[local(t)] = round(c, 4)
     return {"name": m.get("longName") or m.get("shortName"), "exchange": m.get("fullExchangeName"), "currency": m.get("currency"),
             "price": m.get("regularMarketPrice"), "market_time": m.get("regularMarketTime"), "high52": m.get("fiftyTwoWeekHigh"),
             "low52": m.get("fiftyTwoWeekLow"), "days": days}

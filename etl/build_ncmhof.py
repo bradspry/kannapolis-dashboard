@@ -16,6 +16,7 @@ import html
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -78,7 +79,12 @@ def years() -> dict[str, int]:
 def inductees() -> list[dict]:
     items, page = [], 1
     while True:
-        j = get_json(f"{B}/wp-json/wp/v2/portfolio?per_page=25&page={page}&_fields=slug,title,link,featured_media,content")
+        try:
+            j = get_json(f"{B}/wp-json/wp/v2/portfolio?per_page=25&page={page}&_fields=slug,title,link,featured_media,content")
+        except urllib.error.HTTPError as e:
+            if page > 1 and e.code == 400:  # WordPress's answer for a page past the end (a count that's a multiple of 25)
+                return items
+            raise
         items += j
         if len(j) < 25:
             return items
