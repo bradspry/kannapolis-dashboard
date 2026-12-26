@@ -7049,3 +7049,13 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
 .gl-waffle[data-on] i:not(.dim) { transform: scale(1.12); }
 .gl:has(.gl-waffle[data-on]) .gl-big { color: var(--wc, inherit); transition: color .45s ease; }
 @media (prefers-reduced-motion: reduce) { .gl-waffle i { transition: none; } }
+
+/* channel 13 statement pages (ktv.js wxPages): the Weather Service's own words a page at a time, a size smaller to fit
+   three lines and the sender inside the panel */
+.kv-cg .kw-alert .kw-what.kw-paged { font-size: 4.8cqw; line-height: 1.12; }
+/* a long alert name ("Special Weather Statement") on one line, so its box no longer covers the WEATHER BULLETIN heading */
+.kv-cg .kw-alert .kw-ev.long { font-size: 5.6cqw; }
+/* hourly page: the chance-of-rain column pushed the TONIGHT box past the panel's right edge (Brad's screenshot, Dec. 24);
+   the hours a touch smaller, their columns and the gaps tighter */
+.kv-cg .kw-hrs { grid-template-columns: 11cqw 7cqw fit-content(32cqw) auto; column-gap: 1.3cqw; font-size: 5cqw; }
+.kv-cg .kw-hrly { gap: 2cqw; } .kv-cg .kw-sum { min-width: 20cqw; }

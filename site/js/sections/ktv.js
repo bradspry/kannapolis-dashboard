@@ -242,11 +242,23 @@ function wxChunks(txt, max = 100) { // a long forecast split at sentences, a pag
 function wxPages(c) {
   const w = weather(); if (!w) return [{ wx: "off" }];
   const out = [];
-  for (const a of w.alerts.slice(0, 3)) out.push({ wx: "alert", a });
+  // each alert's own words, a page at a time (Brad, Dec. 24, 2026: "channel 13 weather says there's a special weather
+  // statement but never shows the actual statement"): the WHAT section when the alert is written in sections, else its
+  // whole description (a Special Weather Statement is one paragraph), else the headline
+  for (const a of w.alerts.slice(0, 3)) {
+    const text = a.parts?.what || String(a.description || "").replace(/\s+/g, " ").trim() || a.headline || "";
+    // a sentence longer than a page goes on over the next, at a word, never cut off with "..."
+    const words = (t, max) => t.split(" ").reduce((o, w) => { if (o.at(-1) && (o.at(-1) + " " + w).length > max) o.push(w); else o[o.length - 1] = o.at(-1) ? `${o.at(-1)} ${w}` : w; return o; }, [""]);
+    const pages = wxChunks(text, 100).flatMap((t) => (t.length > 110 ? words(t, 100) : [t])).slice(0, 8); // 100 letters, a size smaller (.kw-paged): three lines and the sender inside the panel, at every width (Brad's screenshot, Dec. 24: 150 ran onto the crawl)
+    pages.forEach((t, i) => out.push({ wx: "alert", a, t, i, n: pages.length }));
+  }
   if (w.current) out.push({ wx: "now", c: w.current, st: w.meta?.station?.name });
   if (c.radar) out.push({ wx: "radar", keep: "radar", m: c.radar }, { wx: "radar", keep: "radar", m: c.radar }); // two pages' time, one loop on
   w.periods.slice(0, 3).forEach((p) => wxChunks(p.detail).forEach((t) => out.push({ wx: "local", name: p.name, t })));
-  const hrs = w.hourly.filter((_, i) => i % 2 === 0).slice(0, 6);
+  // the Weather Service calls some hours before sunrise "Sunny"; in the dark they're "Clear" (Brad, Dec. 24, 2026, after
+  // TONIGHT read SUNNY under the Moon): the hour's own label and the TONIGHT box both
+  const night = (t) => String(t).replace(/^(Mostly |Partly )?Sunny$/i, (m, q) => (q?.trim().toLowerCase() === "partly" ? "Partly Cloudy" : `${q || ""}Clear`));
+  const hrs = w.hourly.filter((_, i) => i % 2 === 0).slice(0, 6).map((x) => (sunUp(35.4874, -80.6217, x.time.getTime()) ? x : { ...x, text: night(x.text) }));
   // beside the hours, the forecast period they mostly fall in ("Tonight") and its commonest condition over those hours
   const mid = hrs[Math.floor(hrs.length / 2)], per = mid && [...w.periods].reverse().find((q) => q.start <= mid.time);
   const tally = {}; hrs.forEach((x) => { tally[x.text] = (tally[x.text] || 0) + 1; });
@@ -321,8 +333,8 @@ function wxPage(p) {
   if (p.wx === "moon") body = moonHTML();
   if (p.wx === "off") body = `<div class="kw-msg">WEATHER INFORMATION<br>IS NOT AVAILABLE<br>AT THIS TIME</div>`;
   if (p.wx === "alert") {
-    const a = p.a, what = a.parts?.what || a.headline || "";
-    body = `<div class="kw-alert"><div class="kw-ev">${up(a.event)}</div>${a.ends ? `<div>UNTIL ${up(wxTime(a.ends))} ${up(a.ends.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ }))}</div>` : ""}<div class="kw-what">${up(what.length > 160 ? `${what.slice(0, 157).replace(/\s+\S*$/, "")}...` : what)}</div><small>${up(a.sender || "National Weather Service")}</small></div>`;
+    const a = p.a, what = p.t ?? a.parts?.what ?? a.headline ?? "", more = p.n > 1 ? ` · ${p.i + 1} OF ${p.n}` : "";
+    body = `<div class="kw-alert"><div class="kw-ev${String(a.event).length > 18 ? " long" : ""}">${up(a.event)}</div>${a.ends ? `<div>UNTIL ${up(wxTime(a.ends))} ${up(a.ends.toLocaleDateString("en-US", { weekday: "short", timeZone: TZ }))}</div>` : ""}<div class="kw-what${p.t != null ? " kw-paged" : ""}">${up(p.t != null || what.length <= 160 ? what : `${what.slice(0, 157).replace(/\s+\S*$/, "")}...`)}</div><small>${up(a.sender || "National Weather Service")}${more}</small></div>`;
   }
   if (p.wx === "now") {
     const c = p.c, feels = c.feels != null && Math.abs(c.feels - c.temp) >= 3 ? c.feels : null;
