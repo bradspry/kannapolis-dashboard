@@ -7059,3 +7059,16 @@ html.gl-anim .gl-waffle.gl-go i { animation: gl-pop .35s var(--d) ease-out both;
    the hours a touch smaller, their columns and the gaps tighter */
 .kv-cg .kw-hrs { grid-template-columns: 11cqw 7cqw fit-content(32cqw) auto; column-gap: 1.3cqw; font-size: 5cqw; }
 .kv-cg .kw-hrly { gap: 2cqw; } .kv-cg .kw-sum { min-width: 20cqw; }
+
+/* loading: our logo dialing in the middle of the page (index.html #boot; Brad, Dec. 26, 2026). It waits a quarter second
+   before showing, so a quick load never flashes it; main.js fades it after the first draw; on its own it goes after 20 s
+   (the code never ran). The plate dials on its own layer, transform only; still for reduced motion. */
+.boot { position: fixed; inset: 0; z-index: 9000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--page);
+  opacity: 0; animation: boot-in .3s ease .25s forwards, boot-giveup .4s ease 20s forwards; transition: opacity .35s ease; }
+.boot.gone { opacity: 0 !important; animation: none; pointer-events: none; }
+.boot .boot-mark { width: 96px; height: 96px; border-radius: 26px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 12px 28px -10px var(--accent); }
+.boot .boot-mark svg { width: 96px; height: 96px; }
+.boot .bm-plate { animation-duration: 5.2s; animation-delay: -.2s; }
+@keyframes boot-in { to { opacity: 1; } }
+@keyframes boot-giveup { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .boot { animation: boot-in 0s .25s forwards, boot-giveup 0s 20s forwards; } .boot .bm-plate { animation: none; } }

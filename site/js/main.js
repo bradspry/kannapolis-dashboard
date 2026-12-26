@@ -118,7 +118,7 @@ function colors() {
 /** The dialing logo: hold it still while the page
  *  scrolls (so scrolling gets every frame) and let it spin again a moment after. */
 function stillLogoWhileScrolling() {
-  const mark = document.querySelector(".brand-mark");
+  const mark = document.querySelector(".topbar .brand-mark");
   if (!mark) return;
   let t;
   addEventListener("scroll", () => { mark.classList.add("still"); clearTimeout(t); t = setTimeout(() => mark.classList.remove("still"), 200); }, { passive: true });
@@ -309,8 +309,10 @@ function main() {
   initOS({ defaultLayout: load("home_layout.json", { optional: true }) });
   // The top bar's A–Z button opens the Index (Brad, Dec. 20, 2026: an Index for phone visitors to get around quickly).
   document.getElementById("index-btn")?.addEventListener("click", (e) => { e.preventDefault(); openWindow("index", null, { via: "topbar" }); });
-  if (cardMode()) return; // a share-card picture for the build (os.js cardMode), not the dashboard
+  const boot = document.getElementById("boot"); // the dialing logo while the page loads (index.html)
+  if (cardMode()) { boot?.remove(); return; } // a share-card picture for the build (os.js cardMode), not the dashboard
   renderHome();
+  if (boot) { boot.classList.add("gone"); setTimeout(() => boot.remove(), 400); }
   openFromHash();
   startReloadCheck(); // a tab left open picks up a newer build when you come back to it
   initHomeScreen(); // iPhone and iPad: how to put the site on the Home Screen (homescreen.js)

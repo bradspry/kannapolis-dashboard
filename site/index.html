@@ -56,6 +56,19 @@
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
 </head>
 <body>
+  <!-- while the page loads, our logo dialing (Brad, Dec. 26, 2026: "I want it to be our phone logo dialing"); main.js
+       fades it out after the first draw, and the CSS lets it go on its own after 20 seconds if the code never runs -->
+  <div id="boot" class="boot" role="status" aria-label="Loading Kannapolis Talk">
+    <span class="brand-mark boot-mark" aria-hidden="true">
+      <svg class="bm-plate" viewBox="0 0 24 24" width="44" height="44">
+            <circle cx="12" cy="12" r="9.6" class="bm-disc" />
+            <g class="bm-holes"><circle cx="17.67" cy="8.73" r="1.32" /><circle cx="15.28" cy="6.33" r="1.32" /><circle cx="12.00" cy="5.45" r="1.32" /><circle cx="8.73" cy="6.33" r="1.32" /><circle cx="6.33" cy="8.73" r="1.32" /><circle cx="5.45" cy="12.00" r="1.32" /><circle cx="6.33" cy="15.28" r="1.32" /><circle cx="8.72" cy="17.67" r="1.32" /><circle cx="12.00" cy="18.55" r="1.32" /><circle cx="15.28" cy="17.67" r="1.32" /></g>
+            <circle cx="12" cy="12" r="2.7" class="bm-hub" />
+          </svg>
+      <svg class="bm-stop" viewBox="0 0 24 24" width="44" height="44"><path d="M19.15 13.92L22.24 14.74" /></svg>
+    </span>
+  </div>
+  <noscript><style>.boot { display: none; }</style></noscript>
   <a class="skip" href="#home">Skip to widgets</a>
   <header class="topbar">
     <div class="wrap topbar-row">
