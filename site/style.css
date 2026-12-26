@@ -5508,7 +5508,7 @@ body.card-mode .dx-conv { height: 80px; }
 .ix-strip span { color: color-mix(in oklab, var(--text-primary) 25%, transparent); }
 .ix-count { margin: 4px 0 0; }
 .ix-letter { scroll-margin-top: 64px; }
-.ix-letter:last-child { min-height: 80dvh; } /* room below the last letters, so a jump to Z puts Z at the top too */
+.ix-letter:last-child { min-height: 80vh; min-height: 80dvh; } /* room below the last letters, so a jump to Z puts Z at the top too */
 .ix-big { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; line-height: 1; font-weight: 700; margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
 .ix-list { list-style: none; margin: 0; padding: 0; }
 .ix-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 2px; color: inherit; text-decoration: none; border-radius: 10px; }

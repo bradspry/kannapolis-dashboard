@@ -80,16 +80,30 @@ export function renderIndex() {
   const groups = new Map();
   for (const w of list) { const L = letterOf(w.title); if (!groups.has(L)) groups.set(L, []); groups.get(L).push(w); }
   /** Scroll the window's own body so the letter lands just under the sticky strip. */
-  const go = (L) => (e) => {
-    e.preventDefault();
+  // Old iPhones (Brad's SE, Dec. 26, 2026: "the A–Z letters don't always jump to their letter"): a tap while the list is
+  // still gliding only stops the glide and never becomes a click, so the jump also goes on a still touch's end; scrollTop
+  // rather than scrollBy({…}), which older Safari doesn't take; the page itself when no box inside scrolls.
+  const jump = (L) => {
     const el = document.getElementById(`ix-${L}`), strip = el?.closest(".ix")?.querySelector(".ix-strip");
-    let box = el?.parentElement; while (box && box.scrollHeight <= box.clientHeight + 1) box = box.parentElement;
-    if (!el || !box) return;
-    box.scrollBy({ top: el.getBoundingClientRect().top - strip.getBoundingClientRect().bottom - 4 });
+    let box = el?.parentElement; while (box && box !== document.body && box.scrollHeight <= box.clientHeight + 1) box = box.parentElement;
+    if (!el) return;
+    if (!box || box === document.body || box === document.documentElement) box = document.scrollingElement || document.documentElement;
+    box.style.scrollBehavior = "auto";
+    box.scrollTop += el.getBoundingClientRect().top - (strip ? strip.getBoundingClientRect().bottom : 0) - 4;
   };
+  let touch = null, touched = 0;
+  const go = (L) => ({
+    onclick: (e) => { e.preventDefault(); if (Date.now() - touched > 600) jump(L); },
+    ontouchstart: (e) => { const t = e.touches[0]; touch = { x: t.clientX, y: t.clientY }; },
+    ontouchend: (e) => {
+      const t = e.changedTouches[0];
+      if (touch && Math.abs(t.clientX - touch.x) < 10 && Math.abs(t.clientY - touch.y) < 10) { touched = Date.now(); jump(L); }
+      touch = null;
+    },
+  });
   fill(body, h("div", { class: "ix" },
     h("nav", { class: "ix-strip", "aria-label": "Jump to a letter" }, ABC.filter((L) => L !== "#" || groups.has("#")).map((L) =>
-      groups.has(L) ? h("button", { type: "button", onclick: go(L), "aria-label": `Jump to ${L === "#" ? "numbers" : L}` }, L) : h("span", { "aria-hidden": "true" }, L))),
+      groups.has(L) ? h("button", { type: "button", ...go(L), "aria-label": `Jump to ${L === "#" ? "numbers" : L}` }, L) : h("span", { "aria-hidden": "true" }, L))),
     h("p", { class: "tile-meta ix-count" }, `${wins.length} widgets, A to Z, and ${terms.length} everyday words that point to them.`),
     ...ABC.filter((L) => groups.has(L)).map((L) => [L, groups.get(L)]).map(([L, ws]) => h("div", { class: "ix-letter", id: `ix-${L}` },
       h("h3", { class: "ix-big" }, L),
