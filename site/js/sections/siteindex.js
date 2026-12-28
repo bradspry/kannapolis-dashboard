@@ -25,7 +25,6 @@ export function indexTile(size, head) {
  *  to water widget"). Each pointer checked against what the widget actually shows. */
 const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several widgets share the word), its own icon and color]
   "Emergency alerts": [["weather"], "weather", "#b3122a"], "Tornado warning": [["weather"], "weather", "#b3122a"],
-  "Shelter in place": [["weather"], "weather", "#b3122a"],
   "Severe weather": [["weather"], "weather", "#b3122a"],
   "Airport": [["flights"], "plane", "#3a7bd5"], "Antiques": [["tab:shopping"], "tag", "#9a6b3f"], "Bakery": [["eatcakes"], "cake", "#d46a8c"],
   "Utility bill": [["utility"], "bill", "#4a8f6a"], "Books": [["library"], "book", "#8a6d3b"],
@@ -41,8 +40,8 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Pickleball": [["pickleball"], "paddle", "#2e8b57"], "Quarry": [["quarry"], "quake", "#8a5a2b"], "Crossword": [["crossword"], "crossword", "#5b4a8a"],
   "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Library": [["library"], "library", "#8a6d3b"],
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],
-  "Hall of Fame": [["ncmhof"], "guitar", "#a0522d"], "Rock music": [["joedavis"], "guitar", "#b4472b"], "Heavy metal": [["joedavis"], "guitar", "#b4472b"], "Dry cleaning": [["dixie"], "hanger", "#1d7a3c"],
-  "Missing": [["missing"], "search", "#2f6db5"], "Missing persons": [["missing"], "search", "#2f6db5"], "Missing children": [["missing"], "search", "#2f6db5"], "Amber Alert": [["missing"], "search", "#2f6db5"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
+  "Hall of Fame": [["ncmhof"], "guitar", "#a0522d"], "Dry cleaning": [["dixie"], "hanger", "#1d7a3c"],
+  "Missing": [["missing"], "search", "#2f6db5"], "Amber Alert": [["missing"], "search", "#2f6db5"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
   "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],
@@ -62,10 +61,10 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Local news": [["tab:news"], "news", "#b0304f"],
    // the About This Site radar (Dec. 26, 2026)
   // The Site Is Alive (Dec. 27, 2026): why the page moves
-  "Site Is Alive": [["alive"], "heart", "#d64b3a"],
+ 
  
   // the Accessibility page (Dec. 27, 2026) and Privacy, plain pages of their own
-  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Screen reader": [["url:/accessibility/"], "accessible", "#2a6fb0"],
+  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"],
   "Privacy": [["url:/privacy/"], "about", "#52514e"],
   // Works Cited (Dec. 26, 2026): the words a student or researcher looks for
   "Works Cited": [["about"], "book", "#5c6bc0"],
