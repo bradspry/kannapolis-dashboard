@@ -453,9 +453,9 @@ def page(rs: list[dict], body: str) -> str:
   a {{ color: var(--link); }}
   .home {{ display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; }}
   .home img {{ width: 36px; height: 36px; border-radius: 9px; }}
-  /* the way back (Dec. 26, 2026: "there is no button back"): the tab pages' sticky Home pill, in About's neon pair;
+  /* the way back (Dec. 26, 2026: "there is no button back"): the tab pages' Home pill, in About's neon pair, at the top only (Dec. 28: "They should stay at top");
      from the site it goes back to where you were (the Works Cited window), from anywhere else to Home */
-  .pg-back {{ position: sticky; top: 10px; z-index: 30; display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px 9px 14px;
+  .pg-back {{ position: relative; z-index: 30; display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px 9px 14px;
     border-radius: 999px; font: 800 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #111; text-decoration: none;
     background: linear-gradient(150deg, #2ec4a6, #5fd6bf); box-shadow: 0 6px 18px -4px rgba(0, 0, 0, .45), 0 0 0 2px rgba(0, 0, 0, .55), 0 0 0 3.5px rgba(255, 255, 255, .5);
     transition: transform .15s ease; }}

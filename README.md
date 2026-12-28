@@ -592,7 +592,6 @@ Every fact on the dashboard is cited and verified. The rules:
 - It says what's known; what to do (pay online, call 704-920-4444, the City's late-penalty rules); and what's still unanswered (paper bills, a late-fee pause, whether data was taken).
 - It uses only its five linked sources: the City's notice and Utility Billing page, CSG's service update, and Greensboro's and DC Water's responses.
 - While `active`, the Water & Sewer glance tile on Home says "Billing cyberattack", with a Pay online button, instead of the water-quality fact.
-- A–Z: Cyberattack, Data breach, CSG.
 - Set `active: false` and take it down when the City says billing is back to normal.
 
 ### Official sources

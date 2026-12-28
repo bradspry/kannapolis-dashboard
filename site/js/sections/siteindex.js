@@ -36,9 +36,8 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Golf, mini": [["putthaus"], "flag", "#3f9b5a"], "Health inspections": [["inspections"], "clipboard", "#4d8a6d"], "Jewelry": [["falls"], "gem", "#7b5cc4"],
   "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], // Dec. 21, 2026: the words a title buries behind a place name
   "Driving school": [["roadready"], "steering", "#2f9e44"], "Driver's ed": [["roadready"], "steering", "#2f9e44"], "Learner permit": [["roadready"], "steering", "#2f9e44"],
-  "Driver's license": [["dmv", "roadready"], "idcard", "#1f4e8c"], "Road test": [["roadready"], "steering", "#2f9e44"], "Driving lessons": [["roadready"], "steering", "#2f9e44"], "DMV": [["dmv"], "idcard", "#1f4e8c"], "Tag office": [["dmv"], "idcard", "#1f4e8c"], "License plate": [["dmv"], "idcard", "#1f4e8c"], "Car registration": [["dmv"], "idcard", "#1f4e8c"], "Vehicle title": [["dmv"], "idcard", "#1f4e8c"],
-  "Loop the Loop": [["parks"], "trail", "#e8892b"], "Walking prizes": [["parks"], "trophy", "#e8892b"], "Steps challenge": [["parks"], "trophy", "#e8892b"],
-  "Be Well app": [["parks"], "people", "#d6336c"],
+  "Driver's license": [["dmv", "roadready"], "idcard", "#1f4e8c"], "DMV": [["dmv"], "idcard", "#1f4e8c"], "Tag office": [["dmv"], "idcard", "#1f4e8c"], "License plate": [["dmv"], "idcard", "#1f4e8c"], "Car registration": [["dmv"], "idcard", "#1f4e8c"], "Vehicle title": [["dmv"], "idcard", "#1f4e8c"],
+  "Loop the Loop": [["parks"], "trail", "#e8892b"],
   "Pickleball": [["pickleball"], "paddle", "#2e8b57"], "Quarry": [["quarry"], "quake", "#8a5a2b"], "Crossword": [["crossword"], "crossword", "#5b4a8a"],
   "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Library": [["library"], "library", "#8a6d3b"],
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],
@@ -47,31 +46,31 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
   "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],
-  "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"], "Cyberattack": [["water"], "drop", "#2c7fa8"], "Data breach": [["water"], "drop", "#2c7fa8"], "CSG": [["water"], "drop", "#2c7fa8"],
+  "Things to do": [["events"], "events", "#d9544d"], "Trash": [["waste"], "trash", "#4c8a5c"], "Water": [["water"], "drop", "#2c7fa8"],
   "Wine": [["douglas"], "wine", "#7d2a43"], "Zoning": [["land"], "land", "#7a8a3a"],
   // Dec. 23, 2026: the clusters' short names, and their Today page (only with clusters on: no tab has it)
   "Transit": [["tab:transportation"], "bus", "#d9a400"], "Shop": [["tab:shopping"], "bag", "#c05f9a"],
   "Transportation": [["tab:transportation"], "bus", "#d9a400"], "Shopping": [["tab:shopping"], "bag", "#c05f9a"], // the pages' full names too (Dec. 27, 2026: "Transportation is not in the site A-Z index")
   "Today": [["page:today"], "weather", "#e0a020"],
   // Greenways & Trails (Dec. 26, 2026)
-  "Greenways": [["trails"], "trail", "#3a8f4e"], "Carolina Thread Trail": [["trails"], "trail", "#3a8f4e"], "Thread Trail": [["trails"], "trail", "#3a8f4e"],
+  "Greenways": [["trails"], "trail", "#3a8f4e"], "Carolina Thread Trail": [["trails"], "trail", "#3a8f4e"],
   "Hiking": [["trails"], "trail", "#3a8f4e"], "Walking trails": [["trails"], "trail", "#3a8f4e"], "Nature preserves": [["trails"], "leaf", "#3a8f4e"], "Biking": [["trails"], "trail", "#3a8f4e"],
   // every page by its own name (Dec. 24, 2026: "News does not appear in the Index!"): a page isn't a widget, so the
   // Index only had the ones a word already pointed to (Transit, Shop, Today); the colors are the pages' own
   "News": [["tab:news"], "news", "#b0304f"], "City": [["tab:city"], "landmark", "#5c6bc0"], "Schools": [["tab:schools"], "school", "#d9a400"],
   "Food & Drink": [["tab:food"], "utensils", "#d64b3a"], "Entertainment": [["tab:fun"], "film", "#11a0c4"], "Jobs": [["tab:jobs"], "briefcase", "#9c5cd4"],
   "Local news": [["tab:news"], "news", "#b0304f"],
-  "News radar": [["tab:news"], "news", "#b0304f"], "Newsrooms": [["tab:news"], "news", "#b0304f"],  // the About This Site radar (Dec. 26, 2026)
+   // the About This Site radar (Dec. 26, 2026)
   // The Site Is Alive (Dec. 27, 2026): why the page moves
-  "Rearranging": [["alive"], "heart", "#d64b3a"], "Site Is Alive": [["alive"], "heart", "#d64b3a"], "Day themes": [["alive"], "heart", "#d64b3a"], "Marketing Monday": [["alive"], "heart", "#d64b3a"], "Town Hall Tuesday": [["alive"], "heart", "#d64b3a"], "Work Wednesday": [["alive"], "heart", "#d64b3a"], "Getting Around Thursday": [["alive"], "heart", "#d64b3a"], "Friday Night Out": [["alive"], "heart", "#d64b3a"], "Why Home changes": [["alive"], "heart", "#d64b3a"], "Right Now": [["alive"], "heart", "#d64b3a"],
-  "Heartbeat": [["alive"], "heart", "#d64b3a"], "Emergency banner": [["alive", "weather"], "heart", "#c8102e"], "How often data updates": [["freshness"], "heart", "#d64b3a"],
+  "Site Is Alive": [["alive"], "heart", "#d64b3a"],
+ 
   // the Accessibility page (Dec. 27, 2026) and Privacy, plain pages of their own
-  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Readability": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Plain language": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Screen reader": [["url:/accessibility/"], "accessible", "#2a6fb0"],
-  "ADA (website)": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Privacy": [["url:/privacy/"], "about", "#52514e"], "Cookies": [["url:/privacy/"], "about", "#52514e"],
+  "Accessibility": [["url:/accessibility/"], "accessible", "#2a6fb0"], "Screen reader": [["url:/accessibility/"], "accessible", "#2a6fb0"],
+  "Privacy": [["url:/privacy/"], "about", "#52514e"],
   // Works Cited (Dec. 26, 2026): the words a student or researcher looks for
-  "Works Cited": [["about"], "book", "#5c6bc0"], "Bibliography": [["about"], "book", "#5c6bc0"], "Citations": [["about"], "book", "#5c6bc0"],
-  "Sources": [["about"], "book", "#5c6bc0"], "MLA, APA, Chicago": [["about"], "book", "#5c6bc0"],
-  "Data freshness": [["freshness"], "gauge", "#11a0c4"], "Last updated": [["freshness"], "gauge", "#11a0c4"], "Overdue data": [["freshness"], "gauge", "#11a0c4"],
+  "Works Cited": [["about"], "book", "#5c6bc0"],
+ 
+ 
 };
 /** With clusters on (html.clusters) the tabs are pages: "Food & Drink page", the cluster's own short names
  *  (Transit, Shop), and a tap goes through clusters.js ("cl-go"), which puts the page's heading over it. */
