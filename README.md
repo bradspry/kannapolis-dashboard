@@ -55,9 +55,9 @@ Home is a stack of **clusters**, one per subject: Today, City, Transit, Schools,
 - The Light/Dark button's choice holds until the next sunrise or sunset (`kdash-theme` and `kdash-theme-until` in `site/js/theme.js`). Then the sun decides again.
 - A choice saved before this, with no end time, no longer counts.
 
-[![Kannapolis Fire Department: Call 911, the KFD main line, free smoke alarms, CPR classes and station tours, and the five fire stations](docs/widgets/fire.jpg)](https://kannapolistalk.com/fire/)
+[![Kannapolis Fire Department: Call 911, the KFD main line, free smoke alarms, CPR classes, station tours and fire safety for kids, and the five fire stations](https://kannapolistalk.com/share/readme/fire-2026-12-28.jpg)](https://kannapolistalk.com/fire/)
 
-*Kannapolis Fire Department, one of the most-opened widgets (205 opens through Dec. 17, 2026). Every widget picture in this README is the widget's own share picture.*
+*Kannapolis Fire Department, one of the most-opened widgets: 176 people opened it in the 30 days to Dec. 28, 2026. Every widget picture in this README is the widget's own share picture.*
 
 ### Edit and saved layouts
 
@@ -93,7 +93,7 @@ The classic dashboard is a set of color-coded folder tabs, each with its own lay
 
 **Older posts keep their pictures.** Each deploy starts from an empty `dist/`. So dated pictures listed in `share/published.json` are brought back from the live site for `KEEP_DAYS` (`keep_published` in `etl/share_cards.py`): gas cards 30 days, widget pictures 14.
 
-[![Upcoming City Council Meeting during the Dec. 14, 2026 meeting: live now, the place, a public speaking opportunity, and the featured public hearing](docs/widgets/councilmeeting.jpg)](https://kannapolistalk.com/councilmeeting/)
+[![Upcoming City Council Meeting during the Dec. 14, 2026 meeting: live now, the place, a public speaking opportunity, and the featured public hearing](https://kannapolistalk.com/share/readme/councilmeeting-2026-12-17.jpg)](https://kannapolistalk.com/councilmeeting/)
 
 *The Upcoming City Council Meeting's share picture, taken during the Dec. 14, 2026 meeting: the stream's button and the agenda item picked by hand.*
 
@@ -331,7 +331,7 @@ Every tab arranges itself for the moment, as a story told in chapters. The rules
 - **Its everyday usefulness** (`BASE`).
 - **A little extra** for widgets this browser opens often, and for an early place in the saved layout.
 
-[![Schools Winter Break: early dismissal, days out and back-to-school day for Kannapolis City, Cabarrus County and Rowan-Salisbury schools, with kids playing in the snow](docs/widgets/winterbreak.jpg)](https://kannapolistalk.com/winterbreak/)
+[![Schools Winter Break during the break: back-to-school day, early dismissal and days out for Kannapolis City, Cabarrus County and Rowan-Salisbury schools, with kids playing in the snow](https://kannapolistalk.com/share/readme/winterbreak-2026-12-28.jpg)](https://kannapolistalk.com/winterbreak/)
 
 *Schools Winter Break, a timely widget: shown from two weeks before the first district's last day until the last is back, it opens Home's Schools chapter.*
 
@@ -402,7 +402,7 @@ Every fact on the dashboard is cited and verified. The rules:
 - **Say whose judgment, and for when.** A claim names its source and period: "2025 water report", "State record via EPA, data as of Oct 7, 2026". Official records (State and federal data) come first, then the City's own releases, then news reports.
 - **Hand-entered data says where it came from.** A file in `data/manual/` carries a source note (`_source` or `source`): the document, its date, and how it was checked. **Machine-parsed** means read by a script, then checked by hand.
 
-[![Tonight's Night Sky: a sky map facing south with the moon, Saturn and Fomalhaut, the moon's phase, when it gets dark, the planets and the Ursids](docs/widgets/sky.jpg)](https://kannapolistalk.com/sky/)
+[![Tonight's Night Sky: a sky map facing south with the moon, Saturn and Fomalhaut, the moon's phase, when it gets dark, the planets and the Ursids](https://kannapolistalk.com/share/readme/sky-2026-12-17.jpg)](https://kannapolistalk.com/sky/)
 
 *Tonight's Night Sky, built from the U.S. Naval Observatory, JPL and NASA.*
 
@@ -454,9 +454,18 @@ Every fact on the dashboard is cited and verified. The rules:
 
 ## Widgets and sources
 
-[![Kannapolis Crossword: State Town, 21 clues for the streets named for states off US 29, with the blank grid](docs/widgets/crossword.jpg)](https://kannapolistalk.com/crossword/)
+[![Kannapolis Crossword: Lady Town, 22 clues for the streets named for women off Lane Street, with the blank grid](https://kannapolistalk.com/share/readme/crossword-2026-12-28.jpg)](https://kannapolistalk.com/crossword/)
 
-*A Kannapolis Crossword puzzle, State Town (Dec. 16, 2026; clues and blank grid only, answers are never given away).*
+*A Kannapolis Crossword puzzle, Lady Town (Dec. 19, 2026; clues and blank grid only, answers are never given away).*
+
+**The most opened.** Besides Fire, Winter Break and the Crossword above, these were among the widgets the most people opened in the 30 days to Dec. 28, 2026 (Google Analytics). Pictures taken from the live site that day.
+
+| | |
+|---|---|
+| [![NCDOT Incidents: a map of Kannapolis and I-85, no crashes or closures, and the roadwork coming up](https://kannapolistalk.com/share/readme/incidents-2026-12-28.jpg)](https://kannapolistalk.com/incidents/) | [![Kannapolis Quarry: the Dec. 17 blast that neighbors felt, confirmed by Martin Marietta, on a seismometer 42 miles away](https://kannapolistalk.com/share/readme/quarry-2026-12-28.jpg)](https://kannapolistalk.com/quarry/) |
+| **NCDOT Incidents:** 81 people | **Kannapolis Quarry:** 63 people |
+| [![Gas Prices: the cheapest regular near Kannapolis, the regular and diesel lists, a map, and aviation fuel](https://kannapolistalk.com/share/readme/gas-2026-12-28.jpg)](https://kannapolistalk.com/gas/) | [![KTV: Kannapolis Talk Television, a cable guide and the K-Town Cable channel list from 2 to 13](https://kannapolistalk.com/share/readme/ktv-2026-12-28.jpg)](https://kannapolistalk.com/ktv/) |
+| **Gas Prices:** 55 people | **KTV:** 33 people, the second most this week |
 
 | Widget | Source | Updated |
 |---|---|---|
