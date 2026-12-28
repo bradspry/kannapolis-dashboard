@@ -17,7 +17,7 @@ import shutil
 import sys
 from datetime import date
 
-from common import DIST, MANUAL, OUT, SITE, log
+from common import DIST, MANUAL, OUT, SITE, log, sun_theme_script
 
 # Pinned third-party libraries (ES modules from jsDelivr).
 CDN = {
@@ -432,7 +432,14 @@ def main() -> None:
             shutil.copytree(SITE / sub, DIST / sub)
     for rel in ("favicon.ico", "manifest.webmanifest", "404.html", "privacy/index.html", "accessibility/index.html"):  # 404.html: GitHub Pages shows it for a missing address
         (DIST / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(SITE / rel, DIST / rel)
+        if rel in ("privacy/index.html", "accessibility/index.html"):  # these follow the sun like the front page
+            page = (SITE / rel).read_text()
+            mark = re.search(r"<!-- sun-theme:.*?-->", page)
+            if not mark:
+                raise ValueError(f"{rel}: the sun-theme placeholder is missing")
+            (DIST / rel).write_text(page.replace(mark.group(0), sun_theme_script()))
+        else:
+            shutil.copy2(SITE / rel, DIST / rel)
     # The build's fingerprint, in the page and beside it (dist/build.txt): a tab left open reloads itself when you
     # come back to it after a newer build is published (site/js/reload.js; Dec. 6, 2026).
     # The front page's link picture carries a version too, as the tab pages' do: Facebook keeps a picture by its address

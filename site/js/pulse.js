@@ -987,9 +987,11 @@ export function countdowns(D, now = new Date()) {
 let DATA = null; // the day's data, for chapters that depend on it (`dated`, below); pulses() runs before Home is laid out
 /** Spotlight (Dec. 28, 2026: "make sure health scores appear high on home today, because we just promoted it on
  *  facebook"): a widget shared somewhere on a given day scores 75 that day, so the site's own rule lifts it (70 and up:
- *  its cluster right under Today, its tile doubled). One line per day; past dates do nothing. */
+ *  its cluster right under Today, its tile doubled). One line per day; past dates do nothing. Its reason, shown in
+ *  Right now, says what's in the widget, never where or why it was shared (Dec. 28, 2026: "I don't necessarily want
+ *  you telling everyone we've talked about this and done this"). */
 const SPOTLIGHT = [
-  { id: "inspections", date: "2026-12-28", reason: "Restaurant Grades, shared in the Kannapolis Talk Facebook group today" },
+  { id: "inspections", date: "2026-12-28", reason: "Restaurant Grades: the latest health inspection scores" },
 ];
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 

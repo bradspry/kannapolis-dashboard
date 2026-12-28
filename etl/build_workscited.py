@@ -29,7 +29,7 @@ import shutil
 import subprocess
 from datetime import date, datetime
 
-from common import DIST, MANUAL, OUT, SITE, log
+from common import DIST, MANUAL, OUT, SITE, log, sun_theme_script
 
 BASE = "https://kannapolistalk.com/"
 KINDS = [  # (id, label), the order of the Show menu; pictures sit in their own section at the sheet's end. Data feeds split
@@ -441,10 +441,13 @@ def page(rs: list[dict], body: str) -> str:
 <meta property="og:title" content="Works Cited | Kannapolis Talk" />
 <meta property="og:description" content="{e(desc)}" />
 <meta property="og:url" content="{BASE}works-cited/" />
+{sun_theme_script()}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
 <style>
   :root {{ color-scheme: light dark; --bg: #f3f1ec; --text: #0b0b0b; --muted: #52514e; --link: #1c5cab; --desk: #e7e4dc; }}
-  @media (prefers-color-scheme: dark) {{ :root {{ --bg: #121211; --text: #eeeeec; --muted: #b5b3ad; --link: #6aa7ff; --desk: #1d1c1a; }} }}
+  :root[data-theme="dark"] {{ color-scheme: dark; --bg: #121211; --text: #eeeeec; --muted: #b5b3ad; --link: #6aa7ff; --desk: #1d1c1a; }}
+  :root[data-theme="light"] {{ color-scheme: light; }}
+  @media (prefers-color-scheme: dark) {{ :root:not([data-theme]) {{ --bg: #121211; --text: #eeeeec; --muted: #b5b3ad; --link: #6aa7ff; --desk: #1d1c1a; }} }}
   body {{ margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }}
   main {{ max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }}
   a {{ color: var(--link); }}

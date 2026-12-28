@@ -1043,7 +1043,13 @@ export function initOS({ defaultLayout = null } = {}) {
     if (!id || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (windows.has(id)) openWindow(id, null, { via: "link" });
-    else document.getElementById(id)?.scrollIntoView();
+    else {
+      // the place it points to takes the keyboard focus too, not just the scroll, so "Skip to the page" skips: the
+      // next Tab starts inside the page, not back in the top bar (keyboard walk-through, Dec. 28, 2026)
+      const t = document.getElementById(id); if (!t) return;
+      if (!t.matches("a[href],button,input,select,textarea,[tabindex]")) t.setAttribute("tabindex", "-1");
+      t.scrollIntoView(); t.focus({ preventScroll: true });
+    }
   });
   loadHidden();
   renderTabs();

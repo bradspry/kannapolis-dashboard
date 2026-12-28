@@ -5,7 +5,7 @@ import { h, fill } from "../ui.js";
 import { ncLine } from "./sessions.js";
 import { inside } from "./districts.js";
 import { cityRings } from "../minimap.js";
-import { makeMap, firstLabelLayer, maplibregl } from "../maps.js";
+import { makeMap, firstLabelLayer, maplibregl, nameGeolocate } from "../maps.js";
 import { tokens } from "../theme.js";
 
 export const LEG_WIDGETS = {
@@ -127,6 +127,7 @@ function districtMap(L, M, boundaries, county) {
     map.on("click", (e) => { pin.setLngLat(e.lngLat).addTo(map); say(e.lngLat, "That spot is in "); });
     const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false, showAccuracyCircle: false });
     map.addControl(geo, "top-right");
+    nameGeolocate(map);
     geo.on("geolocate", (pos) => say({ lng: pos.coords.longitude, lat: pos.coords.latitude }, "You're in "));
     geo.on("error", () => where.replaceChildren("Your location isn't available; tap the map instead."));
   }));

@@ -151,12 +151,26 @@ function recheckAll() { // the theme changed: back to each element's own color, 
   checkSoon(document.body);
 }
 
+// Tables that scroll sideways on a phone (WCAG 2.1.1; axe: scrollable-region-focusable): the box can be reached with Tab
+// and scrolled with the arrow keys, and is named for its table, so the columns past the edge aren't out of reach
+// (keyboard walk-through and axe re-run, Dec. 28, 2026: Water & Sewer's bill table at 390).
+const SCROLLBOX = ".table-wrap, .qb-table-wrap";
+function fixScroll(box) {
+  if (box.dataset.a11yScroll) return;
+  box.dataset.a11yScroll = "1";
+  if (box.querySelector("a[href],button,input,select,textarea,[tabindex]")) return; // something in it takes focus already
+  const t = box.querySelector("table"), cap = t?.querySelector("caption")?.textContent.trim();
+  const head = box.closest("section, .card, figure")?.querySelector("h2, h3, h4, figcaption")?.textContent.trim();
+  box.setAttribute("tabindex", "0"); box.setAttribute("role", "region"); box.setAttribute("aria-label", cap || head || "Table");
+}
+
 export function startA11y() {
   checkSoon(document.body);
   new MutationObserver(recheckAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", recheckAll);
   document.querySelectorAll(CHART).forEach(fixChart);
   document.querySelectorAll(NAMED).forEach(fixName);
+  document.querySelectorAll(SCROLLBOX).forEach(fixScroll);
   new MutationObserver((list) => {
     for (const m of list) for (const n of m.addedNodes) {
       if (n.nodeType !== 1) continue;
@@ -165,6 +179,8 @@ export function startA11y() {
       checkSoon(n);
       if (n.matches(NAMED)) fixName(n);
       if (n.querySelector) n.querySelectorAll(NAMED).forEach(fixName);
+      if (n.matches(SCROLLBOX)) fixScroll(n);
+      if (n.querySelector) n.querySelectorAll(SCROLLBOX).forEach(fixScroll);
     }
   }).observe(document.body, { childList: true, subtree: true });
 }

@@ -3,7 +3,7 @@
 // Bureau's school district boundaries (as North Carolina reports them); the city limits are Cabarrus County GIS's.
 import { h, fill, dataTable } from "../ui.js";
 import { svgEl, projection, pathOf, cityRings } from "../minimap.js";
-import { makeMap, firstLabelLayer, maplibregl } from "../maps.js";
+import { makeMap, firstLabelLayer, maplibregl, nameGeolocate } from "../maps.js";
 import { tokens } from "../theme.js";
 
 const ext = (href, label, cls) => h("a", { href, target: "_blank", rel: "noopener", class: cls }, label);
@@ -117,6 +117,7 @@ export function renderDistricts(SD, boundaries) {
     map.on("click", (e) => { pin.setLngLat(e.lngLat).addTo(map); say(e.lngLat, "That spot is in "); });
     const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false, showAccuracyCircle: false });
     map.addControl(geo, "top-right");
+    nameGeolocate(map);
     geo.on("geolocate", (pos) => say({ lng: pos.coords.longitude, lat: pos.coords.latitude }, "You're in "));
     geo.on("error", () => where.replaceChildren("Your location isn't available; tap the map instead."));
   });

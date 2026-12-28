@@ -12,9 +12,12 @@
 <!-- Written Dec. 27, 2026 from the site's code and an axe-core check (WCAG 2.2 A and AA rules) run in headless Chrome on every
      page and every window, wide and at a 390px phone width. Keep it true: rerun the check after accessibility work and
      change the numbers and the date together. -->
+<!-- sun-theme: the front page's light-by-day, dark-by-night script goes here at build time (etl/common.py sun_theme_script) -->
 <style>
   :root { color-scheme: light dark; --bg: #f9f9f7; --text: #0b0b0b; --muted: #52514e; --rule: rgba(11, 11, 11, 0.12); --link: #1c5cab; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0d0d0d; --text: #eeeeec; --muted: #b5b3ad; --rule: rgba(255, 255, 255, 0.12); --link: #6aa7ff; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #0d0d0d; --text: #eeeeec; --muted: #b5b3ad; --rule: rgba(255, 255, 255, 0.12); --link: #6aa7ff; }
+  :root[data-theme="light"] { color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --bg: #0d0d0d; --text: #eeeeec; --muted: #b5b3ad; --rule: rgba(255, 255, 255, 0.12); --link: #6aa7ff; } } /* no script: the device setting */
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
   a { color: var(--link); }
@@ -49,7 +52,7 @@
   <a class="pg-back" href="/" aria-label="Home: back to Kannapolis Talk"><span aria-hidden="true">←</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Home</span></a>
 
   <h1>Accessibility</h1>
-  <p class="updated">Updated December 27, 2026 · <a href="#tell-us">Report a problem</a></p>
+  <p class="updated">Updated December 28, 2026 · <a href="#tell-us">Report a problem</a></p>
 
   <p class="short">Kannapolis Talk is meant for everyone in Kannapolis, including people who use a screen reader, a
     keyboard instead of a mouse, larger text, or who see color differently. The goal is the international standard for
@@ -60,9 +63,9 @@
     free, widely used automated checker, against the WCAG 2.2 A and AA rules, on a computer screen and at a phone's width, in the dark theme and again in the light.</p>
   <p>The site is light by day and dark by night, following the sun in Kannapolis. The Light or Dark button at the top switches it, and your choice holds until the next sunrise or sunset.</p>
   <table>
-    <thead><tr><th scope="col"></th><th scope="col" class="n">Before the work</th><th scope="col" class="n">Dec. 27, 2026</th></tr></thead>
+    <thead><tr><th scope="col"></th><th scope="col" class="n">Before the work</th><th scope="col" class="n">Dec. 28, 2026</th></tr></thead>
     <tbody>
-      <tr><td>Pages and windows with no problems found</td><td class="n">24 of 157</td><td class="n"><b>159 of 159</b></td></tr>
+      <tr><td>Pages and windows with no problems found</td><td class="n">24 of 157</td><td class="n"><b>163 of 163</b></td></tr>
       <tr><td>Critical problems</td><td class="n">10</td><td class="n"><b>0</b></td></tr>
       <tr><td>Serious problems</td><td class="n">879</td><td class="n"><b>0</b></td></tr>
       <tr><td>All problems</td><td class="n">889</td><td class="n"><b>0</b></td></tr>
@@ -111,10 +114,15 @@
     next ones rewritten.</p>
 
   <h2>Still to do</h2>
-  <p>The automated check finds no problems on any page or window, in the dark theme or the light. Some things only a
-    person can check, and those are next:</p>
+  <p>The automated check finds no problems on any page or window, in the dark theme or the light. New widgets and
+    changes are checked the same way before they go on the site.</p>
+  <p>A keyboard walk-through on Dec. 28, 2026 (Home, the section pages, and the busiest windows, on a computer and a
+    phone) found three things the automated check had missed, now fixed: "Skip to the page" scrolled but left the
+    keyboard at the top; a few buttons (the A–Z letters, Right now, the countdowns) showed no outline when reached
+    with Tab; and the crossword's clues worked only with a mouse.</p>
+  <p>Some things only a person can check, and those are next:</p>
   <ul>
-    <li>a full walk-through of the site using only a keyboard;</li>
+    <li>the same keyboard walk-through for every other window;</li>
     <li>a check with a screen reader (VoiceOver on iPhone and Mac).</li>
   </ul>
   <p>Content from other sites (maps, weather radar, YouTube videos, and pictures from news outlets and businesses) is

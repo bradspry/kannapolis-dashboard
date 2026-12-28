@@ -156,7 +156,7 @@ Clusters have been the site's layout since Dec. 23, 2026.
 
 **Beside a grown tile.** The big tile has room for two small ones beside it. They go to the cluster's own glance tiles, with one spare kept for the no-repeat guard, never an extra animated tile squeezed in. Food & Drink puts a closed CCM pantry (an empty day bar) behind its other food-help tiles. On phones, a large Restaurant Grades tile stacks its "Below an A" box above the list instead of beside it.
 
-**Spotlight.** A widget shared somewhere on a given day, like a Facebook group post, can be lifted for that day. One line in `SPOTLIGHT` in `site/js/pulse.js` (id, date, reason) gives it a timely score of 75. The usual 70-and-up rule then puts its cluster right under Today, with its tile doubled. Past dates do nothing. It was first used Dec. 28, 2026, for Restaurant Grades on Marketing Monday. The Site Is Alive's rule table lists it.
+**Spotlight.** A widget can be featured for one day. One line in `SPOTLIGHT` in `site/js/pulse.js` (id, date, reason) gives it a timely score of 75. The usual 70-and-up rule then puts its cluster right under Today, with its tile doubled. Past dates do nothing. Its reason, shown in Right now, says what's in the widget, not where or why it's featured. The Site Is Alive's rule table lists it.
 
 **A crash or closure goes to the top.** While NCDOT reports one around Kannapolis, Transit moves above Today, and its lead-in leads with the road and what's happening. A big **Heads up!** tile takes the whole cluster beside the lead-in (the full width on phones), alone, so people can focus. It holds:
 - what NCDOT calls it, where, and until when;
@@ -708,7 +708,15 @@ The code is `moreFooter` in `site/js/os.js`, with the cluster from `defineRelate
 - animations that stop for visitors who ask for less motion;
 - buttons and links at least 24px, or spaced apart (2.5.8).
 
-`site/js/a11y.js` fixes two more things site-wide, as they appear. Each chart is read as one picture with a name. A link or button's spoken name is the words it shows, with its extra detail in words only screen readers hear (WCAG 2.5.3).
+`site/js/a11y.js` fixes three more things site-wide, as they appear. Each chart is read as one picture with a name. A link or button's spoken name is the words it shows, with its extra detail in words only screen readers hear (WCAG 2.5.3). And a table box that scrolls sideways (`.table-wrap`) can be reached with Tab and scrolled with the arrow keys, named for its table.
+
+**Keyboard walk-through** (Dec. 28, 2026; Home, the tab pages and the busiest windows, desktop and phone). It found and fixed:
+- "Skip to the page" only scrolled: the in-page link handler in `site/js/os.js` now moves the keyboard focus too;
+- buttons styled with `all: unset` lost their focus outline (the A–Z letters, Right now, the countdowns, Today's "See all"): each has its own `:focus-visible` outline again;
+- the crossword's clues were mouse-only: each is now a button that jumps to its squares, and the focused square has a dark ring;
+- the maps' "find my location" button had no name when location isn't available (`nameGeolocate` in `site/js/maps.js`).
+
+**New things get the same check.** Each new or changed widget, window or page is run through axe in both themes, at desktop and phone width, before it ships.
 
 **Faint text** is fixed in two ways:
 - **At the source**, where a color was simply wrong. The light theme's `--text-muted` is #5f5d59 (5.5:1). And 19 rules named a `--muted` variable that never existed, so they showed their faint fallback grays.
@@ -716,8 +724,9 @@ The code is `moreFooter` in `site/js/os.js`, with the cluster from `defineRelate
 - A widget that picks its own text color marks itself `data-a11y-own` (the Site Is Alive bars, `inkFor`).
 
 **The Accessibility page** ([kannapolistalk.com/accessibility](https://kannapolistalk.com/accessibility/), `site/accessibility/index.html`) tells visitors all this in plain words. It's linked beside Privacy in the footer and in the A–Z. It gives:
-- the score: all 159 pages and windows with no problems found on Dec. 27, 2026, up from 24, and 0 problems, down from 889. That's in the dark theme and, from Dec. 28, the light (the saved `kdash-theme` set to light before each page).
-- what's still to do: a keyboard walk-through and a VoiceOver check;
+- the score: all 163 pages and windows with no problems found on Dec. 28, 2026, up from 24, and 0 problems, down from 889. That's in the dark theme and the light (the saved `kdash-theme` and `kdash-theme-until` set before each page; the device's setting emulated too).
+- that Privacy, Accessibility and Works Cited follow the sun like the rest of the site: `sun_theme_script()` in `etl/common.py` copies the front page's script into them at build time.
+- what's still to do: the keyboard walk-through for the remaining windows, and a VoiceOver check;
 - an email for reporting a problem.
 
 Rerun the check and change its numbers and date together.

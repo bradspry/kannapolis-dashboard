@@ -132,7 +132,7 @@ const SCORES = [
 const RULES = [ // what moves Home, most to least: [what, how, examples], each as short as it can be
   ["Urgent", "Goes above Today", "Weather warnings, crashes, missing persons, breaking danger, Council live"],
   ["Timely: 70 and up", "Right under Today, tile doubled", "Trash delay (92), parade tonight (88)"],
-  ["Spotlight", "Scores 75 on its day", "A widget shared on Facebook that day (Restaurant Grades, Dec. 28)"],
+  ["Spotlight", "Scores 75 on its day", "A widget picked to feature for one day"],
   ["The day", "Day's theme under Today", "Marketing Monday, Town Hall Tuesday, Work Wednesday, Getting Around Thursday, Friday Night Out"],
   ["The clock", "Each cluster's hours", "Commute at 7, lunch at noon, shows at 6"],
   ["Always", "Today first, News third", "Unless a story moves it"],

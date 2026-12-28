@@ -207,7 +207,9 @@ export function renderCrossword(S, slug = null) {
 
   const clueList = (d) => h("div", { class: "cw-clues-col" }, h("h4", {}, d ? "Down" : "Across"),
     h("ol", { class: "cw-clues", role: "list" }, X.entries.filter((e) => e.down === d).map((e) => {
-      const li = h("li", { onclick: () => { down = d; focus(`${e.row},${e.col}`); } }, h("b", {}, String(e.number)), h("span", {}, e.clue));
+      // a clue takes you to its first square, by click or from the keyboard (a button in the list item, Dec. 28, 2026)
+      const li = h("li", {}, h("button", { type: "button", class: "cw-clue", onclick: () => { down = d; focus(`${e.row},${e.col}`); } },
+        h("b", {}, String(e.number)), h("span", {}, e.clue)));
       clueEls.set(e, li); return li;
     })));
   const wordOf = () => cur && (entryAt(cur, down) || entryAt(cur, !down));

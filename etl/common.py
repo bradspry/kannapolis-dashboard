@@ -229,3 +229,18 @@ def face_crop(src, out, size: int = 200) -> bool:
     im.crop((left, top, left + side, top + side)).resize((size, size), Image.LANCZOS).save(out, "JPEG", quality=85)
     return True
 
+
+
+def sun_theme_script() -> str:
+    """The front page's light-by-day, dark-by-night script (site/index.html's head), for the site's own standalone pages
+    (Privacy, Accessibility, Works Cited; Dec. 28, 2026: "Should those three pages follow the sun like the rest of the
+    site? Yes"). Taken from the front page at build time so the two never drift apart; it runs again each minute and when
+    the page comes back into view, so a page left open turns at sunrise or sunset too."""
+    import re
+    html = (SITE / "index.html").read_text()
+    m = re.search(r"<script>(\(function \(\) \{ function up\(t\).*?\}\)\(\);)</script>", html, re.S)
+    if not m:
+        raise ValueError("site/index.html: the sun theme script wasn't found")
+    run = m.group(1).rstrip(";")
+    return (f"<script>(function () {{ var f = function () {{ {run}; }}; f(); setInterval(f, 6e4);"
+            f" document.addEventListener(\"visibilitychange\", f); }})();</script>")

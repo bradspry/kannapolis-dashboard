@@ -58,3 +58,11 @@ export function firstLabelLayer(map) {
 }
 
 export { maplibregl };
+
+/** The map's "find my location" button, named for screen readers: MapLibre leaves it without a name when location isn't
+ *  available (it's disabled then), which axe flags (Dec. 28, 2026). Kept in step as it turns on or off. */
+export function nameGeolocate(map) {
+  const b = map.getContainer().querySelector(".maplibregl-ctrl-geolocate"); if (!b) return;
+  const fix = () => { const want = b.disabled ? "Your location (not available here)" : "Find my location"; if (b.getAttribute("aria-label") !== want) b.setAttribute("aria-label", want); };
+  fix(); new MutationObserver(fix).observe(b, { attributes: true, attributeFilter: ["disabled"] });
+}
