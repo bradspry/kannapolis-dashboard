@@ -1,0 +1,11 @@
+# Texts the owner about urgent events (timer/alert_texts.py); kdash-alerts.timer starts it. Log: journalctl -u kdash-alerts
+[Unit]
+Description=Urgent-alert texts for kannapolistalk.com
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+ExecStart=/usr/bin/python3 /home/ec2-user/kdash/alert_texts.py
+TimeoutStartSec=3min

@@ -1,0 +1,11 @@
+# Every 5 minutes (Dec. 28, 2026): weather warnings, crashes and closures, missing persons.
+[Unit]
+Description=Every 5 minutes: urgent-alert texts for kannapolistalk.com
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
