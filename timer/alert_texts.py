@@ -13,7 +13,9 @@ What texts, the same rules the site uses to put something above everything else:
     person (Kannapolis Missing, etl/build_missing.py).
   - a City Council agenda once the City posts it, only days before the meeting (Dec. 28, 2026: "I want a text when the
     council meeting's agenda is posted"), from the meetings the site reads from CivicClerk (etl/build_meetings.py).
-Roads, missing persons and agendas wait for 7 a.m. when they happen between 10 p.m. and 7 a.m. ("warnings any time"), and text
+  - breaking Kannapolis news: each new story in Local Headlines, the stories local newsrooms publish about Kannapolis
+    (Dec. 28, 2026: "breaking kannapolis news"; etl/build_alerts.py), about four a week.
+Roads, missing persons, agendas and news wait for 7 a.m. when they happen between 10 p.m. and 7 a.m. ("warnings any time"), and text
 then only if still current; at most 6 of those a day. Weather warnings have no cap.
 
 Needs ~/kdash/.secrets/twilio.env (chmod 600, never in the repository), written by the owner:
@@ -153,6 +155,19 @@ def agenda_events(d, now):
     return out
 
 
+def news_events(d):
+    """Each new Local Headlines story; one a missing-person text already covers isn't sent twice."""
+    missing = {n.get("title") for n in (d.get("missing.json") or {}).get("news") or []}
+    out = []
+    for n in (d.get("alerts.json") or {}).get("stories", []):
+        if not n.get("title") or n["title"] in missing:
+            continue
+        outlet = ((n.get("links") or [{}])[0]).get("outlet")
+        out.append({"key": f"story:{n['title']}", "kind": "news",
+                    "text": f"Kannapolis news: {n['title']}" + (f" ({outlet})" if outlet else "") + f".\n{SITE}/alerts/"})
+    return out
+
+
 def secrets():
     if not SECRETS.is_file():
         return None
@@ -185,8 +200,8 @@ def main():
     now_utc = dt.datetime.now(dt.timezone.utc)
     now = now_utc.astimezone(ET)
     state = json.loads(STATE.read_text()) if STATE.is_file() else {}
-    first = not state
     sent = state.setdefault("sent", {})
+    seeded = set(state.setdefault("seeded", ["road", "missing", "agenda"] if sent else []))
     day = now.date().isoformat()
     count = state.setdefault("count", {}).get(day, 0)
 
@@ -197,7 +212,7 @@ def main():
                 events += fn()
             else:
                 d = site_data()
-                events += road_events(d, now_utc) + missing_events(d) + agenda_events(d, now)
+                events += road_events(d, now_utc) + missing_events(d) + agenda_events(d, now) + news_events(d)
         except Exception as e:  # one source down doesn't stop the others
             problems.append(f"{name}: {e}")
     for p in problems:
@@ -207,7 +222,7 @@ def main():
     for e in events:
         if e["key"] in sent:
             continue
-        if first and e["kind"] != "weather":  # the first run: what's already listed isn't news
+        if e["kind"] != "weather" and e["kind"] not in seeded:  # a kind's first run: what's already listed isn't news
             sent[e["key"]] = now.isoformat()
             log(f"already out there, not texted: {e['key']}")
             continue
@@ -231,6 +246,9 @@ def main():
         sent[e["key"]] = now.isoformat()
         if e["kind"] != "weather":
             count += 1
+    if not dry:
+        seeded |= {e["kind"] for e in events if e["kind"] != "weather"} | ({"road", "missing", "agenda", "news"} if not problems else set())
+    state["seeded"] = sorted(seeded)
     state["count"] = {day: count}
     cutoff = (now - dt.timedelta(days=60)).isoformat()  # forget after 60 days, so the file stays small
     state["sent"] = {k: v for k, v in sent.items() if v >= cutoff}
