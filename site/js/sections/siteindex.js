@@ -37,6 +37,8 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Laundry": [["dixie"], "shirt", "#4f8fc0"], "Mayor": [["council"], "gavel", "#7a5a3a"], // Dec. 21, 2026: the words a title buries behind a place name
   "Driving school": [["roadready"], "steering", "#2f9e44"], "Driver's ed": [["roadready"], "steering", "#2f9e44"], "Learner permit": [["roadready"], "steering", "#2f9e44"],
   "Driver's license": [["dmv", "roadready"], "idcard", "#1f4e8c"], "Road test": [["roadready"], "steering", "#2f9e44"], "Driving lessons": [["roadready"], "steering", "#2f9e44"], "DMV": [["dmv"], "idcard", "#1f4e8c"], "Tag office": [["dmv"], "idcard", "#1f4e8c"], "License plate": [["dmv"], "idcard", "#1f4e8c"], "Car registration": [["dmv"], "idcard", "#1f4e8c"], "Vehicle title": [["dmv"], "idcard", "#1f4e8c"],
+  "Loop the Loop": [["parks"], "trail", "#e8892b"], "Walking prizes": [["parks"], "trophy", "#e8892b"], "Steps challenge": [["parks"], "trophy", "#e8892b"],
+  "Be Well app": [["parks"], "people", "#d6336c"],
   "Pickleball": [["pickleball"], "paddle", "#2e8b57"], "Quarry": [["quarry"], "quake", "#8a5a2b"], "Crossword": [["crossword"], "crossword", "#5b4a8a"],
   "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Library": [["library"], "library", "#8a6d3b"],
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],

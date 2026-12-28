@@ -162,10 +162,16 @@ function villagePart(pr, now) {
   const ride = pr.seasonal.find((s) => /carousel/i.test(s.what)), splash = pr.seasonal.find((s) => /splash/i.test(s.what));
   const seasonTile = (s, icon, title, color) => {
     if (!s) return null;
-    const ss = seasonStatus(s, now), next = ss.season;
-    return { el: gTile({ icon, color, title, big: ss.open ? "Open" : next && next.start > d ? longDate(next.start) : "Closed",
-      viz: ss.open ? VIZ.ticket(next.price.replace(/ per .*/, "")) : next && next.start > d ? VIZ.page(dateOf(next.start)) : VIZ.ticket(next.price.replace(/ per .*/, "")),
-      label: ss.open ? ss.label : next && next.start > d ? `next opens · ${next.price}` : `${ss.label} · ${next.price}`, opens: "parks" }, null, title) };
+    const ss = seasonStatus(s, now), next = ss.season, between = !ss.open && (next.start > d || next.end < d);
+    // between seasons: "Closed", a "Closed for the season" sign, not a ticket, and when it reopens under it (Dec. 28,
+    // 2026: "Closed for season shouldn't show ticket right now, but maybe closed for season sign"; "I didn't mind
+    // Closed as the big word. I would like Re-opens and when text below sign").
+    // ("you don't need a date. just the month. Reopens Month"): the month of the next season's start, or until the City
+    // posts one, the month the last season opened (the splash pad opens Memorial Day weekend, in May)
+    const reopens = `Reopens ${dateOf(next.start).toLocaleDateString("en-US", { month: "long" })}`;
+    return { el: gTile({ icon, color, title, big: ss.open ? "Open" : "Closed",
+      viz: between ? VIZ.hang("Closed", "for the season") : VIZ.ticket(next.price.replace(/ per .*/, "")),
+      label: ss.open ? ss.label : between ? reopens : `${ss.label} · ${next.price}`, opens: "parks" }, null, title) };
   };
   if (st) {
     const t = hol.train, ts = trainStatus(hol, now);
@@ -236,6 +242,39 @@ function findPart(pr, boundaries, trails, ctx) {
   });
   draw();
   return el;
+}
+
+/** The prize deadline still ahead in Loop the Loop's challenge, with how far through its quarter today is; none once
+ *  the year's last has passed (the City posts each year's challenge on its page). */
+export function loopDeadline(L, now = new Date()) {
+  const today = localISO(now), ds = L?.deadlines || [], i = ds.findIndex((d) => d.date >= today);
+  if (i < 0) return null;
+  const start = i ? dateOf(ds[i - 1].date) : new Date(dateOf(ds[i].date).getFullYear(), 0, 1), end = dateOf(ds[i].date);
+  return { ...ds[i], frac: (now - start) / (end - start), days: Math.round((end - dateOf(today)) / 864e5) };
+}
+
+/** Loop the Loop (Dec. 28, 2026): the City's walking program, a mile a day logged for prizes each quarter, on the
+ *  marked loops Downtown and at the schools or anywhere in the city. Only from the City's page, flyer and maps. */
+function loopPart(pr, now) {
+  const L = pr.loop; if (!L) return null;
+  const next = loopDeadline(L, now), n = (x) => x.toLocaleString("en-US");
+  const when = next && (next.days === 0 ? "today" : next.days === 1 ? "tomorrow" : `in ${next.days} days`);
+  const tiles = [
+    { el: gTile({ icon: "trophy", color: "#e8892b", title: "Next prizes", big: next ? n(next.steps) : "New year",
+      viz: next ? VIZ.ring(next.frac) : null, label: next ? `steps since Jan 1, by ${longDate(next.date)} (${when})` : `the City posts each year's challenge on its page`,
+      action: { href: L.page, label: "The rules" }, opens: "parks" }, L.page, "Loop the Loop prizes"), w: 1 },
+    { el: gTile({ icon: "people", color: "#d6336c", title: "Free to join", big: `${L.app} app`, viz: VIZ.steps(4, 0),
+      label: `register, then join ${next ? `"${L.challenge}"` : "this year's challenge"} and track your miles`, action: { href: L.register, label: "Register" }, opens: "parks" }, L.register, "Register for Loop the Loop") },
+    { el: gTile({ icon: "trail", color: "#2c3e8f", title: "Downtown loops", big: `${L.downtown_loops.length} loops`, viz: VIZ.steps(L.downtown_loops.length, L.downtown_loops.length - 1),
+      label: `${L.downtown_loops[0]} to ${L.downtown_loops.at(-1)}, by color, with signs and sidewalk markers; new at Afton Ridge`, action: { href: L.downtown_map, label: "The map" }, opens: "parks" }, L.downtown_map, "Downtown loops map") },
+    { el: gTile({ icon: "school", color: "#3a8f4e", title: "School loops", big: `${L.schools.length} schools`, viz: VIZ.dots(L.schools.length, "dot"),
+      label: `${L.school_lengths}, parking where each starts`, action: { href: L.school_map, label: "The maps" }, opens: "parks" }, L.school_map, "School loop maps") },
+    { el: gTile({ icon: "heart", color: "#8e6c3a", title: "Bring the dog", big: "+2", viz: null,
+      label: `your email with "+2" signs up your dog; pets earn prizes too (please scoop)`, action: { href: L.register, label: "Register" }, opens: "parks" }, L.register, "Register your dog") },
+  ];
+  return part({ id: "pk-loop", name: "Loop the Loop", color: "#e8892b", big: "1 mile", unit: "a day", label: "the goal: walk, run or bike, log it, win prizes each quarter",
+    lede: "Anywhere in the city counts, not just the marked loops. Prizes are picked up at City Hall.",
+    more: h("a", { href: L.page, target: "_blank", rel: "noopener" }, "Loop the Loop at kannapolisnc.gov ↗"), tiles, cols: 3 });
 }
 
 /** Sports & programs: the cost in the lead-in, a tile for each way in. */
@@ -341,6 +380,7 @@ export function renderParks(pr, trails = null, boundaries = null, org = null, bo
       h("div", { class: "ub-ways" }, pr.greenways.map((g) => h("div", { class: "card ub-way" },
         h("b", {}, g.name), h("span", { class: "pk-size" }, g.length), h("p", {}, g.route), h("p", {}, h("b", {}, "Parking: "), g.parking))))],
     h("p", { class: "pk-inline-links" }, pr.greenway_links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener" }, `${l.title} ↗`))),
+    loopPart(pr, now),
     sportsPart(pr),
     rentPart(pr),
     knowPart(pr),

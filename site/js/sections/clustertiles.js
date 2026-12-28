@@ -112,6 +112,11 @@ export const VIZ = {
     return h("span", { class: `gl-viz gl-dots gl-dots-${style}`, "aria-hidden": "true", "data-viz": "dots" }, Array.from({ length: Math.min(n, 40) }, () => h("i")));
   },
   /** A ticket stub: ADMIT ONE and the price. */
+  /** A hanging sign on a nail, like one on a gate: "Closed" and a smaller line under it (a season that's over). */
+  hang(word, sub = "") {
+    return h("span", { class: "gl-viz gl-hang", "aria-hidden": "true", "data-viz": "hang" },
+      Object.assign(h("span", { class: "gl-hang-cord" }), { innerHTML: `<svg viewBox="0 0 60 16"><path d="M8 16 L30 3 L52 16" class="gl-hang-line"/><circle cx="30" cy="3.5" r="3" class="gl-hang-nail"/></svg>` }), h("span", { class: "gl-hang-board" }, h("b", {}, word), sub ? h("small", {}, sub) : null));
+  },
   ticket(price) {
     return h("span", { class: "gl-viz gl-ticket", "aria-hidden": "true", "data-viz": "ticket" }, h("span", {}, "ADMIT ONE"), h("b", {}, price));
   },

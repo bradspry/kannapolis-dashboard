@@ -230,11 +230,14 @@ function shortHours(raw, now = new Date()) {
 /** What a trail's page lists, as a row of small icons and words: restrooms, parking, dogs, bikes, access, fees,
  *  difficulty and hours (Dec. 26, 2026: "I want relevant information from these pages added to window; things
  *  like restrooms, amenities"). Read weekly from the page (build_trails.py). */
-function amenityRow(a) {
+function amenityRow(a, t = null) {
   if (!a) return null;
+  // where the counted spaces are, when the trail's own note names one lot ("Vietnam Veterans Park, 50 to 75 spaces"):
+  // the greenway has a small lot at Rogers Lake Road too (Dec. 28, 2026: "50–75 at Vietnam Veterans")
+  const lot = (t?.parking || "").match(/^([^,]+?)(?: Park)?, \d/)?.[1];
   const uses = a.uses || [], items = [
     a.restrooms && [a.restrooms === "Yes" ? "🚻" : "🚫", a.restrooms === "Yes" ? "Restrooms" : "No restrooms", a.restrooms !== "Yes"],
-    a.parking && ["🅿️", `${a.parking.replace("-", "–")} spaces`],
+    a.parking && ["🅿️", lot ? `${a.parking.replace("-", "–")} at ${lot}` : `${a.parking.replace("-", "–")} spaces`],
     /leash/i.test(a.pets || "") && ["🐕", "Dogs on leash"], /not permitted/i.test(a.pets || "") && ["🚫", "No dogs", true],
     uses.some((u) => /biking/i.test(u)) && ["🚲", "Bikes"],
     uses.some((u) => /accessible/i.test(u)) && ["♿", "Accessible"],
@@ -266,7 +269,7 @@ export function renderTrails(T, boundaries) {
   const trailTile = (t, color) => gTile({ icon: "trail", color, title: short(t), big: t.miles ? `${t.miles} mi` : mi(t.mapMiles), viz: locator(T, boundaries, (s) => s.open && s.name === t.name),
     label: `${/gravel/i.test(t.kind || "") ? "Paved + gravel" : surface(t)} · ${walkTime(t.miles || t.mapMiles)} walk`,
     action: t.lat ? { href: dir(t), label: "Directions" } : null },
-  t.page || (t.city ? () => openWindow("parks") : null), t.page ? `${t.label}: its page on the Thread Trail map` : t.city ? `${t.label}: Parks & Recreation` : t.label, amenityRow(t.amenities));
+  t.page || (t.city ? () => openWindow("parks") : null), t.page ? `${t.label}: its page on the Thread Trail map` : t.city ? `${t.label}: Parks & Recreation` : t.label, amenityRow(t.amenities, t));
   /** The short pieces (under a mile, no page of their own) together in one tile: one map, a line each (
    *  Dec. 26, 2026: "some of these smaller things take up a lot of room"). */
   const isShort = (t) => !t.page && (t.miles || t.mapMiles) < 1;
@@ -358,7 +361,7 @@ export function greenwayCluster(T, boundaries, cityWays = []) {
   if (ibc) tiles.push({ el: gTile({ icon: "trail", color: "#3a8f4e", title: "Irish Buffalo Creek", big: `${ibc.miles || mi(ibc.mapMiles)}${ibc.miles ? " mi" : ""}`,
     viz: locator(T, boundaries, (s) => s.open && s.name === ibc.name), label: `${ibc.bridges ? `${ibc.bridges} bridges` : "Paved + gravel"} · ${walkTime(ibc.miles || ibc.mapMiles)} walk`,
     action: ibc.lat ? { href: dir(ibc), label: "Directions" } : null }, ibc.page, `${ibc.label}: its page on the Thread Trail map`,
-    both(amenityRow(ibc.amenities), parking(park(/Irish Buffalo/)))) });
+    both(amenityRow(ibc.amenities, ibc), parking(park(/Irish Buffalo/)))) });
   const loop = cityWays.find((g) => /Bakers/.test(g.name));
   if (loop) tiles.push({ el: gTile({ icon: "trail", color: "#4f9e3c", title: "Bakers Creek & 8th Street", big: loop.length.replace(/-mile loop/, " mi"),
     viz: locator(T, boundaries, (s) => s.open && /Bakers|8th/.test(s.name)), label: /loop/.test(loop.length) ? "a loop, Bakers Creek Park to Village Park" : loop.route },

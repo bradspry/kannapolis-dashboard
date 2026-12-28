@@ -218,7 +218,8 @@
       "name": "Irish Buffalo Creek Greenway",
       "length": "2.7 miles",
       "route": "Orphanage Road to Rogers Lake Road, with three pedestrian bridges; part of the Carolina Thread Trail",
-      "parking": "Vietnam Veterans Park only. Walk-on access at Oakwood Avenue and Rogers Lake Road"
+      "parking": "Vietnam Veterans Park, 760 Orphanage Road, and a small lot at the Rogers Lake Road trailhead. Walk-on access at Oakwood Avenue",
+      "parking_source": "Vietnam Veterans Park: the City's Greenways brochure (2025). Rogers Lake Road lot: OpenStreetMap way 1205886718 (a surface lot touching the greenway, off Rogers Lake Road); added Dec. 28, 2026 at the editor's note"
     }
   ],
   "greenway_links": [
@@ -231,6 +232,56 @@
       "url": "https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Parks%20and%20Rec/Documents/Greenway%20Vicinity%20Map.pdf"
     }
   ],
+  "loop": {
+    "page": "https://www.kannapolisnc.gov/looptheloop",
+    "register": "https://looptheloop.thrives.app",
+    "challenge": "Loop the Loop 2026",
+    "app": "Be Well",
+    "goal": "1 mile per day",
+    "deadlines": [
+      {
+        "date": "2026-03-31",
+        "steps": 200000
+      },
+      {
+        "date": "2026-06-30",
+        "steps": 400000
+      },
+      {
+        "date": "2026-09-30",
+        "steps": 600000
+      },
+      {
+        "date": "2026-12-31",
+        "steps": 800000
+      }
+    ],
+    "downtown_map": "https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Parks%20and%20Rec/Documents/LoopTheLoopFlyer_2025_1028.jpg",
+    "school_map": "https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Parks%20and%20Rec/Documents/School%20Loop%20Routes.pdf",
+    "downtown_loops": [
+      "1/8 mile",
+      "1/2 mile",
+      "2/3 mile",
+      "1 mile",
+      "2 miles",
+      "2 1/4 miles",
+      "3 miles"
+    ],
+    "new_loop": "Afton Ridge Loop, 2/3 mile along Glen Afton Boulevard",
+    "schools": [
+      "Woodrow Wilson Elementary",
+      "Shady Brook Elementary",
+      "Jackson Park Elementary",
+      "Fred Wilson Elementary",
+      "Carver Elementary",
+      "A.L. Brown High"
+    ],
+    "school_lengths": "3/4 mile to 3 1/2 miles",
+    "dog": "Register your dog with your email plus \"+2\" (jdoe+2@kannapolisnc.gov); pets earn prizes too",
+    "prizes": "An email confirms your mileage and how to pick up your prize at City Hall",
+    "partners": "Part of the City's Discover a Healthy Life initiative and Cabarrus Health Alliance's REACH program",
+    "_source": "kannapolisnc.gov/looptheloop, read Dec. 28, 2026 (steps deadlines, the Be Well app and the 'Loop the Loop 2026' challenge, the +2 email for dogs, prizes at City Hall); the City's Loop the Loop flyer (2025, 'New! Afton Ridge Loop': seven loop lengths, 1/8 mile to 3 miles); its School Loop Routes PDF (six course maps: Woodrow Wilson, Shady Brook, Jackson Park, Fred Wilson, Carver, A.L. Brown; 3/4 mile to 3.5 miles)"
+  },
   "programs": [
     {
       "title": "Sign up for sports & programs",

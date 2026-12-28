@@ -6609,6 +6609,18 @@ html.gl-anim .gl-viz.gl-wait:not(.gl-go) { opacity: 0; }
 .gl-go.gl-month i.on, .gl-go.gl-life i { animation: gl-pop .5s .25s both; }
 .gl-go.gl-life i { animation-name: gl-grow-x; transform-origin: left center; }
 .gl-go.gl-ticket { animation: gl-drop .55s cubic-bezier(.2,.7,.2,1) both; }
+/* the "Closed for the season" sign: a board on a cord from a nail, swinging once to rest (transform only) */
+.gl-hang { position: relative; display: inline-flex; flex-direction: column; align-items: center; width: max-content; padding-top: 2px; transform-origin: 50% 3px; }
+.gl-hang .gl-hang-cord { display: block; width: 60px; height: 16px; margin-bottom: -3px; }
+.gl-hang svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gl-hang-line { fill: none; stroke: color-mix(in srgb, var(--text-muted) 75%, transparent); stroke-width: 1.5; stroke-linejoin: round; }
+.gl-hang-nail { fill: color-mix(in srgb, var(--text-muted) 85%, #000); }
+.gl-hang-board { display: flex; flex-direction: column; align-items: center; padding: 4px 14px 5px; border-radius: 4px; background: #b3261e; color: #fff; /* white on this red: 6:1 */
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), inset 0 0 0 3.5px #b3261e, 0 2px 4px rgba(0,0,0,.25); line-height: 1.1; }
+.gl-hang-board b { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.gl-hang-board small { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .95; }
+.gl-go.gl-hang { animation: gl-swing 1.4s cubic-bezier(.3,.6,.3,1) both; }
+@keyframes gl-swing { 0% { transform: rotate(14deg); } 30% { transform: rotate(-9deg); } 55% { transform: rotate(5deg); } 78% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
 .gl-go.gl-page { animation: gl-drop .6s cubic-bezier(.2,.7,.2,1) both; }
 .gl-go.gl-moon, .gl-go.gl-dome, .gl-go.gl-sun { animation: gl-rise .7s ease-out both; }
 @media (prefers-reduced-motion: reduce) { html.gl-anim .gl-viz.gl-wait { opacity: 1; } .gl-go, .gl-go * { animation: none !important; } }
