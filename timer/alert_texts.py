@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Texts the site's owner when something urgent happens in Kannapolis (Dec. 28, 2026: "how about adding twilio support
 to send me a message when something very important is happening?"), through his own Twilio account, from his server
-every 5 minutes (kdash-alerts.timer). Each event texts once, with a link and a short post ready to paste.
+every 5 minutes (kdash-alerts.timer). Each event texts once: one plain line and the widget's share link, the same
+link its Share button gives (Dec. 28, 2026: "just simple notifications containing the site's share links").
 
 What texts, the same rules the site uses to put something above everything else:
   - a National Weather Service warning for the city center or the Rowan side of the city (the site's red emergency
@@ -10,7 +11,9 @@ What texts, the same rules the site uses to put something above everything else:
     roadAlert, site/js/clusters.js), from the live site's data, which the deploy refreshes from DriveNC.
   - a newly listed missing child or AMBER alert from the national center, or a local news report naming a missing
     person (Kannapolis Missing, etl/build_missing.py).
-Roads and missing persons wait for 7 a.m. when they happen between 10 p.m. and 7 a.m. ("warnings any time"), and text
+  - a City Council agenda once the City posts it, only days before the meeting (Dec. 28, 2026: "I want a text when the
+    council meeting's agenda is posted"), from the meetings the site reads from CivicClerk (etl/build_meetings.py).
+Roads, missing persons and agendas wait for 7 a.m. when they happen between 10 p.m. and 7 a.m. ("warnings any time"), and text
 then only if still current; at most 6 of those a day. Weather warnings have no cap.
 
 Needs ~/kdash/.secrets/twilio.env (chmod 600, never in the repository), written by the owner:
@@ -86,11 +89,9 @@ def weather_events():
                 continue
             seen.add(p.get("id"))
             until = p.get("ends") or p.get("expires")
-            what = first_sentences(p.get("instruction") or p.get("description"))
             head = f"{p['event']} for Kannapolis" + (f" until {when(until)}" if until else "")
             out.append({"key": f"wx:{p.get('id')}", "kind": "weather", "rank": DANGER.index(p["event"]),
-                        "text": f"⚠️ {head}.\n{what}\n{SITE}/weather/",
-                        "post": f"⚠️ {head}. {what} Latest: {SITE}/weather/"})
+                        "text": f"{head}.\n{SITE}/weather/"})
     return sorted(out, key=lambda e: e["rank"])
 
 
@@ -116,13 +117,10 @@ def road_events(d, now):
         where = e.get("road") or "a road near Kannapolis"
         if e.get("direction") and e["direction"] != "Unknown":
             where += f" {e['direction']}"
-        detail = first_sentences(e.get("description"), 1, 150)
-        lanes = f" {e['lanes']}." if e.get("lanes") and e["lanes"] not in detail else ""
+        detail = first_sentences(e.get("description"), 1, 110).rstrip(".")
         # DriveNC's own sentence usually says it all ("Crash on I-85 South in Cabarrus County near Exit 58"); else ours
-        head = detail if (e.get("road") or "") in detail else f"{what} on {where}. {detail}"
-        out.append({"key": f"road:{e.get('id')}", "kind": "road",
-                    "text": f"🚧 {head}{lanes}\n{SITE}/incidents/",
-                    "post": f"🚧 {head}{lanes} Map, cameras and detour: {SITE}/incidents/"})
+        head = detail if detail and (e.get("road") or "") in detail else f"{what} on {where}"
+        out.append({"key": f"road:{e.get('id')}", "kind": "road", "text": f"{head}.\n{SITE}/incidents/"})
     return out
 
 
@@ -130,19 +128,28 @@ def missing_events(d):
     mp = d.get("missing.json") or {}
     out = []
     for c in (mp.get("alerts") or []) + (mp.get("children") or []):
-        town = c.get("town") or "the Kannapolis area"
         age = f", {c['age']}," if c.get("age") else ""
-        call = f" Call {c.get('agency')}, {c['phone']}." if c.get("phone") else ""
         out.append({"key": f"kid:{c.get('poster') or c.get('name')}", "kind": "missing",
-                    "text": f"🔎 Missing: {c.get('name')}{age} from {town}.{call}\n{c.get('poster') or SITE + '/#missing'}",
-                    "post": f"🔎 Please share: {c.get('name')}{age} is missing from {town}.{call} {SITE}/#missing"})
+                    "text": f"Missing: {c.get('name')}{age} from {c.get('town') or 'the Kannapolis area'}.\n{SITE}/missing/"})
     for n in mp.get("news") or []:
-        if not n.get("person"):
+        if n.get("person"):
+            out.append({"key": f"news:{n.get('title')}", "kind": "missing", "text": f"{n.get('title')}.\n{SITE}/missing/"})
+    return out
+
+
+def agenda_events(d, now):
+    """A City Council meeting still ahead whose agenda the City has posted (the City posts it only days before). Just
+    that, and the link (Dec. 28, 2026: "I just need a simple text saying it has been posted and a link to it")."""
+    out = []
+    for m in (d.get("meetings.json") or {}).get("meetings", []):
+        if m.get("category") != "City Council" or m.get("canceled") or not m.get("agenda") or not m.get("start"):
             continue
-        link = (n.get("links") or [{}])[0].get("url") or f"{SITE}/#missing"
-        out.append({"key": f"news:{n.get('title')}", "kind": "missing",
-                    "text": f"🔎 {n.get('title')}\n{link}",
-                    "post": f"🔎 {n.get('title')}. {SITE}/#missing"})
+        start = dt.datetime.fromisoformat(m["start"]).replace(tzinfo=ET)  # CivicClerk times are local
+        if start < now:
+            continue
+        day = start.strftime("%A, %b. %-d")
+        out.append({"key": f"agenda:{m.get('id')}", "kind": "agenda",
+                    "text": f"City Council agenda posted for {day}.\n{SITE}/councilmeeting/"})
     return out
 
 
@@ -190,7 +197,7 @@ def main():
                 events += fn()
             else:
                 d = site_data()
-                events += road_events(d, now_utc) + missing_events(d)
+                events += road_events(d, now_utc) + missing_events(d) + agenda_events(d, now)
         except Exception as e:  # one source down doesn't stop the others
             problems.append(f"{name}: {e}")
     for p in problems:
@@ -211,7 +218,7 @@ def main():
             if count >= DAILY_CAP:
                 log(f"today's cap reached, not texted: {e['key']}")
                 continue
-        body = f"{e['text']}\n\nPost:\n{e['post']}"
+        body = e["text"]
         if dry or not env:  # not recorded as sent, so it texts once the keys are there, if it's still current
             log(("DRY RUN" if dry else f"no {SECRETS.name}, not sent") + f":\n{body}\n")
             continue
