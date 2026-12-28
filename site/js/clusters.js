@@ -1616,8 +1616,10 @@ function route({ fresh = false } = {}) {
 function setBackground() {
   const q = new URLSearchParams(location.search).get("bg");
   // "Escher XMAS", the triangle trees as a tessellation, is the default (Dec. 24, 2026: ""Escher XMAS" is now the
-  // default"); the others stay a ?bg= away
-  const bg = ["towel", "sheet", "trees", "penrose", "escher", "none"].includes(q) ? q : "escher";
+  // default"), except New Year's: the firework bursts with "2027" from Dec. 28, 2026 ("go live now") through Jan. 6,
+  // 2027, by Kannapolis' calendar. The others stay a ?bg= away
+  const ny = new Date() < new Date("2027-01-07T00:00:00-05:00");
+  const bg = ["towel", "sheet", "trees", "penrose", "escher", "bursts", "none"].includes(q) ? q : ny ? "bursts" : "escher";
   if (bg === "none") delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = bg;
 }
 

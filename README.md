@@ -242,7 +242,9 @@ Up to three share a cluster, taking turns day by day when there are more. Skatel
 - A page's chapters take the cluster's pair turned a shade each, lightened where needed to keep that contrast (`NEON` and `neon()` in `site/js/clusters.js`; Home's pairs in `site/style.css`).
 - Each page's Home button is a pill in its page's pair, with a house icon, at the top of the page. It scrolls away with the page. News' is burgundy, at the newspaper's left edge.
 
-**Escher XMAS behind it all.** The page's background is the Fieldcrest towel's triangle Christmas trees as a faint, Escher-style tessellation (`?bg=escher`, the default). Upright triangle trees and the towel's upside-down dotted red triangles interlock with no gaps, each trunk reaching into the red below. The others stay a link away, each at a fraction of its old strength:
+**New Year's firework bursts, through Jan. 6, 2027.** A true tessellation, made the way Escher made his: hexagons with every edge bent into the same S-curve, so they still fill the page with no gaps, become swirling bursts in gold, champagne and white, with sparks. Each champagne burst carries "2027" (`?bg=bursts`; stronger in the light theme, where pale gold barely shows). On Jan. 7 the background goes back to Escher XMAS on its own (`setBackground` in `site/js/clusters.js`).
+
+**Escher XMAS behind it all.** The page's background is the Fieldcrest towel's triangle Christmas trees as a faint, Escher-style tessellation (`?bg=escher`, the default outside New Year's). Upright triangle trees and the towel's upside-down dotted red triangles interlock with no gaps, each trunk reaching into the red below. The others stay a link away, each at a fraction of its old strength:
 - `?bg=towel`: the vintage Fieldcrest Christmas towel.
 - `?bg=sheet`: the Cannon Mills sheet grid.
 - `?bg=none`: plain gray.
