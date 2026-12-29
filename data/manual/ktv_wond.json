@@ -1,0 +1,240 @@
+{
+ "_source": "KTV channel 14 WOND: A.L. Brown Wonders football from Scott “Friday Nights in K-Town” Boggs' YouTube channel (https://www.youtube.com/@buff10805), his uploads list read Dec 29, 2026: full games (1989-2008, including the 1989, 1991 and 1997 3A state championship games and Battle for the Bell games with Concord), the classic TV-13 Headliners shows (1983, 1985, 1990), and the Big Green Machine marching band (1983, 1986), in season order with each year's clips beside its games. Left out: the short single-play and 1997 season clips, and the field turf progress video. Titles are his, with doubled spaces closed up; gl is the shorter guide label. Running times and whether he lets each play on other sites are read by etl/build_ktv.py. Hand-kept (Brad's pick, Dec 29, 2026).",
+ "videos": [
+  {
+   "url": "https://www.youtube.com/watch?v=Hzrku2dbh9I",
+   "title": "Classic Headliners 1983",
+   "gl": "Headliners 1983"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=DTTjGrsf5dw",
+   "title": "The 1983 Big Green Machine (Performs Billy Jean at Concord High School)",
+   "gl": "Big Green Machine 1983: Billie Jean"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=MitY0Eb4NPQ",
+   "title": "1983 Big Green Machine (Performs Only Time will Tell at Concord High School)",
+   "gl": "Big Green Machine 1983: Only Time Will Tell"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=M3w_2dgBGP0",
+   "title": "1983 Big Green Machine (Performs You've Lost That Loving Feeling at Concord High School)",
+   "gl": "Big Green Machine 1983: Lost That Loving Feeling"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=7pEQzi2IzEU",
+   "title": "Headliners 1985",
+   "gl": "Headliners 1985"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=rBCvXj7BwGI",
+   "title": "1985 Battle for the Bell (Headliners Player Interviews)",
+   "gl": "1985 Bell Game: player interviews"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=n_jOWJJtDF4",
+   "title": "1985 Battle for the Bell (Terrell Clemmons 82 Yard Punt Return 4 TD)",
+   "gl": "1985 Bell Game: Clemmons' 82-yard return"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=eqw7mgRyDtQ",
+   "title": "The 1986 Big Green Machine (Halftime Field Entrance)",
+   "gl": "Big Green Machine 1986: halftime entrance"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=2YGfAC1PV3A",
+   "title": "1986 A.L. Brown Big Green Machine (Plays A.L. Brown Fight Song)",
+   "gl": "Big Green Machine 1986: fight song"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=Km-aKJjSQEo",
+   "title": "The 1986 Big Green Machine (Performs Sing Sing Sing)",
+   "gl": "Big Green Machine 1986: Sing Sing Sing"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=iG2jjHUI_pQ",
+   "title": "1986 Big Green Machine (Performs Aztec Fire)",
+   "gl": "Big Green Machine 1986: Aztec Fire"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=Q79MFGdOy60",
+   "title": "1986 Battle for the Bell (Coach Boswell in a very short interview)",
+   "gl": "1986 Bell Game: Coach Boswell"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=5sPzNvzTyR8",
+   "title": "Battle for the Bell 1986 (Post Game Interview with Concord Coach E.Z. Smith III)",
+   "gl": "1986 Bell Game: Coach E.Z. Smith III"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=_r8a0CM_zCI",
+   "title": "1989 A.L. Brown vs Central Cabarrus",
+   "gl": "1989: vs Central Cabarrus"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=9W6CV8LCI2M",
+   "title": "1989 State 3A Playoffs 2nd Round: Kannapolis vs Lexington",
+   "gl": "1989 playoffs: vs Lexington"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=6-7i85c34Ac",
+   "title": "1989 Battle for the Bell (Post Game Interviews)",
+   "gl": "1989 Bell Game: post-game"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=33aAZkGUd2s",
+   "title": "1989 3A State Championship Game: A.L. Brown vs Burlington Cummings",
+   "gl": "1989 3A final: vs Burlington Cummings"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=Iu-5guJm_Ac",
+   "title": "Headliners 1990",
+   "gl": "Headliners 1990"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=8-AO-L6M85k",
+   "title": "Zra Lipscomb touchdown reception 1990 Bell Game.",
+   "gl": "1990 Bell Game: Lipscomb TD catch"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=234nDPOhti4",
+   "title": "Ray Massey INT, Kenny Robinson TD 1990 Bell Game",
+   "gl": "1990 Bell Game: Massey INT, Robinson TD"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=jlhXyEwlxGo",
+   "title": "1990 State 3A Playoffs 3rd Round: A L Brown vs Statesville",
+   "gl": "1990 playoffs: vs Statesville"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=o1N-nigxFW4",
+   "title": "1991 State 3A Playoffs 2nd Round: A L Brown vs South Iredell",
+   "gl": "1991 playoffs: vs South Iredell"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=NmFgPqItej4",
+   "title": "1991 3A State Championship Game: A.L. Brown vs T Wingate Andrews",
+   "gl": "1991 3A final: vs T. Wingate Andrews"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=scPy27zJ9Pk",
+   "title": "A L Brown vs Central Cabarrus 1993",
+   "gl": "1993: vs Central Cabarrus"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=jSJB8DC3jmg",
+   "title": "1993 State 3A Playoffs 1st Round: A L Brown vs Glenn",
+   "gl": "1993 playoffs: vs Glenn"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=GNWwzo1bVOM",
+   "title": "A L Brown vs Central Cabarrus 1994",
+   "gl": "1994: vs Central Cabarrus"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=3ZYM7JbiDkQ",
+   "title": "1994 State 3A Playoffs 1st Round: A.L. Brown vs T W Andrews",
+   "gl": "1994 playoffs: vs T.W. Andrews"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=KLBWPHf8_PA",
+   "title": "1994 State 3A Playoffs 2nd Round: A L Brown vs Forest Hills",
+   "gl": "1994 playoffs: vs Forest Hills"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=2AGMB50Y0XE",
+   "title": "1997 Battle for the Bell: A.L. Brown vs Concord",
+   "gl": "1997 Bell Game: vs Concord"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=0BaEblFQMsE",
+   "title": "1997 State 3A Playoffs 2nd Round: A.L. Brown vs Burns",
+   "gl": "1997 playoffs: vs Burns"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=O6xccpuulZ0",
+   "title": "1997 State 3A Playoffs 3rd Round: A.L. Brown vs Concord",
+   "gl": "1997 playoffs: vs Concord"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=08M4ZhQTsxI",
+   "title": "1997 State 3A Playoffs 4th Round: A.L. Brown vs Kings Mountain",
+   "gl": "1997 playoffs: vs Kings Mountain"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=8wOPA7zp1Wg",
+   "title": "1997 3A State Championship Game: A.L. Brown vs Northeast Guilford",
+   "gl": "1997 3A final: vs Northeast Guilford"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=j2WRfe7zXZY",
+   "title": "1998 Battle for the Bell: A.L. Brown vs Concord",
+   "gl": "1998 Bell Game: vs Concord"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=1MiYef1DpMQ",
+   "title": "1998 State 3A Playoffs 1st Round: A.L. Brown vs Fred T Foard",
+   "gl": "1998 playoffs: vs Fred T. Foard"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=2wIBgBhQFvg",
+   "title": "Kannapolis vs NW Cabarrus 1999",
+   "gl": "1999: vs Northwest Cabarrus"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=kCjrJ4CzbWc",
+   "title": "Kannapolis vs South Rowan 1999",
+   "gl": "1999: vs South Rowan"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=RkF7hWtfJl8",
+   "title": "1999 Battle for the Bell: A.L. Brown vs Concord",
+   "gl": "1999 Bell Game: vs Concord"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=KR8rcUDL6wg",
+   "title": "1999 State 3A Playoffs 1st Round: A.L. Brown vs South Iredell",
+   "gl": "1999 playoffs: vs South Iredell"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=h67QlW9GCPI",
+   "title": "1999 State 3A Playoffs 2nd Round: A.L. Brown vs Concord",
+   "gl": "1999 playoffs: vs Concord"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=R-2wnGDggGk",
+   "title": "Kannapolis vs S Rowan 2000",
+   "gl": "2000: vs South Rowan"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=Jnsh32S59a0",
+   "title": "2002 State 3A Playoffs 1st Round: A L Brown vs Smoky Mountain",
+   "gl": "2002 playoffs: vs Smoky Mountain"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=JWEvjPbCSr0",
+   "title": "2005 State 3A Playoffs 3rd Round: A L Brown vs West Rowan",
+   "gl": "2005 playoffs: vs West Rowan"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=HlHVu9WsMgs",
+   "title": "2008 Battle for the Bell",
+   "gl": "2008 Battle for the Bell"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=XLdUlVKBmHg",
+   "title": "Classic FFN Wonder Football",
+   "gl": "Classic FFN Wonder Football"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=78fxoNgtHUo",
+   "title": "The Catch",
+   "gl": "The Catch"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=YL259oCSCVs",
+   "title": "Wonder 2012 Vignet",
+   "gl": "Wonder 2012"
+  }
+ ]
+}

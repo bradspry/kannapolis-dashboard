@@ -20,6 +20,8 @@ other widgets already read, so it runs after them:
      1941 film of Kannapolis from Duke University Libraries (data/manual/ktv_hist.json)
   13 Local Weather: a '90s cable weather text channel, drawn in the browser from the live National Weather Service
      forecast the Weather widget reads (weather.js)
+  14 A.L. Brown Wonders: Wonders football from Scott "Friday Nights in K-Town" Boggs' YouTube channel: full games
+     (1989-2008), the classic TV-13 Headliners shows and the Big Green Machine band (data/manual/ktv_wond.json)
   The Test Pattern (RCA's Indian-head card) is off the air for now; TEST_PATTERN is kept to put it back on.
 
 A channel needs each video's running time. It's read once per video, from the video's public YouTube page
@@ -364,6 +366,9 @@ def main() -> None:
     # ---- 12 History: Cabarrus County's Historical Moments, in the playlist's order
     HIST = json.loads((MANUAL / "ktv_hist.json").read_text())
     hist = keep(item(x["url"], x["title"], None, x.get("meta", "Cabarrus County (CabCoTV)"), x.get("gl")) for x in HIST["videos"])
+    # ---- 14 Wonders: A.L. Brown football from Scott Boggs' channel, in season order
+    WOND = json.loads((MANUAL / "ktv_wond.json").read_text())
+    wond = keep(item(x["url"], x["title"], None, "Friday Nights in K-Town (Scott Boggs)", x.get("gl")) for x in WOND["videos"])
     swap = swap_pages()
     swap_loop = keep([{"host": "cg", "id": "swap", "title": "What's for sale in Kannapolis shops", "dur": PAGE * (len(swap) + EBAY_PAGES),
                        "meta": "The shops' own websites"} if swap else None])
@@ -382,6 +387,7 @@ def main() -> None:
         {"id": "swap", "num": 11, "call": "SWAP", "name": "Swap 'N Shop", "loop": swap_loop, "pages": swap},
         {"id": "hist", "num": 12, "call": "HIST", "name": "Historical Moments", "loop": hist},
         {"id": "wx", "num": 13, "call": "WX", "name": "Local Weather", "loop": [WEATHER], "radar": radar_map()},
+        {"id": "wond", "num": 14, "call": "WOND", "name": "A.L. Brown Wonders", "loop": wond},
     ]
     for c in channels:
         if not c["loop"] and not c.get("soon"):

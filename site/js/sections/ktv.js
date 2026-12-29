@@ -2,7 +2,7 @@
 // cable TV look. Channel 2 is the KTV Guide, like the old cable guide channel: the schedule scrolls up, a video plays
 // top right, notices top left. Every other channel is a playlist running on a clock (since data.epoch), so everyone
 // tuning in sees the same thing at the same moment; City Council's live stream takes Government over while a meeting
-// is on. Under the TV, a wood-grain cable box ("K-TOWN CABLE") with a row of channel keys 2–13: the key for the
+// is on. Under the TV, a wood-grain cable box ("K-TOWN CABLE") with a row of channel keys 2–14 (14 since Dec. 29, 2026): the key for the
 // channel that's on stays down; numbers with nothing on them are static. One YouTube player is used throughout and
 // handed each video, so sound once turned on stays on (phones mute a new player). The lineup is etl/build_ktv.py.
 import { h, fill, CARD } from "../ui.js";
@@ -85,7 +85,7 @@ export function ktvTile(data, size) {
 }
 
 /** The share picture (?card=ktv, 1200×630; Dec 21: "best foot forward"): the TV on the guide, held still on whole
- *  rows, Dale Earnhardt's 1998 Daytona 500 in the corner, and beside it the whole lineup, 2–13, on the wood-grain box. */
+ *  rows, Dale Earnhardt's 1998 Daytona 500 in the corner, and beside it the whole lineup, 2–14, on the wood-grain box. */
 function ktvCard(tv, img, tag, infoEl, draw) {
   draw();
   const earn = chan("earn"), it = earn?.loop?.[0] || CH.find((c) => c.loop?.[0]?.host === "youtube")?.loop[0];
@@ -94,7 +94,7 @@ function ktvCard(tv, img, tag, infoEl, draw) {
   const line = [{ num: GUIDE, call: "GUIDE", name: "KTV Guide" }, ...CH].sort((a, b) => a.num - b.num);
   const box = h("div", { class: "kvc-box" },
     h("div", { class: "kvc-brand" }, "K-TOWN CABLE"),
-    h("div", { class: "kvc-win" }, line.map((c) => h("div", { class: "kvc-ch" }, h("b", {}, String(c.num)), h("i", {}, c.call), h("span", {}, c.name)))));
+    h("div", { class: "kvc-win", style: `--rows:${Math.ceil(line.length / 2)}` }, line.map((c) => h("div", { class: "kvc-ch" }, h("b", {}, String(c.num)), h("i", {}, c.call), h("span", {}, c.name)))));
   return h("div", { class: "tile-body kvt-card" }, h("div", { class: "kvc-tv" }, tv), box);
 }
 
@@ -129,15 +129,29 @@ const isStatic = () => typeof S.tuned === "string" && /^n\d+$/.test(S.tuned);
 
 // YouTube's player takes commands once it says it's ready; before that they wait (or they're lost)
 const ytSend = (func, args) => $("#kvv > iframe")?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
-const yt = (func, args = []) => { if (!S.ready) { if (func === "loadVideoById") S.q = S.q.filter((q) => q[0] !== "loadVideoById"); S.q.push([func, args]); return; } ytSend(func, args); };
+/** Whether the screen should be playing the YouTube player now: not on a text channel (Swap 'N Shop, Local Weather),
+ *  the test pattern, static, color bars, a Vimeo video, or with the set off. */
+const ytWanted = () => !S.off && !S.cg && !S.still && !isStatic() && !$("#kvvm")?.childElementCount && !chan(S.tuned)?.soon;
+const yt = (func, args = []) => {
+  if (!S.ready) {
+    if (func === "loadVideoById") S.q = S.q.filter((q) => q[0] !== "loadVideoById");
+    if (func === "pauseVideo") S.q = S.q.filter((q) => q[0] !== "loadVideoById" && q[0] !== "playVideo"); // tuned away before it loaded: don't load it at all
+    S.q.push([func, args]); return;
+  }
+  ytSend(func, args);
+};
 const vm = (method, value) => $("#kvvm iframe")?.contentWindow?.postMessage(JSON.stringify({ method, value }), "https://player.vimeo.com");
 const vimeoSrc = (it, offset) => `https://player.vimeo.com/video/${it.id}?autoplay=1&muted=${S.sound ? 0 : 1}&playsinline=1&dnt=1&api=1#t=${Math.max(0, Math.floor(offset))}s`;
 
 addEventListener("message", (e) => {
   if (typeof e.data !== "string" || !alive()) return;
-  if (!S.ready && /onReady|initialDelivery/.test(e.data)) { S.ready = true; const q = S.q; S.q = []; q.forEach(([f, a]) => ytSend(f, a)); }
+  if (!S.ready && /onReady|initialDelivery/.test(e.data)) {
+    S.ready = true; const q = S.q; S.q = []; q.forEach(([f, a]) => ytSend(f, a));
+    if (!ytWanted()) ytSend("pauseVideo"); // tuned away while it loaded (Dec. 29, 2026: 14's game kept playing under 13's weather)
+  }
   if (e.data.includes("playerState")) { // a video ended: the channel moves on; on the guide, the preview picks another
-    try { const d = JSON.parse(e.data); if (d.info?.playerState === 0) { if (S.signing) endSignOff(); else if (S.tuned) { S.hold = null; S.key = ""; setTimeout(playNow, 400); } else pick(); } } catch { /* not the player */ }
+    try { const d = JSON.parse(e.data); if (d.info?.playerState === 1 && !ytWanted()) ytSend("pauseVideo"); // started playing on a channel with no video: stop it
+    if (d.info?.playerState === 0) { if (S.signing) endSignOff(); else if (S.tuned) { S.hold = null; S.key = ""; setTimeout(playNow, 400); } else pick(); } } catch { /* not the player */ }
   }
 });
 
@@ -174,7 +188,7 @@ function banner(c, ms = 7000) {
     : o.item.dur < 300 ? `${hhmm(o.start)} · ${len(o.item.dur)}` : `${hhmm(o.start)} – ${hhmm(o.start + o.item.dur * 1000)}`;
   b.innerHTML = `<div class="kb-ch">${c.num}<br>${esc(c.call)}</div><div class="kb-tx"><div class="y">${esc(c.name)}</div>` +
     (o ? `<div>${esc(o.item.title)}</div>${o.item.meta && c.id === "gem" ? `<small>${esc(o.item.meta)}</small>` : ""}<small>${esc(when)}${n ? ` · Next: ${esc(n.item.title)} at ${hhmm(n.start)}` : ""}</small>` : "<div>Coming soon</div>") +
-    (o && !o.live ? `<div class="kb-btns"><button type="button" class="kb-rew" data-act="rew" aria-label="Rewind: start this video over" title="Rewind">◀◀</button>${(c.loop || []).length > 1 ? '<button type="button" class="kb-rew" data-act="next" aria-label="Fast forward: the next video" title="Fast forward">▶▶</button>' : ""}</div>` : "") + "</div>";
+    (o && !o.live ? `<div class="kb-btns"><button type="button" class="kb-rew" data-a11y-own data-act="rew" aria-label="Rewind: start this video over" title="Rewind">◀◀</button>${(c.loop || []).length > 1 ? '<button type="button" class="kb-rew" data-a11y-own data-act="next" aria-label="Fast forward: the next video" title="Fast forward">▶▶</button>' : ""}</div>` : "") + "</div>";
   b.hidden = false; clearTimeout(S.banT); S.banT = setTimeout(() => { b.hidden = true; }, ms);
 }
 
@@ -197,7 +211,7 @@ function pick() {
   fr.addEventListener("load", () => {
     let n = 0;
     const hi = () => { if (S.ready || n++ > 40 || !fr.isConnected) return; fr.contentWindow.postMessage(JSON.stringify({ event: "listening" }), "*"); setTimeout(hi, 250); };
-    hi(); if (S.sound) { yt("unMute"); yt("setVolume", [S.vol]); yt("playVideo"); }
+    hi(); if (S.sound && ytWanted()) { yt("unMute"); yt("setVolume", [S.vol]); yt("playVideo"); } // not after tuning to a channel with no video
   });
   box.prepend(fr);
 }
@@ -459,6 +473,8 @@ function toGuide() {
   ["#kvosd", "#kvban", "#kvbars"].forEach((s) => { $(s).hidden = true; }); $("#kvvm").innerHTML = ""; cgOff();
   snow(350); pick(); yt("playVideo"); sync();
 }
+/** The cable box's top key: the highest channel on the lineup (13 keys, 2–14, since channel 14 came on Dec. 29, 2026). */
+const topNum = () => Math.max(13, ...CH.map((c) => c.num));
 /** Go to a channel number: 2 is the guide, a channel's number tunes it, any other number is static. */
 function goNum(num) {
   if (S.off) power(true);
@@ -632,7 +648,7 @@ addEventListener("keydown", (e) => {
     osd(S.digits.length === 1 ? `${S.digits}-` : S.digits, 2000);
     clearTimeout(S.digT);
     const could = S.digits.length === 1 && CH.some((c) => String(c.num).startsWith(S.digits) && String(c.num) !== S.digits);
-    S.digT = setTimeout(() => { const n = +S.digits; S.digits = ""; if (n >= 2 && n <= 13) goNum(n); else osd(`${n} --`, 1800); }, could ? 1600 : 700);
+    S.digT = setTimeout(() => { const n = +S.digits; S.digits = ""; if (n >= 2 && n <= topNum()) goNum(n); else osd(`${n} --`, 1800); }, could ? 1600 : 700);
   }
 });
 
@@ -662,6 +678,27 @@ export function ktvWeatherTV(data, sky) {
   return set;
 }
 
+/** After 30 seconds of watching with no mouse, touch or key, the cable box goes away and the screen takes the page;
+ *  any mouse movement, touch, key or scroll brings it back (Dec. 29, 2026). Only in the KTV window, and not while the
+ *  set is off. The listeners sit on the window once; the timer stops when the window closes. */
+const ZEN_MS = 30000;
+function zenWatch(body) {
+  const win = body.closest("dialog") || document;
+  const wake = () => {
+    const set = body.querySelector(".kv-set");
+    clearTimeout(S.zenT);
+    if (!set) return;
+    set.classList.remove("kv-zen");
+    S.zenT = setTimeout(() => { if (set.isConnected && alive() && !S.off) set.classList.add("kv-zen"); }, ZEN_MS);
+  };
+  if (!win.kvZen) {
+    win.kvZen = true;
+    for (const ev of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]) win.addEventListener(ev, () => S.wake?.(), { passive: true });
+  }
+  S.wake = wake;
+  wake();
+}
+
 /** A link to one channel (#ktv/3) tunes it when the window opens. */
 export function ktvPart(slug) { S.start = +slug || null; }
 
@@ -686,8 +723,8 @@ export function renderKtv(data, pickers, sky) {
       <div class="kb-lid"></div>
       <div class="kb-face">
         <div class="kb-win">
-          <div class="kb-nums" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<span>${2 + i}</span>`).join("")}</div>
-          <div class="kb-keys">${Array.from({ length: 12 }, (_, i) => `<button type="button" class="kb-key" data-key="${i}"></button>`).join("")}</div>
+          <div class="kb-nums" aria-hidden="true" style="--keys:${topNum() - 1}">${Array.from({ length: topNum() - 1 }, (_, i) => `<span>${2 + i}</span>`).join("")}</div>
+          <div class="kb-keys" style="--keys:${topNum() - 1}">${Array.from({ length: topNum() - 1 }, (_, i) => `<button type="button" class="kb-key" data-key="${i}"></button>`).join("")}</div>
         </div>
         <div class="kb-foot"><span class="kb-l"><button type="button" class="kb-pw" data-act="power" title="Turn off">OFF</button><button type="button" class="kb-pw" id="kbsnd" data-act="mute">MUTE</button></span><span class="kb-brand">K-TOWN CABLE</span></div>
       </div>
@@ -696,6 +733,7 @@ export function renderKtv(data, pickers, sky) {
   body.querySelectorAll(".kb-key").forEach((b) => b.addEventListener("click", () => { clonk(true); goNum(2 + +b.dataset.key); if (!S.sound) setSound(true); }));
   body.querySelectorAll(".kb [data-act]").forEach((b) => b.addEventListener("click", () => { clonk(false); act(b.dataset.act); }));
   $("#kvs").addEventListener("click", (e) => { e.stopPropagation(); setSound(!S.sound); });
+  zenWatch(body);
   $("#kv").addEventListener("click", (e) => {
     if (S.off) return power(true);
     if (e.target.closest("a.cg-ad")) return; // an ad: its page opens in a new tab
@@ -723,6 +761,7 @@ export function renderKtv(data, pickers, sky) {
       $("#kvr").innerHTML = g.html + g.html; $("#kvr").style.setProperty("--dur", `${g.n * 3.2}s`);
     }
     if (S.tuned && !S.off) { playNow(); cgDraw(); } // the schedule moved on, or a live meeting began; the ads turn a page
+    if (S.ready && !ytWanted()) ytSend("pauseVideo"); // a channel with no video: the player stays quiet, whatever slipped through (Dec. 29, 2026)
   };
   const flip = () => {
     const el = $("#kvi"); if (!el || S.tuned || !alive()) return;
