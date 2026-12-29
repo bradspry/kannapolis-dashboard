@@ -48,6 +48,7 @@ import build_provisions
 import build_parks
 import build_sat
 import build_police
+import build_policecalls
 import build_property
 import build_site
 import build_swanee
@@ -161,6 +162,7 @@ STEPS = [
     ("frontpage", build_frontpage.main),  # after compass, alerts and news: it merges them
     ("org", build_org.main),
     ("police", build_police.main),
+    ("policecalls", build_policecalls.main),  # KPD's public call log (Police to Citizen): counts by day and kind, the history grows daily
     ("fire", build_fire.main),
     ("baseball", build_baseball.main),
     ("utility", build_utility.main),

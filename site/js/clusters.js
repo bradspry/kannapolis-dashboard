@@ -17,6 +17,7 @@ import { upcomingEvents, evTitle, fmtTime } from "./sections/events.js";
 import { nextTrains, countdown } from "./sections/train.js";
 import { SHAPED, VIZ, D, fpFonts, frontPicks, watchViz, capFirst, titleCase } from "./sections/clustertiles.js";
 import { closedSign as dmvClosedSign, holidayName as dmvHolidayName } from "./sections/dmv.js";
+import { policeGlances, callsFact } from "./sections/police.js";
 const dmvMin = (hm) => { const [a, b] = hm.split(":").map(Number); return a * 60 + b; };
 const dmvClock = (hm) => { const [a, b] = hm.split(":").map(Number); return `${a % 12 || 12}${b ? `:${String(b).padStart(2, "0")}` : ""} ${a < 12 ? "AM" : "PM"}`; };
 import { sunDay, sunAt } from "./sections/sundial.js";
@@ -1394,6 +1395,7 @@ function chapterFacts() {
   const n = (x) => Number(x).toLocaleString();
   // City (fire.json facts, council.json, budget.json headline, census.json ACS, parks.json, the county boards, NCGA, Congress)
   add("ch:city:Public Safety", () => { const f = D("fire")?.facts; return f?.stations ? { n: f.stations, label: `fire stations, ${f.per_shift} on duty each shift` } : null; });
+  add("ch:city:Police", () => callsFact(D("policecalls")));
   add("ch:city:City Hall", () => { const m = D("council")?.members; return m?.length ? { n: m.length, label: "seats on City Council, the Mayor's included" } : null; });
   // A lead-in's big fact never repeats the number of a tile beside it (Dec. 24, 2026: "these 105s / 183's are too
   // close together"): the chapter's own fact instead, from the same data
@@ -1534,6 +1536,15 @@ function chapterPage(c) {
       return el;
     }).filter(Boolean);
     if (hot) { const i = els.findIndex((el) => el.classList.contains("cl-hot-tile")); if (i > 0) els.unshift(...els.splice(i, 1)); }
+    // the Police chapter: the Police window's glance tiles beside the widget's own (Dec. 29, 2026), each opening the window
+    if (c.id === "city" && g.ch.id === "police" && D("police")) {
+      els.length = 0; // in place of the widget's older tile: the chapter is all glance tiles, as on Home
+      for (const o of policeGlances(D("police"), D("policecalls"))) {
+        const el = buildTile({ id: o.id, opens: "police", label: "Kannapolis Police", build: () => SHAPED.glance({ opens: "police", ...o }) }, "s");
+        if (el && o.tall) el.classList.replace("size-s", "size-tall"); // two rows high
+        if (el) els.push(el);
+      }
+    }
     const color = shade(c.color, gi);
     // the chapter's big fact: its own, or the first of its widgets' (in the tab's order)
     const COUNT = { "Coffee & Tea": "coffee and tea spots", Eat: "places to eat", "Winery, Brewery & Pub": "places for a glass: a winery, a brewery and a pub", "From the Farm & Pantry": "farm and pantry shops", "Downtown Kannapolis": "local businesses Downtown", "Around the Area": "local businesses around the area" };
