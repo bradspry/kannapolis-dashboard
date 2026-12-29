@@ -61,11 +61,12 @@
       "id": "hill",
       "title": "Police Chief",
       "name": "Chris Hill",
-      "phone": "704-920-4050",
+      "phone": "704-920-4054",
       "reports_to": "melton",
       "group": "Public safety",
       "email": "chill@kannapolisnc.gov",
-      "email_source": "https://kannapolisnc.gov/Government-Departments/Police/Staff-Directory"
+      "email_source": "https://kannapolisnc.gov/Government-Departments/Police/Staff-Directory",
+      "_note": "Phone from the Police staff directory's Chief of Police listing (Dec. 28, 2026; was 704-920-4050)."
     },
     {
       "id": "esmith",
