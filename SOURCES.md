@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-655 sources.
+656 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -19,6 +19,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [City of Kannapolis: Kirk Beard Appointed Kannapolis Fire Chief (Dec. 14, 2026)](https://www.kannapolisnc.gov/news/ID/476/Kirk-Beard-Appointed-Kannapolis-Fire-Chief) | City of Kannapolis | News release | Kirk Beard, Deputy Chief since 2020, Fire Chief from Dec. 14, 2026 |
 | [Kirk Beard's portrait (Facebook post, Dec. 14, 2026)](https://www.facebook.com/share/p/1E7koHXZqx/) | Facebook | Social post | Kirk Beard's headshot (site/photos/staff/beard.jpg), cropped from the portrait in the post |
 | [City of Kannapolis: Betsy Barnette Named Communications Director (Dec. 9, 2026)](https://www.kannapolisnc.gov/news/ID/473/Betsy-Barnette-Named-Communications-Director) | City of Kannapolis | News release | Barnette succeeds the retiring Annette Privette-Keller as Communications Director Dec. 23, 2026 (shown ahead; applied on the day) |
+| [Betsy Barnette's portrait (Facebook post, Dec. 2026)](https://www.facebook.com/share/p/1fTCmCgw7o/) | Facebook | Social post | Betsy Barnette's headshot (site/photos/staff/barnette.jpg), cropped from the portrait in the post |
 | [Administration Staff Directory](https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory) | City of Kannapolis | Web page | Staff emails and phones |
 | [City Council](https://www.kannapolisnc.gov/citycouncil) | City of Kannapolis | Web page | City Council names, emails, phones, photos |
 | [The Cabarrus Compass: RSS feed](https://cabarruscompass.com/feed) | The Cabarrus Compass (Chris Miller) | RSS | Headlines, subtitles, bylines, dates, links and pictures of its stories (read daily, kept 90 days); whether each mentions Kannapolis |

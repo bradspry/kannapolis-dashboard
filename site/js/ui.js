@@ -191,3 +191,13 @@ export function fixDatesIn(root, now = new Date()) {
     if (t !== n.nodeValue) n.nodeValue = t;
   }
 }
+
+/** The page's background (clusters.js setBackground, and the share pictures, os.js cardMode, so they match the site).
+ *  "Escher XMAS", the triangle trees as a tessellation, is the default (Dec. 24, 2026: ""Escher XMAS" is now the
+ *  default"), except New Year's: the firework bursts with "2027" from Dec. 28, 2026 ("go live now") through Jan. 6,
+ *  2027, by Kannapolis' calendar. The others stay a ?bg= away (towel, sheet, trees, penrose, escher, bursts, none). */
+export function pageBackground() {
+  const q = new URLSearchParams(location.search).get("bg");
+  const ny = new Date() < new Date("2027-01-07T00:00:00-05:00");
+  return ["towel", "sheet", "trees", "penrose", "escher", "bursts", "none"].includes(q) ? q : ny ? "bursts" : "escher";
+}

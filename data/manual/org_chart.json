@@ -100,20 +100,14 @@
       "_note": "Appointed Dec. 9, 2026; was Fire Chief (the chart's phone was the Fire Department's, left off). Reporting lines wait for the City's new chart (Brad)."
     },
     {
-      "id": "keller",
+      "id": "barnette",
       "title": "Communications",
-      "name": "Annette Privette Keller",
-      "phone": "704-920-4311",
+      "name": "Betsy Barnette",
       "reports_to": "esmith",
-      "email": "aprivettekeller@kannapolisnc.gov",
-      "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Staff-Directory",
-      "successor": {
-        "name": "Betsy Barnette",
-        "title": "Communications",
-        "from": "2026-12-23",
-        "source": "https://www.kannapolisnc.gov/news/ID/473/Betsy-Barnette-Named-Communications-Director",
-        "note": "Annette Privette-Keller retires; Betsy Barnette, the City's Community Engagement Specialist since 2022, becomes Communications Director Dec. 23, 2026."
-      }
+      "since": "2026-12-23",
+      "source": "https://www.kannapolisnc.gov/news/ID/473/Betsy-Barnette-Named-Communications-Director",
+      "photo_source": "https://www.facebook.com/share/p/1fTCmCgw7o/",
+      "_note": "Succeeded the retiring Annette Privette-Keller as Communications Director Dec. 23, 2026 (the City's release); Community Engagement Specialist since 2022. The City's staff directory still lists Privette-Keller (checked Dec. 28), so no phone or email yet."
     },
     {
       "id": "wong",

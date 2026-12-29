@@ -5,7 +5,7 @@
 // Home shows every widget unless removed (new widgets appear there by themselves); the other tabs show
 // only the widgets put on them.
 import { fitSoon } from "./fit.js";
-import { h, fixedDates, fixDatesIn } from "./ui.js";
+import { h, fixedDates, fixDatesIn, pageBackground } from "./ui.js";
 import { shareBar } from "./share.js";
 import { trackWidget, trackTab, watchSeen } from "./analytics.js";
 import { icon } from "./icons.js";
@@ -1176,6 +1176,8 @@ export function cardMode() {
   }
   const id = q.get("card"), t = tileFor(id);
   document.body.classList.add("card-mode");
+  // the site's background of the day behind the picture (Dec. 28, 2026: "the background should be the current background")
+  { const bg = pageBackground(); if (bg !== "none") document.documentElement.dataset.bg = bg; }
   const tile = t && makeTile(t, "xl");
   const brand = document.querySelector(".topbar .brand")?.cloneNode(true);
   const grid = h("div", { class: "home-grid card-grid" }, tile || h("p", { class: "error" }, `No widget called ${id}.`));

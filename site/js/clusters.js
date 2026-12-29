@@ -9,7 +9,7 @@
 //     one 4×2 rectangle. The rest compact: pairs, solos and rows, in turn.
 //   - A lead-in (name, one big fact, a sentence, "See all →") opens its cluster's page.
 import { tileDefList, buildTile, windowList, openWindow, chip, setTab, storyToday, timelyNow, storyRows, defineRelated, LOCAL } from "./os.js";
-import { h } from "./ui.js";
+import { h, pageBackground } from "./ui.js";
 import { icon } from "./icons.js";
 import { DEFAULT_MEMBERS, TABS, tabFromUrl } from "./tabs.js";
 import { shopOpen } from "./sections/shop.js";
@@ -1614,12 +1614,7 @@ function route({ fresh = false } = {}) {
 /** The page's background (Dec. 24, 2026: "I miss my site towel and sheet design backgrounds"): the Christmas towel
  *  from Dec. 1 to Jan. 6, the Cannon Mills sheet otherwise; ?bg=towel / ?bg=sheet / ?bg=none to compare. */
 function setBackground() {
-  const q = new URLSearchParams(location.search).get("bg");
-  // "Escher XMAS", the triangle trees as a tessellation, is the default (Dec. 24, 2026: ""Escher XMAS" is now the
-  // default"), except New Year's: the firework bursts with "2027" from Dec. 28, 2026 ("go live now") through Jan. 6,
-  // 2027, by Kannapolis' calendar. The others stay a ?bg= away
-  const ny = new Date() < new Date("2027-01-07T00:00:00-05:00");
-  const bg = ["towel", "sheet", "trees", "penrose", "escher", "bursts", "none"].includes(q) ? q : ny ? "bursts" : "escher";
+  const bg = pageBackground(); // ui.js: the escher trees, or the New Year's bursts through Jan. 6, 2027; ?bg= to compare
   if (bg === "none") delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = bg;
 }
 
