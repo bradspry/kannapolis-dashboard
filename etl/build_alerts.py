@@ -272,8 +272,13 @@ def main(seed: list[dict] | None = None) -> None:
     """seed: earlier hits from the same alert (kspider's saved copies), merged in once to start the list."""
     prev = OUT / "alerts.json"
     stories = []
-    for s in json.loads(prev.read_text()).get("stories", []) if prev.exists() else []:  # one story saved twice: keep the first
-        if not any(page_key(l["url"]) == page_key(m["url"]) for t in stories for l in t["links"] for m in s["links"]):
+    for s in json.loads(prev.read_text()).get("stories", []) if prev.exists() else []:
+        # a page saved in two stories stays in the first; the second keeps its other newsrooms (Dec. 29, 2026: a
+        # station's video of a story it had already written, filed under a newer story, took the older story's Queen
+        # City News, WSOC-TV and WBTV down with it)
+        seen = {page_key(l["url"]) for t in stories for l in t["links"]}
+        s["links"] = [l for l in s["links"] if page_key(l["url"]) not in seen]
+        if s["links"]:
             stories.append(s)
     feed = os.environ.get("GOOGLE_ALERTS_FEED", "").strip()
     new, dropped = [], {}
@@ -303,7 +308,9 @@ def main(seed: list[dict] | None = None) -> None:
         if h["url"] in known:
             continue
         link = {"outlet": outlet(h["url"]), "url": h["url"], "title": h["title"]}
-        match = next((s for s in stories if same_story(s, h)), None)
+        # the story that already has this page (a station's video of its own article) first, then any it tells
+        match = next((s for s in stories if any(page_key(l["url"]) == page_key(h["url"]) for l in s["links"])), None) \
+            or next((s for s in stories if same_story(s, h)), None)
         if match:
             if all(l["outlet"] != link["outlet"] for l in match["links"]):
                 match["links"].append(link)
