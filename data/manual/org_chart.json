@@ -1,6 +1,6 @@
 {
   "title": "City of Kannapolis organizational chart (2026)",
-  "checked": "2026-12-22",
+  "checked": "2026-12-28",
   "_checked": "The day this chart was last brought up to date; City releases about position changes after it are flagged (etl/build_org.py).",
   "source": "https://www.kannapolisnc.gov/Portals/0/Kannapolis/Departments/Administration/Documents/Kannapolis%202026%20Organizational%20Restructuring_pdf%20(Real%20Estate%20Flyer)%20(3).png?ver=KPxbJgZQ_avWU5oc4CTq3Q%3d%3d",
   "notes": [
@@ -94,7 +94,7 @@
       "reports_to": "melton",
       "group": "Leadership",
       "email": "twinecoff@kannapolisnc.gov",
-      "email_source": "https://kannapolisnc.gov/Government-Departments/Administration/Executive-Team",
+      "email_source": "https://kannapolisnc.gov/Government-Departments/Fire/Staff-Directory",
       "since": "2026-12-09",
       "source": "https://www.kannapolisnc.gov/news/ID/474/Tracy-Winecoff-Named-Assistant-City-Manager",
       "_note": "Appointed Dec. 9, 2026; was Fire Chief (the chart's phone was the Fire Department's, left off). Reporting lines wait for the City's new chart (Brad)."
@@ -107,7 +107,9 @@
       "since": "2026-12-23",
       "source": "https://www.kannapolisnc.gov/news/ID/473/Betsy-Barnette-Named-Communications-Director",
       "photo_source": "https://www.facebook.com/share/p/1fTCmCgw7o/",
-      "_note": "Succeeded the retiring Annette Privette-Keller as Communications Director Dec. 23, 2026 (the City's release); Community Engagement Specialist since 2022. The City's staff directory still lists Privette-Keller (checked Dec. 28), so no phone or email yet."
+      "_note": "Succeeded the retiring Annette Privette-Keller as Communications Director Dec. 23, 2026 (the City's release); Community Engagement Specialist since 2022. Email from the Executive Team page (Dec. 28); no phone listed yet (the Administration staff directory still shows Privette-Keller).",
+      "email": "bbarnette@kannapolisnc.gov",
+      "email_source": "https://www.kannapolisnc.gov/Government-Departments/Administration/Executive-Team"
     },
     {
       "id": "wong",
@@ -116,7 +118,8 @@
       "phone": "704-920-4326",
       "reports_to": "esmith",
       "email": "iwong@kannapolisnc.gov",
-      "email_source": "https://kannapolisnc.gov/Government-Departments/Administration/Executive-Team"
+      "email_source": "https://kannapolisnc.gov/Government-Departments/Administration/Executive-Team",
+      "_note": "The Administration staff directory still lists her as Irene Sacks (isacks@, same phone); the City's 2024 business overview and its Executive Team page (Dec. 28, 2026) use Irene Wong with the same bio, so Wong."
     },
     {
       "id": "hassenfritz",
@@ -185,7 +188,7 @@
       "name": "Jenny Johnson",
       "phone": "704-920-4385",
       "reports_to": "kjones",
-      "email": "jjohnson@kannapolisnc.gov",
+      "email": "jmjohnson@kannapolisnc.gov",
       "email_source": "https://kannapolisnc.gov/Government-Departments/Administration/Executive-Team"
     },
     {
