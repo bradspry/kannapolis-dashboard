@@ -74,7 +74,7 @@ try {
   if (!port) throw new Error("Chrome didn't start (tried twice)");
   const first = await open(port);
   // Tab mode (KDASH_TABS="news=/path/news.jpg,city=…"; share_cards.tab_shares): each tab as the dashboard opens on it,
-  // 1200×630, the header's buttons hidden, for the tab pages' Facebook pictures, redrawn daily (Dec. 13, 2026).
+  // 1200×630, the header's buttons and the page's Home button hidden (Dec. 29, 2026), for the tab pages' Facebook pictures, redrawn daily (Dec. 13, 2026).
   const tabs = (process.env.KDASH_TABS || "").split(",").filter(Boolean).map((x) => x.split("="));
   if (tabs.length) {
     const done = {};
@@ -85,7 +85,7 @@ try {
         for (let i = 0; i < 120 && calm < 4; i++) { await sleep(250); calm = (await first.ev("window.__mapsPending || 0")) > 0 ? 0 : calm + 1; }
         await first.ev(`document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; })`);
         for (let i = 0; i < 40 && !(await first.ev(`[...document.images].every((i) => i.complete)`)); i++) await sleep(250);
-        await first.ev(`(() => { const s = document.createElement("style"); s.textContent = ".topbar-actions{visibility:hidden!important}"; document.head.append(s); scrollTo(0, 0); })()`);
+        await first.ev(`(() => { const s = document.createElement("style"); s.textContent = ".topbar-actions{visibility:hidden!important} .pg-back{display:none!important}"; document.head.append(s); scrollTo(0, 0); })()`);
         await sleep(800); // fonts, the tab's entrance
         await first.ev("window.__fitAll?.()"); await sleep(150);
         const shot = await first.send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
