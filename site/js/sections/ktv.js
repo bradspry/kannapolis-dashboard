@@ -424,7 +424,9 @@ function music(unlock = false) {
   else if (on && !tune$.src.endsWith(src)) { tune$.pause(); tune$.src = src; } // each text channel its own tune
   tune$.volume = Math.min(1, S.vol / 100) * 0.6;
   if (on) { if (tune$.paused) tune$.play().catch(() => {}); }
-  else if (unlock && tune$.paused) tune$.play().then(() => { if (!(S.cg && S.sound && !S.off)) tune$.pause(); }).catch(() => {}); // phones allow sound only from a tap: start it once then
+  else if (unlock && tune$.paused) { // phones allow sound only from a tap: start it once then, silently (Dec. 29, 2026: a key press on a fresh load let channel 11's tune be heard)
+    tune$.play().catch(() => {}); tune$.pause(); // started and stopped in the same tap: allowed from now on, and nothing heard
+  }
   else tune$.pause();
 }
 
