@@ -115,6 +115,9 @@ function fixContrast(el) {
   if (!own(el) || el.closest("svg, [aria-hidden='true'], [data-a11y-own], .visually-hidden")) return; // .visually-hidden: words only screen readers hear // data-a11y-own: the widget picks its own
   const st = getComputedStyle(el), c = rgb(st.color); if (!c || st.visibility === "hidden") return;
   const b = behind(el); if (!b) return;
+  // caught mid-fade (a panel fading between notices: KTV's guide, Dec. 29, 2026): look again once it has settled, instead
+  // of judging nearly see-through text and pushing it all the way to white; a few tries, then it's taken as it is
+  if (b.fade < 0.98 && (el.a11yTries = (el.a11yTries || 0) + 1) <= 4) { setTimeout(() => checkSoon(el), 500); return; }
   if (b.bgs) { const worst = b.bgs.reduce((w, x) => (ratio(c, x) < ratio(c, w) ? x : w)); b.bg = worst; }
   const size = parseFloat(st.fontSize), large = size >= 24 || (size >= 18.66 && +st.fontWeight >= 700), need = (large ? 3 : 4.5) + 0.25; // a margin: a checker that sees the background a shade differently still agrees
   const seen = (t) => mix(b.bg, t, Math.min(1, c[3] * b.fade)); // the color as it lands on the screen

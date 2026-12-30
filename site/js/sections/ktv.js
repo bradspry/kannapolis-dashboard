@@ -70,8 +70,8 @@ export function ktvTile(data, size) {
     if (g.from !== lastFrom) {
       lastFrom = g.from;
       times.innerHTML = [0, 1, 2].map((i) => `<div class="kv-cellhd">${hhmm(g.from + i * SLOT)}</div>`).join("");
-      reel.innerHTML = g.html + g.html; reel.style.setProperty("--dur", `${g.n * 3.2}s`);
     }
+    fillReel(reel, g);
   };
   if (CARD) return ktvCard(tv, img, tag, infoEl, draw);
   show(); draw(); flip();
@@ -560,7 +560,7 @@ function sync() {
     k.setAttribute("aria-pressed", String(num === n));
   });
   const m = $("#kbsnd"); if (m) { m.title = S.sound ? "Mute" : "Muted: tap for sound"; m.setAttribute("aria-pressed", String(!S.sound)); }
-  const s = $("#kvs"); if (s) { s.textContent = S.sound ? "🔊" : "🔊 Tap for sound"; s.classList.toggle("on", S.sound); s.setAttribute("aria-label", S.sound ? "Mute" : "Turn sound on"); }
+  const s = $("#kvs"); if (s) { s.textContent = S.sound ? "🔊" : "🔊 Tap for sound"; s.classList.toggle("on", S.sound); s.setAttribute("aria-label", S.sound ? "Mute" : "Tap for sound"); }
 }
 function act(a) {
   if (a === "power") power();
@@ -586,6 +586,28 @@ function airings(c, from, to) {
   return m;
 }
 const whenLong = (w) => new Date(et(w)).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ });
+/** The guide's schedule in its scrolling strip, looping without a seam: the schedule once, then only as much of its top
+ *  again as fills the screen at the loop point (Dec. 29, 2026: the whole schedule twice made a strip 12,000 pixels tall
+ *  on a Retina screen and the guide got sluggish). The loop point is a share of the strip's height, so it holds at any size. */
+function fillReel(reel, g) {
+  if (reel.dataset.html === g.html) return; // nothing changed: no redraw, and the contrast fixer has nothing to redo
+  const view = reel.isConnected ? reel.parentElement?.clientHeight || 0 : 0;
+  if (!view) { // not on the page yet, nothing to measure: the schedule twice, as before, until the next tick
+    if (reel.dataset.twice !== g.html) { reel.dataset.twice = g.html; reel.innerHTML = g.html + g.html; reel.style.setProperty("--loop", "-50%"); reel.style.setProperty("--dur", `${g.n * 3.2}s`); }
+    return;
+  }
+  reel.dataset.html = g.html;
+  reel.innerHTML = g.html;
+  const items = [...reel.children];
+  let first = null;
+  for (const it of items) {
+    const c = it.cloneNode(true); c.setAttribute("aria-hidden", "true"); reel.append(c); first ||= c;
+    if (c.offsetTop - first.offsetTop >= view) break;
+  }
+  const loop = first ? first.offsetTop - items[0].offsetTop : 0, total = reel.offsetHeight;
+  reel.style.setProperty("--loop", total ? `${(-100 * loop / total).toFixed(4)}%` : "-50%");
+  reel.style.setProperty("--dur", `${g.n * 3.2}s`);
+}
 function guideRows(now) {
   const from = Math.floor(now / SLOT) * SLOT, to = from + 3 * SLOT;
   const rows = CH.map((c) => {
@@ -777,8 +799,8 @@ export function renderKtv(data, pickers, sky) {
     if (g.from !== lastFrom) {
       lastFrom = g.from;
       $("#kvh").innerHTML = [0, 1, 2].map((i) => `<div class="kv-cellhd">${hhmm(g.from + i * SLOT)}</div>`).join("");
-      $("#kvr").innerHTML = g.html + g.html; $("#kvr").style.setProperty("--dur", `${g.n * 3.2}s`);
     }
+    fillReel($("#kvr"), g);
     if (S.tuned && !S.off) { playNow(); cgDraw(); } // the schedule moved on, or a live meeting began; the ads turn a page
     if (S.ready && !ytWanted()) ytSend("pauseVideo"); // a channel with no video: the player stays quiet, whatever slipped through (Dec. 29, 2026)
   };

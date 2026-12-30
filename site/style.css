@@ -5601,7 +5601,8 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
 .kv-cellhd.clock { color: #fff; }
 .kv-scroll { position: absolute; inset: 7.4cqw 1.2cqw 0 1.2cqw; overflow: hidden; }
 .kv-reel { animation: kv-up var(--dur, 40s) linear infinite; }
-@keyframes kv-up { to { transform: translateY(-50%); } }
+@keyframes kv-up { to { transform: translateY(var(--loop, -50%)); } }
+.kv-reel { display: flow-root; } /* the rows' margins count in its height, so the loop point lands on a row */
 .kv-row { height: 9.6cqw; margin-bottom: .8cqw; }
 .kv-chn { background: linear-gradient(180deg, #23349a, #101b66); border: .35cqw solid #6c8cf0; border-right-color: #0a1250; border-bottom-color: #0a1250; display: grid; place-content: center; text-align: center; color: #ffe14d; font-size: 3.3cqw; line-height: 1.05; }
 .kv-line { position: relative; }
@@ -5609,7 +5610,7 @@ body.card-mode .ix-tile .tile-meta { font-size: 1.3rem; }
            font-size: 3.15cqw; line-height: 1.12; display: flex; align-items: center; gap: .6cqw; }
 .kv-cell span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; min-width: 0; }
 .kv-cell i { font-style: normal; font-size: 5.2cqw; color: #fff; opacity: .9; flex: none; }
-.kv-cell.lt { --bg: linear-gradient(180deg, #4d9bf0, #2e6fcf); --hi: #b8dcff; --lo: #173f8a; }
+.kv-cell.lt { --bg: linear-gradient(180deg, #2a67c0, #1d4f9e); --hi: #8fc0f5; --lo: #0f2f6e; } /* deep enough for white type (5.5 to 1), which the contrast fixer had been turning dark gray (Dec. 29, 2026) */
 .kv-cell.mr { --bg: linear-gradient(180deg, #8a2a38, #5e1622); --hi: #d77a86; --lo: #33060e; }
 .kv-cell.nv { --bg: linear-gradient(180deg, #22349e, #121e70); --hi: #6f8ff2; --lo: #08104a; }
 .kv-promo { height: 9.6cqw; margin-bottom: .8cqw; background: #0b1a6e; border: .35cqw solid #5d7ee8; border-right-color: #050c40; border-bottom-color: #050c40; display: flex; align-items: center; padding: 0 1.6cqw; font-size: 3.3cqw; line-height: 1.15; }
