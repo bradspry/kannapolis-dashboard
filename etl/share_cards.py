@@ -278,13 +278,19 @@ def picture_day() -> dt.date:
     return (dt.datetime.now(ZoneInfo("America/New_York")) - dt.timedelta(hours=6)).date()
 
 
+# Bumped when the pictures' look changes, so the day's pictures drawn before it are redrawn at once instead of kept
+# until the next day's (Dec. 30, 2026: the Home button, hidden from new pictures the day before, still showed in the
+# day's kept Jobs picture); a new address also makes the deploy ask Facebook to re-read the page.
+TAB_LOOK = "-b"
+
+
 def tab_shares(dist: Path, tabs: dict[str, str], day: dt.date | None = None) -> dict[str, str]:
     """{slug: "share/t/<slug>-<day>.jpg"} for each tab page with today's picture; tabs maps slug to the dashboard's tab id.
     Only on GitHub (the deploy) or with KDASH_CARDS=1; a slug left out keeps its picture saved in site/share/."""
     if not (os.environ.get("GITHUB_ACTIONS") or os.environ.get("KDASH_CARDS")):
         return {}
     day = day or picture_day()
-    name = lambda slug: f"share/t/{slug}-{day.isoformat()}.jpg"  # noqa: E731
+    name = lambda slug: f"share/t/{slug}-{day.isoformat()}{TAB_LOOK}.jpg"  # noqa: E731
     (dist / "share" / "t").mkdir(parents=True, exist_ok=True)
     todo = {slug: tab for slug, tab in tabs.items() if not (dist / name(slug)).is_file()}  # today's, brought back: kept
     if todo:
