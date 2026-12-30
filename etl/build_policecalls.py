@@ -1,4 +1,4 @@
-"""Kannapolis Police calls for service, counted by day and kind, from the department's public call log on its Police to
+"""Kannapolis Police dispatch calls (CAD: calls from the public and officers' own stops), counted by day and kind, from the department's public dispatch log on its Police to
 Citizen portal (https://kannapolisnc.policetocitizen.com/CADCalls: closed calls, posted after a short delay; the
 department turns on the list's download button, so it is meant for the public).
 

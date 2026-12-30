@@ -56,7 +56,8 @@ export function crimeRows(police, { limit = 99, quarters } = {}) {
     h("span", { class: "visually-hidden" }, qs.map((q) => `${quarterLabel(q)}: ${x.by[q]}`).join(", ")))));
 }
 
-// ---- Police calls, day by day (Dec. 28, 2026), from KPD's public call log (etl/build_policecalls.py) ----
+// ---- Police Dispatch Calls, day by day (Dec. 28, 2026), from KPD's public dispatch (CAD) log (etl/build_policecalls.py) ----
+// Named for what they are (Dec. 30, 2026: "make it Police Dispatch Calls"): dispatch records, officers' own stops included.
 // Counts only: what the calls were about, never where (no addresses, no map), so no home is pointed to.
 const AP_MONTH = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -94,8 +95,8 @@ export function policeCalls(pc) {
           h("span", { class: "kpd-crime-name" }, g),
           h("span", { class: "kpd-crime-bars", "aria-hidden": "true" }, h("span", { class: "kpd-bar", style: { width: `${(100 * n) / maxK}%`, background: t.series[1] } })),
           h("span", { class: "kpd-crime-vals" }, String(n))))))),
-    h("p", { class: "note" }, "From the ", h("a", { href: pc.source, target: "_blank", rel: "noopener" }, "Kannapolis Police call log ↗"),
-      " on its Police to Citizen site. A call is a report to police, not a confirmed crime. Calls show up after a short delay, and the department leaves some out of its public log."),
+    h("p", { class: "note" }, "From the ", h("a", { href: pc.source, target: "_blank", rel: "noopener" }, "Kannapolis Police dispatch log (CAD calls) ↗"),
+      " on its Police to Citizen site. A dispatch call is a record of police work: calls from the public and stops officers make themselves, like traffic stops. It isn't a confirmed crime. Calls show up after a short delay, and the department leaves some out of its public log."),
   ];
 }
 
@@ -206,8 +207,8 @@ function callsPart(pc) {
   const hours = Array.from({ length: 24 }, (_, i) => week.reduce((a, d) => a + (d.hours?.[i] || 0), 0));
   const jump = () => document.getElementById("police-calls")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const label = callsDayLabel(last.date);
-  return part({ id: "kpd-callog", name: "Police Calls", color: PC.calls, big: last.total, unit: "calls", label: label[0].toLowerCase() + label.slice(1),
-    lede: "What Kannapolis Police were called for, day by day, from the department's own call log.",
+  return part({ id: "kpd-callog", name: "Police Dispatch Calls", color: PC.calls, big: last.total, unit: "dispatch calls", label: label[0].toLowerCase() + label.slice(1),
+    lede: "Every call Kannapolis Police were dispatched to or logged, day by day, from the department's dispatch records.",
     tiles: [
       { el: gTile({ icon: "gauge", color: PC.calls, title: "Around the Clock", big: `${avg} calls a day`, viz: dayClocks(hours),
         label: `busiest ${hourSpan(12 + hours.slice(12).indexOf(Math.max(...hours.slice(12))))}; in the AM, ${hourSpan(hours.slice(0, 12).indexOf(Math.max(...hours.slice(0, 12))))}. Over the last ${week.length} day${week.length === 1 ? "" : "s"}`, opens: "police" }, jump, "Go to calls each day") },
@@ -350,7 +351,7 @@ export function callsFact(pc) {
   const last = pc?.days?.at(-1);
   if (!last) return null;
   const label = callsDayLabel(last.date);
-  return { n: last.total, label: `calls to Kannapolis Police ${label[0].toLowerCase() + label.slice(1)}` };
+  return { n: last.total, label: `police dispatch calls ${label[0].toLowerCase() + label.slice(1)}` };
 }
 export function policeGlances(police, pc) {
   const out = [], days = pc?.days || [];
