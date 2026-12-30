@@ -45,7 +45,7 @@ Their settings are read from each script with `ast.literal_eval` (`common.repo_c
 
 Home is a stack of **clusters**, one per subject: Today, City, Transit, Schools, Food & Drink, Shop, Jobs, News, Entertainment and About This Site. Each is a bright lead-in beside a few of its tiles (see [Clusters](#clusters)).
 - **Tap a tile** to open the full widget in a window.
-- **Tiles show they open.** When a visitor holds still for 5 seconds (no scrolling, mouse, taps or keys), a tile on the screen hops: it lifts with a ring and its corner's open arrow, then settles. Another hops every 4 seconds, up to 6, then they rest until the visitor moves. Only tiles that open something hop, and never while a window is open or when the device asks for reduced motion (`site/js/nudge.js`).
+- **Tiles show they open.** When a visitor holds still for 5 seconds (no scrolling, mouse, taps or keys), a tile on the screen presses in: it sinks a little with a shadow inside its edge, a ring and its corner's open arrow, then springs back out. Another presses in every 4 seconds, up to 6, then they rest until the visitor moves. Only tiles that open something press in, and never while a window is open or when the device asks for reduced motion (`site/js/nudge.js`).
 - **See all** on a lead-in opens that cluster's page (`/city/`, `/food/` …).
 - **Links like `#budget`** open a window directly.
 - **The A–Z Index** in the top bar finds any widget by its everyday words.
@@ -682,7 +682,7 @@ Two kinds of notice go there on purpose:
 ## Visitor analytics
 
 Google Analytics runs on the live site only (`site/js/analytics.js`).
-- Each widget opened is a page view at `/<widget>/`, with a `widget_open` event: via tile, link, shared link or back button, and the tab. A tile opened within 15 seconds of its hop counts as via `nudge`, so the opens the hops bring can be counted.
+- Each widget opened is a page view at `/<widget>/`, with a `widget_open` event: via tile, link, shared link or back button, and the tab. A tile opened within 15 seconds of its press counts as via `nudge`, so the opens the presses bring can be counted.
 - Each tab is a page view, and each share is GA's `share` event.
 - Each tile sends **`widget_view`** once it's been half on screen for a second, with its window, tab, size and whether it was timely. So taps per showing can be measured.
 - Custom dimensions in GA: Widget (`widget_id`), Tab (`tab`), Opened Via (`via`), Widget size (`widget_size`), Timely (`timely`).

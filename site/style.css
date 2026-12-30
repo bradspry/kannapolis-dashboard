@@ -5461,6 +5461,11 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .dx-logo.big { position: static; flex: none; width: 210px; height: 140px; }
 .dx-body { display: flex; flex-direction: column; gap: 10px; }
 .dx-pickup { background: #1d7a3c; justify-self: start; align-self: flex-start; }
+/* the medium tile: hours and the button on the left, what the shop does and the free route on the right (Dec. 29, 2026) */
+.dx-m { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; margin-top: -4px; }
+.dx-m-l { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.dx-m-r p { margin: 0; line-height: 1.3; } .dx-m-r p + p { margin-top: 4px; }
+@media (max-width: 480px) { .dx-body:has(.dx-m) { gap: 6px; } .dx-m { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: -8px; } .dx-m-l { gap: 4px; } .dx-m-r p { line-height: 1.2; } .dx-m-r { order: -1; } .dx-m-r p + p { display: none; } }
 .dx-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; }
 .dx-now { display: grid; gap: 8px; align-content: start; }
 .dx-pic { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }
@@ -8209,13 +8214,16 @@ html[data-bg="bursts"] body::before {
 html.win-full-open #main { visibility: hidden; transition: visibility 0s .6s; }
 /* the guide's scrolling schedule rests while a channel is on, out of sight */
 .kv.tuned .kv-reel { animation-play-state: paused; }
-/* A tile's hop while the visitor holds still (nudge.js, Dec. 29, 2026): up, a little bigger, a deeper shadow, down with
-   a bounce. `translate` and `scale` add to the hover lift's `transform`; the shadow is on a layer that only fades. */
-.tile-w.tile-hop { animation: tile-hop .9s cubic-bezier(.3, .7, .4, 1); }
+/* A tile pressing in while the visitor holds still (nudge.js, Dec. 29, 2026): it sinks a little, as if a finger pushed
+   it, with a shadow inside its edge and a ring, then springs back out. Was a hop up the same evening; Brad: "make them look
+   like they are pressing in". `scale` adds to the hover lift's `transform`; the press shadow and ring are on a layer
+   that only fades. Class name kept (tile-hop) so nudge.js and analytics stay as they are. */
+.tile-w.tile-hop { animation: tile-press .9s cubic-bezier(.3, .7, .4, 1); }
 .tile-w.tile-hop::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent); animation: tile-hop-ring .9s ease-out forwards; }
-@keyframes tile-hop { 0% { translate: 0 0; scale: 1; } 28% { translate: 0 -10px; scale: 1.025; } 55% { translate: 0 0; scale: 1; } 70% { translate: 0 -3px; } 85%, 100% { translate: 0 0; scale: 1; } }
-@keyframes tile-hop-ring { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent), inset 0 6px 18px rgba(0, 0, 0, .35);
+  animation: tile-hop-ring .9s ease-out forwards; }
+@keyframes tile-press { 0% { scale: 1; } 22% { scale: .955; } 45% { scale: .955; } 70% { scale: 1.008; } 85%, 100% { scale: 1; } }
+@keyframes tile-hop-ring { 0% { opacity: 0; } 22% { opacity: 1; } 50% { opacity: 1; } 100% { opacity: 0; } }
 .tile-w.tile-hop::after { animation: tile-hop-ring .9s ease-out forwards; } /* the corner's open arrow shows with it */
 @media (prefers-reduced-motion: reduce) { .tile-w.tile-hop, .tile-w.tile-hop::before { animation: none; } }
 

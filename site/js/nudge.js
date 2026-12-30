@@ -1,11 +1,12 @@
 // Tiles that show they open (Dec. 29, 2026: "people need to be taught widgets are clickable. So, make them bounce
 // showing they're clickable, when people are still"). When a visitor holds still for a few seconds (no scrolling,
-// mouse, touch or keys), one tile in view gives a small hop: it lifts, its shadow grows, and it settles with a
-// bounce. While they stay still, another tile hops every few seconds, a different one each time, up to a handful;
+// mouse, touch or keys), one tile in view presses in: it sinks a little with a shadow inside its edge, then springs
+// back out (a hop up at first; Dec. 29, 2026: "make them look like they are pressing in"). While they stay still,
+// another tile presses in every few seconds, a different one each time, up to a handful;
 // then it rests until they move again. Only tiles that open something (style.css: a tile that opens nothing stays
 // still, Dec. 26, 2026); never while a window is open, in a background tab, or for visitors whose device asks for
-// reduced motion. The hop is `translate` and `scale` (the tile's hover lift uses `transform`, so they add up), on the
-// compositor (scroll-performance rule). A tile opened within 15 seconds of its hop is reported with via "nudge"
+// reduced motion. The press is `scale` (the tile's hover lift uses `transform`, so they add up), on the
+// compositor (scroll-performance rule). A tile opened within 15 seconds of its press is reported with via "nudge"
 // (analytics.js), so the opens it brings can be counted.
 
 const STILL_MS = 5000, EVERY_MS = 4000, MAX_HOPS = 6, HOP_MS = 900, CREDIT_MS = 15000;

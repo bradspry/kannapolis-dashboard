@@ -67,7 +67,14 @@ export function dixieTile(D, size, head) {
   const top = h("div", { class: "lib-tile-head" }, head("hanger", D.color, D.name), logo(D, "in-tile"));
   const facts = h("p", { class: "tile-meta" }, "Dry cleaning, laundry and alterations · free pickup & delivery");
   if (size === "s") return h("div", { class: "tile-body" }, top, status(D), facts);
-  if (size === "m") return h("div", { class: "tile-body dx-body" }, top, status(D, "big"), pickupBtn(D, true), rail());
+  // Dec. 29, 2026: the medium tile "needs more info": what the shop does and the free route, not just hours and the button
+  if (size === "m") return h("div", { class: "tile-body dx-body" }, top,
+    h("div", { class: "dx-m" },
+      h("div", { class: "dx-m-l" }, status(D, "big"), pickupBtn(D, true)),
+      h("div", { class: "dx-m-r" },
+        h("p", { class: "tile-meta" }, "Dry cleaning, laundry & alterations"),
+        h("p", { class: "tile-meta" }, h("b", {}, "Free pickup & delivery"), " · since 1969"))),
+    rail());
   return h("div", { class: "tile-body dx-body" }, top, h("div", { class: "dx-l" },
     h("div", { class: "dx-now" }, status(D, "big"), facts, h("p", { class: "tile-meta" }, D.tagline), pickupBtn(D, true),
       h("a", { class: "dx-call", href: tel(D.phone) }, `📞 Call ${D.phone}`)),
