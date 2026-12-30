@@ -187,7 +187,7 @@ function banner(c, ms = 7000) {
   const when = !o ? "" : o.live ? "Live now" : o.held ? `Until ${hhmm(o.start + o.item.dur * 1000)}, then back to the channel's schedule`
     : o.item.dur < 300 ? `${hhmm(o.start)} · ${len(o.item.dur)}` : `${hhmm(o.start)} – ${hhmm(o.start + o.item.dur * 1000)}`;
   b.innerHTML = `<div class="kb-ch">${c.num}<br>${esc(c.call)}</div><div class="kb-tx"><div class="y">${esc(c.name)}</div>` +
-    (o ? `<div>${esc(o.item.title)}</div>${o.item.meta && c.id === "gem" ? `<small>${esc(o.item.meta)}</small>` : ""}<small>${esc(when)}${n ? ` · Next: ${esc(n.item.title)} at ${hhmm(n.start)}` : ""}</small>` : "<div>Coming soon</div>") +
+    (o ? `<div>${esc(o.item.title)}</div>${o.item.meta && (c.id === "gem" || c.id === "wond") ? `<small>${esc(o.item.meta)}</small>` : ""}<small>${esc(when)}${n ? ` · Next: ${esc(n.item.title)} at ${hhmm(n.start)}` : ""}</small>` : "<div>Coming soon</div>") +
     (o && !o.live ? `<div class="kb-btns"><button type="button" class="kb-rew" data-a11y-own data-act="rew" aria-label="Rewind: start this video over" title="Rewind">◀◀</button>${(c.loop || []).length > 1 ? '<button type="button" class="kb-rew" data-a11y-own data-act="next" aria-label="Fast forward: the next video" title="Fast forward">▶▶</button>' : ""}</div>` : "") + "</div>";
   b.hidden = false; clearTimeout(S.banT); S.banT = setTimeout(() => { b.hidden = true; }, ms);
 }
@@ -595,7 +595,7 @@ function guideRows(now) {
     }).join("");
     return `<div class="kv-row" data-ch="${c.id}">${ch}<div class="kv-line">${cells}</div></div>`;
   });
-  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music"), hist = chan("hist"), wx = chan("wx");
+  const gov = chan("gov"), kt = chan("ktown"), gem = chan("gem"), earn = chan("earn"), mus = chan("music"), hist = chan("hist"), wx = chan("wx"), wond = chan("wond");
   const council = (gov?.coming || []).find((m) => m.what.startsWith("City Council"));
   // each promo goes somewhere when tapped: its channel, or the very video it names (from its start)
   const P = (text, c, it) => text && c && { text, ch: c.id, k: it ? `${it.host}:${it.id}` : "" };
@@ -605,6 +605,8 @@ function guideRows(now) {
     earn?.loop.length && P(`Dale Earnhardt, Kannapolis' own: classic races from NASCAR's vault, all day on Channel ${earn.num}.`, earn),
     hist?.loop.length && P(`Historical Moments: Cabarrus County history, textile mills to the Reed Gold Mine, from the County's own series. Channel ${hist.num}.`, hist),
     (() => { const r1 = hist?.loop.find((x) => x.id === "p6ZZFLMA468"); return r1 && P(`Kannapolis in 1941, on film: H. Lee Waters' three reels, from Duke University Libraries. Channel ${hist.num}.`, hist, r1); })(),
+    // full credit to the man who saved these games (Brad, Dec. 29, 2026): Scott Boggs, Friday Nights in K-Town's owner and editor
+    wond?.loop.length && P(`A.L. Brown Wonders football, 1983 to 2008: games, TV-13 Headliners and the Big Green Machine, preserved and shared by Scott Boggs of Friday Nights in K-Town. Channel ${wond.num}.`, wond),
     wx && P(`Local Weather: ${weather()?.current?.temp != null ? `It's ${weather().current.temp}° in Kannapolis. ` : ""}The forecast from the National Weather Service, with music. Channel ${wx.num}.`, wx),
     mus?.loop.length && P(`Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis, and the NC Music Hall of Fame's own videos. Channel ${mus.num}.`, mus),
     gem?.loop[0] && P(`Now at the Gem: ${gem.loop[0].title}. Trailers all day on Channel ${gem.num}.`, gem, gem.loop[0]),

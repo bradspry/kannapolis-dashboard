@@ -368,7 +368,7 @@ def main() -> None:
     hist = keep(item(x["url"], x["title"], None, x.get("meta", "Cabarrus County (CabCoTV)"), x.get("gl")) for x in HIST["videos"])
     # ---- 14 Wonders: A.L. Brown football from Scott Boggs' channel, in season order
     WOND = json.loads((MANUAL / "ktv_wond.json").read_text())
-    wond = keep(item(x["url"], x["title"], None, "Friday Nights in K-Town (Scott Boggs)", x.get("gl")) for x in WOND["videos"])
+    wond = keep(item(x["url"], x["title"], None, "Scott Boggs · Friday Nights in K-Town", x.get("gl")) for x in WOND["videos"])
     swap = swap_pages()
     swap_loop = keep([{"host": "cg", "id": "swap", "title": "What's for sale in Kannapolis shops", "dur": PAGE * (len(swap) + EBAY_PAGES),
                        "meta": "The shops' own websites"} if swap else None])
