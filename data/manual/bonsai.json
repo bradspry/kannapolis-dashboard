@@ -1,0 +1,68 @@
+{
+  "_source": "Hand-kept Dec. 30, 2026 from Bonsai Kitchen's own website (bonsai-kitchen.com: address, email, dine in / take out / pick up, photos and its two menu pages, transcribed as written) and its hours and phone as provided to the dashboard from its listing (lunch 11 AM-2 PM and dinner 5-8 PM Monday to Friday, closed Saturday and Sunday; phone 704-934-2141; Facebook page facebook.com/bonsaikitchennc), matching its Google listing (\"Bonsai Kitchen, modern Asian & sushi\"; holiday hours \"might differ\").",
+  "name": "Bonsai Kitchen",
+  "color": "#2f8f4e",
+  "kind": "Modern Asian & sushi",
+  "tagline": "Sushi, hibachi, stir-fries, curries and noodles, made to order",
+  "promise": "We vow to always serve up our goodness. Our food will always be fresh, made to order, and served with warm smiles. We're family now. And this is how we cook for those we love.",
+  "address": "930 Floyd St, Kannapolis, NC 28083",
+  "address_short": "930 Floyd St",
+  "where": "Right outside of Downtown Kannapolis",
+  "map": "https://www.google.com/maps/place/930+Floyd+St,+Kannapolis,+NC+28083/",
+  "phone": "704-934-2141",
+  "inspection_id": "2080011054",
+  "email": "Bonsaikitchenllc@yahoo.com",
+  "hours": [
+    { "days": [1, 2, 3, 4, 5], "open": "11:00", "close": "14:00", "meal": "Lunch" },
+    { "days": [1, 2, 3, 4, 5], "open": "17:00", "close": "20:00", "meal": "Dinner" }
+  ],
+  "hours_text": "Mon–Fri: lunch 11 AM–2 PM, dinner 5–8 PM · closed Saturday and Sunday",
+  "hours_note": "Holiday hours may differ.",
+  "ways": [
+    ["Dine in", "Seats in the dining area, and 3 separate rooms for parties."],
+    ["Take out", "Choose at the counter, or call in and they'll pack it up for you."],
+    ["Pick up", "From the front counter."]
+  ],
+  "hero": { "src": "photos/local/bonsai-hero.jpg", "alt": "A table of sushi rolls and a hibachi plate of chicken, steak, fried rice and vegetables, with sauces and chopsticks" },
+  "hibachi": { "src": "photos/local/bonsai-hibachi.jpg", "alt": "Hibachi to go: trays of shrimp, steak, chicken and salmon over fried rice with vegetables and lemon" },
+  "menu_pages": [
+    { "src": "photos/local/bonsai-menu-kitchen.jpg", "alt": "Bonsai Kitchen's kitchen menu: appetizers, soups, extras, build-a-plate proteins and dishes, curries, specialty favorites and noodles" },
+    { "src": "photos/local/bonsai-menu-sushi.jpg", "alt": "Bonsai Kitchen's sushi menu: cold dishes, sushi appetizers, sashimi, hand rolls, maki and small, signature and specialty rolls" }
+  ],
+  "local_roll": { "name": "Kannapolis Roll", "price": "$14", "what": "spicy tuna, avocado, cucumber, topped with crab salad and eel sauce" },
+  "plate": {
+    "how": "Choose a protein, then one of the dishes. (L) and (D) prices as the menu has them.",
+    "proteins": [
+      ["Veg / tofu", "(L) $11.50 · (D) $13.50"],
+      ["Chicken", "(L) $11.50 · (D) $13.50"],
+      ["Beef / pork", "(L) $12.50 · (D) $14.50"],
+      ["Shrimp / crab / fish", "(L) $13.50 · (D) $15.50"],
+      ["Meat combo", "(L) $15.50 · (D) $17.50"],
+      ["Seafood combo", "(L) $15.50 · (D) $17.50"]
+    ],
+    "dishes": [
+      ["Japanese grill", "Hibachi, teriyaki or Bonsai, with fried rice, sweet carrots and shrimp or ginger sauce"],
+      ["Stir-frys", "Sunshine, pad keing, pad kra-pow, cashew nuts, or garlic & black pepper, with rice"],
+      ["Wok fried rice", "House, pineapple, basil or kimchi (best with beef)"],
+      ["Curry soups", "Red, panang, green or yellow, in coconut broth with white rice"],
+      ["Specialty favorites", "Sesame or orange chicken or shrimp, Korean beef bulgogi bowl, fried red snapper ($18)"],
+      ["Noodles", "Pad thai, pad woon sen, drunken noodles, lo mein, udon, pho"]
+    ]
+  },
+  "appetizers": [
+    ["Spring rolls (4)", "$7"], ["Chicken satay (3)", "$7"], ["Crab rangoons (5)", "$8"], ["Coconut shrimp (6)", "$8"],
+    ["Gyoza dumplings (6)", "$8"], ["Thai jumbo wings (5)", "$11"]
+  ],
+  "soups": "Soups are $7: tom ka, tom yum, vegetarian, rice soup, wonton and miso; add shrimp for $2.",
+  "rolls": [
+    { "group": "Small rolls (6–8 pcs)", "items": [["A.K", "$10"], ["JB", "$9"], ["Vegetable", "$11"], ["Philly", "$11"], ["California", "$10"], ["JB Tempora", "$10"], ["Spicy Tuna", "$11"], ["Sunshine", "$10"], ["Unagi Maki", "$10"], ["Spicy Crab", "$10"], ["Fried California", "$10"], ["Ruby", "$11"]] },
+    { "group": "Signature rolls (8–10 pcs)", "items": [["Ruth Bagel", "$12"], ["Shrimp Tempora", "$12"], ["Dynamite (7 pcs)", "$13"], ["Spider", "$14"], ["Crunchy", "$14"], ["Kannapolis", "$14"], ["Rainbow", "$13"], ["Volcano", "$13"], ["Tiger", "$13"], ["Tuna Tower (7 pcs)", "$14"]] },
+    { "group": "Specialty rolls (8–10 pcs)", "items": [["Celebration", "$15"], ["American Dream", "$14"], ["Black Dragon", "$15"], ["Birthday", "$15"], ["Orange Dragon", "$15"], ["Double Trouble", "$17"], ["Avocado Lovers", "$14"], ["Green Dragon", "$15"], ["Snow White", "$15"], ["Cash Money", "$16"], ["Red Dragon", "$15"], ["B.R", "$16"], ["A.P.", "$17"], ["Intimidators", "$15"], ["Lobster Bomb", "$25"]] }
+  ],
+  "menu_note": "Consuming raw or undercooked seafood (fish, shellfish & eggs) may increase your risk of food borne illness. Please notify them of any food allergies; substitutions are an additional charge.",
+  "links": {
+    "site": "https://bonsai-kitchen.com",
+    "facebook": "https://www.facebook.com/bonsaikitchennc",
+    "instagram": "https://www.instagram.com/bonsaikitchen_/"
+  }
+}

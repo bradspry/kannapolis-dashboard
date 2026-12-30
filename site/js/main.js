@@ -35,6 +35,7 @@ import { renderRoadready } from "./sections/roadready.js";
 import { renderDmv } from "./sections/dmv.js";
 import { renderAlive } from "./sections/alive.js";
 import { renderDixie } from "./sections/dixie.js";
+import { renderBonsai } from "./sections/bonsai.js";
 import { renderIndex } from "./sections/siteindex.js";
 import { renderSundial } from "./sections/sundial.js";
 import { renderFoxfire } from "./sections/foxfire.js";
@@ -98,7 +99,7 @@ import { renderLegislators, LEG_WIDGETS } from "./sections/legislators.js";
 import { renderFederal, FED_WIDGETS } from "./sections/federal.js";
 import { renderAlerts } from "./sections/alerts.js";
 import { renderObits, OBIT_COLOR } from "./sections/obits.js";
-import { renderInspections, INSP_COLOR } from "./sections/inspections.js";
+import { renderInspections, INSP_COLOR, inspectionCard } from "./sections/inspections.js";
 import { renderUnemployment, UNEMP_COLOR } from "./sections/unemployment.js";
 import { renderCommute, COMMUTE_COLOR } from "./sections/commute.js";
 import { renderSky, SKY_COLOR } from "./sections/sky.js";
@@ -151,11 +152,15 @@ function main() {
     videos: load("videos.json", { optional: true }), waste: load("waste.json", { optional: true }),
     drought: load("drought.json", { optional: true }), library: load("library.json", { optional: true }),
     train: load("train.json", { optional: true }), jobs: load("jobs.json", { optional: true }), transit: load("transit.json", { optional: true }), flights: load("flights.json", { optional: true }), ktown: load("ktown.json", { optional: true }), ktv: load("ktv.json", { optional: true }),
-    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), roadready: load("roadready.json", { optional: true }), dmv: load("dmv.json", { optional: true }), dixie: load("dixie.json", { optional: true }), sundial: load("sundial.json", { optional: true }), ev: load("ev.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
+    stocks: load("stocks.json", { optional: true }), gas: load("gas.json", { optional: true }), pickleball: load("pickleball.json", { optional: true }), roadready: load("roadready.json", { optional: true }), dmv: load("dmv.json", { optional: true }), dixie: load("dixie.json", { optional: true }), bonsai: load("bonsai.json", { optional: true }), sundial: load("sundial.json", { optional: true }), ev: load("ev.json", { optional: true }), water: load("water.json", { optional: true }), watersewer: load("watersewer.json", { optional: true }), stormwater: load("stormwater.json", { optional: true }), homeless: load("homeless.json", { optional: true }), food: load("food.json", { optional: true }), roads: load("roads.json", { optional: true }), development: load("development.json", { optional: true }),
   };
   setSat(D.sat); // the little maps' aerial pictures (etl/build_sat.py)
   const sub = (id) => document.querySelector(`#${id} .section-sub`)?.textContent.trim() || "";
-  const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id) });
+  // a place's kitchen inspections at the foot of its window, when it has any (inspections.js inspectionCard; Dec. 30, 2026)
+  const withInsp = (id, render) => (D.inspections?.widgets?.[id] ? (...a) => { const r = render(...a);
+    Promise.resolve(r).then(() => { const sec = document.getElementById(id); if (!sec) return; sec.querySelectorAll(".insp-card").forEach((c) => c.remove());
+      const card = inspectionCard(id, D.inspections); if (card) (sec.querySelector(`#${id}-body`) || sec).append(card); }); return r; } : render);
+  const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id), render: def.render && withInsp(id, def.render) });
   win("people", { title: "People", icon: "people", color: "var(--icon-1)", render: () => renderPeople(D.census, D.budget) });
   win("growth", { title: "Growth & Property", icon: "growth", color: "var(--icon-3)", render: () => renderGrowth(D.property, D.boundaries, D.grid) });
   if (D.zoning && D.zoningGeo) win("land", { title: "Land Use & Zoning", icon: "land", color: "var(--icon-6)", render: () => renderLand(D.zoning, D.zoningGeo) });
@@ -255,6 +260,7 @@ function main() {
   if (D.sundial) win("sundial", { title: D.sundial.name, icon: "sundial", color: D.sundial.color, render: () => renderSundial(D.sundial) });
   win("index", { title: "Index", icon: "book", color: "#8a6d3b", render: renderIndex });
   if (D.dixie) win("dixie", { title: D.dixie.name, icon: "hanger", color: D.dixie.color, render: () => renderDixie(D.dixie) });
+  if (D.bonsai) win("bonsai", { title: D.bonsai.name, icon: "bowl", color: D.bonsai.color, render: () => renderBonsai(D.bonsai) });
   win("alive", { title: "The Site Is Alive", icon: "heart", color: "#d64b3a", render: () => renderAlive() }); // the Heartbeat tile opens it
   if (D.dmv) win("dmv", { title: "NCDMV Near Kannapolis", icon: "idcard", color: "#1f4e8c", render: () => renderDmv(D.dmv, { boundaries: D.boundaries, roads: D.roads }) });
   if (D.roadready) win("roadready", { title: D.roadready.name, icon: "steering", color: D.roadready.color, render: () => renderRoadready(D.roadready) });

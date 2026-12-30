@@ -67,6 +67,7 @@ import { pickleballTile } from "./sections/pickleball.js";
 import { roadreadyTile } from "./sections/roadready.js";
 import { dmvTile } from "./sections/dmv.js";
 import { dixieTile } from "./sections/dixie.js";
+import { bonsaiTile } from "./sections/bonsai.js";
 import { indexTile } from "./sections/siteindex.js";
 import { sundialTile } from "./sections/sundial.js";
 import { foxfireTile } from "./sections/foxfire.js";
@@ -671,6 +672,7 @@ export function tileDefs(data, COLORS) {
     data.venividivici && { id: "venividivici", opens: "venividivici", size: "l", label: "Veni Vidi Vici", build: (size) => vvTile(data.venividivici, size, head) },
     data.southerntea && { id: "southerntea", opens: "southerntea", size: "l", label: "Spilling the Southern Tea", build: (size) => teaTile(data.southerntea, size, head) },
     data.bktea && { id: "bktea", opens: "bktea", size: "l", label: "B&K Tea Cafe", build: (size) => bkTile(data.bktea, size, head) },
+    data.bonsai && { id: "bonsai", opens: "bonsai", size: "l", label: "Bonsai Kitchen", build: (size) => bonsaiTile(data.bonsai, size, head) },
     data.provisions && { id: "provisions", opens: "provisions", size: "l", label: "Provisions on Main", build: (size) => provisionsTile(data.provisions, size, head) },
     made && {
       id: "made", opens: "made", size: "m", label: "Made in Kannapolis",

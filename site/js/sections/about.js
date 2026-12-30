@@ -49,6 +49,7 @@ export function datasets(D) {
     ["Road Ready driver ed classes and prices", "roadready", D.roadready, DAILY, 2],
     ["NCDMV offices, hours, holidays and waits", "dmv", D.dmv, DAILY, 2],
     ["Dixie Cleaners (from the shop's own pages, by hand)", "dixie", D.dixie, "Written once, Dec. 20, 2026", 1],
+    ["Bonsai Kitchen (its own site and posted hours, by hand)", "bonsai", D.bonsai, "Written once, Dec. 30, 2026", 1],
     ["Kannapolis Time (the sundial; the sun worked out in your browser)", "sundial", D.sundial, "Written once, Dec. 19, 2026", null],
     ["Foxfire Lanes hours & prices", "foxfire", D.foxfire, DAILY, 2],
     ["B&K Tea Cafe menu", "bktea", D.bktea, "Machine-parsed", null],

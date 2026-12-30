@@ -26,6 +26,7 @@ UA = USER_AGENT  # the City site accepts an honest, identifying User-Agent (chec
 NS = {"e": "https://www.dnnsoftware.com/dnnevents"}
 MEETING_WORDS = re.compile(r"\b(council|commission|board|committee|meeting|hearing)\b", re.I)
 MIN_SERIES = 3  # merge only real runs of 3+ identical events
+SEASON_GAP_DAYS = 60  # a series' dates this far apart are two seasons (next year's posted early)
 
 
 def is_meeting(o: dict) -> bool:
@@ -282,10 +283,25 @@ def main() -> None:
         groups.setdefault(key, []).append(o)
 
     # Split small groups back into single events.
+    # A run of the same event months later is next year's, not more of this one (Dec. 29, 2026: the City's calendar
+    # posted the Celebration of Lights' 2027 opening night, Dec 4, which joined this year's last two nights as
+    # "3 dates, Dec 29 – Dec 4"): each run apart by more than SEASON_GAP_DAYS stands on its own; a run of two from a
+    # real series stays one, a lone night its own event.
     batches = []
     for items in groups.values():
         merge = len(items) >= MIN_SERIES and not any(is_meeting(o) for o in items)
-        batches.extend([items] if merge else [[o] for o in items])
+        if not merge:
+            batches.extend([[o] for o in items])
+            continue
+        items = sorted(items, key=lambda o: o["start"])
+        runs = [[items[0]]]
+        for o in items[1:]:
+            if (o["start"].date() - runs[-1][-1]["start"].date()).days > SEASON_GAP_DAYS:
+                runs.append([o])
+            else:
+                runs[-1].append(o)
+        for run in runs:
+            batches.extend([run] if len(run) >= 2 else [[o] for o in run])
 
     events = []
     for items in batches:

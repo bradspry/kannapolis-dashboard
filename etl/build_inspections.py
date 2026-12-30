@@ -1,9 +1,11 @@
 """Restaurant inspection grades in Kannapolis (Food & Drink tab; Dec. 6, 2026).
 
 Source: North Carolina's public inspection lookup (CDP, public.cdpehs.com), the "Sanitation Inspection Ratings Lookup"
-the Cabarrus Health Alliance links from its Environmental Health page; Cabarrus County is ESTTST_CTY=13. The page's own
-CSV button (Export to CSV) is used, with its City filter set to KANNAPOLIS: one page load and one export a day, as a
-person would download it. No robots.txt (checked Dec. 6, 2026). The state's DPH Data Portal has dashboards of the same
+the Cabarrus Health Alliance links from its Environmental Health page; Cabarrus County is ESTTST_CTY=13, Rowan County
+ESTTST_CTY=80 (the part of Kannapolis in Rowan: 35 more places that serve food, Bonsai Kitchen among them; added Dec. 30,
+2026, when it was missing). The page's own
+CSV button (Export to CSV) is used, with its City filter set to KANNAPOLIS: one page load and one export a day for each
+county, as a person would download it. No robots.txt (checked Dec. 6, 2026). The state's DPH Data Portal has dashboards of the same
 data but no download.
 
 Kept: places that serve food (restaurants, food stands, mobile food, push carts, meat markets); not child care, group
@@ -17,22 +19,25 @@ import datetime as dt
 import html
 import http.cookiejar
 import io
+import json
 import re
 import time
 import urllib.parse
 import urllib.request
 
-from common import USER_AGENT, log, write_json
+from common import MANUAL, USER_AGENT, log, write_json
 
 URL = "https://public.cdpehs.com/NCENVPBL/ESTABLISHMENT/ShowESTABLISHMENTTablePage.aspx?ESTTST_CTY=13"
+COUNTIES = {"13": "Cabarrus", "80": "Rowan"}  # Kannapolis lies in both
 FOOD = {"1": "Restaurant", "2": "Food stand", "3": "Food truck", "4": "Push cart", "30": "Meat market"}
 
 
-def export(city: str = "KANNAPOLIS") -> str:
+def export(city: str = "KANNAPOLIS", county: str = "13") -> str:
+    url = URL.replace("ESTTST_CTY=13", f"ESTTST_CTY={county}")
     jar = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     headers = {"User-Agent": USER_AGENT}
-    page = op.open(urllib.request.Request(URL, headers=headers), timeout=60).read().decode("utf-8", "replace")
+    page = op.open(urllib.request.Request(url, headers=headers), timeout=60).read().decode("utf-8", "replace")
     form = {}
     for m in re.finditer(r"<input[^>]*>", page):  # the form as the page has it
         tag = m.group(0)
@@ -46,8 +51,8 @@ def export(city: str = "KANNAPOLIS") -> str:
     form["ctl00$PageContent$PREMISE_CITYFilter"] = city
     form["ctl00$PageContent$CSVButton1.x"], form["ctl00$PageContent$CSVButton1.y"] = "8", "8"  # the Export to CSV button
     time.sleep(2)
-    req = urllib.request.Request(URL, data=urllib.parse.urlencode(form).encode(),
-                                 headers={**headers, "Content-Type": "application/x-www-form-urlencoded", "Referer": URL})
+    req = urllib.request.Request(url, data=urllib.parse.urlencode(form).encode(),
+                                 headers={**headers, "Content-Type": "application/x-www-form-urlencoded", "Referer": url})
     with op.open(req, timeout=120) as r:
         if "csv" not in (r.headers.get("Content-Disposition") or "").lower():
             raise RuntimeError("the lookup didn't return its CSV export (did the page change?)")
@@ -62,11 +67,15 @@ def title(s: str) -> str:
 
 
 def main() -> None:
-    try:
-        rows = list(csv.DictReader(io.StringIO(export())))
-    except Exception as e:
-        log(f"inspections: couldn't read the lookup ({e}); keeping the last file")
-        return
+    rows = []
+    for cty, name in COUNTIES.items():
+        try:
+            got = list(csv.DictReader(io.StringIO(export(county=cty))))
+        except Exception as e:
+            log(f"inspections: couldn't read the {name} County lookup ({e}); keeping the last file")
+            return  # never publish half of Kannapolis
+        rows += got
+        time.sleep(2)
     places: dict[str, dict] = {}
     for r in rows:
         kind = (r.get("Establishment Type") or "").split(" - ")[0].strip()
@@ -86,7 +95,15 @@ def main() -> None:
         p["inspections"] = [x for x in p["inspections"] if x["score"]][:6] or p["inspections"][:1]  # the newest few
     out = sorted(places.values(), key=lambda p: p["inspections"][0]["date"], reverse=True)
     log(f"inspections: {len(rows)} Kannapolis inspections in the export, {len(out)} places that serve food")
-    write_json("inspections.json", {"source": URL, "places": out})
+    # the widgets that show a place's inspections (data/manual/inspection_links.json), each id checked against today's list
+    links = {k: v for k, v in json.loads((MANUAL / "inspection_links.json").read_text()).items() if not k.startswith("_")}
+    have = {p["id"] for p in out}
+    for w, recs in links.items():
+        for r in recs:
+            if r["id"] not in have:
+                log(f"inspections: {w}'s inspection record {r['id']} is no longer in the lookup; check data/manual/inspection_links.json")
+    links = {w: [r for r in recs if r["id"] in have] for w, recs in links.items()}
+    write_json("inspections.json", {"widgets": {w: r for w, r in links.items() if r}, "source": URL, "sources": {n: URL.replace("ESTTST_CTY=13", f"ESTTST_CTY={c}") for c, n in COUNTIES.items()}, "places": out})
 
 
 if __name__ == "__main__":

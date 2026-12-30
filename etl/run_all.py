@@ -28,6 +28,7 @@ import build_gem
 import build_made
 import build_cityboards
 import build_dixie
+import build_bonsai
 import build_meetings
 import build_news
 import build_obits
@@ -141,6 +142,7 @@ STEPS = [
     ("dmv", build_dmv.main),  # NCDMV near Kannapolis: the office finder's API (offices, hours, holidays, waits by hour)
     ("roadready", build_roadready.main),  # Road Ready Driving School: prices and driver ed sessions from its public booking page
     ("dixie", build_dixie.main),  # Dixie Cleaners, by hand from the shop's own pages
+    ("bonsai", build_bonsai.main),  # Bonsai Kitchen, by hand from the restaurant's own site and posted hours
     ("sundial", build_sundial.main),  # facts by hand; the sun is worked out in the browser
     ("ev", build_ev.main),  # EIA's monthly NC home electricity price; the cars by hand (data/manual/ev.json)
     ("roads", build_roads.main),

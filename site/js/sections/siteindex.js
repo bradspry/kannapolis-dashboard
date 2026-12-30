@@ -38,7 +38,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Driver's license": [["dmv", "roadready"], "idcard", "#1f4e8c"], "DMV": [["dmv"], "idcard", "#1f4e8c"], "Tag office": [["dmv"], "idcard", "#1f4e8c"], "License plate": [["dmv"], "idcard", "#1f4e8c"], "Car registration": [["dmv"], "idcard", "#1f4e8c"], "Vehicle title": [["dmv"], "idcard", "#1f4e8c"],
   "Loop the Loop": [["parks"], "trail", "#e8892b"],
   "Pickleball": [["pickleball"], "paddle", "#2e8b57"], "Quarry": [["quarry"], "quake", "#8a5a2b"], "Crossword": [["crossword"], "crossword", "#5b4a8a"],
-  "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Library": [["library"], "library", "#8a6d3b"],
+  "Puzzles": [["slide"], "puzzle", "#5b4a8a"], "Sundial": [["sundial"], "sundial", "#b08a4a"], "Sushi": [["bonsai"], "bowl", "#2f8f4e"], "Library": [["library"], "library", "#8a6d3b"],
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],
   "Hall of Fame": [["ncmhof"], "guitar", "#a0522d"], "Dry cleaning": [["dixie"], "hanger", "#1d7a3c"],
   "Missing": [["missing"], "search", "#2f6db5"], "Amber Alert": [["missing"], "search", "#2f6db5"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],

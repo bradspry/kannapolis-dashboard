@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-659 sources.
+663 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -488,6 +488,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Wilkinson Funeral Home (Concord): obituaries (sitemap and each obituary's page)](https://www.wilkinsonfuneralhome.com/obituaries) | Wilkinson Funeral Home | Web page | Kannapolis roots: the newest obituaries, read daily; kept only when one shows a tie to Kannapolis, quoted from it |
 | [Gordon Funeral Home & Crematory (Mt. Pleasant): obituaries (sitemap and each obituary's page)](https://www.gordonfuneralhome.com/obituaries) | Gordon Funeral Home & Crematory | Web page | Kannapolis roots: the newest obituaries, read daily; kept only when one shows a tie to Kannapolis, quoted from it |
 | [North Carolina public inspection lookup (CDP): Cabarrus County food and lodging inspections](https://public.cdpehs.com/NCENVPBL/ESTABLISHMENT/ShowESTABLISHMENTTablePage.aspx?ESTTST_CTY=13) | NC Department of Health and Human Services / Cabarrus Health Alliance | CSV | Every Kannapolis inspection of places that serve food: date, score, grade, name, address, type (the page's own CSV export, City: Kannapolis; read daily); the grade ranges |
+| [North Carolina public inspection lookup (CDP): Rowan County food and lodging inspections](https://public.cdpehs.com/NCENVPBL/ESTABLISHMENT/ShowESTABLISHMENTTablePage.aspx?ESTTST_CTY=80) | NC Department of Health and Human Services / Rowan County Environmental Health | CSV | Every inspection of places that serve food in the Rowan County part of Kannapolis: date, score, grade, name, address, type (the page's own CSV export, City: Kannapolis; read daily) |
 | [Cabarrus Health Alliance: Environmental Health (links the Sanitation Inspection Ratings Lookup)](https://www.cabarrushealth.org/8/Environmental-Health) | Cabarrus Health Alliance | Web page | That the county's inspection results are published in the state's lookup |
 | [U.S. Naval Observatory astronomy API: sun and moon rise/set and moon phases for Kannapolis](https://aa.usno.navy.mil/data/api) | U.S. Naval Observatory | API | Sunset, end of civil twilight, moonrise and moonset, the moon's phase and how much is lit, and the next four phases (read daily); KTV's Local Weather uses the phases for its Moon Phases page and the moon by the temperature at night |
 | [JPL: Approximate Positions of the Planets (Keplerian elements)](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA Jet Propulsion Laboratory | Web page | The orbital elements the planets' positions are computed from: which are up an hour after dark and an hour before dawn |
@@ -669,3 +670,6 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [NCDMV office finder API: GetSearchResults and GetWaitTimes (apps.ncdot.gov/DMV/Locations/api/PublicSearch)](https://apps.ncdot.gov/DMV/Locations/api/PublicSearch/GetFeatureList) | N.C. Division of Motor Vehicles | API | Offices near Kannapolis: names, kinds, addresses, phones, posted hours, services, notes, coordinates; each license office's average wait by hour and yesterday's average wait; read daily |
 | [NCDMV office finder settings (configDMVoffices.data)](https://www.ncdot.gov/dmv/offices-services/locate-dmv-office/Pages/assets/configDMVoffices.data) | N.C. Division of Motor Vehicles | JSON | State holidays the offices close for; offices whose popular times are hidden; office messages |
 | [NCDMV: Online Services](https://www.ncdot.gov/dmv/offices-services/online/Pages/default.aspx) | N.C. Division of Motor Vehicles | Web page | The Online Services NCDMV lists, each linked and counted daily (19 on Dec. 27, 2026) |
+| [Bonsai Kitchen (website, with its kitchen and sushi menu pages)](https://bonsai-kitchen.com) | Bonsai Kitchen | Web page | Address (930 Floyd St), email, dine in / take out / pick up, its promise, photos, and both menu pages with prices (transcribed as written) |
+| [Bonsai Kitchen on Facebook (hours and phone; screenshot provided to the dashboard)](https://www.facebook.com/bonsaikitchennc) | Bonsai Kitchen | Web page | Hours: lunch 11 AM-2 PM and dinner 5-8 PM Monday to Friday, closed Saturday and Sunday; phone 704-934-2141 |
+| [Bonsai Kitchen on Google (hours; screenshot provided to the dashboard)](https://www.google.com/maps/place/930+Floyd+St) | Bonsai Kitchen / Google | Web page | +Kannapolis |

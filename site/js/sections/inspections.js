@@ -62,5 +62,24 @@ export function renderInspections(d) {
     h("section", { class: "card" }, h("h3", {}, `Every Kannapolis restaurant (${places.length})`), input,
       h("table", { class: "ig-table" }, h("thead", {}, h("tr", {}, h("th", {}, "Grade"), h("th", {}, "Place"), h("th", {}, "Last inspected"))), tbody),
       h("p", { class: "tile-meta" }, "Restaurants, food stands, food trucks, push carts and meat markets in Kannapolis, with their latest scores and the ones before. From North Carolina's ",
-        ext(d.source, "public inspection lookup"), " (the Sanitation Inspection Ratings Lookup the Cabarrus Health Alliance links), read daily. The full reports, with each violation, open there: search the place's name.")));
+        "public inspection lookup, for ", ext(d.sources?.Cabarrus || d.source, "Cabarrus County"), d.sources?.Rowan ? [" and ", ext(d.sources.Rowan, "Rowan County"), " (Kannapolis lies in both)"] : null,
+        " (the Sanitation Inspection Ratings Lookup the Cabarrus Health Alliance links), read daily. The full reports, with each violation, open there: search the place's name.")));
+}
+
+/** A widget's own kitchen inspections (Dec. 30, 2026: "add inspections to other food and other establishments"): the
+ *  places data/manual/inspection_links.json ties to it, each with its scores newest first, linked to Restaurant Grades.
+ *  Added to the foot of its window by main.js; null when it has none. */
+export function inspectionCard(widget, d) {
+  const recs = (d?.widgets?.[widget] || []).map((r) => ({ ...r, p: (d.places || []).find((p) => p.id === r.id) })).filter((r) => r.p);
+  if (!recs.length) return null;
+  const md = (x) => new Date(`${x}T12:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const sc = (n) => (n % 1 ? n.toFixed(1) : n.toFixed(0));
+  const one = recs.length === 1;
+  return h("section", { class: "card insp-card" }, h("h3", {}, "Kitchen inspections"),
+    h("div", { class: one ? "" : "insp-grid" }, recs.map(({ p, label }) => h("div", {},
+      one && !label ? null : h("div", { class: "mini-head" }, label || p.name),
+      h("ul", { class: "gem-prices", role: "list" }, p.inspections.filter((x) => x.score).slice(0, one ? 6 : 3).map((x) =>
+        h("li", {}, h("span", {}, md(x.date)), h("b", {}, `${x.grade ? `${x.grade} · ` : ""}${sc(x.score)}`))))))),
+    h("p", { class: "tile-meta" }, `From North Carolina's public inspection lookup, as ${one ? `“${recs[0].p.name}, ${recs[0].p.address}”` : "the state lists them"}. A is 90 or more. Every Kannapolis restaurant: `,
+      h("a", { href: "#inspections" }, "Restaurant Grades"), "."));
 }

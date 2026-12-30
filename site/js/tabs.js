@@ -32,7 +32,7 @@ export const DEFAULT_MEMBERS = {
     "events", "parade", "parks", "sundial", "gem", "swanee", "shuttle", "job-city"],
   schools: ["winterbreak", "districts", "kcs", "ccs", "rss", "rccc", "kcsboard", "ccsboard", "rssboard", "homeless", "school-bus", "job-kcs", "job-ccs", "job-rss"], // the district calendar, its students, and work in the schools
   news: ["compass", "alerts", "missing", "quarry", "news", "notices", "obits", "sky", "crossword", "slide"], // local reporting first, then the City's own announcements
-  food: ["bktea", "girlgrind", "venividivici", "whataburger", "provisions", "eatcakes", "southerntea", "made", "gaelicalley", "douglas", "editions", "cookcattle", "spicetea", "inspections", "ccm", "food"], // Food Resources last: food help (also on City, Community)
+  food: ["bktea", "girlgrind", "venividivici", "whataburger", "bonsai", "provisions", "eatcakes", "southerntea", "made", "gaelicalley", "douglas", "editions", "cookcattle", "spicetea", "inspections", "ccm", "food"], // Food Resources last: food help (also on City, Community)
   fun: ["weather", "gem", "swanee", "oldarmor", "baseball", "parks", "trails", "sundial", "events", "parade", "romanda", "marlowe", "clinton", "joedavis", "ncmhof", "ktv", "ktown", "editions", "library", "putthaus", "pickleball", "foxfire", "skateland"],
   jobs: ["school-bus", "unemployment", "stocks"], // plus every employer widget (job-*): see defaultMembers
   shopping: ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "cookcattle", "spicetea", "editions", "provisions", "bktea", "girlgrind", "eatcakes", "ktownmerch", "oldarmormerch", "marketplace", "pickers", "surcee", "falls", "dixie"],

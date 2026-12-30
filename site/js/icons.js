@@ -67,6 +67,7 @@ const PATHS = {
   cup: '<path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8z"/><path d="M5 8h14M13 8l2-6"/><circle cx="10" cy="16" r=".8"/><circle cx="13.5" cy="17" r=".8"/><circle cx="12" cy="13.5" r=".8"/>',
   sundial: '<circle cx="12" cy="12" r="9"/><path d="M12 12 9.5 4.5 12 3l2.5 1.5Z"/><path d="M12 12l4.5 3.5" stroke-width="2.6" opacity=".45"/>', // a sundial from above: the dial, the blade and its shadow
   hanger: '<path d="M12 3.5a2 2 0 1 1 2 2c-1 0-2 .6-2 1.8V9"/><path d="M12 9 2.5 16.5a1.2 1.2 0 0 0 .8 2.1h17.4a1.2 1.2 0 0 0 .8-2.1Z"/>',
+  bowl: '<path d="M3 11.5h18a9 9 0 0 1-18 0Z"/><path d="M9 20.5h6"/><path d="m13 9 8-6M10 9l9-7.5"/>', // a rice bowl with chopsticks (Bonsai Kitchen)
   utensils: '<path d="M6 3v6.5a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 3v18"/><path d="M17.5 21V3c-2.2 1-3.5 3.6-3.5 7.2 0 2.2 1.2 3.3 3.5 3.3"/>',
   dollar: '<circle cx="12" cy="12" r="9"/><path d="M15 9.3c-.5-1.1-1.7-1.8-3-1.8-1.7 0-3 .9-3 2.2 0 3.1 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.7-3.1-1.8M12 6v1.5M12 16.5V18"/>',
   paddle: '<path d="M14.2 3.4a5.6 5.6 0 0 1 6.4 6.4c-.4 2.5-2.6 4.4-5.1 4.8l-2.6.4-1.9-1.9-1.9-1.9.4-2.6c.4-2.5 2.3-4.7 4.7-5.2Z"/><path d="m9.1 11.4 3.5 3.5L6 21.5 2.5 18Z"/><circle cx="6.2" cy="5.6" r="1.8"/>', // a pickleball paddle and ball

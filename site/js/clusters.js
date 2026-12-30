@@ -42,7 +42,7 @@ const day = (d, o = { weekday: "long", month: "short", day: "numeric" }) => d.to
 const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const DOWNTOWN = ["eatcakes", "spicetea", "ellestique", "falls", "jems", "cardiacs", "lennon", "halfmoon"]; // West Ave and South Main
 const AROUND = ["girlgrind", "surcee", "sweetest", "cookcattle", "dixie", "marketplace", "ktownmerch", "oldarmormerch"];
-const EAT = ["eatcakes", "girlgrind", "editions", "provisions", "bktea", "southerntea", "gaelicalley", "douglas", "venividivici", "whataburger"];
+const EAT = ["bonsai", "eatcakes", "girlgrind", "editions", "provisions", "bktea", "southerntea", "gaelicalley", "douglas", "venividivici", "whataburger"];
 // a Right now or Coming up item, by its words (the app's own lines, so a lead-in never says something they don't)
 const nowLine = (re) => [...document.querySelectorAll(".now-item")].map((b) => b.textContent.trim()).find((t) => re.test(t));
 const cdLine = (re) => [...document.querySelectorAll(".cd-item")].map((b) => [b.querySelector(".cd-label")?.textContent, b.querySelector("b")?.textContent]).find(([l]) => re.test(l || ""));
@@ -1330,13 +1330,13 @@ const neon = (id, i = 0) => { const p = NEON[id]; return p ? `--l1:${readable(sh
 function packChapter(els, { leadRight = false, leadMid = false } = {}) {
   const C = 4;
   const dim = (el) => { const z = (el.className.match(/size-(\w+)/) || [])[1];
-    return z === "xl" ? [[4, 2], [3, 2]] : z === "l" ? [[2, 2]] : z === "m" ? [[2, 1]] : z === "tall" ? [[1, 2]] : [[1, 1]]; };
-  const attempt = (order, lw = 1, mid = leadMid) => {
+    return z === "xl" ? [[4, 2], [3, 2]] : z === "l" ? [[2, 2]] : z === "m" ? [[2, 1]] : z === "tall" ? (el.dataset.rows === "3" ? [[1, 3]] : [[1, 2]]) : [[1, 1]]; };
+  const attempt = (order, lw = 1, mid = leadMid, lh = 2) => {
     const cells = [], at = (r, c) => (cells[r] || [])[c];
     const set = (r, c, v) => { while (cells.length <= r) cells.push(Array(C).fill(null)); cells[r][c] = v; };
     const free = (r, c, w, hh) => { for (let y = r; y < r + hh; y++) for (let x = c; x < c + w; x++) if (x >= C || at(y, x)) return false; return true; };
     const put = (name, r, c, w, hh) => { for (let y = r; y < r + hh; y++) for (let x = c; x < c + w; x++) set(y, x, name); };
-    put("st", 0, mid ? 1 : leadRight ? C - lw : 0, lw, 2); // middle: from the second column of four
+    put("st", 0, mid ? 1 : leadRight ? C - lw : 0, lw, lh); // middle: from the second column of four; three rows when that fills a gap
     const kept = [];
     for (const el of order) {
       // the earliest place any of its shapes fits (an extra large one beside the lead-in rather than below it)
@@ -1358,7 +1358,7 @@ function packChapter(els, { leadRight = false, leadMid = false } = {}) {
         if (dir === "v" && x >= sp.c0 && x <= sp.c1 && Array.from({ length: sp.c1 - sp.c0 + 1 }, (_, k) => !at(y, sp.c0 + k)).every(Boolean)) { for (let k = sp.c0; k <= sp.c1; k++) set(y, k, n); if (n !== "st") stretch += sp.c1 - sp.c0 + 1; grown = true; break; } }
       if (!grown) { set(y, x, "."); holes++; }
     }
-    return { cells, kept, holes, cost: holes * 1000 + stretch + (lw - 1) * 1.5 }; // a stretched tile grows its pictures; a wide lead-in costs a little too
+    return { cells, kept, holes, cost: holes * 1000 + stretch + (lw - 1) * 1.5 + (lh - 2) * 0.5 }; // a stretched tile grows its pictures; a wide lead-in costs a little too
   };
   // the tab's order first; if that leaves a gap, other orders (biggest first, then each tile moved to the front), the
   // first with none
@@ -1367,7 +1367,7 @@ function packChapter(els, { leadRight = false, leadMid = false } = {}) {
   // and the lead-in two columns wide, when that saves stretching tiles (a chapter of large tiles)
   let best = null;
   // in the middle only when that leaves nothing blank; else at its side
-  for (const m of leadMid ? [true, false] : [false]) { for (const lw of [1, 2]) for (const o of orders) { const a = attempt(o, lw, m); if (!best || a.cost < best.cost) best = a; if (!a.cost) break; } if (best && !best.holes) break; }
+  for (const m of leadMid ? [true, false] : [false]) { for (const lw of [1, 2]) for (const lh of els.some((el) => el.dataset.rows === "3") ? [2, 3] : [2]) for (const o of orders) { const a = attempt(o, lw, m, lh); if (!best || a.cost < best.cost) best = a; if (!a.cost) break; } if (best && !best.holes) break; }
   best.kept.forEach((el) => el.style.setProperty("--a", `t${els.indexOf(el)}`));
   return { areas: best.cells.map((row) => `"${row.join(" ")}"`).join(" "), kept: best.kept };
 }
@@ -1530,8 +1530,10 @@ function chapterPage(c) {
   const sections = groups.map((g, gi) => {
     const hot = g.rows.filter((r) => (T[r.t.id]?.score || 0) >= GROW).sort((a, b) => T[b.t.id].score - T[a.t.id].score)[0];
     const els = g.rows.map((r) => {
-      const grow = hot && r === hot, size = grow && ["s", "m"].includes(r.size) ? "l" : r.size;
+      // a chapter's `tall` widgets (pulse.js: Shows & Events' Upcoming Events) take one column, two rows or more, on the page
+      const grow = hot && r === hot, size = grow && ["s", "m"].includes(r.size) ? "l" : !grow && g.ch.tall?.includes(r.t.id) && !matchMedia("(max-width: 720px)").matches ? "tall" : r.size;
       const el = buildTile(r.t, size); if (!el) return null;
+      if (size === "tall" && g.ch.tall?.includes(r.t.id)) el.dataset.rows = "3"; // the full height of its chapter
       if (grow) { el.classList.add("cl-hot-tile"); el.prepend(h("span", { class: "cl-hot-tag" }, "Right now")); }
       return el;
     }).filter(Boolean);

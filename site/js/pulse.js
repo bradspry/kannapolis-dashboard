@@ -734,6 +734,7 @@ export const NEW_WIDGETS = {
   sundial: "2026-12-19",
   pickleball: "2026-12-19",
   dixie: "2026-12-20",
+  bonsai: "2026-12-30",
   quarry: "2026-12-19",
   eatcakes: "2026-12-18",
   crossword: "2026-12-15",
@@ -785,10 +786,10 @@ export const STORIES = {
         // drink together, a dozen of them taking turns week to week (Surcee always). Cyber Monday keeps its own list.
         1: { name: "Marketing Monday", blurb: "Kannapolis businesses to shop, eat and drink at this week", leads: true, notDuring: true, cap: 12,
           ids: ["surcee", "ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "falls", "cookcattle", "spicetea", "editions", "marketplace", "pickers", "ktownmerch", "oldarmormerch", "dixie",
-            "bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
+            "bktea", "girlgrind", "eatcakes", "bonsai", "venividivici", "whataburger", "provisions", "southerntea", "made", "gaelicalley", "douglas"] } } },
     // Weekends only: the Food & Drink tab's places, after Sights & Sounds (the rest of the week they share Shop & Eat Local).
     { id: "eatdrink", name: "Eat & Drink", blurb: "Coffee, tea, a deli, a drive-in, a brewery, a winery and an Irish pub", ids: [], noSmall: true, cap: 6, rotate: true, tab: "food",
-      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "eatcakes", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
+      weekday: WEEKEND({ ids: ["bktea", "girlgrind", "eatcakes", "bonsai", "venividivici", "whataburger", "provisions", "made", "gaelicalley", "douglas", "southerntea"], weekend: 2 }) },
     { id: "around", name: "Getting Around", blurb: "Traffic, trains, buses, gas and roads", ids: ["parade-roads", "incidents", "train", "gas", "rider", "paratransit", "shuttle", "flights", "roads", "roadready", "dmv"], cap: 6, guest: 1, tab: "transportation", // `guest`: one of its widgets Home doesn't usually carry visits each day, taking turns (Dec. 8, 2026)
       // Getting Around Thursday (Dec. 7, 2026): every Thursday how Kannapolis gets around leads Home, Commuting first
       weekday: { 4: { name: "Getting Around Thursday", blurb: "Where Kannapolis commutes, and the trains, buses, gas and roads that get it there", leads: true,
@@ -888,7 +889,7 @@ export const STORIES = {
     // and browse cluster on entertainment. I want KTV in it's own cluster. Then a Literary Pursuits cluster with Editions and Library")
     { id: "ktv", name: "KTV", blurb: "Kannapolis' own videos as cable channels, on a vintage TV", ids: ["ktv"], big: ["ktv"], fixed: true, leads: true },
     { id: "literary", name: "Literary Pursuits", blurb: "A Downtown bookstore and coffee bar, and the library", ids: ["editions", "library"] },
-    { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee", "oldarmor"], big: ["gem"] }, // Old Armor fills the fourth spot (Dec. 13, 2026)
+    { id: "shows", name: "Shows & Events", blurb: "Movies, live shows and what's on around town", ids: ["events", "parade", "gem", "swanee", "oldarmor"], big: ["gem"], tall: ["events"] }, // Old Armor fills the fourth spot (Dec. 13, 2026); Upcoming Events tall on the page, its list down the side, so nothing stretches into blank space (Dec. 29, 2026: "lots of wasted space")
     { id: "lens", name: "Kannapolis Lens", blurb: "Kannapolis through a local photographer's camera: David's newest photos", ids: ["romanda"], xl: ["romanda"], phoneTall: ["romanda"] },
     // Hometown Music (Dec. 14, 2026): Kannapolis' own musicians, starting with Kameron Marlowe
     { id: "hometown", name: "Hometown Music", blurb: "Kannapolis' own musicians: new music, videos and shows", ids: ["marlowe", "clinton", "joedavis"], xl: ["marlowe", "clinton", "joedavis"], phoneTall: ["marlowe", "clinton", "joedavis"], fixed: true },
@@ -900,7 +901,7 @@ export const STORIES = {
   // Food & Drink: where to get coffee or tea, a meal, a beer, and food to cook at home.
   food: [
     { id: "coffee", name: "Coffee & Tea", blurb: "Bubble tea, coffee and fizzy drinks, a cozy cafe on North Main, and a bookstore coffee bar", ids: ["bktea", "girlgrind", "venividivici", "editions"], noSmall: true },
-    { id: "eat", name: "Eat", blurb: "A hometown drive-in, a deli market and a Downtown bakery", ids: ["whataburger", "provisions", "eatcakes", "southerntea"], big: ["provisions"], noSmall: true },
+    { id: "eat", name: "Eat", blurb: "A hometown drive-in, a deli market, a Downtown bakery and sushi and hibachi", ids: ["bonsai", "whataburger", "provisions", "eatcakes", "southerntea"], big: ["provisions"], noSmall: true },
     { id: "drink", name: "Winery, Brewery & Pub", blurb: "Wine and beer made in Kannapolis, and an Irish pub on Main Street", ids: ["made", "gaelicalley", "douglas"], big: ["made", "gaelicalley", "douglas"], allLarge: true, fixed: true },
     { id: "pantry", name: "From the Farm & Pantry", blurb: "Farm-raised beef and eggs, spices and teas to cook with", ids: ["cookcattle", "spicetea"], noSmall: true },
     { id: "grades", name: "Restaurant Grades", blurb: "Health inspections at Kannapolis restaurants: the newest, and every place's latest grade", ids: ["inspections"], big: ["inspections"] },

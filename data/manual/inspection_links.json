@@ -1,0 +1,18 @@
+{
+  "_note": "Which widgets show which places' health inspections (the State ID# in North Carolina's public inspection lookup; data/generated/inspections.json). Matched by hand on name and address, Dec. 30, 2026. A label says what the record is when its name differs from the widget's. Not in the lookup as places that serve food (checked Dec. 30, 2026, both counties): Gaelic Alley, Girl Grind, Editions, B&K Tea, Eat Cakes, Douglas Vineyards, the Gem and Swanee theatres, Putthaus, Veni Vidi Vici.",
+  "bonsai": [{ "id": "2080011054" }],
+  "provisions": [{ "id": "2013011701" }],
+  "whataburger": [{ "id": "2080010135" }],
+  "foxfire": [{ "id": "2080010049", "label": "Foxfire Lanes' snack bar" }],
+  "skateland": [{ "id": "2080010110", "label": "Skateland's snack bar" }],
+  "oldarmor": [{ "id": "2013030100", "label": "Armor Grille, the food truck at 211 West Ave" }],
+  "baseball": [
+    { "id": "2013020465", "label": "Main kitchen" },
+    { "id": "2013020466", "label": "First base concessions" },
+    { "id": "2013020467", "label": "Third base concessions" },
+    { "id": "2013020543", "label": "Centerfield concession stand" },
+    { "id": "2013040099", "label": "Philly cart" },
+    { "id": "2013040137", "label": "Sausage cart" },
+    { "id": "2013040100", "label": "Nachos cart" }
+  ]
+}
