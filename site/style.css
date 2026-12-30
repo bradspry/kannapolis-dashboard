@@ -8197,9 +8197,15 @@ html[data-bg="bursts"] body::before {
   .cl-grid .tile-w:has(.pc-clocks) .gl-big, .cl-grid .tile-w:has(.pc-clocks) .gl-label { max-width: calc(100% - 116px); }
 }
 /* KTV: after 30 s of watching untouched, the cable box goes away and the screen takes the page (Dec. 29, 2026) */
-.os-window.win-full .kv-set { transition: width .45s ease; }
-.os-window.win-full .kv-set.kv-zen { width: min(100%, (100dvh - 32px) * 4 / 3, 1860px); }
-.kv-set.kv-zen .kb { display: none; }
-.kv-set:not(.kv-zen) .kb { animation: kb-back .35s ease; }
-@keyframes kb-back { from { opacity: 0; transform: translateY(12px); } }
-@media (prefers-reduced-motion: reduce) { .os-window.win-full .kv-set { transition: none; } .kv-set:not(.kv-zen) .kb { animation: none; } }
+#ktv-body .kv-set .kv { transform-origin: 50% 0; transition: transform .45s ease; }
+#ktv-body .kv-set.kv-zen .kv { transform: translateX(var(--zx, 0)) scale(var(--zs, 1)); z-index: 2; }
+#ktv-body .kv-set .kb { transition: opacity .3s ease, transform .3s ease, visibility 0s; }
+#ktv-body .kv-set.kv-zen .kb { opacity: 0; transform: translateY(12px); visibility: hidden; pointer-events: none; transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
+@media (prefers-reduced-motion: reduce) { #ktv-body .kv-set .kv, #ktv-body .kv-set .kb { transition: none; } }
+/* KTV's TV covers the whole screen: the page behind it stops drawing (Home's star chart, its dials and fades) once the
+   window has zoomed open, and shows again the moment it starts to close (Dec. 29, 2026: the weather crawl stuttered) */
+#main { transition: visibility 0s; }
+html.win-full-open #main { visibility: hidden; transition: visibility 0s .6s; }
+/* the guide's scrolling schedule rests while a channel is on, out of sight */
+.kv.tuned .kv-reel { animation-play-state: paused; }
+

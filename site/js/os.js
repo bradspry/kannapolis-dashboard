@@ -866,6 +866,7 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   fullWake();
   dialog.append(document.getElementById("tooltip")); // the modal's top layer would cover a page-level tooltip
   document.documentElement.classList.add("win-open");
+  document.documentElement.classList.toggle("win-full-open", !!w.full); // the page behind a full-screen window stops drawing (style.css)
   if (!rendered.has(id)) renderWindow(id);
   toTop(at); // `at`: open at that part of the window instead (a link to one chart in it)
   zoom(openerTile, false);
@@ -960,6 +961,7 @@ export function closeWindow({ animate = true, pop = true } = {}) {
   const id = openId;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   clearTimeout(idleT); dialog.classList.remove("win-idle");
+  document.documentElement.classList.remove("win-full-open"); // the page shows again before the zoom-out
   dialog.dispatchEvent(new Event("closing")); // before the zoom-out: a player lifted above the window (councilmeeting.js) goes home now
   stopMedia(id);
   const finish = () => {

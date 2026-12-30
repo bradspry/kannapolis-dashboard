@@ -380,7 +380,12 @@ function cgDraw() {
       const tk = box.querySelector(".kw-tk");
       // the words twice, end to end, sliding half their length and starting over: a crawl with no gap. New words wait
       // for the loop to come round, so it never jumps; the speed is the same on any size screen
-      const set = () => { const t = `${wxTicker()}  \u2022  `; tk.dataset.t = t; tk.textContent = t + t; tk.style.animationDuration = `${(tk.offsetWidth / 2 / (tk.parentElement.offsetWidth * 0.08)).toFixed(1)}s`; };
+      const set = () => {
+        const t = `${wxTicker()}  \u2022  `; tk.dataset.t = t; tk.textContent = t + t;
+        // restarted from the start with its new length's speed: changing the speed of a running crawl jumps it partway (Dec. 29, 2026)
+        tk.style.animation = "none"; void tk.offsetWidth; tk.style.animation = "";
+        tk.style.animationDuration = `${(tk.offsetWidth / 2 / (tk.parentElement.offsetWidth * 0.08)).toFixed(1)}s`;
+      };
       set(); tk.addEventListener("animationiteration", () => { if (tk.dataset.t !== `${wxTicker()}  \u2022  `) set(); });
     }
     const same = box.dataset.i === String(i) && box.dataset.n === String(n), kept = !same && pages[i].keep && pages[i].keep === box.dataset.keep;
@@ -691,7 +696,17 @@ function zenWatch(body) {
     clearTimeout(S.zenT);
     if (!set) return;
     set.classList.remove("kv-zen");
-    S.zenT = setTimeout(() => { if (set.isConnected && alive() && !S.off) set.classList.add("kv-zen"); }, ZEN_MS);
+    S.zenT = setTimeout(() => {
+      if (!set.isConnected || !alive() || S.off) return;
+      // the screen grows by scaling, not resizing: a resize lays out the whole TV every frame and stuttered the weather
+      // crawl (Dec. 29, 2026); the box fades where it stands, so nothing on the page moves
+      const tv = set.querySelector(".kv"), r = tv.getBoundingClientRect(), win = set.closest("dialog");
+      const room = (win ? win.clientHeight : innerHeight) - r.top - 16, wide = (win ? win.clientWidth : innerWidth) - 16;
+      const scale = Math.max(1, Math.min(wide / r.width, room / r.height, 1860 / r.width));
+      set.style.setProperty("--zs", scale.toFixed(4));
+      set.style.setProperty("--zx", `${((win ? win.clientWidth : innerWidth) / 2 - (r.left + r.width / 2)).toFixed(1)}px`);
+      set.classList.add("kv-zen");
+    }, ZEN_MS);
   };
   if (!win.kvZen) {
     win.kvZen = true;
