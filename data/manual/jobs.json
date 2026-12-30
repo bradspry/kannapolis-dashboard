@@ -229,12 +229,11 @@
     },
     {
       "slug": "rccc",
-      "weekly": true,
       "name": "Rowan-Cabarrus Community College",
       "sector": "colleges",
       "scraper": "rccc.RCCCScraper",
       "where": "Rowan & Cabarrus counties",
-      "careers": "https://rcccjobs.com/postings/search",
+      "careers": "https://www.schooljobs.com/careers/rccc",
       "logo": "photos/local/jobs/rccc.png",
       "logo_source": "https://www.rccc.edu/wp-content/uploads/2019/01/rccc_550_logo-1.png",
       "color": "#1a316a",

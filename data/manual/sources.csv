@@ -147,7 +147,7 @@ job_rss,Rowan-Salisbury Schools careers site,Rowan-Salisbury Schools,Web page,ht
 job_atrium,Atrium Health careers site,Atrium Health,Web page,https://careers.advocatehealth.org/,"Job openings (Kannapolis), read weekly",job-atrium
 job_cha,Cabarrus Health Alliance careers site,Cabarrus Health Alliance,Web page,https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=c25f2dd9-f40c-43eb-98d8-7e82e7033050&ccId=19000101_000001,"Job openings (Cabarrus County), read weekly",job-cha
 job_monarch,Monarch careers site,Monarch,Web page,https://monarch.wd5.myworkdayjobs.com/en-US/Monarch/jobs?locations=8e87b040b5ea012a1daffb06f70184b6,"Job openings (Concord), read daily",job-monarch
-job_rccc,Rowan-Cabarrus Community College careers site,Rowan-Cabarrus Community College,Web page,https://rcccjobs.com/postings/search,"Job openings (Rowan & Cabarrus counties), read weekly",job-rccc
+job_rccc,Rowan-Cabarrus Community College careers site (SchoolJobs),Rowan-Cabarrus Community College,Web page,https://www.schooljobs.com/careers/rccc,"Job openings (Rowan & Cabarrus counties), read weekly",job-rccc
 job_uncc,UNC Charlotte careers site,UNC Charlotte,Web page,https://jobs.charlotte.edu/postings/search,"Job openings (Charlotte), read weekly",job-uncc
 job_unc,UNC Chapel Hill careers site,UNC Chapel Hill,Web page,https://unc.peopleadmin.com/postings/search,"Job openings (N.C. Research Campus, Kannapolis), read weekly",job-unc
 job_ncstate,NC State careers site,NC State,Web page,https://jobs.ncsu.edu/postings/search,"Job openings (N.C. Research Campus, Kannapolis), read weekly",job-ncstate

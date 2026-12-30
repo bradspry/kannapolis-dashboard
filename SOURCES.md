@@ -158,7 +158,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Atrium Health careers site](https://careers.advocatehealth.org/) | Atrium Health | Web page | Job openings (Kannapolis), read weekly |
 | [Cabarrus Health Alliance careers site](https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=c25f2dd9-f40c-43eb-98d8-7e82e7033050&ccId=19000101_000001) | Cabarrus Health Alliance | Web page | Job openings (Cabarrus County), read weekly |
 | [Monarch careers site](https://monarch.wd5.myworkdayjobs.com/en-US/Monarch/jobs?locations=8e87b040b5ea012a1daffb06f70184b6) | Monarch | Web page | Job openings (Concord), read daily |
-| [Rowan-Cabarrus Community College careers site](https://rcccjobs.com/postings/search) | Rowan-Cabarrus Community College | Web page | Job openings (Rowan & Cabarrus counties), read weekly |
+| [Rowan-Cabarrus Community College careers site (SchoolJobs)](https://www.schooljobs.com/careers/rccc) | Rowan-Cabarrus Community College | Web page | Job openings (Rowan & Cabarrus counties), read weekly |
 | [UNC Charlotte careers site](https://jobs.charlotte.edu/postings/search) | UNC Charlotte | Web page | Job openings (Charlotte), read weekly |
 | [UNC Chapel Hill careers site](https://unc.peopleadmin.com/postings/search) | UNC Chapel Hill | Web page | Job openings (N.C. Research Campus, Kannapolis), read weekly |
 | [NC State careers site](https://jobs.ncsu.edu/postings/search) | NC State | Web page | Job openings (N.C. Research Campus, Kannapolis), read weekly |

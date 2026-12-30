@@ -16,9 +16,10 @@ Each opening also carries first_seen: the date a harvest first found it (matched
 title and location when there's no URL), carried forward from the previous jobs.json. Openings already listed
 when tracking began (tracking_since) have no first_seen, so the first run doesn't call everything new.
 Note: the robots.txt of governmentjobs.com (City of Kannapolis, Cabarrus County), PeopleAdmin (UNC
-Charlotte, RCCC, UNC, NC State, App State, UNCG) and UltiPro (Standard Process) asks automated
-clients not to fetch; they're harvested anyway, once a week, by the owner's decision (Nov 2026): those nine are
-marked "weekly" in data/manual/jobs.json and left out of the daily run (Dec 2026: everyone else daily)."""
+Charlotte, UNC, NC State, App State, UNCG) and UltiPro (Standard Process) asks automated
+clients not to fetch; they're harvested anyway, once a week, by the owner's decision (Nov 2026): those eight are
+marked "weekly" in data/manual/jobs.json and left out of the daily run (Dec 2026: everyone else daily). RCCC left
+PeopleAdmin for SchoolJobs (no robots.txt) in Dec. 2026 and is read daily."""
 from __future__ import annotations
 
 import urllib.request
@@ -169,10 +170,12 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             continue
         if (only and slug not in only) or (daily and emp.get("weekly")):
             if slug in prev:
-                out.append({**emp, **{k: prev[slug][k] for k in ("jobs", "fetched", "error") if k in prev[slug]}})
+                out.append({**emp, **{k: prev[slug][k] for k in ("jobs", "fetched", "error", "last_good") if k in prev[slug]}})
             continue
         t0 = time.time()
-        had = len(prev.get(slug, {}).get("jobs", []))
+        # the last good count, remembered through a week of failed reads after its old openings are dropped (Dec. 30, 2026:
+        # RCCC moved its job board on Dec. 6; once its 10 old openings were dropped, "0, 0 last time" looked normal)
+        had = len(prev.get(slug, {}).get("jobs", [])) or prev.get(slug, {}).get("last_good", 0)
 
         def read():
             jobs = harvest(emp["scraper"])
@@ -199,6 +202,8 @@ def main(only: list[str] | None = None, daily: bool = False) -> None:
             fresh = age is not None and age <= STALE_DAYS
             keep = old.get("jobs", []) if fresh else []
             row = {**emp, "jobs": keep, "fetched": old.get("fetched"), "error": f"{type(e).__name__}: {e}"[:300]}
+            if had:
+                row["last_good"] = had  # so a sudden zero stays a failure after the old openings are dropped
             # the employer says its job board is down: say so, in its words, with its own way in; no old openings. If its page
             # can't be read this time (lowesfoods.com often times out), the notice from the last read stands.
             note = site_notice(emp) or old.get("notice")

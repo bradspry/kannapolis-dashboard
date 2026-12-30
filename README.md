@@ -665,6 +665,7 @@ Every scheduled workflow (data, news, jobs, gas and the deploy) ends by running 
 - When every workflow runs clean, the issue closes itself. The next failure reopens it.
 - **Waiting a day.** A source that couldn't be read keeps its last good copy and usually heals by the next run (a feed's 503, a slow county site). So it's reported only once it has failed for about a day: 20 hours, with first-failure times kept in the issue's body.
 - **At once.** A crashed run, and the hand-kept notices below, are reported right away.
+- **A sudden zero.** A Jobs employer that had 3 or more openings and reads 0 counts as a failure, not a filled board. Its last good count is kept even after a week of failures drops its old openings, so the zero keeps being reported until someone looks (RCCC moved its board on Dec. 6, 2026, and once its old openings were dropped, its zero went quiet).
 - **Known outages.** An employer whose own careers page says its job board is down (Lowes Foods, since Dec. 2026) isn't a failure. Its notice is kept and shown.
 - Notices that a hand-kept snapshot changed (posted hours and the like) aren't included.
 - The repository is public, so the site's secrets are blanked out of every message.
