@@ -3665,6 +3665,9 @@ body.card-mode:has(.card-portrait) { overflow: auto; } /* taller than most brows
 .fp-by { font-style: italic; font-family: "Libre Caslon Text", Georgia, serif; font-size: 13px; }
 .fp-more, .fp-date { font-family: Inter, system-ui, sans-serif; font-size: 11.5px; color: var(--ink-2); }
 .fp-more { margin: 6px 0 0; }
+.fp-figure { margin: 4px 0 8px; }
+.fp-figure .fp-pic { margin: 0; }
+.fp-photocredit { font-family: Inter, system-ui, sans-serif; font-size: 11.5px; color: var(--ink-2); text-align: right; margin: 3px 0 0; }
 .fp-pic { display: block; margin: 4px 0 8px; }
 .fp-pic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: saturate(.92) contrast(1.02); }
 .fp-pic.big img { aspect-ratio: 2 / 1; max-height: 440px; }
@@ -5028,6 +5031,21 @@ a.bb-event { text-decoration: none; color: inherit; } a.bb-event:hover .bb-next-
 .fp-puzzle-btn { background: none; border: 0; padding: 0; margin: 0; color: inherit; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; width: 100%; }
 .fp-puzzle .cw-mini { max-width: 220px; margin: 8px 0 2px; }
 .fp-stack { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.fp-stack > section { margin-bottom: 0; } /* the gap spaces them, not the page's section margin */
+/* Police Dispatch Calls on the front page: a band across the page, the kinds as agate in columns, dots leading to each count */
+.fp-police-row { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: 32px; padding-top: 4px; }
+.fp-police-head .fp-h4 { font-size: 19px; }
+.fp-agate { list-style: none; margin: 0; padding: 0; columns: 2 220px; column-gap: 32px; column-rule: 1px solid var(--hair);
+  font-family: Inter, system-ui, sans-serif; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.fp-agate li { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--hair); break-inside: avoid; }
+.fp-agate span { display: flex; flex: 1; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.fp-agate span::after { content: ""; flex: 1; border-bottom: 1.5px dotted var(--ink-2); min-width: 12px; }
+.fp-agate b { font-weight: 700; }
+@media (max-width: 860px) { /* phones: headline, the table, then the link */
+  .fp-police-row { display: flex; flex-direction: column; gap: 6px; }
+  .fp-police-head { display: contents; }
+  .fp-police-row .fp-agate { order: 1; margin-top: 4px; }
+  .fp-police-head .fp-section-link { order: 2; align-self: flex-start; } }
 .cw-tile-xl { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 22px; }
 .cw-tile-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 10px; }
 .cw-tile-clues { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }

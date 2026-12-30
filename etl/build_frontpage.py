@@ -182,12 +182,14 @@ def main() -> None:
             match["service"] = match["service"] or item["service"]
             match["dek"] = match["dek"] or item["dek"]
             if not match.get("image") and item.get("image"):
-                match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from"))
+                match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from") or sources[0]["outlet"])
             elif item.get("image") and not match.get("image2") and not alike(match.get("image"), item["image"]):
                 # another newsroom's picture of the same story: shown beside the first, linked to its own story (Dec. 15,
                 # 2026: the Compass's story of two appointments pictured Tracy Winecoff, the Salisbury Post's Betsy Barnette)
-                match.update(image2=item["image"], focus2=item.get("focus"), image2_url=sources[0]["url"])
+                match.update(image2=item["image"], focus2=item.get("focus"), image2_url=sources[0]["url"], image2_from=item.get("image_from") or sources[0]["outlet"])
             return
+        if item.get("image") and not item.get("image_from"):  # each picture's newsroom, credited under it (Dec. 30, 2026)
+            item = {**item, "image_from": sources[0]["outlet"]}
         stories.append({**item, "links": sources, "updated": item["date"]})
 
     # Original reporting first: its headline, summary, picture and byline lead a merged story.

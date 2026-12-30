@@ -847,7 +847,7 @@ export const STORIES = {
   city: [
     { id: "services", name: "City Services", blurb: "Trash, water, stormwater, bills and streets", ids: ["waste", "utility", "drought", "water", "stormwater", "roads"], big: ["water", "stormwater"], xl: ["roads"] },
     // Police has its own chapter, its window's glance tiles beside it (Dec. 29, 2026: "it should a cluster on the City page")
-    { id: "police", name: "Police", blurb: "Calls to police day by day, how to reach them, and what you can do online", ids: ["police"] },
+    { id: "police", name: "Police", blurb: "Police dispatch calls day by day, how to reach them, and what you can do online", ids: ["police"] },
     { id: "safety", name: "Public Safety", blurb: "Firefighters, and children missing from Kannapolis and next door", ids: ["fire", "missing"], big: ["missing"], phoneTall: ["missing"] }, // the photos need two rows on a phone
     { id: "hall", name: "City Hall", blurb: "News, meetings, your council and City jobs", ids: ["councilmeeting", "news", "notices", "meetings", "council", "org", "job-city"], big: ["council", "org"] },
     { id: "money", name: "Budget & Taxes", blurb: "Where the money comes from and goes", ids: ["budget", "debt-service", "g-tax-rate", "g-debt-policy", "g-debt-limit"] },

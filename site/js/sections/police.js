@@ -85,12 +85,12 @@ export function policeCalls(pc) {
   return [
     h("div", { class: "grid kpd-callgrid", id: "police-calls" },
       h("figure", { class: "card" },
-        h("figcaption", {}, h("h3", {}, "Calls each day"), h("p", { class: "sub" }, `The last ${recent.length} day${recent.length === 1 ? "" : "s"}.`)),
+        h("figcaption", {}, h("h3", {}, "Dispatch calls each day"), h("p", { class: "sub" }, `The last ${recent.length} day${recent.length === 1 ? "" : "s"}.`)),
         h("ul", { class: "kpd-dcols", role: "list" }, recent.map((d, i) => h("li", { "data-last": i === recent.length - 1 ? "1" : null },
           h("span", { class: "kpd-dcol" }, h("b", {}, String(d.total)), h("i", { "aria-hidden": "true", style: { height: `calc((100% - 24px) * ${(d.total / maxD).toFixed(3)})` } })),
           h("span", { class: "kpd-dday" }, weekday(d.date).slice(0, 3), h("small", {}, apDay(d.date))))))),
       h("figure", { class: "card" },
-        h("figcaption", {}, h("h3", {}, "What the calls were about"), h("p", { class: "sub" }, `${span}, all ${week.reduce((a, d) => a + d.total, 0)} calls by kind.`)),
+        h("figcaption", {}, h("h3", {}, "What the dispatch calls were about"), h("p", { class: "sub" }, `${span}, all ${week.reduce((a, d) => a + d.total, 0)} dispatch calls by kind.`)),
         h("ul", { class: "kpd-crimes kpd-kinds", role: "list" }, kinds.map(([g, n]) => h("li", {},
           h("span", { class: "kpd-crime-name" }, g),
           h("span", { class: "kpd-crime-bars", "aria-hidden": "true" }, h("span", { class: "kpd-bar", style: { width: `${(100 * n) / maxK}%`, background: t.series[1] } })),
@@ -208,14 +208,14 @@ function callsPart(pc) {
   const jump = () => document.getElementById("police-calls")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const label = callsDayLabel(last.date);
   return part({ id: "kpd-callog", name: "Police Dispatch Calls", color: PC.calls, big: last.total, unit: "dispatch calls", label: label[0].toLowerCase() + label.slice(1),
-    lede: "Every call Kannapolis Police were dispatched to or logged, day by day, from the department's dispatch records.",
+    lede: "Calls Kannapolis Police were dispatched to or logged, day by day, from the department's public dispatch log.",
     tiles: [
-      { el: gTile({ icon: "gauge", color: PC.calls, title: "Around the Clock", big: `${avg} calls a day`, viz: dayClocks(hours),
-        label: `busiest ${hourSpan(12 + hours.slice(12).indexOf(Math.max(...hours.slice(12))))}; in the AM, ${hourSpan(hours.slice(0, 12).indexOf(Math.max(...hours.slice(0, 12))))}. Over the last ${week.length} day${week.length === 1 ? "" : "s"}`, opens: "police" }, jump, "Go to calls each day") },
-      { el: gTile({ icon: "clipboard", color: "#3d7cc9", title: "Most calls", big: top[0][0].replace(/ &.*/, ""), viz: VIZ.bars(top.slice(0, 3).map(([g, n]) => ({ label: g.replace(/ &.*/, ""), value: n, text: String(n) })), { stack: true }),
-        label: `${top[0][1]} of ${week.reduce((a, d) => a + d.total, 0)} calls since ${apDay(week[0].date)}`, opens: "police" }, jump, "Go to what the calls were about") },
-      sum("Crashes") ? { el: gTile({ icon: "road", color: "#c0392b", title: "Crashes", big: sum("Crashes"), viz: cars(week.map((d) => d.groups.Crashes || 0)),
-        label: `calls about crashes since ${apDay(week[0].date)}`, opens: "police" }, () => openWindow("incidents"), "Open Traffic Incidents") } : null,
+      { el: gTile({ icon: "gauge", color: PC.calls, title: "Dispatch Calls Around the Clock", big: `${avg} a day`, viz: dayClocks(hours),
+        label: `busiest ${hourSpan(12 + hours.slice(12).indexOf(Math.max(...hours.slice(12))))}; in the AM, ${hourSpan(hours.slice(0, 12).indexOf(Math.max(...hours.slice(0, 12))))}. Over the last ${week.length} day${week.length === 1 ? "" : "s"}`, opens: "police" }, jump, "Go to dispatch calls each day") },
+      { el: gTile({ icon: "clipboard", color: "#3d7cc9", title: "Most Dispatch Calls", big: top[0][0].replace(/ &.*/, ""), viz: VIZ.bars(top.slice(0, 3).map(([g, n]) => ({ label: g.replace(/ &.*/, ""), value: n, text: String(n) })), { stack: true }),
+        label: `${top[0][1]} of ${week.reduce((a, d) => a + d.total, 0)} dispatch calls since ${apDay(week[0].date)}`, opens: "police" }, jump, "Go to what the dispatch calls were about") },
+      sum("Crashes") ? { el: gTile({ icon: "road", color: "#c0392b", title: "Crash Dispatch Calls", big: sum("Crashes"), viz: cars(week.map((d) => d.groups.Crashes || 0)),
+        label: `dispatch calls about crashes since ${apDay(week[0].date)}`, opens: "police" }, () => openWindow("incidents"), "Open Traffic Incidents") } : null,
     ],
     extra: null });
 }
@@ -365,14 +365,14 @@ export function policeGlances(police, pc) {
     for (const d of week) for (const [g, n] of Object.entries(d.groups)) sums[g] = (sums[g] || 0) + n;
     const top = Object.entries(sums).sort((a, b) => b[1] - a[1]);
     const pmPeak = 12 + hours.slice(12).indexOf(Math.max(...hours.slice(12)));
-    out.push({ id: "gl-pcclock", icon: "gauge", color: PC.calls, title: "Around the Clock", big: `${Math.round(total / week.length)} calls a day`, viz: dayClocks(hours),
+    out.push({ id: "gl-pcclock", icon: "gauge", color: PC.calls, title: "Dispatch Calls Around the Clock", big: `${Math.round(total / week.length)} a day`, viz: dayClocks(hours),
       label: `busiest ${hourSpan(pmPeak)}` });
     // a tall tile (Dec. 29, 2026: "make Most Calls vertical tile"), room for the eight kinds called most
-    out.push({ id: "gl-pctop", tall: true, icon: "clipboard", color: "#3d7cc9", title: "Most calls", big: top[0][0].replace(/ &.*/, ""),
+    out.push({ id: "gl-pctop", tall: true, icon: "clipboard", color: "#3d7cc9", title: "Most Dispatch Calls", big: top[0][0].replace(/ &.*/, ""),
       viz: VIZ.bars(top.slice(0, 8).map(([g, n]) => ({ label: g.replace(/ &.*/, ""), value: n, text: String(n) })), { stack: true }),
-      label: `${top[0][1]} of ${total} calls since ${apDay(week[0].date)}` });
-    if (sums.Crashes) out.push({ id: "gl-pccrash", icon: "road", color: "#c0392b", title: "Crashes", big: sums.Crashes, viz: cars(week.map((d) => d.groups.Crashes || 0)),
-      label: `crash calls since ${apDay(week[0].date)}` });
+      label: `${top[0][1]} of ${total} dispatch calls since ${apDay(week[0].date)}` });
+    if (sums.Crashes) out.push({ id: "gl-pccrash", icon: "road", color: "#c0392b", title: "Crash Dispatch Calls", big: sums.Crashes, viz: cars(week.map((d) => d.groups.Crashes || 0)),
+      label: `dispatch calls about crashes since ${apDay(week[0].date)}` });
   }
   const rep = police?.services?.find((x) => /^Report a non-emergency/.test(x.title));
   if (rep) out.push({ id: "gl-pcreport", icon: "clipboard", color: PC.online, title: "Report it", big: "Online", viz: reportForm(),

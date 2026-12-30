@@ -29,6 +29,7 @@ import { crosswordBox } from "./crossword.js";
 import { slideBox } from "./slide.js";
 import { quarryBox, QUARRY_FRONT_DAYS } from "./quarry.js";
 import { missingBox } from "./missing.js";
+import { apDay } from "./police.js";
 
 const DAY = 864e5;
 const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
@@ -86,9 +87,16 @@ export function facePic(src, focus = null) {
 // two newsrooms' pictures of one story (two people named, as in a story of two appointments): side by side, each linked to its own story
 // a photo link says its story, for screen readers (it was read as just "link"; the accessibility audit, Dec. 27, 2026)
 const named = (a, s) => { a.setAttribute("aria-label", `Photo: ${s.title}`); return a; };
-const pic = (s, cls) => (!s.image ? null : s.image2
+// each picture credited to its newsroom, as a paper does (Dec. 30, 2026: "is there a photo caption?": the newsrooms' feeds
+// give none, so a credit at least says where the picture came from: "via", since a newsroom may run a picture
+// someone else took)
+const photoCredit = (s) => {
+  const a = s.image_from || s.links[0].outlet, b = s.image2 ? s.image2_from || a : null;
+  return h("p", { class: "fp-photocredit" }, !b ? `Photo via ${a}` : b === a ? `Photos via ${a}` : `Photos via ${a} (left) and ${b} (right)`);
+};
+const pic = (s, cls) => (!s.image ? null : h("figure", { class: "fp-figure" }, s.image2
   ? h("div", { class: `fp-pic fp-pic-pair ${cls || ""}` }, named(ext(s.links[0].url, facePic(s.image, s.focus)), s), named(ext(s.image2_url || s.links[0].url, facePic(s.image2, s.focus2)), s))
-  : named(ext(s.links[0].url, facePic(s.image, s.focus), `fp-pic ${cls || ""}`), s));
+  : named(ext(s.links[0].url, facePic(s.image, s.focus), `fp-pic ${cls || ""}`), s), photoCredit(s)));
 
 export function frontPage(D, { open }) {
   const now = today();
@@ -179,6 +187,21 @@ export function frontPage(D, { open }) {
     h("ul", { class: "fp-list fp-grades", role: "list" }, insp.map((p) => h("li", {}, gradeCard(p.inspections[0], "sm"),
       h("div", {}, h("span", { class: "fp-h4" }, p.name), h("p", { class: "fp-credit small" }, `${p.kind} · ${shortDate(p.inspections[0].date)}`))))),
     sectionLink("All Kannapolis grades", "inspections")) : null;
+  // Police Dispatch Calls (Dec. 30, 2026: "a newspaper-esque column version" of Most Dispatch Calls): the last 7 days' calls
+  // by kind as agate with dot leaders, counts only, as in the Police window; a band across the page under Obituaries
+  // (Dec. 30, 2026: as a fifth box, under Restaurant Grades or Columns, it left "a lot of white space")
+  const pdays = (D.policecalls?.days || []).slice(-7);
+  const psum = {};
+  for (const d of pdays) for (const [g, n] of Object.entries(d.groups)) psum[g] = (psum[g] || 0) + n;
+  const pkinds = Object.entries(psum).sort((a, b) => b[1] - a[1]), ptotal = pdays.reduce((a, d) => a + d.total, 0);
+  const pspan = pdays.length > 1 ? `${apDay(pdays[0].date)}–${pdays[0].date.slice(0, 7) === pdays.at(-1).date.slice(0, 7) ? Number(pdays.at(-1).date.slice(8)) : apDay(pdays.at(-1).date)}` : pdays.length ? apDay(pdays[0].date) : "";
+  const policeEl = pkinds.length ? h("section", { class: "fp-morebox fp-police" }, h("h3", { class: "fp-section" }, "Police Dispatch Calls"),
+    h("div", { class: "fp-police-row" },
+      h("div", { class: "fp-police-head" }, h("p", { class: "fp-h4" }, `${pkinds[0][0]} led ${ptotal} dispatch calls`),
+        h("p", { class: "fp-credit small" }, `${pspan}, by kind. From the department's public dispatch log. A dispatch call is a record of police work, not a confirmed crime.`),
+        sectionLink("Kannapolis Police", "police")),
+      h("ul", { class: "fp-agate", role: "list", "aria-label": `Police dispatch calls by kind, ${pspan}` },
+        pkinds.slice(0, 8).map(([g, n]) => h("li", {}, h("span", {}, g), h("b", {}, String(n))))))) : null;
   // Around Cabarrus: the county's and other towns' stories, newest first (headline, who, when)
   // (at the bottom, under More News, across the page: Kannapolis first; Dec. 6, 2026)
   const aroundEl = around.length ? h("section", { class: "fp-morebox fp-aroundbox" }, h("h3", { class: "fp-section" }, "Around Cabarrus"),
@@ -219,6 +242,7 @@ export function frontPage(D, { open }) {
     briefsEl,
     h("div", { class: "fp-boxes" }, cityEl, noticesEl || slideEl ? h("div", { class: "fp-stack" }, noticesEl, slideEl) : null, colEl, gradesEl),
     obitEl,
+    policeEl,
     moreEl,
     skyEl,
     aroundEl,
@@ -227,4 +251,5 @@ export function frontPage(D, { open }) {
       "The same story from several newsrooms is shown once, crediting each."));
   return page;
 }
+
 

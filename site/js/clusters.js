@@ -1564,6 +1564,15 @@ function chapterPage(c) {
         hot ? h("p", { class: "cl-lede cl-lede-hot" }, T[hot.t.id].reason) : null,
         g.ch.blurb ? h("p", { class: "cl-lede" }, g.ch.blurb) : null)); // no "Inside": its tiles are beside it (Dec. 24, 2026)
     lead.style.setProperty("--a", "st");
+    // a chapter whose tiles all open one window: its lead-in opens it too (Dec. 30, 2026: "the police lead-in tile is not
+    // clickable to the police window")
+    const one = [...new Set(els.map((el) => el.dataset.opens))];
+    if (one.length === 1 && one[0] && windowList().some((w) => w.id === one[0])) {
+      const title = windowList().find((w) => w.id === one[0]).title;
+      lead.dataset.opens = one[0];
+      lead.prepend(h("button", { class: "tile-open", type: "button", "aria-haspopup": "dialog", "aria-label": `Open ${title}`,
+        onclick: (e) => openWindow(one[0], e.currentTarget.closest(".tile-w")) }));
+    }
     return { hot: hot ? T[hot.t.id].score : 0, el: (turn) => {
       const packed = packChapter(els, { leadRight: turn % 3 === 1, leadMid: turn % 3 === 2 });
       const grid = h("div", { class: "home-grid cl-grid cl-fixed cl-chapter-grid cl-page-grid" }, lead, packed.kept);
