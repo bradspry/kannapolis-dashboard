@@ -28,3 +28,6 @@ export const tickUsd = (v) => (v < 0 ? "-$" : "$") + tickCompact(Math.abs(v));
 
 export const fy = (y) => `FY${String(y).slice(2)}`;
 export const signedPct = (v, d = 0) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}%`;
+
+/** 1st, 2nd, 3rd, 19th, 22nd */
+export const ordinal = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };

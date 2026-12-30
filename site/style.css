@@ -8264,3 +8264,15 @@ html.win-full-open #main { visibility: hidden; transition: visibility 0s .6s; }
 @media (max-width: 720px) { .bk-hero, .bk-rolls, .bk-menus { grid-template-columns: minmax(0, 1fr); } }
 /* a place's kitchen inspections at the foot of its window (inspections.js inspectionCard): side by side when there are several (the ballpark's stands) */
 .insp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 22px; }
+
+/* People: North Carolina's largest cities, Kannapolis and its neighbors on the list (Dec. 30, 2026) */
+.pp-ladder { display: block; list-style: none; margin: 4px 0 0; padding: 0; max-width: 760px; }
+.pp-ladder li { max-width: none; } /* a table row, not a line of reading (the window's 56ch line limit made the bold row wider) */
+.pp-ladder li { display: grid; grid-template-columns: 3.2em minmax(7em, 10em) 1fr 5.5em; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+.pp-ladder li[data-here] { font-weight: 700; background: color-mix(in srgb, var(--series-1) 14%, transparent); border-radius: 6px; }
+.pp-rk { color: var(--text-secondary); }
+.pp-bar { height: 8px; border-radius: 4px; overflow: hidden; }
+.pp-ladder b { text-align: right; }
+.pp-bar i { display: block; height: 100%; border-radius: 4px; }
+.pp-ladder li.pp-gap { display: block; padding: 0 4px; border-bottom: 1px solid var(--grid); color: var(--text-secondary); line-height: 1.4; }
+@media (max-width: 480px) { .pp-ladder li { grid-template-columns: 2.8em 1fr 5em; } .pp-bar { display: none; } }

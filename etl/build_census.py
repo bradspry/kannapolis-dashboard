@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.parse
 import urllib.request
 
@@ -124,7 +125,48 @@ def trend() -> list[dict] | None:
     return out
 
 
+NEARBY = {"16000US3714100": "Concord", "16000US3758860": "Salisbury", "16000US3744220": "Mooresville"}
+
+
+def rank(prev: dict | None) -> dict | None:
+    """Where Kannapolis ranks among North Carolina's cities and towns by population, in the same survey as everything
+    else here (Dec. 30, 2026: "how the city ranks"). The survey's places include unincorporated communities (census-
+    designated places) and Census Reporter doesn't mark them, so no count of "places" is given; the largest NC ones are
+    far smaller than Kannapolis (every place in its top 32 is a city or town, checked Dec. 30, 2026). If the all-places
+    request fails (it's large), the last rank is kept."""
+    url = API.format(release="latest", tables="B01003", geos=urllib.parse.quote("160|04000US37"))
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=180) as r:
+                d = json.loads(r.read())
+            break
+        except Exception as e:  # noqa: BLE001
+            log(f"census: rank request failed ({e}); {'retrying' if attempt < 2 else 'keeping the last rank'}")
+            time.sleep(20)
+    else:
+        return prev
+    return rank_from(d) or prev
+
+
+def rank_from(d: dict) -> dict | None:
+    rows = sorted(((g, d["geography"][g]["name"].removesuffix(", NC"), v["B01003"]["estimate"]["B01003001"])
+                   for g, v in d["data"].items() if v["B01003"]["estimate"].get("B01003001") is not None), key=lambda x: -x[2])
+    ids = [g for g, _, _ in rows]
+    if CITY not in ids:
+        return None
+    i = ids.index(CITY)
+    row = lambda j: {"rank": j + 1, "name": rows[j][1], "population": int(rows[j][2])}  # noqa: E731
+    return {
+        "release": d["release"]["name"], "years": d["release"]["years"],
+        "rank": i + 1, "population": int(rows[i][2]),
+        "ladder": [row(j) for j in range(max(0, i - 3), min(len(rows), i + 4))],
+        "nearby": [row(ids.index(g)) for g in NEARBY if g in ids],
+    }
+
+
 def main() -> None:
+    from common import OUT
+    prev = json.loads((OUT / "census.json").read_text()) if (OUT / "census.json").exists() else {}
     log("census: latest ACS 5-year (Census Reporter)")
     d = fetch("latest")
     city_raw = d["data"].get(CITY, {})
@@ -140,6 +182,7 @@ def main() -> None:
             "median_gross_rent": moe(city_raw, "B25064", 1),
         },
         "trend": trend(),
+        "rank": rank(prev.get("rank")),
     })
 
 

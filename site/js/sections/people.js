@@ -3,7 +3,7 @@ import { card, dataTable, legend, plotBase, segmentedBars, h } from "../ui.js";
 import { tokens } from "../theme.js";
 import { openWindow } from "../os.js";
 import { helpLinks } from "../tiles.js";
-import { num, pct, usd, tickCompact, tickUsd } from "../format.js";
+import { num, pct, usd, tickCompact, tickUsd, ordinal } from "../format.js";
 
 const GEOS = ["Kannapolis", "Cabarrus County", "North Carolina", "United States"];
 
@@ -11,6 +11,7 @@ export function renderPeople(census, budget) {
   document.getElementById("people-sub").textContent =
     `American Community Survey ${census.release} estimates (${census.years})`;
   popGrowth(budget);
+  ncRank(census);
   compare(census);
   composition("age", "Age", "Share of residents", census, "age");
   composition("race", "Race & ethnicity", "Share of residents; Hispanic or Latino of any race, other groups non-Hispanic", census, "race_ethnicity");
@@ -46,6 +47,31 @@ function popGrowth(budget) {
     ],
   }));
   fig.append(dataTable([{ key: "year", label: "Year" }, { key: "population", label: "Population", num: true, format: num }], rows));
+}
+
+/** Where Kannapolis ranks in North Carolina by population (Dec. 30, 2026: "how the city ranks ... make it all work
+ *  together" with People): the places just above and below, how far to the next spot, and our neighbors' places. */
+function ncRank(census) {
+  const fig = document.getElementById("nc-rank"), r = census.rank;
+  if (!r) { fig.hidden = true; return; }
+  fig.hidden = false;
+  const t = tokens();
+  const i = r.ladder.findIndex((x) => x.name === "Kannapolis"), up = r.ladder[i - 1], down = r.ladder[i + 1];
+  const { body } = card("nc-rank", {
+    title: `Kannapolis is North Carolina's ${ordinal(r.rank)} largest city`,
+    sub: [up ? `${num(up.population - r.population)} people behind ${up.name}` : null, down ? `${num(r.population - down.population)} ahead of ${down.name}` : null].filter(Boolean).join(", ") + ".",
+    note: `Population from the American Community Survey ${r.years} 5-year estimates, the same survey for every city, so they compare fairly. The City's own estimate (above) is a little different.`,
+  });
+  // our neighbors on the same list at the ladder's ends (Dec. 30, 2026: "tack those onto the ladder ends"), a gap row between
+  const lo = r.ladder[0].rank, hi = r.ladder.at(-1).rank, near = r.nearby || [];
+  const rows = [...near.filter((x) => x.rank < lo).sort((a, b) => a.rank - b.rank), ...r.ladder, ...near.filter((x) => x.rank > hi).sort((a, b) => a.rank - b.rank)];
+  const max = Math.max(...rows.map((x) => x.population));
+  const row = (x) => h("li", { "data-here": x.name === "Kannapolis" ? "1" : null, "data-near": near.some((n) => n.name === x.name) ? "1" : null },
+    h("span", { class: "pp-rk" }, ordinal(x.rank)), h("span", { class: "pp-nm" }, x.name),
+    h("span", { class: "pp-bar", "aria-hidden": "true" }, h("i", { style: { width: `${(100 * x.population) / max}%`, background: x.name === "Kannapolis" ? t.series[0] : t.grid } })),
+    h("b", {}, num(x.population)));
+  body.append(h("ol", { class: "pp-ladder", role: "list" }, rows.flatMap((x, k) => k && x.rank - rows[k - 1].rank > 1
+    ? [h("li", { class: "pp-gap", "aria-hidden": "true" }, "⋯"), row(x)] : [row(x)])));
 }
 
 const METRICS = [

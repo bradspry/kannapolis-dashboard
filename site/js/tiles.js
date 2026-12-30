@@ -4,7 +4,7 @@ import { tokens } from "./theme.js";
 import { gauge } from "./gauge.js";
 import { chip, openWindow } from "./os.js";
 import { nextCouncil, councilTile } from "./sections/councilmeeting.js";
-import { fy, num, pct, usd, usdCompact } from "./format.js";
+import { fy, num, pct, usd, usdCompact, ordinal } from "./format.js";
 import { upcomingEvents, whenLabel, fmtTime, evTitle } from "./sections/events.js";
 import { paradeStatus, paradeForecast, tileParadeMap, closureList as prClosures, legend as prLegend, fmtDate as prDate, fmtTime as prTime, roadsStatus, roadsLine, roadsList, roadsLegend, tileClosureMap } from "./sections/parade.js";
 import { datasets, ago, fmtDate, byPublisher, formatCounts, fmtCount, statusDot } from "./sections/about.js";
@@ -875,7 +875,9 @@ export function tileDefs(data, COLORS) {
       build: (size) => {
         const pops = budget.debt_history.map((d) => d.population);
         const growth = (100 * (debt.population - debt0.population)) / debt0.population;
-        const number = h("div", {}, big(num(debt.population)), h("div", { class: "tile-delta up" }, `▲ ${pct(growth, 0)} since ${debt0.fiscal_year}`));
+        // North Carolina's 19th largest city (census.rank, Dec. 30, 2026), under the growth
+        const rk = census.rank ? h("div", { class: "tile-delta pp-rank" }, `NC's ${ordinal(census.rank.rank)} largest city`) : null;
+        const number = h("div", {}, big(num(debt.population)), h("div", { class: "tile-delta up" }, `▲ ${pct(growth, 0)} since ${debt0.fiscal_year}`), rk);
         if (size === "s") return h("div", { class: "tile-body" }, head("people", COLORS.people, "Residents"), number, h("div", { class: "tile-spark sm" }, sparkline(pops, t.series[0])));
         const stats = [["Median household income", `${usd(k.median_household_income)}`, `NC ${usd(nc.median_household_income)}`],
           ["Median home value", usd(k.median_home_value), `NC ${usd(nc.median_home_value)}`],
