@@ -8209,4 +8209,13 @@ html[data-bg="bursts"] body::before {
 html.win-full-open #main { visibility: hidden; transition: visibility 0s .6s; }
 /* the guide's scrolling schedule rests while a channel is on, out of sight */
 .kv.tuned .kv-reel { animation-play-state: paused; }
+/* A tile's hop while the visitor holds still (nudge.js, Dec. 29, 2026): up, a little bigger, a deeper shadow, down with
+   a bounce. `translate` and `scale` add to the hover lift's `transform`; the shadow is on a layer that only fades. */
+.tile-w.tile-hop { animation: tile-hop .9s cubic-bezier(.3, .7, .4, 1); }
+.tile-w.tile-hop::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent); animation: tile-hop-ring .9s ease-out forwards; }
+@keyframes tile-hop { 0% { translate: 0 0; scale: 1; } 28% { translate: 0 -10px; scale: 1.025; } 55% { translate: 0 0; scale: 1; } 70% { translate: 0 -3px; } 85%, 100% { translate: 0 0; scale: 1; } }
+@keyframes tile-hop-ring { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.tile-w.tile-hop::after { animation: tile-hop-ring .9s ease-out forwards; } /* the corner's open arrow shows with it */
+@media (prefers-reduced-motion: reduce) { .tile-w.tile-hop, .tile-w.tile-hop::before { animation: none; } }
 

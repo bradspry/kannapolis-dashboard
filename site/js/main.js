@@ -9,6 +9,7 @@ import { pulses, quiet, countdowns, STORIES, jobsStory } from "./pulse.js";
 import { startWeather, onWeather, weather } from "./weather.js";
 import { startEmergency } from "./emergency.js";
 import { startA11y } from "./a11y.js";
+import { startNudge } from "./nudge.js";
 import { startReloadCheck } from "./reload.js";
 import { initHomeScreen } from "./homescreen.js";
 import { startClusters } from "./clusters.js";
@@ -325,6 +326,7 @@ function main() {
   const boot = document.getElementById("boot"); // the dialing logo while the page loads (index.html)
   if (cardMode()) { boot?.remove(); return; } // a share-card picture for the build (os.js cardMode), not the dashboard
   startA11y(); // site-wide accessibility fixes, as things appear (a11y.js)
+  if (!cardMode()) startNudge(); // tiles hop now and then while a visitor holds still, to show they open (nudge.js)
   renderHome();
   startEmergency(D.missing); // a warning, an emergency message or a missing-person alert above everything, on every page (emergency.js)
   if (boot) { boot.classList.add("gone"); setTimeout(() => boot.remove(), 400); }

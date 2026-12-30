@@ -4,6 +4,7 @@
 // everyone via "Save as default" (./serve.sh only), which saves all tabs.
 // Home shows every widget unless removed (new widgets appear there by themselves); the other tabs show
 // only the widgets put on them.
+import { nudged } from "./nudge.js";
 import { fitSoon } from "./fit.js";
 import { h, fixedDates, fixDatesIn, pageBackground } from "./ui.js";
 import { shareBar } from "./share.js";
@@ -846,7 +847,7 @@ export function openWindow(id, fromTile, { push = true, via = fromTile ? "tile" 
   openId = id;
   openerTile = fromTile || null;
   countOpen(id);
-  trackWidget(id, w.title, { via, tab });
+  trackWidget(id, w.title, { via: via === "tile" && nudged(fromTile) ? "nudge" : via, tab }); // "nudge": opened just after its tile hopped (nudge.js)
   winTitle.textContent = w.title;
   dialog.querySelector(".win-share").hidden = true;
   dialog.querySelector(".win-share-btn").setAttribute("aria-expanded", "false");
