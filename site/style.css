@@ -8156,6 +8156,16 @@ html[data-bg="bursts"] body::before {
 .kpd-dday { display: flex; flex-direction: column; align-items: center; font-size: 13px; color: var(--text-secondary); line-height: 1.2; text-align: center; }
 .kpd-dday small { font-size: 11.5px; color: var(--text-muted); }
 @media (max-width: 720px) { .kpd-dcols { min-height: 180px; gap: 5px; } .kpd-dcols b { font-size: 13px; } }
+/* Drunk driving arrests (Dec. 31, 2026): 24 thin hour columns, the night hours lit, beside the seven days; every
+   third hour labeled so they fit a phone (each column keeps its full hour for screen readers) */
+.kpd-dwi-charts { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.kpd-dwi-charts .kpd-dcols { min-height: 200px; }
+.kpd-hcols { gap: 2px; }
+.kpd-hcols b { font-size: 11px; }
+.kpd-hcols .kpd-dday { font-size: 11px; white-space: nowrap; }
+.kpd-hcols .kpd-hskip { visibility: hidden; }
+.kpd-hcols li:is(:nth-child(-n+3), :nth-child(n+22)) .kpd-dcol i { background: var(--accent, #3d7cc9); }
+@media (max-width: 720px) { .kpd-dwi-charts { grid-template-columns: minmax(0, 1fr); gap: 14px; } .kpd-dwi-charts .kpd-dcols { min-height: 160px; } .kpd-hcols { gap: 1px; } .kpd-hcols b { font-size: 9.5px; } }
 /* Around the Clock runs through the day: to the AM peak, a pause, on to the PM peak (Dec. 29, 2026). Standing still
    (or with reduced motion) it shows the PM peak. */
 .pc-face .gl-hr-hand { transform: rotate(var(--h4)); }
@@ -8172,6 +8182,7 @@ html[data-bg="bursts"] body::before {
 @media (prefers-reduced-motion: reduce) { .gl-go.pc-clocks .gl-hr-hand, .gl-go.pc-clocks .pc-min, .gl-go.pc-clocks .pc-am, .gl-go.pc-clocks .pc-pm { animation: none; } }
 .pc-ampm.low { left: 50%; top: 70%; font-size: 11cqw; }
 .pc-ampm { white-space: nowrap; font-size: 11cqw; }
+.pc-ampm.low.long { font-size: 9cqw; letter-spacing: 0; }
 .pc-ampm.lt { left: 26%; } .pc-ampm.rt { left: 74%; }
 .pc-ampm.lt, .pc-ampm.rt { font-size: 10cqw; } .pc-ampm.lt { left: 24%; } .pc-ampm.rt { left: 76%; }
 .pc-ampm.lt, .pc-ampm.rt { font-size: 9.5cqw; } .pc-ampm.lt { left: 25%; } .pc-ampm.rt { left: 75%; } .pc-ampm.low { font-size: 9.5cqw; }

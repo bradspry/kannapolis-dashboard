@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-663 sources.
+664 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -52,6 +52,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Police Department Staff Directory](https://www.kannapolisnc.gov/Government-Departments/Police/Staff-Directory) | City of Kannapolis | Web page | Who runs the City (police emails) |
 | [Kannapolis Police to Citizen portal (online reports, event map, calls for service, commendations)](https://kannapolisnc.policetocitizen.com/Home) | Kannapolis Police Department | Web page | Kannapolis Police (online services) |
 | [Kannapolis Police dispatch log (CAD Calls, Police to Citizen)](https://kannapolisnc.policetocitizen.com/CADCalls) | Kannapolis Police Department | Web page | Police Dispatch Calls, day by day: closed dispatch calls (calls from the public and officers' own stops) counted by day and kind (counts only; addresses not kept), read daily |
+| [Kannapolis Police Recent Arrests list (Police to Citizen)](https://kannapolisnc.policetocitizen.com/RecentArrests/Catalog) | Kannapolis Police Department | Web page | Arrests: counted by day, kind of charge and hour, with drunk driving arrests by hour and day (counts only; no names, photos, ages, race, sex or case numbers kept), read daily |
 | [Fire Operations and Support Services (station addresses)](https://www.kannapolisnc.gov/Government-Departments/Fire/Operations-and-Support-Services) | City of Kannapolis | Web page | Fire stations |
 | [Fire Community Risk Reduction Services (programs, Fire Marshal)](https://www.kannapolisnc.gov/Government-Departments/Fire/Community-Risk-Reduction-Services) | City of Kannapolis | Web page | Fire free programs, fire code concerns |
 | [Fire CPR Initiative (free classes)](https://www.kannapolisnc.gov/cpr) | City of Kannapolis | Web page | Free CPR classes |

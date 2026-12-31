@@ -3,7 +3,7 @@
 import { h, contactButtons, segmentedBars, legend, dataTable, fill } from "../ui.js";
 import { openWindow } from "../os.js";
 import { part, gTile } from "../goldilocks.js";
-import { VIZ } from "./clustertiles.js";
+import { VIZ, capFirst } from "./clustertiles.js";
 import { tokens } from "../theme.js";
 import { pct } from "../format.js";
 
@@ -183,7 +183,9 @@ function dayClocks(hours) {
       h("i", { class: "gl-hr-hand" }), h("i", { class: "pc-min" }), h("i", { class: "gl-hr-hub" }),
       // the hour on the face (Dec. 29: "when you show 12am is should say midnight on the clock face too", "clock now needs
       // to say 5 PM", then "should properly show the time range. Midnight - 1AM. 5-6 PM.")
-      h("b", { class: `pc-ampm pc-am ${am === 0 ? "low" : side(am)}` }, hourRange(am)), h("b", { class: `pc-ampm pc-pm ${pm === 12 ? "low" : side(pm)}` }, hourRange(pm))));
+      // a long range ("11 PM–Midnight") goes low on the face, below the hub, smaller (Dec. 31, 2026: it ran over the hands)
+      h("b", { class: `pc-ampm pc-am ${am === 0 || hourRange(am).length > 8 ? "low" : side(am)}${hourRange(am).length > 8 ? " long" : ""}` }, hourRange(am)),
+      h("b", { class: `pc-ampm pc-pm ${pm === 12 || hourRange(pm).length > 8 ? "low" : side(pm)}${hourRange(pm).length > 8 ? " long" : ""}` }, hourRange(pm))));
 }
 
 /** A little car for each crash call, rolling in one after another; the newest day's cars brightest. */
@@ -218,6 +220,114 @@ function callsPart(pc) {
         label: `dispatch calls about crashes since ${apDay(week[0].date)}`, opens: "police" }, () => openWindow("incidents"), "Open Traffic Incidents") } : null,
     ],
     extra: null });
+}
+
+// ---- Arrests (Dec. 31, 2026: "leverage it for statistics"), from KPD's public Recent Arrests list on Police to Citizen
+// (etl/build_arrests.py): counts only, by kind of charge and by hour. No names, photos, ages, race or sex are kept
+// ("I don't like police blotters or mug shots or personally identifiable info"; "leave out race and sex").
+/** The charge wordings most arrests carry, in plain words (the portal's are court shorthand) */
+const CHARGE_NAME = {
+  "POSS OF DRUG PARAPHERNALIA": "Drug paraphernalia",
+  "FAIL TO APPEAR": "Missed a court date",
+  "DRIVING WHILE IMPAIRED": "Driving while impaired",
+  "WRIT": "A court's order to bring them in (writ)",
+  "RESISTING PUBLIC OFFICERS": "Resisting officers",
+  "LARCENY-MISDEMEANOR": "Misdemeanor larceny",
+  "DWLR": "Driving with a revoked license",
+  "SIMPLE POSSESSION SCH VI CS (M)": "Possessing marijuana (Schedule VI)",
+  "EXPIRED REGISTRATION CARD/TAG": "Expired registration",
+  "ASSAULT ON FEMALE": "Assault on a female",
+  "POSSESS MARIJUANA < 1/2 OZ": "Marijuana, under ½ ounce",
+  "SIMPLE ASSAULT": "Simple assault",
+  "FAIL MAINTAIN LANE CONTROL": "Failing to keep in a lane",
+  "POSSESS SCH II CS (F)": "Possessing a Schedule II drug",
+  "NO OPERATORS LICENSE": "No driver's license",
+  "CARRYING CONCEALED GUN (M)": "Carrying a concealed gun",
+  "EXPIRED/NO INSPECTION STICKER": "Expired or no inspection",
+};
+const chargeName = (c) => CHARGE_NAME[c] || capFirst(c.toLowerCase());
+const DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const ARREST_DAYS = 183; // about six months, as the history grows
+
+function arrestStats(ar) {
+  const all = ar?.days || [];
+  if (all.length < 7) return null;
+  const end = dayOf(all.at(-1).date), from = new Date(end - (ARREST_DAYS - 1) * 864e5).toISOString().slice(0, 10);
+  const days = all.filter((d) => d.date >= from);
+  const add = (o, k, n) => { o[k] = (o[k] || 0) + n; };
+  const groups = {}, charges = {}, dwiDay = Array(7).fill(0);
+  const hours = Array(24).fill(0), dwiHours = Array(24).fill(0);
+  for (const d of days) {
+    for (const [g, n] of Object.entries(d.groups)) add(groups, g, n);
+    for (const [c, n] of Object.entries(d.charges)) add(charges, c, n);
+    d.hours.forEach((n, i) => { hours[i] += n; });
+    d.dwi_hours.forEach((n, i) => { dwiHours[i] += n; });
+    dwiDay[dayOf(d.date).getDay()] += d.dwi_hours.reduce((a, b) => a + b, 0);
+  }
+  const total = days.reduce((a, d) => a + d.total, 0), dwi = dwiHours.reduce((a, b) => a + b, 0);
+  const night = [21, 22, 23, 0, 1, 2].reduce((a, i) => a + dwiHours[i], 0); // 9 PM to 3 AM
+  const kinds = Object.entries(groups).filter(([g]) => g !== "Other").sort((a, b) => b[1] - a[1]);
+  const top = Object.entries(charges).sort((a, b) => b[1] - a[1]);
+  const span = `${apDay(days[0].date)}${days[0].date.slice(0, 4) === days.at(-1).date.slice(0, 4) ? "" : `, ${days[0].date.slice(0, 4)}`}–${apDay(days.at(-1).date)}, ${days.at(-1).date.slice(0, 4)}`;
+  return { days, total, dwi, night, kinds, top, hours, dwiHours, dwiDay, span, perDay: total / days.length };
+}
+
+function arrestsPart(ar) {
+  const s = arrestStats(ar);
+  if (!s) return null;
+  const go = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const [k1, n1] = s.kinds[0];
+  const pmPeak = 12 + s.dwiHours.slice(12).indexOf(Math.max(...s.dwiHours.slice(12)));
+  const bigDay = s.dwiDay.indexOf(Math.max(...s.dwiDay)), lowDay = s.dwiDay.indexOf(Math.min(...s.dwiDay));
+  const short = (g) => g.replace(/ &.*/, "").replace("No license, tags or insurance", "No license or tags");
+  return part({ id: "kpd-arrests", name: "Arrests", color: "#34558b", big: Math.round(s.perDay), unit: "a day", label: `arrests Kannapolis Police posted, ${s.span}`,
+    lede: `${s.total.toLocaleString()} arrests in all. An arrest is a charge, not a conviction.`,
+    tiles: [
+      { el: gTile({ icon: "clipboard", color: "#34558b", title: "Most Common", big: short(k1), viz: VIZ.bars(s.kinds.slice(0, 3).map(([g, n]) => ({ label: short(g), value: n, text: String(n) })), { stack: true }),
+        label: `${n1} of ${s.total.toLocaleString()} arrests; one arrest can carry several charges`, opens: "police" }, go("kpd-arrest-kinds"), "Go to what the arrests were for") },
+      { el: gTile({ icon: "chart", color: "#3d6aa8", title: "Top Charge", big: pct((100 * s.top[0][1]) / s.total, 0), viz: VIZ.ring(s.top[0][1] / s.total),
+        label: `of arrests included ${chargeName(s.top[0][0]).toLowerCase()}, the most common charge`, opens: "police" }, go("kpd-arrest-charges"), "Go to the top charges") },
+      s.dwi ? { el: gTile({ icon: "gauge", color: "#2a5d9f", title: "Drunk Driving", big: `${s.dwi} arrests`, viz: dayClocks(s.dwiHours),
+        label: `${pct((100 * s.night) / s.dwi, 0)} between 9 PM and 3 AM; busiest ${hourSpan(pmPeak)}`, opens: "police" }, go("kpd-arrest-dwi"), "Go to drunk driving arrests by hour") } : null,
+      s.dwi ? { el: gTile({ icon: "events", color: "#4a74b5", title: "Weekend Nights", big: WEEKDAY[bigDay] + "s", viz: VIZ.cols([1, 2, 3, 4, 5, 6, 0].map((i) => s.dwiDay[i])),
+        label: `the most drunk driving arrests (${s.dwiDay[bigDay]}); ${WEEKDAY[lowDay]}s the fewest (${s.dwiDay[lowDay]})`, opens: "police" }, go("kpd-arrest-dwi"), "Go to drunk driving arrests by day") } : null,
+    ],
+    cols: 4 });
+}
+
+function arrestDetail(ar) {
+  const s = arrestStats(ar);
+  if (!s) return [];
+  const t = tokens();
+  const maxK = Math.max(...s.kinds.map((k) => k[1]), 1), top = s.top.slice(0, 10), maxC = top[0][1];
+  const maxH = Math.max(...s.dwiHours, 1), maxD = Math.max(...s.dwiDay, 1);
+  const row = (name, n, max, color) => h("li", {},
+    h("span", { class: "kpd-crime-name" }, name),
+    h("span", { class: "kpd-crime-bars", "aria-hidden": "true" }, h("span", { class: "kpd-bar", style: { width: `${(100 * n) / max}%`, background: color } })),
+    h("span", { class: "kpd-crime-vals" }, String(n)));
+  const hourLbl = (i) => (i === 0 ? "12a" : i === 12 ? "12p" : i < 12 ? `${i}a` : `${i - 12}p`);
+  return [
+    h("div", { class: "grid kpd-callgrid" },
+      h("figure", { class: "card", id: "kpd-arrest-kinds" },
+        h("figcaption", {}, h("h3", {}, "What the arrests were for"), h("p", { class: "sub" }, `${s.span}: arrests by kind of charge. One arrest can carry several kinds, so these add up to more than ${s.total.toLocaleString()}.`)),
+        h("ul", { class: "kpd-crimes kpd-kinds", role: "list" }, s.kinds.map(([g, n]) => row(g, n, maxK, t.series[0])))),
+      h("figure", { class: "card", id: "kpd-arrest-charges" },
+        h("figcaption", {}, h("h3", {}, "The top charges"), h("p", { class: "sub" }, "Arrests that included each charge, in plain words.")),
+        h("ul", { class: "kpd-crimes kpd-kinds", role: "list" }, top.map(([c, n]) => row(chargeName(c), n, maxC, t.series[1]))))),
+    h("figure", { class: "card kpd-dwi", id: "kpd-arrest-dwi" },
+      h("figcaption", {}, h("h3", {}, "Drunk driving arrests, by hour and by day"),
+        h("p", { class: "sub" }, `All ${s.dwi} driving-while-impaired arrests, ${s.span}, by the hour of the arrest and the day it was made.`)),
+      h("div", { class: "kpd-dwi-charts" },
+        h("ul", { class: "kpd-dcols kpd-hcols", role: "list", "aria-label": "Drunk driving arrests by hour of the day" }, s.dwiHours.map((n, i) => h("li", {},
+          h("span", { class: "kpd-dcol" }, h("b", {}, String(n)), h("i", { "aria-hidden": "true", style: { height: `calc((100% - 24px) * ${(n / maxH).toFixed(3)})` } })),
+          h("span", { class: "kpd-dday" }, h("span", { "aria-hidden": "true", class: i % 3 ? "kpd-hskip" : null }, hourLbl(i)), h("span", { class: "visually-hidden" }, ` ${hourRange(i)}`))))),
+        h("ul", { class: "kpd-dcols", role: "list", "aria-label": "Drunk driving arrests by day of the week" }, [1, 2, 3, 4, 5, 6, 0].map((i) => h("li", { "data-last": i === s.dwiDay.indexOf(maxD) ? "1" : null },
+          h("span", { class: "kpd-dcol" }, h("b", {}, String(s.dwiDay[i])), h("i", { "aria-hidden": "true", style: { height: `calc((100% - 24px) * ${(s.dwiDay[i] / maxD).toFixed(3)})` } })),
+          h("span", { class: "kpd-dday" }, DAY3[i]))))),
+      h("p", { class: "note" }, "An arrest a little after midnight counts on the new day, so some of Sunday's are Saturday nights.")),
+    h("p", { class: "note" }, "Counted from the ", h("a", { href: ar.source, target: "_blank", rel: "noopener" }, "Kannapolis Police Recent Arrests list ↗"),
+      " on its Police to Citizen site: only how many, for what, and when. An arrest is a charge, not a conviction. The list shows the arrests the department posts; the kinds are our plain groups of its charge wordings."),
+  ];
 }
 
 /** Little police officers (Dec. 29, 2026: "the little people should be blue police"): a peaked cap and a gold badge,
@@ -280,7 +390,7 @@ function crimePart(police) {
     ] });
 }
 
-export function renderPolice(police, org, calls) {
+export function renderPolice(police, org, calls, arrests) {
   const root = document.getElementById("police-body");
   const t = tokens();
   const qs = police.quarters;
@@ -303,6 +413,9 @@ export function renderPolice(police, org, calls) {
 
     callsPart(calls),
     ...policeCalls(calls),
+
+    arrestsPart(arrests),
+    ...arrestDetail(arrests),
 
     onlinePart(police),
     h("div", { class: "kpd-services" }, groups.map((g) => h("section", { class: "card" },
