@@ -1,13 +1,16 @@
 import * as Plot from "@observablehq/plot";
 import { card, dataTable, legend, plotBase, segmentedBars, h } from "../ui.js";
 import { tokens } from "../theme.js";
-import { openWindow } from "../os.js";
+import { openWindow, windowList } from "../os.js";
+import { part, gTile } from "../goldilocks.js";
+import { VIZ, capFirst } from "./clustertiles.js";
+import { homesComing, asOf } from "./development.js";
 import { helpLinks } from "../tiles.js";
 import { num, pct, usd, tickCompact, tickUsd, ordinal } from "../format.js";
 
 const GEOS = ["Kannapolis", "Cabarrus County", "North Carolina", "United States"];
 
-export function renderPeople(census, budget) {
+export function renderPeople(census, budget, dev) {
   document.getElementById("people-sub").textContent =
     `American Community Survey ${census.release} estimates (${census.years})`;
   popGrowth(budget);
@@ -19,6 +22,7 @@ export function renderPeople(census, budget) {
   // Linked with the Commuting window (Dec. 7, 2026): how people get to work here, where they go there.
   document.getElementById("commute").append(h("button", { type: "button", class: "link-btn cm-link", onclick: () => openWindow("commuting") }, "Where they go: Kannapolis commuting, by town ›"));
   trend(census);
+  parts(census, budget, dev);
 }
 
 function popGrowth(budget) {
@@ -79,43 +83,39 @@ const METRICS = [
   { key: "median_home_value", label: "Median home value", fmt: usd, tick: tickUsd },
   { key: "median_gross_rent", label: "Median rent (monthly)", fmt: usd, tick: tickUsd },
   { key: "poverty_rate", label: "Living below poverty line", fmt: (v) => pct(v), tick: (v) => `${v}%` },
-  { key: "bachelors_plus_pct", label: "Adults 25+ with a bachelor's degree", fmt: (v) => pct(v), tick: (v) => `${v}%` },
-  { key: "owner_occupied_pct", label: "Homes that are owner-occupied", fmt: (v) => pct(v), tick: (v) => `${v}%` },
+  { key: "bachelors_plus_pct", label: "Adults 25+ with a bachelor's or higher", fmt: (v) => pct(v), tick: (v) => `${v}%` },
+  { key: "owner_occupied_pct", label: "Homes lived in by their owners", fmt: (v) => pct(v), tick: (v) => `${v}%` },
 ];
 
+const SHORT = { "Kannapolis": "Kannapolis", "Cabarrus County": "Cabarrus", "North Carolina": "NC", "United States": "U.S." };
+
+/** People's bar pictures keep all their rows and the words under them on a phone (glance tiles elsewhere show two). */
+function allBars(el) { el?.classList.add("pp-allbars"); return el;
+}
+
+/** Kannapolis next to the state and the county in words: "above NC, below Cabarrus", "below NC and Cabarrus". */
+function rel({ k, nc, cab }) {
+  const word = (a, b) => (a > b ? "above" : a < b ? "below" : "same as");
+  const w1 = nc != null ? word(k, nc) : null, w2 = cab != null ? word(k, cab) : null;
+  if (w1 && w1 === w2) return `${w1} NC and Cabarrus`;
+  return [w1 ? `${w1} NC` : "", w2 ? `${w2} Cabarrus` : ""].filter(Boolean).join(", ");
+}
+
 function compare(census) {
-  const t = tokens();
-  const { body, fig } = card("compare", {
-    title: "How Kannapolis compares",
-    sub: "Kannapolis (blue) next to the county, state and nation.",
+  const { fig, body } = card("compare", {
+    title: "The numbers side by side",
+    sub: "Kannapolis next to Cabarrus County, North Carolina and the United States.",
   });
-  const grid = h("div", { class: "compare-grid" });
-  body.append(grid);
-  const tableRows = [];
-  for (const m of METRICS) {
-    const rows = GEOS.map((g) => ({ geo: g, value: census.geographies[g]?.[m.key] })).filter((r) => r.value != null);
-    const cell = h("div", {}, h("h4", {}, m.label));
-    grid.append(cell);
-    const w = Math.max(220, cell.clientWidth || 300);
-    cell.append(Plot.plot({
-      ...plotBase(w, { height: 4 * 30 + 10, marginLeft: 112, marginRight: 64, marginTop: 4, marginBottom: 4 }),
-      x: { axis: null, domain: [0, Math.max(...rows.map((r) => r.value)) * 1.0] },
-      y: { label: null, domain: GEOS, tickSize: 0, padding: 0.35 },
-      marks: [
-        Plot.barX(rows, { x: "value", y: "geo", fill: (d) => (d.geo === "Kannapolis" ? t.series[0] : t.mutedFill), rx2: 4 }),
-        Plot.text(rows, { x: "value", y: "geo", text: (d) => m.fmt(d.value), dx: 6, textAnchor: "start",
-          fill: (d) => (d.geo === "Kannapolis" ? t.text : t.text2), fontWeight: (d) => (d.geo === "Kannapolis" ? 600 : 400) }),
-        Plot.ruleX([0], { stroke: t.baseline }),
-      ],
-    }));
-    if (m.key === "poverty_rate") { const links = helpLinks("pp-help"); if (links) cell.append(links); }
-    for (const r of rows) tableRows.push({ metric: m.label, geo: r.geo, value: m.fmt(r.value) });
-  }
+  body.remove();
   const moe = census.city_moe || {};
+  fig.append(dataTable([{ key: "metric", label: "Measure" }, ...GEOS.map((g) => ({ key: g, label: SHORT[g], num: true }))],
+    [...METRICS, { key: "rent_burden_pct", label: "Renters paying 30% or more of income on rent", fmt: (v) => pct(v) }, { key: "renter_income", label: "Renters' median household income", fmt: usd }, { key: "owner_income", label: "Owners' median household income", fmt: usd }]
+      .map((m) => ({ metric: m.label, ...Object.fromEntries(GEOS.map((g) => [g, m.fmt(census.geographies[g]?.[m.key])])) }))));
   fig.append(h("p", { class: "note" },
     `Survey estimates have margins of error. For Kannapolis: household income ±${usd(moe.median_household_income)}, ` +
-    `home value ±${usd(moe.median_home_value)}, rent ±${usd(moe.median_gross_rent)}. ${census.dollars_note}`));
-  fig.append(dataTable([{ key: "metric", label: "Measure" }, { key: "geo", label: "Place" }, { key: "value", label: "Value", num: true }], tableRows));
+    `home value ±${usd(moe.median_home_value)}, rent ±${usd(moe.median_gross_rent)}${moe.renter_income ? `, renters' household income ±${usd(moe.renter_income)}` : ""}. ${census.dollars_note}`));
+  const go = h("div", { class: "pp-cmp-go" }, h("button", { type: "button", class: "link-btn cm-link", onclick: () => openWindow("rccc") }, "College: Rowan-Cabarrus Community College ›"));
+  fig.append(go);
 }
 
 function composition(id, title, sub, census, key) {
@@ -145,20 +145,27 @@ function trend(census) {
   const t = tokens();
   const rows = census.trend;
   const { body } = card("census-trend", {
-    title: "Household income over time",
-    sub: `Median household income across three non-overlapping survey periods (not inflation-adjusted).`,
+    title: "Over time",
+    sub: "Three survey periods that don't overlap, in each survey's own dollars (not adjusted for rising prices).",
   });
-  body.append(Plot.plot({
-    ...plotBase(body.clientWidth || 500, { height: 220 }),
-    x: { label: null, domain: rows.map((r) => r.years), padding: 0.4 },
-    y: { label: null, grid: true, tickFormat: tickUsd, ticks: 4 },
-    marks: [
-      Plot.gridY({ stroke: t.grid, strokeOpacity: 1, ticks: 4 }),
-      Plot.barY(rows, { x: "years", y: "median_household_income", fill: t.series[0], ry2: 4, insetLeft: 8, insetRight: 8 }),
-      Plot.text(rows, { x: "years", y: "median_household_income", text: (d) => usd(d.median_household_income), dy: -10, fill: t.text }),
-      Plot.ruleY([0], { stroke: t.baseline }),
-    ],
-  }));
+  // three small charts side by side (Dec. 30, 2026): the Home Value and Monthly Rent tiles land here
+  const bw = body.clientWidth || 600, three = bw >= 660, cw = three ? Math.floor((bw - 56) / 3) : bw;
+  const grid = h("div", { class: `pp-over${three ? " three" : ""}` });
+  body.append(grid);
+  for (const [key, label] of [["median_household_income", "Household income"], ["median_home_value", "Home value"], ["median_gross_rent", "Monthly rent"]]) {
+    const cell = h("div", {}, h("h4", {}, label));
+    grid.append(cell);
+    cell.append(Plot.plot({
+      ...plotBase(cw, { height: 170, marginLeft: 8, marginRight: 8, marginTop: 22 }),
+      x: { label: null, domain: rows.map((r) => r.years), padding: 0.3, tickFormat: (y) => String(y).replace(/^(\d{4})-(\d{4})$/, "’$1".slice(0, 0) + "$1–$2").replace(/20(\d\d)–20(\d\d)/, "’$1–’$2") },
+      y: { axis: null, domain: [0, Math.max(...rows.map((r) => r[key])) * 1.15] },
+      marks: [
+        Plot.barY(rows, { x: "years", y: key, fill: (d, i) => (d === rows.at(-1) ? t.series[0] : t.mutedFill), ry2: 4, insetLeft: 4, insetRight: 4 }),
+        Plot.text(rows, { x: "years", y: key, text: (d) => usd(d[key]), dy: -9, fill: t.text, fontSize: 12 }),
+        Plot.ruleY([0], { stroke: t.baseline }),
+      ],
+    }));
+  }
   fig.append(dataTable([
     { key: "years", label: "Survey years" },
     { key: "population", label: "Population", num: true, format: num },
@@ -167,4 +174,86 @@ function trend(census) {
     { key: "median_gross_rent", label: "Rent", num: true, format: usd },
     { key: "poverty_rate", label: "Poverty", num: true, format: (v) => pct(v) },
   ], rows));
+}
+
+// Goldilocks (Dec. 30, 2026: "let's goldilocks the People window"): three parts, each a lead-in with one big fact and
+// glance tiles, above the charts that tell the rest. Every number is the charts' own; a tile taps to its chart, or to
+// the widget that helps (the VA's jobs, the library, Rider Transit, Rowan-Cabarrus).
+const PP = { count: "#5c6bc0", money: "#3f7fd0", life: "#7a5cc0" };
+const yrs = (y) => String(y).replace("-", "–");
+const go = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const has = (id) => windowList().some((w) => w.id === id);
+const nc = (census, key, f = pct) => { const v = census.geographies["North Carolina"]?.[key]; return v != null ? `NC ${f(v)}` : ""; };
+
+function parts(census, budget, dev) {
+  const k = census.geographies.Kannapolis || {}, tr = census.trend || [], first = tr[0];
+  const set = (id, el) => document.getElementById(id)?.replaceChildren(...(el ? [el] : []));
+
+  // How Many of Us: the City's own count, then the rank, growth and ages
+  const pops = (budget?.debt_history || []).map((d) => ({ year: d.fiscal_year, population: d.population })).filter((d) => d.population);
+  const now = pops.at(-1), was = pops[0], r = census.rank;
+  const ri = r ? r.ladder.findIndex((x) => x.name === "Kannapolis") : -1, up = ri > 0 ? r.ladder[ri - 1] : null;
+  const growth = now && was ? Math.round((100 * (now.population - was.population)) / was.population) : null;
+  set("pp-count-part", now ? part({ id: "pp-count", name: "How Many of Us", color: PP.count, big: num(now.population), unit: "", label: `people live in Kannapolis, by the City's ${now.year} estimate`,
+    lede: "Where we rank in the state, how fast we're growing and how old we are.",
+    tiles: [
+      r ? { el: gTile({ icon: "landmark", color: PP.count, title: "Statewide Rank", big: ordinal(r.rank), opens: "people",
+        viz: allBars(VIZ.bars(r.ladder.slice(Math.max(0, ri - 1), ri + 2).map((x) => ({ label: x.name, value: x.population, text: num(x.population), mine: x.name === "Kannapolis" })), { stack: true })),
+        label: `Among North Carolina's cities${up ? `, ${num(up.population - r.population)} people behind ${up.name}` : ""}` }, go("nc-rank"), "Go to where Kannapolis ranks"), wp: 2 } : null,
+      growth != null ? { el: gTile({ icon: "growth", color: "#3d8fd0", title: "Growth Spurt", big: `${growth >= 0 ? "+" : ""}${growth}%`, hero: true, opens: "people",
+        viz: VIZ.spark(pops.map((d) => d.population)), label: `From ${num(was.population)} in ${was.year}` }, go("pop-growth"), "Go to population over time") } : null,
+      k.age ? { el: gTile({ icon: "baby", color: "#8a6fd0", title: "Under 18", big: pct(k.age["Under 18"], 0), opens: "people",
+        viz: VIZ.people(Math.round(k.age["Under 18"] / 10), 10), label: `Children; median age ${k.median_age}` }, go("age"), "Go to ages") } : null,
+    ] }) : null);
+
+  // Money & Homes (Dec. 30, 2026: the comparison "need[s] to be glance tiles"): income leads, beside the county and
+  // state; each tile's picture is its strip from the lowest to the highest of the four places, Kannapolis the blue dot
+  const g = census.geographies, ky = (key) => ({ key, k: k[key], nc: g["North Carolina"]?.[key], cab: g["Cabarrus County"]?.[key] });
+  const vsNC = (key, f) => (g["North Carolina"]?.[key] != null ? `NC ${f(g["North Carolina"][key])}` : "");
+  // Prices vs. Paychecks (Dec. 30, 2026: "the new housing and apartments and condos and town[homes] are unaffordable
+  // for normal people who live here", Brad's opinion; the site shows the facts side by side and lets readers judge):
+  // what a typical home costs in years of a typical household's income, then and now, renters' paychecks against the
+  // rent, the share of renters past 30%, and the homes the City lists as being built
+  const yearsPay = (home, inc) => (home && inc ? home / inc : null);
+  const nowYears = yearsPay(k.median_home_value, k.median_household_income), thenYears = first ? yearsPay(first.median_home_value, first.median_household_income) : null;
+  const upBy = (key) => (first?.[key] && k[key] ? Math.round((100 * (k[key] - first[key])) / first[key]) : null);
+  const devHomes = dev?.projects ? dev.projects.filter((p) => ["Under construction", "Approved"].includes(p.status) && ["Residential", "Mixed Use"].includes(p.kind)) : [];
+  const kinds = [["Houses", "single_family"], ["Townhomes", "townhomes"], ["Apartments", "apartments"]].map(([label, f]) => ({ label, value: devHomes.reduce((a, p) => a + (p[f] || 0), 0) })).filter((x) => x.value);
+  const coming = dev?.projects ? homesComing(dev) : 0;
+  set("pp-money-part", nowYears ? part({ id: "pp-money", name: "Prices vs. Paychecks", color: PP.money, big: nowYears.toFixed(1), unit: "years' pay", label: "what a typical home costs, in a typical household's income", cols: 4,
+    lede: thenYears && upBy("median_home_value") != null
+      ? `It was ${thenYears.toFixed(1)} years in ${yrs(first.years)}. Home values are up ${upBy("median_home_value")}% since then; household income, ${upBy("median_household_income")}%.`
+      : `Census survey, ${yrs(census.years)}.`,
+    extra: helpLinks("pp-help"),
+    tiles: [
+      { el: gTile({ icon: "home", color: PP.money, title: "Home Value", big: usd(k.median_home_value), hero: true, opens: "people",
+        viz: tr.length > 1 ? VIZ.spark(tr.map((t) => t.median_home_value)) : null, label: `Median; ${vsNC("median_home_value", usd)}` }, go("census-trend"), "Go to home value over time") },
+      k.renter_income ? { el: gTile({ icon: "bill", color: "#2f9e8f", title: "Renters' Pay", big: usd(k.renter_income), opens: "people",
+        viz: k.owner_income ? VIZ.bars([{ label: "Renters", value: k.renter_income, text: usd(k.renter_income), mine: true }, { label: "Owners", value: k.owner_income, text: usd(k.owner_income) }], { stack: true }) : null,
+        label: `30% is ${usd(Math.round((k.renter_income * 0.3) / 12))} a month; rent ${usd(k.median_gross_rent)}` }, go("census-trend"), "Go to rent over time") } : null,
+      k.rent_burden_pct != null ? { el: gTile({ icon: "dollar", color: "#d0743d", title: "Rent Squeeze", big: pct(k.rent_burden_pct, 0), opens: "people",
+        viz: VIZ.ring(k.rent_burden_pct / 100), label: "Of renters pay 30%+ of income" }, null, "") } : null,
+      coming && kinds.length ? { el: gTile({ icon: "cone", color: "#e07b24", title: "Being Built", big: num(coming), opens: has("development") ? "development" : "people",
+        viz: allBars(VIZ.bars(kinds.map((x) => ({ label: x.label, value: x.value, text: num(x.value) })), { stack: true })),
+        label: `Under way or approved${asOf(dev) ? ` (${asOf(dev).replace(/^As of /, "")})` : ""}` }, has("development") ? () => openWindow("development") : null, "Open City Planning: What's Being Built") } : null,
+    ] }) : null);
+
+  // Everyday Life: veterans lead, then internet, cars, getting to work and degrees, each tapping to the widget that helps
+  const cn = (key) => { const c = census.geographies.Concord?.[key], s = census.geographies["North Carolina"]?.[key]; return [c != null ? `Concord ${pct(c)}` : "", s != null ? `NC ${pct(s)}` : ""].filter(Boolean).join(", "); };
+  const kv = k.veterans_pct, cv = census.geographies.Concord?.veterans_pct, sv = census.geographies["North Carolina"]?.veterans_pct;
+  const open = (id, fallback) => (has(id) ? () => openWindow(id) : go(fallback));
+  set("pp-life-part", k.veterans ? part({ id: "pp-life", name: "Everyday Life", color: PP.life, big: num(Math.round(k.veterans / 100) * 100), cols: 4, unit: "veterans", label: `live here, by the survey's estimate: ${pct(kv)} of adults`,
+    lede: kv > cv && kv > sv ? `A larger share than Concord (${pct(cv)}) or North Carolina (${pct(sv)}).` : cn("veterans_pct") + ".",
+    extra: has("job-va") ? h("button", { type: "button", class: "link-btn cm-link", onclick: () => openWindow("job-va") }, "Jobs at the Salisbury VA Medical Center ›") : null,
+    tiles: [
+      k.no_internet_pct != null ? { el: gTile({ icon: "home", color: "#5a7fd0", title: "No Internet", big: pct(k.no_internet_pct), opens: has("library") ? "library" : "people",
+        viz: allBars(VIZ.bars([["Kannapolis", k.no_internet_pct], ["Concord", census.geographies.Concord?.no_internet_pct], ["NC", census.geographies["North Carolina"]?.no_internet_pct]].filter(([, v]) => v != null).map(([label, v]) => ({ label, value: v, text: pct(v), mine: label === "Kannapolis" })), { stack: true })),
+        label: "Of homes have no internet at all" }, open("library", "commute"), has("library") ? "Open Cabarrus County Public Library" : "No internet") } : null,
+      k.no_car_pct != null ? { el: gTile({ icon: "bus", color: "#c0563a", title: "No Car", big: pct(k.no_car_pct), opens: has("rider") ? "rider" : "people",
+        viz: VIZ.split(k.no_car_pct, 100), label: `Of households; ${nc(census, "no_car_pct")}` }, open("rider", "commute"), has("rider") ? "Open Rider Transit" : "No car") } : null,
+      k.commute ? { el: gTile({ icon: "road", color: "#9a5cc0", title: "Getting to Work", big: pct(k.commute["Drove alone"], 0), opens: "people",
+        viz: VIZ.people(Math.round(k.commute["Drove alone"] / 10), 10), label: `Drive alone; ${pct(k.commute["Worked from home"], 0)} work from home` }, go("commute"), "Go to getting to work") } : null,
+      k.bachelors_plus_pct != null ? { el: gTile({ icon: "cap", color: "#b0679a", title: "College Degree", big: pct(k.bachelors_plus_pct, 0), opens: has("rccc") ? "rccc" : "people",
+        viz: VIZ.ring(k.bachelors_plus_pct / 100), label: `Of adults 25+; ${vsNC("bachelors_plus_pct", (v) => pct(v, 0))}` }, open("rccc", "compare"), has("rccc") ? "Open Rowan-Cabarrus Community College" : "College degree") } : null,
+    ] }) : null);
 }

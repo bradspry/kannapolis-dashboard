@@ -8276,3 +8276,21 @@ html.win-full-open #main { visibility: hidden; transition: visibility 0s .6s; }
 .pp-bar i { display: block; height: 100%; border-radius: 4px; }
 .pp-ladder li.pp-gap { display: block; padding: 0 4px; border-bottom: 1px solid var(--grid); color: var(--text-secondary); line-height: 1.4; }
 @media (max-width: 480px) { .pp-ladder li { grid-template-columns: 2.8em 1fr 5em; } .pp-bar { display: none; } }
+
+
+.pp-cmp-go { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; margin-top: 12px; }
+.pp-cmp-go .cm-link { margin-top: 0; }
+/* People's bar pictures (Dec. 30, 2026): every row and the words under them on a phone too */
+@media (max-width: 720px) {
+  .gl-bars.pp-allbars .gl-bar:nth-child(n+3) { display: grid; }
+  .tt-gt .tile-body.gl-has-bars:has(.pp-allbars) .gl-label { display: block; }
+}
+/* A hero number in a window part sizes to its tile and never breaks mid-number (Dec. 30, 2026: People's "$276,40 / 0") */
+.tt-part .tt-gt { container-type: inline-size; }
+.tt-part .tt-gt .gl-hero:is(.gl-has-spark, .gl-has-cols) .gl-big { white-space: nowrap; font-size: min(34px, 15cqi); }
+/* People: Over time (Dec. 30, 2026), three small charts side by side, one column each on a phone */
+.pp-over { display: grid; grid-template-columns: 1fr; gap: 8px 28px; }
+.pp-over.three { grid-template-columns: repeat(3, 1fr); }
+.pp-over h4 { margin: 0 0 2px; font-size: 14px; }
+/* People's four-tile parts: two across until there's room for four, so titles stay on one line (Dec. 30, 2026) */
+@media (max-width: 1180px) { :is(#pp-money, #pp-life) .tt-tiles.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

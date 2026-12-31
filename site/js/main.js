@@ -161,7 +161,7 @@ function main() {
     Promise.resolve(r).then(() => { const sec = document.getElementById(id); if (!sec) return; sec.querySelectorAll(".insp-card").forEach((c) => c.remove());
       const card = inspectionCard(id, D.inspections); if (card) (sec.querySelector(`#${id}-body`) || sec).append(card); }); return r; } : render);
   const win = (id, def) => document.getElementById(id) && defineWindow(id, { ...def, sub: def.sub ?? sub(id), render: def.render && withInsp(id, def.render) });
-  win("people", { title: "People", icon: "people", color: "var(--icon-1)", render: () => renderPeople(D.census, D.budget) });
+  win("people", { title: "People", icon: "people", color: "var(--icon-1)", render: () => renderPeople(D.census, D.budget, D.development) });
   win("growth", { title: "Growth & Property", icon: "growth", color: "var(--icon-3)", render: () => renderGrowth(D.property, D.boundaries, D.grid) });
   if (D.zoning && D.zoningGeo) win("land", { title: "Land Use & Zoning", icon: "land", color: "var(--icon-6)", render: () => renderLand(D.zoning, D.zoningGeo) });
   win("budget", { title: "Budget & Debt", icon: "budget", color: "var(--icon-7)", render: () => renderBudget(D.budget) });

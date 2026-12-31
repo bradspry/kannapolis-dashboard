@@ -20,10 +20,13 @@ GEOS = {
     "05000US37025": "Cabarrus County",
     "04000US37": "North Carolina",
     "01000US": "United States",
+    "16000US3714100": "Concord",  # the Living in Kannapolis card's neighbor (Dec. 30, 2026)
 }
 CITY = "16000US3735200"
 TABLES = ["B01003", "B01002", "B19013", "B25077", "B25064", "B17001", "B25003",
-          "B15003", "B08301", "B03002", "B01001"]
+          "B15003", "B08301", "B03002", "B01001",
+          "B21001", "B25070", "B28002", "B08201",  # veterans, rent burden, internet, cars: Living in Kannapolis
+          "B25119"]  # household income for renters and for owners: Prices vs. Paychecks
 def fetch(release: str) -> dict:
     url = API.format(release=release, tables=",".join(TABLES), geos=",".join(GEOS))
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -49,6 +52,7 @@ def metrics(t: dict) -> dict:
     edu_total = e("B15003", 1)
     bach_plus = sum(e("B15003", c) or 0 for c in (22, 23, 24, 25))
     workers = e("B08301", 1)
+    rent_known = (e("B25070", 1) or 0) - (e("B25070", 11) or 0)  # renters whose rent share could be figured
     return {
         "population": pop,
         "median_age": e("B01002", 1),
@@ -74,6 +78,16 @@ def metrics(t: dict) -> dict:
             "Other": (workers or 0) - sum(e("B08301", c) or 0 for c in (3, 4, 21)) if workers else None,
         },
         "workers": workers,
+        # Living in Kannapolis (Dec. 30, 2026)
+        "veterans": e("B21001", 2),
+        "veterans_pct": share(e("B21001", 2), e("B21001", 1)),  # civilians 18 and over
+        "rent_burden_pct": share(sum(e("B25070", c) or 0 for c in (7, 8, 9, 10)), rent_known),  # 30% or more of income
+        "broadband_pct": share(e("B28002", 4), e("B28002", 1)),
+        "no_internet_pct": share(e("B28002", 13), e("B28002", 1)),
+        "no_car_pct": share(e("B08201", 2), e("B08201", 1)),
+        # Prices vs. Paychecks (Dec. 30, 2026): median household income of owners and of renters
+        "owner_income": e("B25119", 2),
+        "renter_income": e("B25119", 3),
         "race_ethnicity": {
             "White": share(e("B03002", 3), e("B03002", 1)),
             "Black": share(e("B03002", 4), e("B03002", 1)),
@@ -180,8 +194,9 @@ def main() -> None:
             "median_household_income": moe(city_raw, "B19013", 1),
             "median_home_value": moe(city_raw, "B25077", 1),
             "median_gross_rent": moe(city_raw, "B25064", 1),
+            "renter_income": moe(city_raw, "B25119", 3),
         },
-        "trend": trend(),
+        "trend": trend() or prev.get("trend"),  # the last good one when the key is missing or the API fails
         "rank": rank(prev.get("rank")),
     })
 
