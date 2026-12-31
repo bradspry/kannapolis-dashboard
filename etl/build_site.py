@@ -236,6 +236,24 @@ def widget_page(html: str, slug: str, p: dict) -> str:
     return page.replace("</head>", f'  <meta name="kdash-open" content="{e(p["window"])}">\n</head>', 1)
 
 
+# What each KTV channel plays, for its share page's preview (from the channel's own lineup in etl/build_ktv.py)
+KTV_CHANNEL = {
+    "guide": "The KTV Guide: what's on every channel, scrolling like the old cable guide. KTV channel {n}.",
+    "earn": "Dale Earnhardt, Kannapolis' own: classic races from NASCAR's vault, all day on KTV channel {n}.",
+    "ktown": "K-Town Connection: the show's episodes about Kannapolis people and places, all day on KTV channel {n}.",
+    "gov": "Government: Kannapolis City Council and Cabarrus County Commissioners meetings and the City's how-to videos, on KTV channel {n}.",
+    "schools": "Schools: Cabarrus County Schools and Rowan-Salisbury Schools board meetings, on KTV channel {n}.",
+    "church": "Kannapolis Church: Sunday services from Kannapolis churches, on KTV channel {n}.",
+    "ontv": "Kannapolis on TV: Kannapolis stories from Charlotte TV stations, PBS North Carolina and more, on KTV channel {n}.",
+    "music": "Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis, and the NC Music Hall of Fame's own videos. KTV channel {n}.",
+    "gem": "The Gem: trailers for what's showing at the Gem Theatre, all day on KTV channel {n}.",
+    "swap": "Swap 'N Shop: what's for sale in Kannapolis shops, from the shops' own websites, like the old cable classifieds channel, with music. KTV channel {n}.",
+    "hist": "Historical Moments: Cabarrus County history, textile mills to the Reed Gold Mine, from the County's own series. KTV channel {n}.",
+    "wx": "Local Weather: the National Weather Service forecast for Kannapolis, Doppler radar and moon phases, like the old cable weather channel, with music. KTV channel {n}.",
+    "wond": "A.L. Brown Wonders football, 1983 to 2008: games, TV-13 Headliners and the Big Green Machine, preserved and shared by Scott Boggs of Friday Nights in K-Town. KTV channel {n}.",
+}
+
+
 def share_pages(html: str) -> None:
     import html as H
     import shutil
@@ -260,6 +278,18 @@ def share_pages(html: str) -> None:
             last = STANDING_PICTURE.get(slug)
             if last and (SITE / last).is_file():  # its own last picture, not the window it opens
                 pages[slug] = {**pages[slug], "image": last, "size": [1200, 630], "alt": f"The {title} widget on Kannapolis Talk"}
+    # Each KTV channel has its own share page (Dec. 31, 2026: "I would like to be able to share each channel"):
+    # /ktv/13/ shows KTV's picture with the channel's own description, then tunes the TV to it (#ktv/13). Facebook
+    # reads no further than a "#", so a #ktv/13 link alone would show the front page's preview.
+    ktv_file = OUT / "ktv.json"
+    if ktv_file.exists():
+        base = pages.get("ktv") or {"image": "share/home.jpg"}
+        chans = [{"num": 2, "id": "guide", "name": "KTV Guide"}] + json.loads(ktv_file.read_text()).get("channels", [])
+        for c in chans:
+            if c.get("num") is None:
+                continue
+            desc = KTV_CHANNEL.get(c["id"], f"{c['name']} on KTV, Kannapolis Talk Television.")
+            pages[f"ktv/{c['num']}"] = {**base, "title": f"KTV {c['num']}: {c['name']}", "description": desc.format(n=c["num"]), "window": f"ktv/{c['num']}"}
     # Gas Prices has its own card drawn from today's data (etl/share_cards.py): /gas/ opens the Gas Prices window.
     gas_file = OUT / "gas.json"
     if gas_file.exists():
