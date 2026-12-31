@@ -42,6 +42,7 @@ const TERMS = { // word: [where it goes (a widget, or "tab:<id>" when several wi
   "Drought": [["drought"], "drop", "#2f7fb8"], "Police": [["police"], "police", "#2453a4"], "Fire department": [["fire"], "fire", "#c0392b"],
   "Hall of Fame": [["ncmhof"], "guitar", "#a0522d"], "Dry cleaning": [["dixie"], "hanger", "#1d7a3c"],
   "Missing": [["missing"], "search", "#2f6db5"], "Amber Alert": [["missing"], "search", "#2f6db5"], "Movies": [["gem"], "film", "#b23a48"], "Music": [["tab:fun"], "guitar", "#a0522d"],
+  "Population": [["people"], "people", "var(--icon-1)"], // Dec. 30, 2026: how many live here, and where that ranks in NC
   "Property tax": [["budget"], "dollar", "#3f8f5a"], "Recycling": [["waste"], "leaf", "#3a9a4a"],
   "Restaurants": [["tab:food"], "utensils", "#c8553d"], "Roller skating": [["skateland"], "skate", "#8a4fd0"], "Sewer": [["water"], "drop", "#2c7fa8"],
   "Taxes": [["budget"], "dollar", "#3f8f5a"], "Tea": [["tab:food"], "cup", "#6a9a5b"], "TV": [["ktv"], "tv", "#1b2f9e"],
