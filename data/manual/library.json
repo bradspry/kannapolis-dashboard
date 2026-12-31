@@ -244,7 +244,7 @@
  "logo": "photos/local/cabarrus-library-logo.png",
  "mark": "photos/local/cabarrus-library-mark.png",
  "events_snapshot": {
-  "saved": "2026-12-20",
+  "saved": "2026-12-30",
   "_note": "Date data/manual/library_events.ics was downloaded from the library's events calendar (Export Events) in a browser; update with each new file. The calendar site's Cloudflare check refuses our reader, so the builder uses this file when the live calendar fails."
  }
 }

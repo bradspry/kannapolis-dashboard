@@ -70,221 +70,110 @@ UID:10034699-1780272000-1811807940@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:English Empowerment Hub
 DESCRIPTION:English Empowerment Hub \nAdults- Do you need one-on-one tutoring in English at a flexible time? Bridge the waitlist gap and unlock your potential with Learning Upgrade®\, a digital campus providing 24/7 access for adult learners. Master English and essential life skills through gamified lessons—from GED® and U.S. citizenship prep to career and financial tools. \nThis free\, focused 3-month course requires registration and attendance at least 3 times a week to help you make rapid progress. Complete the program to earn your certificate! Space is limited. For more information\, contact Aaron Clay at literacy@cabarruscounty.us with your name and email address. \nAdultos: ¿Necesitas tutoría individual en inglés en un horario flexible? Cubre la brecha de la lista de espera y desbloquea tu potencial con Learning Upgrade®\, un campus digital que ofrece acceso 24/7 para adultos que aprenden. Domina el inglés y habilidades esenciales para la vida mediante lecciones gamificadas\, desde el GED® y la preparación para la ciudadanía estadounidense hasta herramientas profesionales y financieras. \nEste curso gratuito y enfocado de 3 meses requiere inscribirse y asistir al menos 3 veces por semana para ayudarte a progresar rápidamente. ¡Completa el programa para obtener tu certificado! El espacio es limitado. Para más información\, contacta con Aaron Clay en literacy@cabarruscounty.us con tu nombre y dirección de correo electrónico.
 URL:https://cabarrus-cep.bc.sirsidynix.net/event/english-empowerment-hub/
-LOCATION:NC
 CATEGORIES:Adult Literacy,Adults,Offsite Program
 ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T093000
-DTEND;TZID=America/New_York:20261221T100000
-DTSTAMP:20260724T152733Z
-CREATED:20260629T192049Z
-LAST-MODIFIED:20260724T152733Z
-UID:10036299-1797845400-1797847200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Baby Time (HAR)
-DESCRIPTION:Ages 0 – Walking with a caregiver – Join us for songs\, stories\, and fingerplay rhymes. No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-time-har-15/2026-12-21/
-LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
-CATEGORIES:Babies (Ages 0-Walking),Children,Harrisburg,Story Time
-ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
-GEO:35.318197;-80.6589391
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+DTSTART;TZID=America/New_York:20270101T080000
+DTEND;TZID=America/New_York:20270101T170000
+DTSTAMP:20261109T180639Z
+CREATED:20261109T180639Z
+LAST-MODIFIED:20261109T180639Z
+UID:10040287-1798790400-1798822800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:ALL LIBRARIES CLOSED
+DESCRIPTION:
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/all-libraries-closed-7/
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T100000
-DTEND;TZID=America/New_York:20261221T230000
-DTSTAMP:20261209T203718Z
-CREATED:20250318T183302Z
-LAST-MODIFIED:20261209T203718Z
-UID:10019119-1797847200-1797894000@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Baby Story Time (AFT)
-DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-4/2026-12-21/
-LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
-CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Children,Story Time
-ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T101500
-DTEND;TZID=America/New_York:20261221T104500
-DTSTAMP:20260902T162736Z
-CREATED:20260902T162652Z
-LAST-MODIFIED:20260902T162736Z
-UID:10037585-1797848100-1797849900@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Toddler Time (HAR)
-DESCRIPTION:Ages Walking – 3 with a caregiver – Join us for songs\, stories\, and rhymes! No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-19/2026-12-21/
-LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
-CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
-ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
-GEO:35.318197;-80.6589391
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T101500
-DTEND;TZID=America/New_York:20261221T104500
-DTSTAMP:20260918T185637Z
-CREATED:20260918T185610Z
-LAST-MODIFIED:20260918T185637Z
-UID:10039592-1797848100-1797849900@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Toddler Time (HAR)
-DESCRIPTION:Ages Walking – 3 – Join us for songs\, stories\, and rhymes! No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-20/2026-12-21/
-LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
-CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
-ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
-GEO:35.318197;-80.6589391
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T101500
-DTEND;TZID=America/New_York:20261221T111500
-DTSTAMP:20261020T203918Z
-CREATED:20261020T203844Z
-LAST-MODIFIED:20261020T203918Z
-UID:10040125-1797848100-1797851700@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Little Learners' Lab (CON)
-DESCRIPTION:Ages 3-5 – Join us for a preschool STEAM experience. Learn about science and art through stories\, activities\, and hands-on experiments. Be prepared – you may get messy! No Registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/little-learners-lab-con-2/
-LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
-CATEGORIES:Ages 3-5,Children,Concord,Preschool,STEM/STEAM
-ORGANIZER;CN="Jessi Ellenburg":MAILTO:jhellenburg@cabarruscounty.us
-GEO:35.4108255;-80.5822934
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T103000
-DTEND;TZID=America/New_York:20261221T110000
-DTSTAMP:20261209T200940Z
-CREATED:20261209T200938Z
-LAST-MODIFIED:20261209T200940Z
-UID:10018407-1797849000-1797850800@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Toddler Storytime (MTP)
-DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-storytime-mtp-2-2-3-2-2/2026-12-21/
-LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
-CATEGORIES:Babies (Ages 0-Walking),Children,Family,Mt. Pleasant,Story Time,Toddlers (Walking to 3 years)
-ORGANIZER;CN="Hoke Pittman":MAILTO:hhpittman@cabarruscounty.us
-GEO:43.5978075;-84.7675139
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T110000
-DTEND;TZID=America/New_York:20261221T113000
-DTSTAMP:20260724T153214Z
-CREATED:20250204T193000Z
-LAST-MODIFIED:20260724T153214Z
-UID:10017455-1797850800-1797852600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Preschool Story Time (HAR)
-DESCRIPTION:Ages 3- 5 yrs. with a caregiver – Join us for songs\, stories\, and music. No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-har-5/2026-12-21/
-LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
-CATEGORIES:Ages 3-5,Children,Harrisburg,Preschool,Story Time
-ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
-GEO:35.318197;-80.6589391
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T110000
-DTEND;TZID=America/New_York:20261221T120000
-DTSTAMP:20261209T203808Z
-CREATED:20250318T204110Z
-LAST-MODIFIED:20261209T203808Z
-UID:10020933-1797850800-1797854400@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Toddler Story Time (AFT)
-DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-5/2026-12-21/
-LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
-CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
-ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T110000
-DTEND;TZID=America/New_York:20261221T120000
-DTSTAMP:20261019T161325Z
-CREATED:20261019T161325Z
-LAST-MODIFIED:20261019T161325Z
-UID:10040103-1797850800-1797854400@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:A Very Bluey Christmas (MID)
-DESCRIPTION:Family –Join Bluey and Bingo for a festive celebration at the library with games\, crafts\, and holiday fun.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/a-very-bluey-christmas-mid/
+DTSTART;TZID=America/New_York:20270102T110000
+DTEND;TZID=America/New_York:20270102T120000
+DTSTAMP:20261217T160201Z
+CREATED:20261217T160201Z
+LAST-MODIFIED:20261217T160201Z
+UID:10041187-1798887600-1798891200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:True Crime Book Club (MID)
+DESCRIPTION:Adults (18+) – Join us this month to discuss Dig Me a Grave: The Inside Story of the Serial Killer Who Seduced the South by Dick Harpootlian. In February\, we’ll read The Trial of Lizzie Borden by Cara Robertson. Limited copies available for pickup; no registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/true-crime-book-club-mid-37/
 LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
-CATEGORIES:Ages 3-5,Ages 4-11,Ages 6-11,Ages 7-11,Ages 7-12,Ages 8-12,Ages 9-13,All Ages,Babies (Ages 0-Walking),Children,Family,Midland,Preschool,Preteen and up (10+),Teen and up (12+),Toddlers (Walking to 3 years)
-ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+CATEGORIES:Adults,Midland
+ORGANIZER;CN="Alison Lewallen":MAILTO:awlewallen@cabarruscounty.us
 GEO:35.2518197;-80.5015587
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T130000
-DTEND;TZID=America/New_York:20261221T140000
-DTSTAMP:20261109T191830Z
-CREATED:20261109T191758Z
-LAST-MODIFIED:20261109T191830Z
-UID:10040289-1797858000-1797861600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Winter Wonderland (MTP)
-DESCRIPTION:Ages: 6-11- Join us for a cozy winter drop‑in with simple crafts and a laid‑back place to create. A small mix of wintry projects will be ready whenever kids wander in. Seasonal music adds a gentle festive touch while everyone makes something fun.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/winter-wonderland-mtp-2/
+DTSTART;TZID=America/New_York:20270102T110000
+DTEND;TZID=America/New_York:20270131T120000
+DTSTAMP:20261215T142616Z
+CREATED:20261215T142616Z
+LAST-MODIFIED:20261215T142616Z
+UID:10040495-1798887600-1801396800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Community Vision Board (MID)
+DESCRIPTION:All Ages– Drop in and add your new year goals to our community vision board!
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/community-vision-board-mid/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:All Ages,Midland
+ORGANIZER;CN="Shyan Smallwood":MAILTO:ssmallwood@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270102T140000
+DTEND;TZID=America/New_York:20270102T160000
+DTSTAMP:20261209T194326Z
+CREATED:20261209T194326Z
+LAST-MODIFIED:20261209T194326Z
+UID:10040457-1798898400-1798905600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Yarn & Yap (MTP)
+DESCRIPTION:Ages 18+ -Drop-in and bring your current fiber arts project and enjoy a friendly yapping session with fellow yarn enthusiasts! All skill levels welcome\, but please note this is not a class.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/yarn-yap-mtp-5/
 LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
-CATEGORIES:Ages 6-11,Children,Mt. Pleasant,STEM/STEAM
-ORGANIZER;CN="Heather DiMarco":MAILTO:hddimarco@cabarruscounty.us
+CATEGORIES:Adults,Mt. Pleasant
+ORGANIZER;CN="Leah Joyner":MAILTO:lcjoyner@cabarruscounty.us
 GEO:43.5978075;-84.7675139
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T140000
-DTEND;TZID=America/New_York:20261221T150000
-DTSTAMP:20261117T141429Z
-CREATED:20261117T141429Z
-LAST-MODIFIED:20261117T141429Z
-UID:10040309-1797861600-1797865200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Adult Sensory Storytime (AFT)
-DESCRIPTION:Ages 18+ – Adults with autism spectrum disorder\, sensory integration issues\, and other developmental disabilities and their caretakers are invited to our sensory program. Full of stories\, crafts\, and activities\, our program will create a great opportunity to meet friends and engage in the community. No registration. 
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/adult-sensory-storytime-aft-18/
-LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
-CATEGORIES:Adult Literacy,Adults,Afton Ridge Library,Story Time
-ORGANIZER;CN="Emily Bertram":MAILTO:erbertram@cabarruscounty.us
+DTSTART;TZID=America/New_York:20270102T150000
+DTEND;TZID=America/New_York:20270102T160000
+DTSTAMP:20261217T160443Z
+CREATED:20261217T160437Z
+LAST-MODIFIED:20261217T160443Z
+UID:10041188-1798902000-1798905600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Fine Art Makers (MID)
+DESCRIPTION:Adults (18+) – Let’s get creative! This month\, we’ll talk about Faith Ringgold’s story quilts and create our own mixed media project using a printed photo of a favorite memory or of your choice. If you need to print out photos\, please arrive early. No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/fine-art-makers-mid-4/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Adults,Midland
+ORGANIZER;CN="Alison Lewallen":MAILTO:awlewallen@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261221T163000
-DTEND;TZID=America/New_York:20261221T173000
-DTSTAMP:20261117T151507Z
-CREATED:20261117T151507Z
-LAST-MODIFIED:20261117T151507Z
-UID:10040314-1797870600-1797874200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Tween Book Club: The Vanderbeekers (MTP)
-DESCRIPTION:Ages 9-13 –Calling all book lovers! Join us this month to discuss Karina Yan Glaser’s The Vanderbeekers of 141st Street while we share in some activities and crafts connected to the story!
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/tween-book-club-the-vanderbeekers-mtp/
-LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
-CATEGORIES:Book Club,Mt. Pleasant,STEM/STEAM,Tweens
-ORGANIZER;CN="Kelley Cunningham":MAILTO:kacunningham@cabarruscounty.us
-GEO:43.5978075;-84.7675139
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+DTSTART;TZID=America/New_York:20270102T150000
+DTEND;TZID=America/New_York:20270102T160000
+DTSTAMP:20261222T200651Z
+CREATED:20261222T200651Z
+LAST-MODIFIED:20261222T200651Z
+UID:10041256-1798902000-1798905600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Mini Masterpieces: Kawaii-Style Animals (KAN)
+DESCRIPTION:Ages 13+ – Unwind and paint your own adorable\, pocket-sized work of art! Choose from pre-drawn animal canvases for a relaxing\, stress-free paint session\, or grab a blank mini canvas to design your own kawaii critter. No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/mini-masterpieces-kawaii-style-animals-kan/
+LOCATION:Kannapolis Library\, 850 Mountain St\, Kannapolis\, NC\, 28081\, United States
+CATEGORIES:All Ages,Kannapolis,STEM/STEAM,Teen and up (12+)
+ORGANIZER;CN="Josh Story":MAILTO:jastory@cabarruscounty.us
+GEO:35.5050142;-80.6349086
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Kannapolis Library 850 Mountain St Kannapolis NC 28081 United States;X-APPLE-RADIUS=500;X-TITLE=850 Mountain St:geo:-80.6349086,35.5050142
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T091500
-DTEND;TZID=America/New_York:20261222T100000
-DTSTAMP:20261117T191752Z
-CREATED:20261117T191618Z
-LAST-MODIFIED:20261117T191752Z
-UID:10040322-1797930900-1797933600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Baby Story Time (CON)
-DESCRIPTION:Ages 0 – Walking with caregiver – Songs\, stories\, and finger plays. No registration
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-con-53/2026-12-22/
-LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
-CATEGORIES:Babies (Ages 0-Walking),Children,Concord,Story Time
-GEO:35.4108255;-80.5822934
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
-END:VEVENT
-BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T093000
-DTEND;TZID=America/New_York:20261222T103000
-DTSTAMP:20261216T135114Z
-CREATED:20261216T135113Z
-LAST-MODIFIED:20261216T135114Z
-UID:10031269-1797931800-1797935400@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Conversational English/Grupo de inglés conversacional (CON)
-DESCRIPTION:Adults – Join us for conversational English! Read\, talk\, and participate in fun activities to increase your English vocabulary and speaking skills. \nAdultos – ¡Únete a nosotros para hablar inglés conversacional! Lee\, habla y participa en actividades divertidas para aumentar tu vocabulario y tus habilidades orales en inglés. \nThis is an ESL program.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/conversational-english-grupo-de-ingles-conversacional-con-6-3-2/2026-12-22/
+DTSTART;TZID=America/New_York:20270104T091500
+DTEND;TZID=America/New_York:20270104T100000
+DTSTAMP:20261216T174257Z
+CREATED:20261216T143450Z
+LAST-MODIFIED:20261216T174257Z
+UID:10041120-1799054100-1799056800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Patterns in Spelling/Patrones en la ortografía (CON)
+DESCRIPTION:Ages 18+/ mayores de 18 años  \nMondays/los lunes | 9:15am  \nIn this class\, students will learn to spell English words and recognize long vowel sounds. \nEn esta clase\, los estudiantes aprenderán a deletrear palabras en inglés y a reconocer sonidos vocálicos largos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/patterns-in-spelling-patrones-en-la-ortografia/2027-01-04/
 LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
 CATEGORIES:Adult Literacy,Adults,Concord
 ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
@@ -292,27 +181,292 @@ GEO:35.4108255;-80.5822934
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T101500
-DTEND;TZID=America/New_York:20261222T110000
+DTSTART;TZID=America/New_York:20270104T093000
+DTEND;TZID=America/New_York:20270104T100000
+DTSTAMP:20260724T152733Z
+CREATED:20260629T192049Z
+LAST-MODIFIED:20260724T152733Z
+UID:10036301-1799055000-1799056800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Time (HAR)
+DESCRIPTION:Ages 0 – Walking with a caregiver – Join us for songs\, stories\, and fingerplay rhymes. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-time-har-15/2027-01-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Harrisburg,Story Time
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T100000
+DTEND;TZID=America/New_York:20270104T110000
+DTSTAMP:20261217T233424Z
+CREATED:20261212T151518Z
+LAST-MODIFIED:20261217T233424Z
+UID:10040494-1799056800-1799060400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Coffee and Crafting (CON)
+DESCRIPTION:Ages 18+ – Start your week off right\, with coffee and a craft at the Concord Library. This month’s craft we’ll make book folded birdhouses! Adults only. Registration required. Email kdbaker@cabarruscounty.us to register.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/coffee-and-crafting-con-30/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adults,Concord
+ATTACH;FMTTYPE=image/png:https://cabarrus-cep.bc.sirsidynix.net/wp-content/uploads/2026/12/coffe-n-Crafting-.png
+ORGANIZER;CN="Karen Baker":MAILTO:kdbaker@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T100000
+DTEND;TZID=America/New_York:20270104T110000
+DTSTAMP:20261216T173957Z
+CREATED:20261216T144655Z
+LAST-MODIFIED:20261216T173957Z
+UID:10041140-1799056800-1799060400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Basic Skills in English/Habilidades básicas en inglés (CON)
+DESCRIPTION:Ages 18+/ mayores de 18 años  \nMondays/los lunes| 10:00am  \nIn this class\, students will learn basic English language skills to meet their home\, work and academic goals. En esta clase\, los estudiantes aprenderán habilidades básicas del inglés para cumplir con sus objetivos en casa\, trabajo y académicos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/basic-skills-in-english-habilidades-basicas-en-ingles/2027-01-04/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T100000
+DTEND;TZID=America/New_York:20270104T230000
+DTSTAMP:20261209T203718Z
+CREATED:20250318T183302Z
+LAST-MODIFIED:20261209T203718Z
+UID:10019121-1799056800-1799103600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (AFT)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-4/2027-01-04/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Children,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T101500
+DTEND;TZID=America/New_York:20270104T104500
+DTSTAMP:20260902T162736Z
+CREATED:20260902T162652Z
+LAST-MODIFIED:20260902T162736Z
+UID:10037587-1799057700-1799059500@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 with a caregiver – Join us for songs\, stories\, and rhymes! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-19/2027-01-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T101500
+DTEND;TZID=America/New_York:20270104T104500
+DTSTAMP:20260918T185637Z
+CREATED:20260918T185610Z
+LAST-MODIFIED:20260918T185637Z
+UID:10039594-1799057700-1799059500@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 – Join us for songs\, stories\, and rhymes! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-20/2027-01-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T103000
+DTEND;TZID=America/New_York:20270104T110000
+DTSTAMP:20261209T200940Z
+CREATED:20261209T200938Z
+LAST-MODIFIED:20261209T200940Z
+UID:10018409-1799058600-1799060400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Storytime (MTP)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-storytime-mtp-2-2-3-2-2/2027-01-04/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Family,Mt. Pleasant,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Hoke Pittman":MAILTO:hhpittman@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T103000
+DTEND;TZID=America/New_York:20270104T113000
+DTSTAMP:20261218T192009Z
+CREATED:20261218T191933Z
+LAST-MODIFIED:20261218T192009Z
+UID:10041193-1799058600-1799062200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Handmade Cards (MID)
+DESCRIPTION:Older Adults – Older adults\, do you want to show someone you care? Come create handmade greeting cards! Envelopes and stamps included. No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/handmade-cards-mid/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Adults,Midland
+ORGANIZER;CN="Shyan Smallwood":MAILTO:ssmallwood@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T110000
+DTEND;TZID=America/New_York:20270104T113000
+DTSTAMP:20260724T153214Z
+CREATED:20250204T193000Z
+LAST-MODIFIED:20260724T153214Z
+UID:10017457-1799060400-1799062200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (HAR)
+DESCRIPTION:Ages 3- 5 yrs. with a caregiver – Join us for songs\, stories\, and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-har-5/2027-01-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Ages 3-5,Children,Harrisburg,Preschool,Story Time
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T110000
+DTEND;TZID=America/New_York:20270104T120000
+DTSTAMP:20261209T203808Z
+CREATED:20250318T204110Z
+LAST-MODIFIED:20261209T203808Z
+UID:10020935-1799060400-1799064000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (AFT)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-5/2027-01-04/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T111500
+DTEND;TZID=America/New_York:20270104T120000
+DTSTAMP:20261222T185357Z
+CREATED:20261222T185327Z
+LAST-MODIFIED:20261222T185357Z
+UID:10041237-1799061300-1799064000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Family Story Time (KAN)
+DESCRIPTION:Family – Stories\, songs\, and movement for children and families of all ages. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/family-story-time-kan-45/2027-01-04/
+LOCATION:Kannapolis Library\, 850 Mountain St\, Kannapolis\, NC\, 28081\, United States
+CATEGORIES:All Ages,Family,Kannapolis,Story Time
+ORGANIZER;CN="Melinda Metz":MAILTO:mdmetz@cabarruscounty.us
+GEO:35.5050142;-80.6349086
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Kannapolis Library 850 Mountain St Kannapolis NC 28081 United States;X-APPLE-RADIUS=500;X-TITLE=850 Mountain St:geo:-80.6349086,35.5050142
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T140000
+DTEND;TZID=America/New_York:20270104T150000
+DTSTAMP:20261210T135346Z
+CREATED:20261210T135337Z
+LAST-MODIFIED:20261210T135346Z
+UID:10040484-1799071200-1799074800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Adult Sensory Storytime (AFT)
+DESCRIPTION:Ages 18+ – Adults with autism spectrum disorder\, sensory integration issues\, and other developmental disabilities and their caretakers are invited to our sensory program. Full of stories\, crafts\, and activities\, our program will create a great opportunity to meet friends and engage in the community. No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/adult-sensory-storytime-3/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Adult Literacy,Adults,Afton Ridge Library,Story Time
+ORGANIZER;CN="Emily Bertram":MAILTO:erbertram@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T163000
+DTEND;TZID=America/New_York:20270104T173000
+DTSTAMP:20261222T200743Z
+CREATED:20261222T200743Z
+LAST-MODIFIED:20261222T200743Z
+UID:10041257-1799080200-1799083800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Tween Takeover: Mini Skatepark Challenge (KAN)
+DESCRIPTION:Ages 9-13 – Design\, build\, and shred! Grab a mini skateboard and team up to create a tabletop skatepark out of recycled materials. No Registration
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/tween-takeover-mini-skatepark-challenge-kan/
+LOCATION:Kannapolis Library\, 850 Mountain St\, Kannapolis\, NC\, 28081\, United States
+CATEGORIES:Kannapolis,STEM/STEAM,Tweens
+ORGANIZER;CN="Melinda Metz":MAILTO:mdmetz@cabarruscounty.us
+GEO:35.5050142;-80.6349086
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Kannapolis Library 850 Mountain St Kannapolis NC 28081 United States;X-APPLE-RADIUS=500;X-TITLE=850 Mountain St:geo:-80.6349086,35.5050142
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270104T180000
+DTEND;TZID=America/New_York:20270104T183000
+DTSTAMP:20261222T200915Z
+CREATED:20261222T200915Z
+LAST-MODIFIED:20261222T200915Z
+UID:10041258-1799085600-1799087400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:One More Story (KAN)
+DESCRIPTION:Family – Join us for an evening story time with songs\, play\, and just one more story for your little one! No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/one-more-story-kan-31/2027-01-04/
+LOCATION:Kannapolis Library\, 850 Mountain St\, Kannapolis\, NC\, 28081\, United States
+CATEGORIES:All Ages,Family,Kannapolis,Story Time
+ORGANIZER;CN="Melinda Metz":MAILTO:mdmetz@cabarruscounty.us
+GEO:35.5050142;-80.6349086
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Kannapolis Library 850 Mountain St Kannapolis NC 28081 United States;X-APPLE-RADIUS=500;X-TITLE=850 Mountain St:geo:-80.6349086,35.5050142
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270105T093000
+DTEND;TZID=America/New_York:20270105T103000
+DTSTAMP:20261216T135114Z
+CREATED:20261216T135113Z
+LAST-MODIFIED:20261216T135114Z
+UID:10031271-1799141400-1799145000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Conversational English/Grupo de inglés conversacional (CON)
+DESCRIPTION:Adults – Join us for conversational English! Read\, talk\, and participate in fun activities to increase your English vocabulary and speaking skills. \nAdultos – ¡Únete a nosotros para hablar inglés conversacional! Lee\, habla y participa en actividades divertidas para aumentar tu vocabulario y tus habilidades orales en inglés. \nThis is an ESL program.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/conversational-english-grupo-de-ingles-conversacional-con-6-3-2/2027-01-05/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270105T100000
+DTEND;TZID=America/New_York:20270105T103000
+DTSTAMP:20261222T200126Z
+CREATED:20261222T200107Z
+LAST-MODIFIED:20261222T200126Z
+UID:10041240-1799143200-1799145000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (KAN)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-kan-46/2027-01-05/
+LOCATION:Kannapolis Library\, 850 Mountain St\, Kannapolis\, NC\, 28081\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Kannapolis,Story Time
+ORGANIZER;CN="Melinda Metz":MAILTO:mdmetz@cabarruscounty.us
+GEO:35.5050142;-80.6349086
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Kannapolis Library 850 Mountain St Kannapolis NC 28081 United States;X-APPLE-RADIUS=500;X-TITLE=850 Mountain St:geo:-80.6349086,35.5050142
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270105T100000
+DTEND;TZID=America/New_York:20270105T110000
+DTSTAMP:20261105T173614Z
+CREATED:20250318T200518Z
+LAST-MODIFIED:20261105T173614Z
+UID:10019638-1799143200-1799146800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (AFT)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-2/2027-01-05/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270105T101500
+DTEND;TZID=America/New_York:20270105T110000
 DTSTAMP:20260810T152050Z
 CREATED:20260714T144017Z
 LAST-MODIFIED:20260810T152050Z
-UID:10036775-1797934500-1797937200@cabarrus-cep.bc.sirsidynix.net
+UID:10036777-1799144100-1799146800@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Toddler Story Time (CON)
 DESCRIPTION:Ages Walking – 3 Years with caregiver – Stories\, songs\, finger plays\, and more. No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-con-53/2026-12-22/
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-con-53/2027-01-05/
 LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
 CATEGORIES:Children,Concord,Story Time,Toddlers (Walking to 3 years)
 GEO:35.4108255;-80.5822934
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T103000
-DTEND;TZID=America/New_York:20261222T113000
+DTSTART;TZID=America/New_York:20270105T103000
+DTEND;TZID=America/New_York:20270105T113000
 DTSTAMP:20260911T163156Z
 CREATED:20260911T163155Z
 LAST-MODIFIED:20260911T163156Z
-UID:10035377-1797935400-1797939000@cabarrus-cep.bc.sirsidynix.net
+UID:10035378-1799145000-1799148600@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Bilingual Storytime: ¡Colorín Colorado! (MTP)
 DESCRIPTION:Ages 1-3 – Join us for our bilingual storytime!¡Acompáñenos en nuestra hora del cuento bilingüe! Hablaremos\, cantaremos\, leeremos\, escribiremos y jugaremos.
 URL:https://cabarrus-cep.bc.sirsidynix.net/event/bilingual-storytime-colorin-colorado-mtp-2/
@@ -322,15 +476,29 @@ GEO:43.5978075;-84.7675139
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T110000
-DTEND;TZID=America/New_York:20261222T120000
+DTSTART;TZID=America/New_York:20270105T110000
+DTEND;TZID=America/New_York:20270105T120000
+DTSTAMP:20261109T171136Z
+CREATED:20250319T125806Z
+LAST-MODIFIED:20261109T171136Z
+UID:10020155-1799146800-1799150400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (AFT)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-3/2027-01-05/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Preschool,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270105T110000
+DTEND;TZID=America/New_York:20270105T120000
 DTSTAMP:20260905T152302Z
 CREATED:20260905T152147Z
 LAST-MODIFIED:20260905T152302Z
-UID:10038206-1797937200-1797940800@cabarrus-cep.bc.sirsidynix.net
+UID:10038208-1799146800-1799150400@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Music and Movement (MID)
 DESCRIPTION:Ages 3-5 with caregiver – Join us for a fun and energetic program of movement\, mindfulness\, interactive stories\, and music. No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-and-movement-mid/2026-12-22/
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-and-movement-mid/2027-01-05/
 LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
 CATEGORIES:Ages 3-5,Midland
 ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
@@ -338,103 +506,331 @@ GEO:35.2518197;-80.5015587
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T140000
-DTEND;TZID=America/New_York:20261222T150000
-DTSTAMP:20261031T142451Z
-CREATED:20261020T203416Z
-LAST-MODIFIED:20261031T142451Z
-UID:10040124-1797948000-1797951600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Rudolph's Reindeer Bash (CON)
-DESCRIPTION:Family—Hear those sleigh bells ring as we watch the classic animated movie Rudolph the Red-Nosed Reindeer and make some reindeer and wintry crafts! All supplies provided. No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/rudolphs-reindeer-bash-con/
+DTSTART;TZID=America/New_York:20270105T111500
+DTEND;TZID=America/New_York:20270105T120000
+DTSTAMP:20261222T202618Z
+CREATED:20261222T200240Z
+LAST-MODIFIED:20261222T202618Z
+UID:10041244-1799147700-1799150400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Music & Movement (KAN)
+DESCRIPTION:Ages 3-5 with caregiver – Join us for a fun and energetic story time with dance\, rhythm and music! 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-movement-kan-4/2027-01-05/
+LOCATION:Kannapolis Library\, 850 Mountain St\, Kannapolis\, NC\, 28081\, United States
+CATEGORIES:Kannapolis
+ORGANIZER;CN="Melinda Metz":MAILTO:mdmetz@cabarruscounty.us
+GEO:35.5050142;-80.6349086
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Kannapolis Library 850 Mountain St Kannapolis NC 28081 United States;X-APPLE-RADIUS=500;X-TITLE=850 Mountain St:geo:-80.6349086,35.5050142
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T091500
+DTEND;TZID=America/New_York:20270201T100000
+DTSTAMP:20261216T174257Z
+CREATED:20261216T143450Z
+LAST-MODIFIED:20261216T174257Z
+UID:10041123-1801473300-1801476000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Patterns in Spelling/Patrones en la ortografía (CON)
+DESCRIPTION:Ages 18+/ mayores de 18 años  \nMondays/los lunes | 9:15am  \nIn this class\, students will learn to spell English words and recognize long vowel sounds. \nEn esta clase\, los estudiantes aprenderán a deletrear palabras en inglés y a reconocer sonidos vocálicos largos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/patterns-in-spelling-patrones-en-la-ortografia/2027-02-01/
 LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
-CATEGORIES:Concord,Family
-ORGANIZER;CN="Denise Ninneman":MAILTO:dninneman@cabarruscounty.us
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
 GEO:35.4108255;-80.5822934
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T150000
-DTEND;TZID=America/New_York:20261222T160000
-DTSTAMP:20261217T163200Z
-CREATED:20261217T163200Z
-LAST-MODIFIED:20261217T163200Z
-UID:10041190-1797951600-1797955200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Pinecone Christmas Ornaments (AFT)
-DESCRIPTION:Family – Enjoy some holiday music and create a variety of pinecone Christmas ornaments with your family. Materials and instructions will be provided to create three unique ornaments. No registration. 
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/pinecone-christmas-ornaments-aft-2/
-LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
-CATEGORIES:Afton Ridge Library,All Ages,Children,Family
-ORGANIZER;CN="Emily Bertram":MAILTO:erbertram@cabarruscounty.us
+DTSTART;TZID=America/New_York:20270201T093000
+DTEND;TZID=America/New_York:20270201T100000
+DTSTAMP:20260724T152733Z
+CREATED:20260629T192049Z
+LAST-MODIFIED:20260724T152733Z
+UID:10036305-1801474200-1801476000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Time (HAR)
+DESCRIPTION:Ages 0 – Walking with a caregiver – Join us for songs\, stories\, and fingerplay rhymes. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-time-har-15/2027-02-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Harrisburg,Story Time
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261222T173000
-DTEND;TZID=America/New_York:20261222T183000
-DTSTAMP:20261109T192046Z
-CREATED:20261109T192046Z
-LAST-MODIFIED:20261109T192046Z
-UID:10040290-1797960600-1797964200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:STEAM Explorers (MTP)
-DESCRIPTION:Ages 6 -11 – Explore the world of movement!  Move through the obstacle course\, learn the art of calming your body with yoga and the importance of exercise to keep your body healthy.  From fine motor to large movements\, we will explore all forms of movement. No registration
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/steam-explorers-mtp-8/
+DTSTART;TZID=America/New_York:20270201T100000
+DTEND;TZID=America/New_York:20270201T110000
+DTSTAMP:20261216T173957Z
+CREATED:20261216T144655Z
+LAST-MODIFIED:20261216T173957Z
+UID:10041144-1801476000-1801479600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Basic Skills in English/Habilidades básicas en inglés (CON)
+DESCRIPTION:Ages 18+/ mayores de 18 años  \nMondays/los lunes| 10:00am  \nIn this class\, students will learn basic English language skills to meet their home\, work and academic goals. En esta clase\, los estudiantes aprenderán habilidades básicas del inglés para cumplir con sus objetivos en casa\, trabajo y académicos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/basic-skills-in-english-habilidades-basicas-en-ingles/2027-02-01/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T100000
+DTEND;TZID=America/New_York:20270201T230000
+DTSTAMP:20261209T203718Z
+CREATED:20250318T183302Z
+LAST-MODIFIED:20261209T203718Z
+UID:10019125-1801476000-1801522800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (AFT)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-4/2027-02-01/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Children,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T101500
+DTEND;TZID=America/New_York:20270201T104500
+DTSTAMP:20260902T162736Z
+CREATED:20260902T162652Z
+LAST-MODIFIED:20260902T162736Z
+UID:10037591-1801476900-1801478700@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 with a caregiver – Join us for songs\, stories\, and rhymes! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-19/2027-02-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T101500
+DTEND;TZID=America/New_York:20270201T104500
+DTSTAMP:20260918T185637Z
+CREATED:20260918T185610Z
+LAST-MODIFIED:20260918T185637Z
+UID:10039598-1801476900-1801478700@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 – Join us for songs\, stories\, and rhymes! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-20/2027-02-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T103000
+DTEND;TZID=America/New_York:20270201T110000
+DTSTAMP:20261209T200940Z
+CREATED:20261209T200938Z
+LAST-MODIFIED:20261209T200940Z
+UID:10018413-1801477800-1801479600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Storytime (MTP)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-storytime-mtp-2-2-3-2-2/2027-02-01/
 LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
-CATEGORIES:Ages 6-11,Children,Mt. Pleasant,STEM/STEAM
-ORGANIZER;CN="Misty Mullins":MAILTO:mmullins@cabarruscounty.us
+CATEGORIES:Babies (Ages 0-Walking),Children,Family,Mt. Pleasant,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Hoke Pittman":MAILTO:hhpittman@cabarruscounty.us
 GEO:43.5978075;-84.7675139
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261223T091500
-DTEND;TZID=America/New_York:20261223T110000
-DTSTAMP:20261218T000905Z
-CREATED:20260714T145150Z
-LAST-MODIFIED:20261218T000905Z
-UID:10037373-1798017300-1798023600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Family Story Time (CON)
-DESCRIPTION:Family – Stories\, songs\, fingerplays and more\, followed by time to learn and socialize. No registration.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/family-story-time-con/2026-12-23/
+DTSTART;TZID=America/New_York:20270201T110000
+DTEND;TZID=America/New_York:20270201T113000
+DTSTAMP:20260724T153214Z
+CREATED:20250204T193000Z
+LAST-MODIFIED:20260724T153214Z
+UID:10017461-1801479600-1801481400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (HAR)
+DESCRIPTION:Ages 3- 5 yrs. with a caregiver – Join us for songs\, stories\, and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-har-5/2027-02-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Ages 3-5,Children,Harrisburg,Preschool,Story Time
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T110000
+DTEND;TZID=America/New_York:20270201T120000
+DTSTAMP:20261209T203808Z
+CREATED:20250318T204110Z
+LAST-MODIFIED:20261209T203808Z
+UID:10020939-1801479600-1801483200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (AFT)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-5/2027-02-01/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T140000
+DTEND;TZID=America/New_York:20270201T150000
+DTSTAMP:20261223T194919Z
+CREATED:20261223T194919Z
+LAST-MODIFIED:20261223T194919Z
+UID:10041280-1801490400-1801494000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Adult Sensory Storytime (AFT)
+DESCRIPTION:Ages 18+ – Adults with autism spectrum disorder\, sensory integration issues\, and other developmental disabilities and their caretakers are invited to our sensory program. Full of stories\, crafts\, and activities\, our program will create a great opportunity to meet friends and engage in the community. No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/adult-sensory-storytime-aft-19/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Adult Literacy,Adults,Afton Ridge Library,STEM/STEAM,Story Time
+ORGANIZER;CN="Emily Bertram":MAILTO:erbertram@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270201T170000
+DTEND;TZID=America/New_York:20270201T180000
+DTSTAMP:20261230T151925Z
+CREATED:20261230T151925Z
+LAST-MODIFIED:20261230T151925Z
+UID:10041287-1801501200-1801504800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Creative Collective: Paper Portraits (AFT)
+DESCRIPTION:Ages 12-18– A monthly program where teens get creative! This month\, we’re celebrating friendships with paper portraits. Bring a pal and make portraits of each other with just paper. or come alone and surprise your friends with their portraits for Pal-entines Day! No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/creative-collective-paper-portraits-aft/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Teen and up (12+),Teens,Tweens
+ORGANIZER;CN="Whitney Moore":MAILTO:wnmoore@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270202T093000
+DTEND;TZID=America/New_York:20270202T103000
+DTSTAMP:20261216T135114Z
+CREATED:20261216T135113Z
+LAST-MODIFIED:20261216T135114Z
+UID:10031275-1801560600-1801564200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Conversational English/Grupo de inglés conversacional (CON)
+DESCRIPTION:Adults – Join us for conversational English! Read\, talk\, and participate in fun activities to increase your English vocabulary and speaking skills. \nAdultos – ¡Únete a nosotros para hablar inglés conversacional! Lee\, habla y participa en actividades divertidas para aumentar tu vocabulario y tus habilidades orales en inglés. \nThis is an ESL program.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/conversational-english-grupo-de-ingles-conversacional-con-6-3-2/2027-02-02/
 LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
 GEO:35.4108255;-80.5822934
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261223T100000
-DTEND;TZID=America/New_York:20261223T110000
-DTSTAMP:20261109T234449Z
-CREATED:20261109T234449Z
-LAST-MODIFIED:20261109T234449Z
-UID:10040299-1798020000-1798023600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Baby Christmas Story Time (AFT)
-DESCRIPTION:Ages 0-Walking with caregiver – Join us for Christmas themed songs\, stories\, and finger plays.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-christmas-story-time-aft-2/
+DTSTART;TZID=America/New_York:20270202T100000
+DTEND;TZID=America/New_York:20270202T110000
+DTSTAMP:20261105T173614Z
+CREATED:20250318T200518Z
+LAST-MODIFIED:20261105T173614Z
+UID:10019642-1801562400-1801566000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (AFT)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-2/2027-02-02/
 LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
-CATEGORIES:Afton Ridge Library,Story Time,Toddlers (Walking to 3 years)
+CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
 ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261223T100000
-DTEND;TZID=America/New_York:20261223T110000
-DTSTAMP:20261109T235005Z
-CREATED:20261109T235005Z
-LAST-MODIFIED:20261109T235005Z
-UID:10040300-1798020000-1798023600@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Baby Christmas Story Time (AFT)
-DESCRIPTION:Ages 0-Walking with caregiver – Join us for Christmas themed songs\, stories\, and finger plays.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-christmas-story-time-aft-3/
+DTSTART;TZID=America/New_York:20270202T101500
+DTEND;TZID=America/New_York:20270202T110000
+DTSTAMP:20260810T152050Z
+CREATED:20260714T144017Z
+LAST-MODIFIED:20260810T152050Z
+UID:10036781-1801563300-1801566000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (CON)
+DESCRIPTION:Ages Walking – 3 Years with caregiver – Stories\, songs\, finger plays\, and more. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-con-53/2027-02-02/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Children,Concord,Story Time,Toddlers (Walking to 3 years)
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270202T103000
+DTEND;TZID=America/New_York:20270202T113000
+DTSTAMP:20260911T163156Z
+CREATED:20260911T163155Z
+LAST-MODIFIED:20260911T163156Z
+UID:10035380-1801564200-1801567800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Bilingual Storytime: ¡Colorín Colorado! (MTP)
+DESCRIPTION:Ages 1-3 – Join us for our bilingual storytime!¡Acompáñenos en nuestra hora del cuento bilingüe! Hablaremos\, cantaremos\, leeremos\, escribiremos y jugaremos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/bilingual-storytime-colorin-colorado-mtp-2/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Ages 3-5,Children,Mt. Pleasant,Preschool,STEM/STEAM,Story Time
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270202T110000
+DTEND;TZID=America/New_York:20270202T120000
+DTSTAMP:20261109T171136Z
+CREATED:20250319T125806Z
+LAST-MODIFIED:20261109T171136Z
+UID:10020159-1801566000-1801569600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (AFT)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-3/2027-02-02/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Preschool,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270202T110000
+DTEND;TZID=America/New_York:20270202T120000
+DTSTAMP:20260905T152302Z
+CREATED:20260905T152147Z
+LAST-MODIFIED:20260905T152302Z
+UID:10038212-1801566000-1801569600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Music and Movement (MID)
+DESCRIPTION:Ages 3-5 with caregiver – Join us for a fun and energetic program of movement\, mindfulness\, interactive stories\, and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-and-movement-mid/2027-02-02/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Ages 3-5,Midland
+ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270202T140000
+DTEND;TZID=America/New_York:20270202T150000
+DTSTAMP:20261230T152103Z
+CREATED:20261230T152103Z
+LAST-MODIFIED:20261230T152103Z
+UID:10041288-1801576800-1801580400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Afton Chapterhouse Book Club (AFT)
+DESCRIPTION:Ages 18+ – Afton Chapterhouse Book Club brings readers together at the Afton Library for engaging discussion and shared love of reading. Come for the books–stay for the conversation. The February 2027 selection is The Mad Wife by Meagan Church. No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/afton-chapterhouse-book-club-aft-13/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Adult Literacy,Adults,Afton Ridge Library,Book Club
+ORGANIZER;CN="Debra Schmitzer":MAILTO:daschmitzer@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270202T180000
+DTEND;TZID=America/New_York:20270202T190000
+DTSTAMP:20261223T195339Z
+CREATED:20261223T195339Z
+LAST-MODIFIED:20261223T195339Z
+UID:10041282-1801591200-1801594800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Butter Making\, From Pasture to Plate (AFT)
+DESCRIPTION:Ages 18+ – There’s more to butter than meets the bread! Join us for a hands-on experience where you’ll make your own butter and experiment with flavors to create a custom blend. We’ll also explore creative uses for buttermilk and uncover what makes different dairy products unique. It’s time to shake things up! 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/butter-making-from-pasture-to-plate-aft/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Adults,Afton Ridge Library
+ORGANIZER;CN="Josie Hendricks":MAILTO:jahendricks@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270203T100000
+DTEND;TZID=America/New_York:20270203T110000
+DTSTAMP:20261109T172749Z
+CREATED:20260311T142150Z
+LAST-MODIFIED:20261109T172749Z
+UID:10034224-1801648800-1801652400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (AFT)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-6/2027-02-03/
 LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
 CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Story Time
 ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261223T101500
-DTEND;TZID=America/New_York:20261223T110000
+DTSTART;TZID=America/New_York:20270203T101500
+DTEND;TZID=America/New_York:20270203T110000
 DTSTAMP:20261019T192821Z
 CREATED:20250908T151259Z
 LAST-MODIFIED:20261019T192821Z
-UID:10025546-1798020900-1798023600@cabarrus-cep.bc.sirsidynix.net
+UID:10025552-1801649700-1801652400@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Preschool Story Time (MID)
 DESCRIPTION:Ages 3-5 years with caregiver. Stories\, songs\, finger play\, movement\, and more! No registration required. 
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-mid-2/2026-12-23/
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-mid-2/2027-02-03/
 LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
 CATEGORIES:Children,Midland,Preschool,Story Time
 ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
@@ -442,15 +838,15 @@ GEO:35.2518197;-80.5015587
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261223T103000
-DTEND;TZID=America/New_York:20261223T113000
+DTSTART;TZID=America/New_York:20270203T103000
+DTEND;TZID=America/New_York:20270203T113000
 DTSTAMP:20261005T225709Z
 CREATED:20260513T170003Z
 LAST-MODIFIED:20261005T225709Z
-UID:10035003-1798021800-1798025400@cabarrus-cep.bc.sirsidynix.net
+UID:10035009-1801650600-1801654200@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Baby Story Time (MTP)
 DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays. 
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-mtp/2026-12-23/
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-mtp/2027-02-03/
 LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
 CATEGORIES:Babies (Ages 0-Walking),Children,Mt. Pleasant,Story Time
 ORGANIZER;CN="Misty Mullins":MAILTO:mmullins@cabarruscounty.us
@@ -458,60 +854,745 @@ GEO:43.5978075;-84.7675139
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261223T110000
-DTEND;TZID=America/New_York:20261223T120000
+DTSTART;TZID=America/New_York:20270203T110000
+DTEND;TZID=America/New_York:20270203T120000
 DTSTAMP:20261104T212023Z
 CREATED:20250319T131537Z
 LAST-MODIFIED:20261104T212023Z
-UID:10020670-1798023600-1798027200@cabarrus-cep.bc.sirsidynix.net
+UID:10020676-1801652400-1801656000@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Preschool Story Time (AFT)
 DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more. 
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-4/2026-12-23/
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-4/2027-02-03/
 LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
 CATEGORIES:Afton Ridge Library,Children,Preschool,Story Time
 ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261224T080000
-DTEND;TZID=America/New_York:20261228T170000
-DTSTAMP:20261109T180521Z
-CREATED:20261109T180521Z
-LAST-MODIFIED:20261109T180521Z
-UID:10040286-1798099200-1798477200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:ALL LIBRARIES CLOSED
-DESCRIPTION:
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/all-libraries-closed-6/
-LOCATION:NC
+DTSTART;TZID=America/New_York:20270203T140000
+DTEND;TZID=America/New_York:20270203T150000
+DTSTAMP:20260714T151026Z
+CREATED:20260714T150524Z
+LAST-MODIFIED:20260714T151026Z
+UID:10036915-1801663200-1801666800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Homeschool Hub (CON)
+DESCRIPTION:Ages 6-11 – Join other homeschooled students as we explore stories\, arts\, and sciences through interactive activities. No registration. Please call ahead\, 704-920-2058\, if bringing a group of 6 or more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/homeschool-hub-con-21/2027-02-03/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261229T091500
-DTEND;TZID=America/New_York:20261229T100000
-DTSTAMP:20261117T191752Z
-CREATED:20261117T191618Z
-LAST-MODIFIED:20261117T191752Z
-UID:10040323-1798535700-1798538400@cabarrus-cep.bc.sirsidynix.net
+DTSTART;TZID=America/New_York:20270203T173000
+DTEND;TZID=America/New_York:20270203T183000
+DTSTAMP:20261221T151903Z
+CREATED:20261216T180911Z
+LAST-MODIFIED:20261221T151903Z
+UID:10041235-1801675800-1801679400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:The Writer's Workshop: Publish Your Short Fiction (CON)
+DESCRIPTION:Ages 18+ – Join us for a four-week writing program to elevate your prose from first draft to publication. We’ll explore the essentials of flash fiction and short stories as well as publishing requirements and opportunities. Open to all writers regardless of experience  and intended to help participants navigate the often-overpowering writing process. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/the-writers-workshop-publish-your-short-fiction-con/2027-02-03/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adults
+ATTACH;FMTTYPE=image/png:https://cabarrus-cep.bc.sirsidynix.net/wp-content/uploads/2026/12/writers.png
+ORGANIZER;CN="Cindy Gilmore":MAILTO:clgilmore@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270203T180000
+DTEND;TZID=America/New_York:20270203T190000
+DTSTAMP:20261230T152513Z
+CREATED:20261230T152513Z
+LAST-MODIFIED:20261230T152513Z
+UID:10041289-1801677600-1801681200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:One More Story (AFT)
+DESCRIPTION:Family – Join us for an evening story time with songs\, play\, and just one more story for your little one! No registration. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/one-more-story-aft-41/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Children,Preschool,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Lucas Klauss":MAILTO:lmklauss@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270204T091500
+DTEND;TZID=America/New_York:20270204T100000
+DTSTAMP:20261020T201838Z
+CREATED:20260714T143745Z
+LAST-MODIFIED:20261020T201838Z
+UID:10036731-1801732500-1801735200@cabarrus-cep.bc.sirsidynix.net
 SUMMARY:Baby Story Time (CON)
-DESCRIPTION:Ages 0 – Walking with caregiver – Songs\, stories\, and finger plays. No registration
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-con-53/2026-12-29/
+DESCRIPTION:Ages 0 – Walking with caregiver – Songs\, stories\, and finger plays. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-con-52/2027-02-04/
 LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
 CATEGORIES:Babies (Ages 0-Walking),Children,Concord,Story Time
 GEO:35.4108255;-80.5822934
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
 END:VEVENT
 BEGIN:VEVENT
-DTSTART;TZID=America/New_York:20261229T093000
-DTEND;TZID=America/New_York:20261229T103000
-DTSTAMP:20261216T135114Z
-CREATED:20261216T135113Z
-LAST-MODIFIED:20261216T135114Z
-UID:10031270-1798536600-1798540200@cabarrus-cep.bc.sirsidynix.net
-SUMMARY:Conversational English/Grupo de inglés conversacional (CON)
-DESCRIPTION:Adults – Join us for conversational English! Read\, talk\, and participate in fun activities to increase your English vocabulary and speaking skills. \nAdultos – ¡Únete a nosotros para hablar inglés conversacional! Lee\, habla y participa en actividades divertidas para aumentar tu vocabulario y tus habilidades orales en inglés. \nThis is an ESL program.
-URL:https://cabarrus-cep.bc.sirsidynix.net/event/conversational-english-grupo-de-ingles-conversacional-con-6-3-2/2026-12-29/
+DTSTART;TZID=America/New_York:20270204T093000
+DTEND;TZID=America/New_York:20270204T100000
+DTSTAMP:20260724T153436Z
+CREATED:20260218T185751Z
+LAST-MODIFIED:20260724T153436Z
+UID:10032404-1801733400-1801735200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Time (HAR)
+DESCRIPTION:Ages 0 – walking with a caregiver – Join us for songs\, stories\, and fingerplay rhymes. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-time-har-27/2027-02-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Harrisburg,Story Time
+ORGANIZER;CN="Marizen Sawyer":MAILTO:mbsawyer@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270204T101500
+DTEND;TZID=America/New_York:20270204T104500
+DTSTAMP:20260724T153536Z
+CREATED:20260218T190009Z
+LAST-MODIFIED:20260724T153536Z
+UID:10032663-1801736100-1801737900@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 yrs. with a caregiver – Join us for songs\, stories and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-13/2027-02-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Marizen Sawyer":MAILTO:mbsawyer@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T091500
+DTEND;TZID=America/New_York:20270301T100000
+DTSTAMP:20261216T174257Z
+CREATED:20261216T143450Z
+LAST-MODIFIED:20261216T174257Z
+UID:10041127-1803892500-1803895200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Patterns in Spelling/Patrones en la ortografía (CON)
+DESCRIPTION:Ages 18+/ mayores de 18 años  \nMondays/los lunes | 9:15am  \nIn this class\, students will learn to spell English words and recognize long vowel sounds. \nEn esta clase\, los estudiantes aprenderán a deletrear palabras en inglés y a reconocer sonidos vocálicos largos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/patterns-in-spelling-patrones-en-la-ortografia/2027-03-01/
 LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
 CATEGORIES:Adult Literacy,Adults,Concord
 ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
 GEO:35.4108255;-80.5822934
 X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T093000
+DTEND;TZID=America/New_York:20270301T100000
+DTSTAMP:20260724T152733Z
+CREATED:20260629T192049Z
+LAST-MODIFIED:20260724T152733Z
+UID:10036309-1803893400-1803895200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Time (HAR)
+DESCRIPTION:Ages 0 – Walking with a caregiver – Join us for songs\, stories\, and fingerplay rhymes. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-time-har-15/2027-03-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Harrisburg,Story Time
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T100000
+DTEND;TZID=America/New_York:20270301T110000
+DTSTAMP:20261216T173957Z
+CREATED:20261216T144655Z
+LAST-MODIFIED:20261216T173957Z
+UID:10041148-1803895200-1803898800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Basic Skills in English/Habilidades básicas en inglés (CON)
+DESCRIPTION:Ages 18+/ mayores de 18 años  \nMondays/los lunes| 10:00am  \nIn this class\, students will learn basic English language skills to meet their home\, work and academic goals. En esta clase\, los estudiantes aprenderán habilidades básicas del inglés para cumplir con sus objetivos en casa\, trabajo y académicos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/basic-skills-in-english-habilidades-basicas-en-ingles/2027-03-01/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T100000
+DTEND;TZID=America/New_York:20270301T230000
+DTSTAMP:20261209T203718Z
+CREATED:20250318T183302Z
+LAST-MODIFIED:20261209T203718Z
+UID:10019129-1803895200-1803942000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (AFT)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-4/2027-03-01/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Children,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T101500
+DTEND;TZID=America/New_York:20270301T104500
+DTSTAMP:20260902T162736Z
+CREATED:20260902T162652Z
+LAST-MODIFIED:20260902T162736Z
+UID:10037595-1803896100-1803897900@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 with a caregiver – Join us for songs\, stories\, and rhymes! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-19/2027-03-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T101500
+DTEND;TZID=America/New_York:20270301T104500
+DTSTAMP:20260918T185637Z
+CREATED:20260918T185610Z
+LAST-MODIFIED:20260918T185637Z
+UID:10039602-1803896100-1803897900@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 – Join us for songs\, stories\, and rhymes! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-20/2027-03-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T103000
+DTEND;TZID=America/New_York:20270301T110000
+DTSTAMP:20261209T200940Z
+CREATED:20261209T200938Z
+LAST-MODIFIED:20261209T200940Z
+UID:10018417-1803897000-1803898800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Storytime (MTP)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-storytime-mtp-2-2-3-2-2/2027-03-01/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Family,Mt. Pleasant,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Hoke Pittman":MAILTO:hhpittman@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T110000
+DTEND;TZID=America/New_York:20270301T113000
+DTSTAMP:20260724T153214Z
+CREATED:20250204T193000Z
+LAST-MODIFIED:20260724T153214Z
+UID:10017465-1803898800-1803900600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (HAR)
+DESCRIPTION:Ages 3- 5 yrs. with a caregiver – Join us for songs\, stories\, and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-har-5/2027-03-01/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Ages 3-5,Children,Harrisburg,Preschool,Story Time
+ORGANIZER;CN="Amanda Lynch":MAILTO:arlynch@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270301T110000
+DTEND;TZID=America/New_York:20270301T120000
+DTSTAMP:20261209T203808Z
+CREATED:20250318T204110Z
+LAST-MODIFIED:20261209T203808Z
+UID:10020943-1803898800-1803902400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (AFT)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-5/2027-03-01/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270302T093000
+DTEND;TZID=America/New_York:20270302T103000
+DTSTAMP:20261216T135114Z
+CREATED:20261216T135113Z
+LAST-MODIFIED:20261216T135114Z
+UID:10041076-1803979800-1803983400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Conversational English/Grupo de inglés conversacional (CON)
+DESCRIPTION:Adults – Join us for conversational English! Read\, talk\, and participate in fun activities to increase your English vocabulary and speaking skills. \nAdultos – ¡Únete a nosotros para hablar inglés conversacional! Lee\, habla y participa en actividades divertidas para aumentar tu vocabulario y tus habilidades orales en inglés. \nThis is an ESL program.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/conversational-english-grupo-de-ingles-conversacional-con-6-3-2/2027-03-02/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Adult Literacy,Adults,Concord
+ORGANIZER;CN="Aaron Clay":MAILTO:adclay@cabarruscounty.us
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270302T100000
+DTEND;TZID=America/New_York:20270302T110000
+DTSTAMP:20261105T173614Z
+CREATED:20250318T200518Z
+LAST-MODIFIED:20261105T173614Z
+UID:10019646-1803981600-1803985200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (AFT)
+DESCRIPTION:Ages Walking-3 Years with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-aft-2/2027-03-02/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270302T101500
+DTEND;TZID=America/New_York:20270302T110000
+DTSTAMP:20260810T152050Z
+CREATED:20260714T144017Z
+LAST-MODIFIED:20260810T152050Z
+UID:10036785-1803982500-1803985200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Story Time (CON)
+DESCRIPTION:Ages Walking – 3 Years with caregiver – Stories\, songs\, finger plays\, and more. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-story-time-con-53/2027-03-02/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Children,Concord,Story Time,Toddlers (Walking to 3 years)
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270302T103000
+DTEND;TZID=America/New_York:20270302T113000
+DTSTAMP:20260911T163156Z
+CREATED:20260911T163155Z
+LAST-MODIFIED:20260911T163156Z
+UID:10035382-1803983400-1803987000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Bilingual Storytime: ¡Colorín Colorado! (MTP)
+DESCRIPTION:Ages 1-3 – Join us for our bilingual storytime!¡Acompáñenos en nuestra hora del cuento bilingüe! Hablaremos\, cantaremos\, leeremos\, escribiremos y jugaremos.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/bilingual-storytime-colorin-colorado-mtp-2/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Ages 3-5,Children,Mt. Pleasant,Preschool,STEM/STEAM,Story Time
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270302T110000
+DTEND;TZID=America/New_York:20270302T120000
+DTSTAMP:20261109T171136Z
+CREATED:20250319T125806Z
+LAST-MODIFIED:20261109T171136Z
+UID:10020163-1803985200-1803988800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (AFT)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-3/2027-03-02/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Preschool,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270302T110000
+DTEND;TZID=America/New_York:20270302T120000
+DTSTAMP:20260905T152302Z
+CREATED:20260905T152147Z
+LAST-MODIFIED:20260905T152302Z
+UID:10038216-1803985200-1803988800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Music and Movement (MID)
+DESCRIPTION:Ages 3-5 with caregiver – Join us for a fun and energetic program of movement\, mindfulness\, interactive stories\, and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-and-movement-mid/2027-03-02/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Ages 3-5,Midland
+ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270303T100000
+DTEND;TZID=America/New_York:20270303T110000
+DTSTAMP:20261109T172749Z
+CREATED:20260311T142150Z
+LAST-MODIFIED:20261109T172749Z
+UID:10034228-1804068000-1804071600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (AFT)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-6/2027-03-03/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270303T101500
+DTEND;TZID=America/New_York:20270303T110000
+DTSTAMP:20261019T192821Z
+CREATED:20250908T151259Z
+LAST-MODIFIED:20261019T192821Z
+UID:10025556-1804068900-1804071600@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (MID)
+DESCRIPTION:Ages 3-5 years with caregiver. Stories\, songs\, finger play\, movement\, and more! No registration required. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-mid-2/2027-03-03/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Children,Midland,Preschool,Story Time
+ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270303T103000
+DTEND;TZID=America/New_York:20270303T113000
+DTSTAMP:20261005T225709Z
+CREATED:20260513T170003Z
+LAST-MODIFIED:20261005T225709Z
+UID:10035013-1804069800-1804073400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (MTP)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-mtp/2027-03-03/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Mt. Pleasant,Story Time
+ORGANIZER;CN="Misty Mullins":MAILTO:mmullins@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270303T110000
+DTEND;TZID=America/New_York:20270303T120000
+DTSTAMP:20261104T212023Z
+CREATED:20250319T131537Z
+LAST-MODIFIED:20261104T212023Z
+UID:10020680-1804071600-1804075200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (AFT)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-4/2027-03-03/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Preschool,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270303T140000
+DTEND;TZID=America/New_York:20270303T150000
+DTSTAMP:20260714T151026Z
+CREATED:20260714T150524Z
+LAST-MODIFIED:20260714T151026Z
+UID:10036916-1804082400-1804086000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Homeschool Hub (CON)
+DESCRIPTION:Ages 6-11 – Join other homeschooled students as we explore stories\, arts\, and sciences through interactive activities. No registration. Please call ahead\, 704-920-2058\, if bringing a group of 6 or more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/homeschool-hub-con-21/2027-03-03/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T091500
+DTEND;TZID=America/New_York:20270304T100000
+DTSTAMP:20261020T201838Z
+CREATED:20260714T143745Z
+LAST-MODIFIED:20261020T201838Z
+UID:10036735-1804151700-1804154400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (CON)
+DESCRIPTION:Ages 0 – Walking with caregiver – Songs\, stories\, and finger plays. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-con-52/2027-03-04/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Concord,Story Time
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T093000
+DTEND;TZID=America/New_York:20270304T100000
+DTSTAMP:20260724T153436Z
+CREATED:20260218T185751Z
+LAST-MODIFIED:20260724T153436Z
+UID:10032408-1804152600-1804154400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Time (HAR)
+DESCRIPTION:Ages 0 – walking with a caregiver – Join us for songs\, stories\, and fingerplay rhymes. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-time-har-27/2027-03-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Harrisburg,Story Time
+ORGANIZER;CN="Marizen Sawyer":MAILTO:mbsawyer@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T101500
+DTEND;TZID=America/New_York:20270304T104500
+DTSTAMP:20260724T153536Z
+CREATED:20260218T190009Z
+LAST-MODIFIED:20260724T153536Z
+UID:10032667-1804155300-1804157100@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Toddler Time (HAR)
+DESCRIPTION:Ages Walking – 3 yrs. with a caregiver – Join us for songs\, stories and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/toddler-time-har-13/2027-03-04/
+LOCATION:Harrisburg Library\, 201 Sims Pkwy\, Harrisburg\, NC\, 28075\, United States
+CATEGORIES:Children,Harrisburg,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Marizen Sawyer":MAILTO:mbsawyer@cabarruscounty.us
+GEO:35.318197;-80.6589391
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Harrisburg Library 201 Sims Pkwy Harrisburg NC 28075 United States;X-APPLE-RADIUS=500;X-TITLE=201 Sims Pkwy:geo:-80.6589391,35.318197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T101500
+DTEND;TZID=America/New_York:20270304T110000
+DTSTAMP:20261020T201939Z
+CREATED:20260714T144222Z
+LAST-MODIFIED:20261020T201939Z
+UID:10036835-1804155300-1804158000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (CON)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-con-55/2027-03-04/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Ages 3-5,Children,Concord,Preschool,Story Time
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T101500
+DTEND;TZID=America/New_York:20270304T230000
+DTSTAMP:20261019T161536Z
+CREATED:20251202T162250Z
+LAST-MODIFIED:20261019T161536Z
+UID:10029864-1804155300-1804201200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby/Toddler Story Time (MID)
+DESCRIPTION:Ages 0-3 with caregiver – Stories\, songs\, finger plays and more. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-toddler-story-time-mid-21/2027-03-04/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Midland,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T103000
+DTEND;TZID=America/New_York:20270304T110000
+DTSTAMP:20261105T165058Z
+CREATED:20261105T165056Z
+LAST-MODIFIED:20261105T165058Z
+UID:10016263-1804156200-1804158000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Storytime (MTP)
+DESCRIPTION:Ages 3-5 : Stories\, songs\, finger plays and more!
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-storytime-mtp-2/2027-03-04/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Children,Family,Mt. Pleasant,Preschool,Story Time
+ORGANIZER;CN="Heather DiMarco":MAILTO:hddimarco@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270304T160000
+DTEND;TZID=America/New_York:20270304T180000
+DTSTAMP:20261019T161443Z
+CREATED:20260905T154552Z
+LAST-MODIFIED:20261019T161443Z
+UID:10038481-1804176000-1804183200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Tech Time (MID)
+DESCRIPTION:Adults. Need help with your phone\, computer or tablet? Sign up for a slot and bring a device to get assistance with all your technology troubles! Call the branch to register. Call 704-920-2040 to register. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/tech-time-mid-2-2/2027-03-04/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Adults,Midland,Technology
+ORGANIZER;CN="Belle Roach":MAILTO:imroach@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270305T101500
+DTEND;TZID=America/New_York:20270305T110000
+DTSTAMP:20261020T202100Z
+CREATED:20260810T125523Z
+LAST-MODIFIED:20261020T202100Z
+UID:10037536-1804241700-1804244400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Music & Movement (CON)
+DESCRIPTION:Ages 3-5 with caregiver – Join us for a fun and energetic story time with dance\, rhythm and music! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-movement-con/2027-03-05/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Ages 3-5,Children,Concord,Preschool
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270305T110000
+DTEND;TZID=America/New_York:20270305T120000
+DTSTAMP:20260910T190946Z
+CREATED:20260910T190821Z
+LAST-MODIFIED:20260910T190946Z
+UID:10039212-1804244400-1804248000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Music & Movement (AFT)
+DESCRIPTION:Ages 3-5 with caregiver – Join us for a fun and energetic story time with dance\, rhythm\, and music. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/music-movement-aft/2027-03-05/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Ages 3-5,Children
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T091500
+DTEND;TZID=America/New_York:20261230T110000
+DTSTAMP:20261218T000905Z
+CREATED:20260714T145150Z
+LAST-MODIFIED:20261218T000905Z
+UID:10037374-1798622100-1798628400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Family Story Time (CON)
+DESCRIPTION:Family – Stories\, songs\, fingerplays and more\, followed by time to learn and socialize. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/family-story-time-con/2026-12-30/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T100000
+DTEND;TZID=America/New_York:20261230T110000
+DTSTAMP:20261109T172749Z
+CREATED:20260311T142150Z
+LAST-MODIFIED:20261109T172749Z
+UID:10034219-1798624800-1798628400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (AFT)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-aft-6/2026-12-30/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Babies (Ages 0-Walking),Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T101500
+DTEND;TZID=America/New_York:20261230T110000
+DTSTAMP:20261019T192821Z
+CREATED:20250908T151259Z
+LAST-MODIFIED:20261019T192821Z
+UID:10025547-1798625700-1798628400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (MID)
+DESCRIPTION:Ages 3-5 years with caregiver. Stories\, songs\, finger play\, movement\, and more! No registration required. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-mid-2/2026-12-30/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Children,Midland,Preschool,Story Time
+ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T103000
+DTEND;TZID=America/New_York:20261230T113000
+DTSTAMP:20261005T225709Z
+CREATED:20260513T170003Z
+LAST-MODIFIED:20261005T225709Z
+UID:10035004-1798626600-1798630200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (MTP)
+DESCRIPTION:Ages 0-Walking with caregiver – Songs\, stories\, and finger plays. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-mtp/2026-12-30/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Mt. Pleasant,Story Time
+ORGANIZER;CN="Misty Mullins":MAILTO:mmullins@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T110000
+DTEND;TZID=America/New_York:20261230T120000
+DTSTAMP:20261104T212023Z
+CREATED:20250319T131537Z
+LAST-MODIFIED:20261104T212023Z
+UID:10020671-1798628400-1798632000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (AFT)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-aft-4/2026-12-30/
+LOCATION:Library and Active Living Center at Afton Ridge\, 6095 Glen Afton Blvd\, Kannapolis\, 28027\, United States
+CATEGORIES:Afton Ridge Library,Children,Preschool,Story Time
+ORGANIZER;CN="Caleb Grymm":MAILTO:chgrymm@cabarruscounty.us
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T140000
+DTEND;TZID=America/New_York:20261230T160000
+DTSTAMP:20261117T193958Z
+CREATED:20261117T193026Z
+LAST-MODIFIED:20261117T193958Z
+UID:10040329-1798639200-1798646400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Nintendo Party! (CON)
+DESCRIPTION:Ages 9-13 – SWITCH up your winter break and drop by the library for games\, crafts\, trivia\, and more! No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/nintendo-party-con/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T091500
+DTEND;TZID=America/New_York:20261231T100000
+DTSTAMP:20261020T201838Z
+CREATED:20260714T143745Z
+LAST-MODIFIED:20261020T201838Z
+UID:10036726-1798708500-1798711200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby Story Time (CON)
+DESCRIPTION:Ages 0 – Walking with caregiver – Songs\, stories\, and finger plays. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-story-time-con-52/2026-12-31/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Concord,Story Time
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T101500
+DTEND;TZID=America/New_York:20261231T110000
+DTSTAMP:20261020T201939Z
+CREATED:20260714T144222Z
+LAST-MODIFIED:20261020T201939Z
+UID:10036826-1798712100-1798714800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Story Time (CON)
+DESCRIPTION:Ages 3-5 with caregiver – Stories\, songs\, finger plays\, and more.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-story-time-con-55/2026-12-31/
+LOCATION:Concord Library\, 27 Union St N\, Concord\, NC\, 28025\, United States
+CATEGORIES:Ages 3-5,Children,Concord,Preschool,Story Time
+GEO:35.4108255;-80.5822934
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Concord Library 27 Union St N Concord NC 28025 United States;X-APPLE-RADIUS=500;X-TITLE=27 Union St N:geo:-80.5822934,35.4108255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T101500
+DTEND;TZID=America/New_York:20261231T230000
+DTSTAMP:20261019T161536Z
+CREATED:20251202T162250Z
+LAST-MODIFIED:20261019T161536Z
+UID:10029855-1798712100-1798758000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Baby/Toddler Story Time (MID)
+DESCRIPTION:Ages 0-3 with caregiver – Stories\, songs\, finger plays and more. No registration.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/baby-toddler-story-time-mid-21/2026-12-31/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Babies (Ages 0-Walking),Children,Midland,Story Time,Toddlers (Walking to 3 years)
+ORGANIZER;CN="Amy Floyd":MAILTO:alfloyd@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T103000
+DTEND;TZID=America/New_York:20261231T110000
+DTSTAMP:20261105T165058Z
+CREATED:20261105T165056Z
+LAST-MODIFIED:20261105T165058Z
+UID:10016254-1798713000-1798714800@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Preschool Storytime (MTP)
+DESCRIPTION:Ages 3-5 : Stories\, songs\, finger plays and more!
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/preschool-storytime-mtp-2/2026-12-31/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:Children,Family,Mt. Pleasant,Preschool,Story Time
+ORGANIZER;CN="Heather DiMarco":MAILTO:hddimarco@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T113000
+DTEND;TZID=America/New_York:20261231T123000
+DTSTAMP:20261118T220836Z
+CREATED:20261118T220733Z
+LAST-MODIFIED:20261118T220836Z
+UID:10040349-1798716600-1798720200@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:New Years Eve Celebration (MTP)
+DESCRIPTION:Family- Ring in the New Year a little early with our Family New Year’s Eve celebration! Enjoy fun passive games\, tasty snacks and drinks\, and a festive atmosphere for all ages. We’ll wrap it up with a special countdown to 12:00 pm so everyone can join the excitement.
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/new-years-eve-celebration-mtp-2/
+LOCATION:Mt. Pleasant Library & Active Living Center\, 1111 N Washington St\, Mt. Pleasant\, 28124\, United States
+CATEGORIES:All Ages,Family,Mt. Pleasant,STEM/STEAM
+ORGANIZER;CN="Heather DiMarco":MAILTO:hddimarco@cabarruscounty.us
+GEO:43.5978075;-84.7675139
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Mt. Pleasant Library & Active Living Center 1111 N Washington St Mt. Pleasant 28124 United States;X-APPLE-RADIUS=500;X-TITLE=1111 N Washington St:geo:-84.7675139,43.5978075
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T160000
+DTEND;TZID=America/New_York:20261231T180000
+DTSTAMP:20261019T161443Z
+CREATED:20260905T154552Z
+LAST-MODIFIED:20261019T161443Z
+UID:10038472-1798732800-1798740000@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:Tech Time (MID)
+DESCRIPTION:Adults. Need help with your phone\, computer or tablet? Sign up for a slot and bring a device to get assistance with all your technology troubles! Call the branch to register. Call 704-920-2040 to register. 
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/tech-time-mid-2-2/2026-12-31/
+LOCATION:Midland Library\, 4297 C Hwy 24/27 E\, Midland\, NC\, 28107\, United States
+CATEGORIES:Adults,Midland,Technology
+ORGANIZER;CN="Belle Roach":MAILTO:imroach@cabarruscounty.us
+GEO:35.2518197;-80.5015587
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Midland Library 4297 C Hwy 24/27 E Midland NC 28107 United States;X-APPLE-RADIUS=500;X-TITLE=4297 C Hwy 24/27 E:geo:-80.5015587,35.2518197
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261231T170000
+DTEND;TZID=America/New_York:20261231T170000
+DTSTAMP:20261208T165710Z
+CREATED:20261208T165710Z
+LAST-MODIFIED:20261208T165710Z
+UID:10040438-1798736400-1798736400@cabarrus-cep.bc.sirsidynix.net
+SUMMARY:All branches close at 5pm
+DESCRIPTION:
+URL:https://cabarrus-cep.bc.sirsidynix.net/event/all-branches-close-at-5pm-3/
 END:VEVENT
 END:VCALENDAR

@@ -26,7 +26,7 @@ export function upcoming(lib, { local = false, branch = null, audience = null } 
 const span = (lib) => {
   if (!lib.snapshot) return "in the next four weeks";
   const last = lib.events.reduce((m, e) => (e.start > m ? e.start : m), "");
-  return last ? `through ${new Date(last.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })} (the saved calendar)` : "in the saved calendar";
+  return last ? `through ${new Date(last.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "coming up";
 };
 
 export function closures(lib, days = 14) {
@@ -166,7 +166,7 @@ export function renderLibrary(lib) {
       h("p", { class: "sub" }, "Free programs from the library's events calendar. ★ = special event. Tap an event for details and registration."),
       chips, list),
     h("div", { class: "pk-links" }, ext(lib.links.events, "Full events calendar ↗"), ext(lib.catalog.home, "Library catalog ↗"), ext(lib.links.locations, "All locations & hours ↗"), ext(lib.links.get_card, "Get a library card ↗")),
-    h("p", { class: "note" }, lib.snapshot ? `Events from the library's own calendar file, saved ${new Date(lib.snapshot + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric" })} (its website doesn't let our reader in, so it's updated by hand; see the library's `
+    h("p", { class: "note" }, lib.snapshot ? `Events from the library's own calendar, as of ${new Date(lib.snapshot + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric" })} (see the library's `
       : `Events read daily from the library's public events calendar (updated ${lib.generated}).`, lib.snapshot ? [h("a", { href: lib.links.events, target: "_blank", rel: "noopener" }, "full calendar"), " for later dates)."] : null, ` Branch hours from the library's Locations page; holiday closures from the events calendar. The catalog is searched on the library's own site.`));
   draw();
 }
