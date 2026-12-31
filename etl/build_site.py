@@ -243,7 +243,7 @@ KTV_CHANNEL = {
     "ktown": "K-Town Connection: the show's episodes about Kannapolis people and places, all day on KTV channel {n}.",
     "gov": "Government: Kannapolis City Council and Cabarrus County Commissioners meetings and the City's how-to videos, on KTV channel {n}.",
     "schools": "Schools: Cabarrus County Schools and Rowan-Salisbury Schools board meetings, on KTV channel {n}.",
-    "church": "Kannapolis Church: Sunday services from Kannapolis churches, on KTV channel {n}.",
+    "church": "Religion: Sunday services from Kannapolis churches, on KTV channel {n}.",
     "ontv": "Kannapolis on TV: Kannapolis stories from Charlotte TV stations, PBS North Carolina and more, on KTV channel {n}.",
     "music": "Hometown Music: Kameron Marlowe and George Clinton, both born in Kannapolis, and the NC Music Hall of Fame's own videos. KTV channel {n}.",
     "gem": "The Gem: trailers for what's showing at the Gem Theatre, all day on KTV channel {n}.",

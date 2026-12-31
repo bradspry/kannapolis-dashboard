@@ -9,7 +9,7 @@ other widgets already read, so it runs after them:
   5  Government: the latest City Council meetings, the latest Cabarrus Commissioners meeting, the City's how-to video;
      City Council's live stream takes the channel over while a meeting is on (videos.json)
   6  Schools: the latest Cabarrus County Schools and Rowan-Salisbury Schools board meetings
-  7  Kannapolis Church: Kannapolis churches' own Sunday services, in church-name order (data/manual/ktv_church.json)
+  7  Religion: Kannapolis churches' own Sunday services, in church-name order (data/manual/ktv_church.json)
   8  Kannapolis on TV: TV features about Kannapolis places that their widgets cite
   9  Hometown Music: Kameron Marlowe's newest videos and George Clinton's (his Tiny Desk concert, then his newest
      full concerts), from their widgets' YouTube feeds (marlowe.json, clinton.json), with the North Carolina Music
@@ -328,7 +328,7 @@ def main() -> None:
                      "Cabarrus County (CabCoTV) · Downtown Kannapolis", "Kannapolis Christmas Parade 2026", skip=491))
     ontv = keep(ontv)
 
-    # ---- 7 Kannapolis Church: in church-name order, so no church comes first by our choice
+    # ---- 7 Religion: in church-name order, so no church comes first by our choice
     CHU = json.loads((MANUAL / "ktv_church.json").read_text())
     church = keep(item(x["url"], f"{x['church']} · {x['title']}", x["date"], f"{x['church']} · {nice(x['date'])}" + (f" · {x['at']}" if x.get("at") else ""))
                   for x in sorted(CHU["services"], key=lambda x: x["church"].lower()))
@@ -380,7 +380,7 @@ def main() -> None:
         {"id": "ktown", "num": 4, "call": "KTWN", "name": "K-Town Connection", "loop": ktown},
         {"id": "gov", "num": 5, "call": "GOVT", "name": "Government", "loop": council[:2] + cab[:1] + howto, "coming": up, "live": live},
         {"id": "schools", "num": 6, "call": "SCHL", "name": "Schools", "loop": ccs[:2] + rss[:2]},
-        {"id": "church", "num": 7, "call": "REL", "name": "Kannapolis Church", "loop": church, "coming": church_up},
+        {"id": "church", "num": 7, "call": "REL", "name": "Religion", "loop": church, "coming": church_up},
         {"id": "ontv", "num": 8, "call": "NEWS", "name": "Kannapolis on TV", "loop": ontv},
         {"id": "music", "num": 9, "call": "TUNE", "name": "Hometown Music", "loop": music, **({} if music else {"soon": "Kameron Marlowe and George Clinton: coming soon"})},
         {"id": "gem", "num": 10, "call": "GEM", "name": "The Gem", "loop": gem},
