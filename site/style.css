@@ -3046,6 +3046,9 @@ body::before {
 .el-m .el-item.compact img { height: 76px; } .el-m .el-item.compact:has(.el-pick) img { height: 62px; }
 .el-event { margin: 4px 0 0; font-size: 13px; line-height: 1.35; padding: 6px 9px; border-radius: 9px; background: color-mix(in oklab, var(--series-5) 14%, var(--surface-1)); }
 .el-event b { color: var(--series-5); }
+/* dark: the series pink alone was 3.8:1 on a warm hero (Foxfire, Jan. 1, 2027) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .el-event b { color: color-mix(in oklab, var(--series-5) 70%, #fff); } }
+:root[data-theme="dark"] .el-event b { color: color-mix(in oklab, var(--series-5) 70%, #fff); }
 .el-event.compact .el-event-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .el-event-card { border-left: 4px solid var(--series-5); }
 .el-event-card h3 { margin-top: 0; }
@@ -4078,7 +4081,7 @@ img.face-crop { object-position: 50% 25%; } /* before it loads; frontpage.js fac
 .fx-table em { display: block; font-size: 12px; font-style: normal; color: #f59f00; } .fx-table tr.today > * { background: color-mix(in oklab, #1d5fb8 16%, transparent); }
 .fx-hours small { display: block; font-size: 12px; color: var(--text-secondary); } .fx-hours li.today { font-weight: 600; } .fx-hours li b { white-space: nowrap; }
 .fx-leagues { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; } .fx-leagues li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; } .fx-leagues li > span { color: var(--text-secondary); font-size: 14px; } .fx-leagues small { display: block; color: var(--text-secondary); }
-.fx-about { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; } .fx-about img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; }
+.fx-about { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; } .fx-about > img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; }
 @media (max-width: 720px) { .fx-about, .fx-l, .fx-xl { grid-template-columns: minmax(0, 1fr); } .fx-pic, .fx-xl .fx-pic { height: 130px; } .fx-grade.big { width: 60px; height: 60px; font-size: 26px; } .fx-students { gap: 14px; align-items: start; } }
 /* large: what's on now beside the picture, then good grades, then the specials, each its own row */
 .fx-big { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 16px 20px; margin-top: 4px; }

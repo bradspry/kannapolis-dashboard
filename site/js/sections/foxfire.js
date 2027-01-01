@@ -90,7 +90,13 @@ const aCard = (f, kcs, { compact = false } = {}) => {
 const lane = () => h("div", { class: "fx-lane", "aria-hidden": "true" }, h("i", { class: "fx-ball" }, h("i", {})), [0, 1, 2].map((i) => h("i", { class: `fx-pin p${i}` })));
 
 export function foxfireTile(f, kcs, size, head) {
-  const top = h("div", { class: "lib-tile-head" }, head("bowling", f.color, "Foxfire Lanes"), logo(f, size));
+  const hd = head("bowling", f.color, "Foxfire Lanes");
+  if (f.owner_photo && size !== "s") { // the owner at the right of the header, like the other shops (Jan. 1, 2027)
+    hd.classList.add("tile-head-chief");
+    hd.append(h("div", { class: "tile-chief" }, h("div", { class: "tile-chief-text" }, h("b", {}, f.owner), h("span", {}, "Owner")),
+      h("img", { src: f.owner_photo, alt: `${f.owner}, owner`, loading: "lazy" })));
+  }
+  const top = h("div", { class: "lib-tile-head" }, hd, logo(f, size));
   const info = h("div", { class: "el-info" }, h("div", { class: "bb-next-label" }, f.kind), shopStatus(f, { compact: true }), laneLine(f, true));
   if (size === "s") return h("div", { class: "tile-body" }, top, info);
   // the ball rolls down the lane along the foot of the medium tile too (Dec. 23, 2026: "animations like bowling")
@@ -116,7 +122,7 @@ const regulars = (f) => {
 
 function priceTable(f) {
   const today = new Date().getDay();
-  return h("div", { class: "fx-scroll" }, h("table", { class: "fx-table" },
+  return h("div", { class: "fx-scroll", tabindex: "0", role: "region", "aria-label": "Price per game (scrolls sideways)" }, h("table", { class: "fx-table" },
     h("thead", {}, h("tr", {}, ["Day", "Time", "18–59", "17 & under, 60+", "League bowlers"].map((x) => h("th", { scope: "col" }, x)))),
     h("tbody", {}, [1, 2, 3, 4, 5, 6, 0].flatMap((d) => f.prices[d].map((r, i) => h("tr", { class: `${d === today ? "today" : ""}${i ? "" : " first"}` },
       h("th", { scope: "row" }, i ? h("span", { class: "visually-hidden" }, DAYS[d]) : DAYS[d]), h("td", {}, r.label, r.special ? h("em", {}, r.special) : null),
@@ -151,17 +157,21 @@ export function renderFoxfire(f, kcs) {
         h("p", { class: "tile-meta" }, hs ? `Next: ${hs.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${f.call_days?.[ymd(hs)] ? " (a holiday: call first)" : ""}. ` : "", ext(f.homeschool_page, "Homeschool Fridays ↗"))),
       h("section", { class: "card" }, h("h3", {}, f.show.title), h("p", { class: "fx-lead" }, f.show.when), h("p", {}, f.show.detail), h("p", { class: "tile-meta" }, ext(f.show_page, "Light & Sound Show ↗")))),
     h("section", { class: "card" }, h("h3", {}, "Rent a lane by the hour"),
-      h("div", { class: "fx-scroll" }, h("table", { class: "fx-table" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "When"), f.packages.columns.map((c) => h("th", { scope: "col" }, c)))),
+      h("div", { class: "fx-scroll", tabindex: "0", role: "region", "aria-label": "Lane rental prices (scrolls sideways)" }, h("table", { class: "fx-table" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "When"), f.packages.columns.map((c) => h("th", { scope: "col" }, c)))),
         h("tbody", {}, f.packages.rows.map(([w, ...v]) => h("tr", { class: "first" }, h("th", { scope: "row" }, w), v.map((x) => h("td", {}, x))))))),
       h("p", { class: "tile-meta" }, f.packages.note), h("p", {}, "🍕 ", h("b", {}, f.family.title), `: ${f.family.detail} ${f.family.prices}.`),
       h("p", { class: "tile-meta" }, ext(f.bundles_page, "Bundles & deals ↗"))),
     h("div", { class: "el-two" },
       h("section", { class: "card" }, h("h3", {}, "Leagues, 2026–27"), h("ul", { class: "fx-leagues", role: "list" }, f.leagues.map(([d, t, n, who]) => h("li", {}, h("span", {}, `${d.slice(0, 3)} ${t}`), h("div", {}, h("b", {}, n), h("small", {}, who))))),
         starts.length ? [h("h3", { class: "el-special-h" }, "Starting soon"), h("ul", { class: "fx-leagues", role: "list" }, starts.map((x) => h("li", {}, h("span", {}, day(x.date, { weekday: "short", month: "short", day: "numeric" })), h("div", {}, h("b", {}, x.title), h("small", {}, [x.time, x.note].filter(Boolean).join(" · "))))))] : null,
+        f.league_signup_note ? h("p", {}, f.league_signup_note) : null,
         h("p", { class: "tile-meta" }, ext(f.leagues_page, "Leagues ↗"), " · ", ext(f.league_signup, "Sign up ↗"))),
       h("section", { class: "card" }, h("h3", {}, "Foxfire Kitchen"), h("ul", { class: "gem-prices", role: "list" }, f.menu.map(([n, p]) => h("li", {}, h("span", {}, n), h("b", {}, p)))),
         h("p", {}, f.menu_note), h("p", { class: "tile-meta" }, ext(f.menu_page, "Full menu ↗")))),
-    h("section", { class: "card fx-about" }, h("img", { src: a.src, alt: a.alt, loading: "lazy" }), h("div", {}, h("h3", {}, "About Foxfire"), h("p", {}, f.about), h("h3", { class: "el-special-h" }, "Parties & lock-ins"), h("p", {}, f.parties),
+    h("section", { class: "card fx-about" }, h("img", { src: a.src, alt: a.alt, loading: "lazy" }), h("div", {}, h("h3", {}, "About Foxfire"),
+      f.owner_photo ? h("div", { class: "el-owner-card" }, h("img", { src: f.owner_photo, alt: `${f.owner}, owner of Foxfire Lanes`, loading: "lazy" }),
+        h("div", {}, h("b", {}, f.owner), h("span", {}, "Owner, Foxfire Lanes"))) : null,
+      h("p", {}, f.about), h("h3", { class: "el-special-h" }, "Parties & lock-ins"), h("p", {}, f.parties),
       h("p", { class: "el-links" }, ext(f.lockins_page, "Lock-ins ↗"), " · ", ext(f.proshop_page, "Pro shop ↗"), " · ", ext(f.facebook, "Facebook ↗")))),
     h("p", { class: "note" }, "Machine-parsed from ", ext(f.site, "foxfirelanes.com"), ` on ${day(f.checked, { month: "long", day: "numeric", year: "numeric" })}, with its hours, prices per game and the report card offer checked once a day. Where its pages differ, this uses the Hours & Prices page. Pictures: Foxfire Lanes. Call before you go.`));
 }

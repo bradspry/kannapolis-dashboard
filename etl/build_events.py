@@ -129,12 +129,18 @@ def explore_events(city: list[dict]) -> list[dict]:
         if any(set(c["dates"]) & {d.isoformat() for d in dates} and w and len(w & words(c["title"])) / min(len(w), len(words(c["title"])) or 1) >= 0.6
                for c in city):
             continue
-        dur = None
+        dur, last = None, e["end"]
         if e.get("from") and e.get("to"):
             a, b = (int(x[:2]) * 60 + int(x[3:]) for x in (e["from"], e["to"]))
             dur = b - a if b > a else None
+            # An evening that runs past midnight (Jan. 1, 2027: Paint Your Hearts Out's New Year's Eve night, 7 PM to
+            # 1 AM, listed Dec. 31 to Jan. 1, showed "2 dates" and "Tonight" on New Year's Day): the listing's last day
+            # is only the night before's small hours, so it isn't a date of its own
+            if b < a and b <= 6 * 60 and a >= 12 * 60 and len(dates) > 1:
+                dates, dur = dates[:-1], b + 1440 - a
+                last = dates[-1].isoformat()
         ev = {"title": e["title"], "category": "Events", "location": e["venue"], "time": e.get("from"), "duration_min": dur,
-              "start": f"{e['start']}T{e.get('from') or '00:00'}", "end": f"{e['end']}T{e.get('from') or '00:00'}",
+              "start": f"{e['start']}T{e.get('from') or '00:00'}", "end": f"{last}T{e.get('from') or '00:00'}",
               "dates": [d.isoformat() for d in dates], "count": len(dates), "canceled": False, "url": e["url"], "source": "explore",
               "admission": e.get("admission")}
         if len(dates) > 1:

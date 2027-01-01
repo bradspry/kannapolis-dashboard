@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-666 sources.
+668 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -352,6 +352,8 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [Foxfire Lanes: Homeschool Fridays](https://www.foxfirelanes.com/Basic-Info/Homeschool-Fridays) | Foxfire Lanes | Web page | First Friday price and times; the report card offer's rules |
 | [Foxfire Lanes: About Us](https://www.foxfirelanes.com/Basic-Info/About-Us) | Foxfire Lanes | Web page | What it has, the kitchen's menu, storefront photo |
 | [Foxfire Lanes: Leagues (2026/27 flyer)](https://www.foxfirelanes.com/Leagues) | Foxfire Lanes | Web page | Leagues by day and time, who they're for |
+| [Foxfire Lanes: Winter 2027 Bowling Leagues flyer (posted Jan. 1, 2027; provided to the dashboard)](https://www.foxfirelanes.com/Leagues) | Foxfire Lanes | Social media post | Week's End Daytime Club (Fridays 10 AM from Jan. 8, $20 weekly, 14 weeks), Foxfire Youth & Bantams (Saturdays 9:30 AM, ages 5-17, meeting Jan. 9, starts Jan. 16, coaches, scholarships), The 12 Week Trio (Sundays 8:40 PM from Jan. 10, $20 weekly, 3-adult teams, cash prizes); how to sign up |
+| [Photo of owner Dan (provided to the dashboard)](https://www.foxfirelanes.com/) | Foxfire Lanes | Image | Owner photo |
 | [Foxfire Lanes: After Hours Lock-ins](https://www.foxfirelanes.com/Parties/After-Hours-Lock-ins) | Foxfire Lanes | Web page | Lock-in price and minimum |
 | [Skateland of Kannapolis home page](https://skatekann.com/) | Skateland of Kannapolis | Web page | Address, phone, the floor, skates and sizes, snack bar, arcade, toddler price, private party price, logo |
 | [Skateland: Hours/Schedule](https://skatekann.com/hoursschedule/) | Skateland of Kannapolis | Web page | Public sessions, admission, skate rental and posted notices (checked daily) |

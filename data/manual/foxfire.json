@@ -31,6 +31,8 @@
     "until": "2027-01-01"
   },
   "about": "A family-owned and operated bowling center with automatic scoring and bumpers that pop up for young children and fold away for adults. It has a snack bar, a game room with prizes and a pro shop. It's smoke-free, with a smoking patio outside.",
+  "owner": "Dan",
+  "owner_photo": "photos/local/foxfire-owner.jpg",
   "hours": [
     {
       "days": [
@@ -105,10 +107,10 @@
     }
   ],
   "event": {
-    "date": "2026-12-31",
-    "show_from": "2026-12-03",
-    "title": "New Year's Eve party",
-    "detail": "Foxfire's holiday banner says \"Party New Years Eve!\" Call for times and prices."
+    "date": "2027-01-08",
+    "show_from": "2027-01-01",
+    "title": "Winter leagues start",
+    "detail": "The Week's End Daytime Club starts Friday, Jan 8, the 12 Week Trio Sunday, Jan 10, and Youth & Bantams Saturday, Jan 16. All skill levels welcome."
   },
   "prices": {
     "0": [
@@ -322,9 +324,9 @@
     ],
     [
       "Sunday",
-      "8:30 PM",
+      "8:40 PM",
       "The 12 Week Trio",
-      "adults, teams of 3"
+      "3 adults a team, any mix"
     ],
     [
       "Monday",
@@ -378,19 +380,21 @@
   "league_starts": [
     {
       "date": "2027-01-08",
-      "title": "Week's End Club",
-      "time": "10 AM"
+      "title": "Week's End Daytime Club",
+      "time": "10 AM",
+      "note": "$20 a week for 14 weeks · all skill levels, relaxed and social · pre-bowling available"
     },
     {
       "date": "2027-01-10",
-      "title": "12 Week Trio",
-      "time": "8:40 PM"
+      "title": "The 12 Week Trio",
+      "time": "8:40 PM",
+      "note": "$20 a week for 12 weeks · teams of 3 adults, any mix · cash prizes · pre-bowling available"
     },
     {
       "date": "2027-01-16",
       "title": "Foxfire Youth & Bantams",
       "time": "9:30 AM",
-      "note": "organizes January 9"
+      "note": "ages 5–17 · organizational meeting Saturday, Jan 9 · certified, background-checked coaches · guaranteed scholarships"
     }
   ],
   "menu": [
@@ -430,5 +434,6 @@
   "call_days": {
     "2026-12-31": "New Year's Eve party tonight: call for hours",
     "2027-01-01": "New Year's Day: call for hours"
-  }
+  },
+  "league_signup_note": "Sign up at the control desk or online. Come with a team, bring a friend, or sign up alone and Foxfire will place you on a team."
 }
