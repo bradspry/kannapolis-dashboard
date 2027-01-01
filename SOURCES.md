@@ -6,7 +6,7 @@ has a `source` citation and a `source_url` that opens the official document at t
 if one is missing. The registry's `widgets` column ties each source to the widgets it feeds, and every widget window
 ends with a **Sources** line built from it. See the [README](README.md#sourcing) for the sourcing rules.
 
-665 sources.
+666 sources.
 
 | Source | Publisher | Format | Used for |
 |---|---|---|---|
@@ -505,6 +505,7 @@ ends with a **Sources** line built from it. See the [README](README.md#sourcing)
 | [OnTheMap](https://onthemap.ces.census.gov/) | U.S. Census Bureau | Web app | The Census Bureau's map of the same LODES data |
 | [Rowan County: "A New Chapter for Rowan County!" (new commissioners sworn in Dec 7, 2026; Caskey chairman, Leonard vice chair; text and board photo provided to the dashboard)](https://www.facebook.com/share/p/1CLBaMF8RY/) | Rowan County | Social media post | The board from Dec 7, 2026: chair and vice chair, and the board photo |
 | [Girl Grind Beverage Co.: Christmas Sip & Shop and Kids Christmas Scavenger Hunt, Sunday, Dec 13, 2026 (post and flyer provided to the dashboard)](https://www.facebook.com/share/p/18qpaPrKcR/) | Girl Grind Beverage Co. | Social media post | The Christmas Sip & Shop: date, hours, scavenger hunt, vendor spots, flyer |
+| [Girl Grind Beverage Co.: January 2027 post ("New year, new menu, same Girl Grind!") and calendar, with regular business hours (post text and calendar image provided to the dashboard Dec. 31, 2026)](https://www.facebook.com/profile.php?id=61576154331096) | Girl Grind Beverage Co. | Social media post | Regular hours (closed Monday; Tuesday-Friday 8am-5pm; Saturday and Sunday 9am-5pm), Dec. 31 8am-3pm, closed Jan. 1, new menu drop Jan. 2, Sip & Shop Jan. 10 11am-4pm |
 | [Kannapolis Education Foundation website (home, Give Now, Breakfast, Class Contributions, Board Members)](https://www.kefgives.org) | Kannapolis Education Foundation | Web page | Ways to give (online, by mail, class gifts), what the foundation has given, the breakfast, contact, board |
 | [Kannapolis Education Foundation logo](https://www.kefgives.org) | Kannapolis Education Foundation | Image | Logo in the Kannapolis City Schools window |
 | [WON1DER: A.L. Brown High School's fundraising campaign (home, Academics, Athletics, Teacher Appreciation, Contact Us)](https://won1der.org) | A.L. Brown High School (Kannapolis City Schools) | Web page | The Give card's WON1DER entry: its purpose, what each area pays for, the 3% fee instead of third-party vendors, mail address and contact |
