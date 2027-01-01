@@ -1636,7 +1636,7 @@ function route({ fresh = false } = {}) {
 /** The page's background (Dec. 24, 2026: "I miss my site towel and sheet design backgrounds"): the Christmas towel
  *  from Dec. 1 to Jan. 6, the Cannon Mills sheet otherwise; ?bg=towel / ?bg=sheet / ?bg=none to compare. */
 function setBackground() {
-  const bg = pageBackground(); // ui.js: the escher trees, or the New Year's bursts through Jan. 6, 2027; ?bg= to compare
+  const bg = pageBackground(); // ui.js: the escher trees, the New Year's bursts through Jan. 3, 2027, then January's snowmen; ?bg= to compare
   if (bg === "none") delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = bg;
 }
 
