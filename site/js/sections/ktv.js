@@ -242,7 +242,7 @@ function cgPage(p) {
   const ad = (a) => `<${a.u ? `a class="cg-ad" href="${esc(a.u)}" target="_blank" rel="noopener"` : 'div class="cg-ad"'}><span>${up(a.t)}</span>, ${up(a.p)}</${a.u ? "a" : "div"}>`;
   return `${top}<div class="cg-rule"></div><div class="cg-ads">${p.ads.map(ad).join("")}</div><div class="cg-call"><b class="cg-shop">${up(p.shop)}</b>${p.call ? `<br>${p.call.split(" · ").map((x) => `<span class="nw">${up(x)}</span>`).join(" · ")}` : ""}</div><div class="cg-rule"></div>`;
 }
-// ---- Local Weather (channel 13): the old cable weather channel's text pages, with the music under them. Drawn here
+// ---- Local Weather (channel 14; 13 until Dec. 31, 2026): the old cable weather channel's text pages, with the music under them. Drawn here
 // from the live National Weather Service forecast the Weather widget reads (weather.js: the latest observation at
 // Concord Regional Airport, the hourly and 7-day forecasts, active alerts for Kannapolis), so it's as fresh as that
 // widget; before the live data comes in, the forecast saved at the last build, said so on the credit page.
@@ -683,9 +683,9 @@ addEventListener("keydown", (e) => {
   }
 });
 
-/** Channel 13 on a little set in the Weather window (Dec. 21, 2026: "Put the TV playing KTV 13 in the blank
+/** The weather channel (14) on a little set in the Weather window (Dec. 21, 2026: "Put the TV playing KTV 13 in the blank
  *  spot"): the same pages the channel shows, turning on the same clock, the crawl along the bottom, no sound. A tap
- *  tunes KTV to 13. */
+ *  tunes KTV to it. */
 export function ktvWeatherTV(data, sky) {
   setup(data); if (sky) SKY = sky;
   const c = CH.find((x) => x.id === "wx"); if (!c) return null;

@@ -1,4 +1,4 @@
-"""The map under KTV's Doppler radar (channel 13, Local Weather): county and state lines and town names around
+"""The map under KTV's Doppler radar (channel 14, Local Weather): county and state lines and town names around
 Kannapolis, from the Census Bureau's TIGERweb (public domain), drawn ready to use as SVG paths in a box the same shape
 as the radar picture. Run by hand (county lines don't move); it writes data/manual/ktv_radar_map.json.
 

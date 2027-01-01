@@ -18,10 +18,10 @@ other widgets already read, so it runs after them:
   11 Swap 'N Shop: the Shopping tab's things for sale as an old cable classified-ads text channel
   12 Historical Moments: Cabarrus County's own local history series, from its YouTube playlist, then H. Lee Waters'
      1941 film of Kannapolis from Duke University Libraries (data/manual/ktv_hist.json)
-  13 Local Weather: a '90s cable weather text channel, drawn in the browser from the live National Weather Service
-     forecast the Weather widget reads (weather.js)
-  14 A.L. Brown Wonders: Wonders football from Scott "Friday Nights in K-Town" Boggs' YouTube channel: full games
+  13 A.L. Brown Wonders: Wonders football from Scott "Friday Nights in K-Town" Boggs' YouTube channel: full games
      (1989-2008), the classic TV-13 Headliners shows and the Big Green Machine band (data/manual/ktv_wond.json)
+  14 Local Weather: a '90s cable weather text channel, drawn in the browser from the live National Weather Service
+     forecast the Weather widget reads (weather.js) (13 until Dec 31, 2026, when Wonders and weather swapped)
   The Test Pattern (RCA's Indian-head card) is off the air for now; TEST_PATTERN is kept to put it back on.
 
 A channel needs each video's running time. It's read once per video, from the video's public YouTube page
@@ -127,7 +127,7 @@ SHOPS = ["ellestique", "jems", "lennon", "sweetest", "halfmoon", "cardiacs", "co
          "bktea", "eatcakes", "ktownmerch", "oldarmormerch", "surcee", "falls"]
 
 
-# ---- 13 Local Weather: the old cable weather channel's text pages (current conditions, the local forecast, the
+# ---- 14 Local Weather: the old cable weather channel's text pages (current conditions, the local forecast, the
 # extended forecast, any warnings) with music under them, drawn in the browser from the National Weather Service's
 # live forecast for Kannapolis, the same one the Weather widget shows.
 def radar_map() -> dict:
@@ -366,7 +366,7 @@ def main() -> None:
     # ---- 12 History: Cabarrus County's Historical Moments, in the playlist's order
     HIST = json.loads((MANUAL / "ktv_hist.json").read_text())
     hist = keep(item(x["url"], x["title"], None, x.get("meta", "Cabarrus County (CabCoTV)"), x.get("gl")) for x in HIST["videos"])
-    # ---- 14 Wonders: A.L. Brown football from Scott Boggs' channel, in season order
+    # ---- 13 Wonders: A.L. Brown football from Scott Boggs' channel, in season order
     WOND = json.loads((MANUAL / "ktv_wond.json").read_text())
     wond = keep(item(x["url"], x["title"], None, "Scott Boggs · Friday Nights in K-Town", x.get("gl")) for x in WOND["videos"])
     swap = swap_pages()
@@ -386,8 +386,8 @@ def main() -> None:
         {"id": "gem", "num": 10, "call": "GEM", "name": "The Gem", "loop": gem},
         {"id": "swap", "num": 11, "call": "SWAP", "name": "Swap 'N Shop", "loop": swap_loop, "pages": swap},
         {"id": "hist", "num": 12, "call": "HIST", "name": "Historical Moments", "loop": hist},
-        {"id": "wx", "num": 13, "call": "WX", "name": "Local Weather", "loop": [WEATHER], "radar": radar_map()},
-        {"id": "wond", "num": 14, "call": "WOND", "name": "A.L. Brown Wonders", "loop": wond},
+        {"id": "wond", "num": 13, "call": "WOND", "name": "A.L. Brown Wonders", "loop": wond},
+        {"id": "wx", "num": 14, "call": "WX", "name": "Local Weather", "loop": [WEATHER], "radar": radar_map()},
     ]
     for c in channels:
         if not c["loop"] and not c.get("soon"):
