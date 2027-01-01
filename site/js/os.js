@@ -700,7 +700,7 @@ function renderTabs() {
       setTab(TABS[i].id);
       document.getElementById(`tab-${TABS[i].id}`)?.focus();
     } },
-  t.short ? [h("span", { class: "tab-long" }, t.name), h("span", { class: "tab-short", "aria-hidden": "true" }, t.short)] : t.name)));
+  t.short ? [h("span", { class: "tab-long" }, t.name), h("span", { class: "tab-short" }, t.short)] : t.name)));
   const folder = document.getElementById("folder");
   folder.className = `folder folder-${tab}`;
   folder.setAttribute("aria-labelledby", `tab-${tab}`);

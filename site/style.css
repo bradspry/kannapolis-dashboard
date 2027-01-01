@@ -1200,11 +1200,6 @@ body.editing .spacer-label { display: block; font-size: 13px; color: var(--text-
 .kpd-notice-action { font-weight: 600; }
 .kpd-notice.compact { padding: 8px 10px; font-size: 13px; }
 .kpd-notice.compact .kpd-notice-action { display: block; margin-top: 2px; font-size: 12.5px; }
-.kpd-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
-.kpd-services h4 { margin: 0 0 6px; font-size: 14px; color: var(--text-secondary); }
-.kpd-services ul { list-style: none; margin: 0; padding: 0; }
-.kpd-services li { padding: 7px 0; border-top: 1px solid var(--grid); font-size: 14px; }
-.kpd-services li:first-child { border-top: 0; }
 .kpd-crimes { list-style: none; margin: 4px 0 0; padding: 0; }
 .kpd-crimes li { display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 0; font-size: 13.5px; }
 .kpd-crime-name { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1959,7 +1954,7 @@ body::before {
 .ws-missed > a > span:last-child { min-width: 0; }
 
 .ws-finder-row { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; font-weight: 600; }
-.ws-finder-row a { position: relative; z-index: 2; }
+.ws-finder-row a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; } /* a 24px tap target (WCAG 2.5.8) */
 .tile-chief-text span { overflow: hidden; text-overflow: ellipsis; }
 
 /* Waste, large tile: compact "what goes where" grid */
@@ -2111,7 +2106,7 @@ body::before {
 .lib-ev-when { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .lib-ev-when b { display: block; color: var(--text-primary); font-size: 13px; }
 .lib-ev-main { min-width: 0; }
-.lib-ev-title { font-weight: 600; color: var(--text-primary); text-decoration: none; }
+.lib-ev-title { display: inline-block; min-height: 24px; padding-block: 2px; font-weight: 600; color: var(--text-primary); text-decoration: none; } /* a 24px tap target (WCAG 2.5.8) */
 .lib-ev-title:hover { text-decoration: underline; }
 .lib-ev-main small { display: block; font-size: 12.5px; color: var(--text-muted); }
 .lib-star { color: #e0a400; font-size: 13px; }
@@ -8123,14 +8118,9 @@ html[data-bg="bursts"] body::before {
 .gl-cars { align-content: flex-start; }
 .gl-cars { display: grid; grid-template-columns: repeat(auto-fill, 32px); grid-auto-rows: 18px; gap: 5px 6px; align-content: start; }
 @media (max-width: 720px) { .gl-cars { grid-template-columns: repeat(auto-fill, 24px); grid-auto-rows: 14px; gap: 4px 5px; } }
-.pc-officers i { width: 15px; height: 28px; }
-.pc-officers i .pc-badge { fill: #e0b040; opacity: .45; } .pc-officers i.on .pc-badge { opacity: 1; }
-.pc-officers { gap: 6px; } .pc-officers i { width: 22px; height: 41px; color: color-mix(in srgb, var(--gc) 38%, transparent); } .pc-officers i.on { color: var(--gc); }
-.pc-officers .pc-visor { fill: color-mix(in srgb, currentColor 55%, #000); } .pc-officers .pc-band { fill: color-mix(in srgb, currentColor 70%, #000); }
-.pc-officers i { height: 33px; }
-/* Do It Online's pictures (Dec. 29, 2026): the report form writing itself in, the folder handing over a copy */
-.pc-form, .pc-folder { display: block; width: 96px; height: 66px; margin: 12px 0 2px; }
-.pc-form svg, .pc-folder svg { width: 100%; height: 100%; overflow: visible; }
+/* Report It Online's picture (Dec. 29, 2026): the report form writing itself in */
+.pc-form { display: block; width: 96px; height: 66px; margin: 12px 0 2px; }
+.pc-form svg { width: 100%; height: 100%; overflow: visible; }
 .pf-page { fill: color-mix(in srgb, var(--gc) 14%, transparent); stroke: color-mix(in srgb, var(--gc) 70%, transparent); stroke-width: 1.6; }
 .pf-head { fill: var(--gc); } .pf-line { fill: color-mix(in srgb, var(--text-primary, #fff) 55%, transparent); transform-box: fill-box; transform-origin: left center; }
 .pf-ok { fill: #2f9e57; transform-box: fill-box; transform-origin: center; } .pf-tick { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; }
@@ -8140,16 +8130,7 @@ html[data-bg="bursts"] body::before {
 @keyframes pf-write { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes pf-pop { from { transform: scale(0); } to { transform: none; } }
 @keyframes pf-tick { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
-.pd-back { fill: color-mix(in srgb, var(--gc) 55%, #000); } .pd-front { fill: var(--gc); }
-.pd-paper rect:first-child { fill: #f4f1ea; } .pd-paper .pd-txt { fill: #9aa3ad; }
-.pc-folder { width: 100px; height: 78px; margin-top: 22px !important; } .pd-paper { transform-box: view-box; transform-origin: 32px 40px; }
-.pd-paper[style*="--i:0"] { transform: translate(-4px, -22px) rotate(-6deg); }
-.pd-paper[style*="--i:1"] { transform: translate(3px, -16px) rotate(4deg); }
-.pd-paper[style*="--i:2"] { transform: translate(0, -9px) rotate(-1deg); }
-.gl-go.pc-folder .pd-paper { animation: pd-out .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.15s + var(--i) * .22s); }
-@keyframes pd-out { from { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .gl-go.pc-form *, .gl-go.pc-folder * { animation: none !important; } }
-.pd-paper rect:first-child { stroke: #b9b3a6; stroke-width: .8; }
+@media (prefers-reduced-motion: reduce) { .gl-go.pc-form * { animation: none !important; } }
 /* Calls each day as upright columns (Dec. 29, 2026: "any way to make these look better side by side?"): they stretch to
    the height of the list beside them, the newest day lit */
 .kpd-callgrid > .card { display: flex; flex-direction: column; }
@@ -8196,12 +8177,14 @@ html[data-bg="bursts"] body::before {
 /* Reach Police's pictures (Dec. 29, 2026): the non-emergency phone ringing, Records stamping a copy */
 .pc-ring, .pc-stamp { display: block; width: 96px; height: 66px; margin: 8px 0 2px; }
 .pc-ring svg, .pc-stamp svg { width: 100%; height: 100%; overflow: visible; }
-.pr-hand { fill: var(--gc); } .pr-set { transform-box: fill-box; transform-origin: center; }
-.pr-wave { fill: none; stroke: var(--gc); stroke-width: 2.4; stroke-linecap: round; opacity: .85; }
-.gl-go.pc-ring .pr-set { animation: pr-shake .9s ease-in-out 2 both; }
-.gl-go.pc-ring .pr-wave { animation: pr-wave .9s ease-out 2 both; animation-delay: calc(var(--i) * .12s); }
-@keyframes pr-shake { 0%, 60%, 100% { transform: none; } 10%, 30%, 50% { transform: rotate(-9deg); } 20%, 40% { transform: rotate(9deg); } }
-@keyframes pr-wave { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: .85; } }
+/* Non-Emergency (Jan. 1, 2027): a red phone and a blue one; the blue one's handset lifts off its cradle */
+.pc-ring:has(.ph) { width: 132px; height: 84px; margin-top: 4px; } .cl-grid .pc-ring:has(.ph) { width: 66px; height: 42px; margin: 0; }
+.ph-red { --pc: #d43d3d; } .ph-blue { --pc: var(--gc); }
+.ph-body, .ph-hs { fill: var(--pc); } .ph-cradle, .ph-hub { fill: color-mix(in srgb, var(--pc) 60%, #000); }
+.ph-dial { fill: color-mix(in srgb, #fff 45%, var(--pc)); }
+.ph-blue .ph-hs { transform-box: fill-box; transform-origin: 85% 100%; }
+.gl-go.pc-ring .ph-blue .ph-hs { animation: ph-lift 1.1s cubic-bezier(.3,.7,.3,1) .5s both; }
+@keyframes ph-lift { 0% { transform: none; } 40% { transform: translate(0, -10px) rotate(-4deg); } 100% { transform: translate(-2px, -14px) rotate(-16deg); } }
 .ps-page { fill: #f4f1ea; } .ps-txt { fill: #9aa3ad; }
 .ps-mark rect { fill: none; stroke: #c0392b; stroke-width: 1.4; } .ps-mark text { fill: #c0392b; font: 800 6.6px system-ui, sans-serif; letter-spacing: .5px; }
 .ps-mark { transform-box: fill-box; transform-origin: center; transform: rotate(-8deg); }
@@ -8312,3 +8295,11 @@ html.win-full-open #main { visibility: hidden; transition: visibility 0s .6s; }
 .pp-over h4 { margin: 0 0 2px; font-size: 14px; }
 /* People's four-tile parts: two across until there's room for four, so titles stay on one line (Dec. 30, 2026) */
 @media (max-width: 1180px) { :is(#pp-money, #pp-life) .tt-tiles.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Police: the department's links in one card, a wrapping line per group (Jan. 1, 2027) */
+.kpd-links h3 { margin: 0 0 8px; }
+.kpd-linkrow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 14px; padding: 8px 0; border-top: 1px solid var(--grid); }
+.kpd-linkrow h4 { margin: 0; font-size: 14px; }
+.kpd-linkrow ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; }
+.kpd-linkrow a { display: inline-block; min-height: 24px; }
+@media (max-width: 560px) { .kpd-linkrow { grid-template-columns: 1fr; } }
