@@ -12,7 +12,9 @@ from __future__ import annotations
 import json
 import re
 
-from build_alerts import same_story
+import datetime as dt
+
+from build_alerts import same_story, words
 from common import OUT, log, write_json, MANUAL
 
 TOPICS = [  # first match wins; the page shows it as the story's section label
@@ -171,8 +173,46 @@ def main() -> None:
     compass, alerts, city = load("compass.json"), load("alerts.json"), load("news.json")
     stories: list[dict] = []
 
+    def follow_up(s: dict, item: dict, sources: list[dict]) -> bool:
+        """A newsroom's next story on news it already told, within three days, with nearly the same headline (Dec. 31,
+        2026: "concat" WCNC's "Juvenile suspected of intentionally setting Kannapolis house on fire" with "Kannapolis
+        house fire determined to be intentionally set"): four or more words in common, and most of the shorter
+        headline's. same_story keeps an outlet's second page apart; a lighter overlap is a new development."""
+        if item["kinds"] != ["press"] or not {x["outlet"] for x in s["links"]} & {x["outlet"] for x in sources}:
+            return False  # newsrooms' stories only (the City's releases each stand alone)
+        if min(abs((dt.date.fromisoformat(s[k]) - dt.date.fromisoformat(item["date"])).days) for k in ("date", "updated")) > 3:
+            return False
+        wh = words(item["title"])
+        for t in [s["title"], *(x.get("title", "") for x in s["links"])]:
+            wt = words(t)
+            n = len(wt & wh)
+            if wt and wh and n >= 4 and n / min(len(wt), len(wh)) >= 0.6:
+                return True
+        return False
+
     def add(item: dict, sources: list[dict]) -> None:
         match = next((s for s in stories if same_story(s, {**item, "links": sources})), None)
+        if not match:
+            match = next((s for s in stories if follow_up(s, item, sources)), None)
+            if match:
+                # the latest development leads: its headline, linked to its own page, in place of that newsroom's earlier one
+                newer = item["date"] > match["updated"]
+                if newer:  # its newsroom's earlier page gives way to the newer one
+                    out = {x["outlet"] for x in sources}
+                    match["links"] = sources + [x for x in match["links"] if x["outlet"] not in out]
+                else:  # an earlier story: its other newsrooms join, the newer page stays
+                    have = {x["outlet"] for x in match["links"]}
+                    match["links"] += [x for x in sources if x["outlet"] not in have]
+                if newer:
+                    match["title"] = item["title"]
+                    match["dek"] = item["dek"] or match["dek"]
+                match["date"] = min(match["date"], item["date"])
+                match["updated"] = max(match["updated"], item["date"])
+                match["kinds"] = sorted(set(match["kinds"]) | set(item["kinds"]))
+                if not match.get("image") and item.get("image"):
+                    match.update(image=item["image"], focus=item.get("focus"), image_from=item.get("image_from") or sources[0]["outlet"])
+                log(f"frontpage: '{item['title']}' and '{match['title']}' told as one story (a newsroom's follow-up)")
+                return
         if match:
             have = {x["outlet"] for x in match["links"]}
             match["links"] += [x for x in sources if x["outlet"] not in have]

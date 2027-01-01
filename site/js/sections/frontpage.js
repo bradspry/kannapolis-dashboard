@@ -187,20 +187,21 @@ export function frontPage(D, { open }) {
     h("ul", { class: "fp-list fp-grades", role: "list" }, insp.map((p) => h("li", {}, gradeCard(p.inspections[0], "sm"),
       h("div", {}, h("span", { class: "fp-h4" }, p.name), h("p", { class: "fp-credit small" }, `${p.kind} · ${shortDate(p.inspections[0].date)}`))))),
     sectionLink("All Kannapolis grades", "inspections")) : null;
-  // Police Dispatch Calls (Dec. 30, 2026: "a newspaper-esque column version" of Most Dispatch Calls): the last 7 days' calls
-  // by kind as agate with dot leaders, counts only, as in the Police window; a band across the page under Obituaries
-  // (Dec. 30, 2026: as a fifth box, under Restaurant Grades or Columns, it left "a lot of white space")
-  const pdays = (D.policecalls?.days || []).slice(-7);
+  // Police Arrests (Dec. 31, 2026: "Change the POLICE DISPATCH CALLS column on News to Police Arrests"; it was Dec. 30's
+  // "newspaper-esque column version" of Most Dispatch Calls): the last 7 days' arrests by kind of charge as agate with dot
+  // leaders, counts only, as in the Police window's Arrests part; a band across the page under Obituaries (Dec. 30, 2026:
+  // as a fifth box, under Restaurant Grades or Columns, it left "a lot of white space"). One arrest can carry several kinds.
+  const pdays = (D.arrests?.days || []).slice(-7);
   const psum = {};
-  for (const d of pdays) for (const [g, n] of Object.entries(d.groups)) psum[g] = (psum[g] || 0) + n;
+  for (const d of pdays) for (const [g, n] of Object.entries(d.groups)) if (g !== "Other") psum[g] = (psum[g] || 0) + n;
   const pkinds = Object.entries(psum).sort((a, b) => b[1] - a[1]), ptotal = pdays.reduce((a, d) => a + d.total, 0);
   const pspan = pdays.length > 1 ? `${apDay(pdays[0].date)}–${pdays[0].date.slice(0, 7) === pdays.at(-1).date.slice(0, 7) ? Number(pdays.at(-1).date.slice(8)) : apDay(pdays.at(-1).date)}` : pdays.length ? apDay(pdays[0].date) : "";
-  const policeEl = pkinds.length ? h("section", { class: "fp-morebox fp-police" }, h("h3", { class: "fp-section" }, "Police Dispatch Calls"),
+  const policeEl = pkinds.length ? h("section", { class: "fp-morebox fp-police" }, h("h3", { class: "fp-section" }, "Police Arrests"),
     h("div", { class: "fp-police-row" },
-      h("div", { class: "fp-police-head" }, h("p", { class: "fp-h4" }, `${pkinds[0][0]} led ${ptotal} dispatch calls`),
-        h("p", { class: "fp-credit small" }, `${pspan}, by kind. From the department's public dispatch log. A dispatch call is a record of police work, not a confirmed crime.`),
+      h("div", { class: "fp-police-head" }, h("p", { class: "fp-h4" }, `${pkinds[0][0]} led ${ptotal} arrests`),
+        h("p", { class: "fp-credit small" }, `${pspan}, by kind of charge; one arrest can carry several. From the arrests the department posts. An arrest is a charge, not a conviction.`),
         sectionLink("Kannapolis Police", "police")),
-      h("ul", { class: "fp-agate", role: "list", "aria-label": `Police dispatch calls by kind, ${pspan}` },
+      h("ul", { class: "fp-agate", role: "list", "aria-label": `Police arrests by kind of charge, ${pspan}` },
         pkinds.slice(0, 8).map(([g, n]) => h("li", {}, h("span", {}, g), h("b", {}, String(n))))))) : null;
   // Around Cabarrus: the county's and other towns' stories, newest first (headline, who, when)
   // (at the bottom, under More News, across the page: Kannapolis first; Dec. 6, 2026)
