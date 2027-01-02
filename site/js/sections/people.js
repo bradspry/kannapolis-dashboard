@@ -111,9 +111,14 @@ function compare(census) {
   fig.append(dataTable([{ key: "metric", label: "Measure" }, ...GEOS.map((g) => ({ key: g, label: SHORT[g], num: true }))],
     [...METRICS, { key: "rent_burden_pct", label: "Renters paying 30% or more of income on rent", fmt: (v) => pct(v) }, { key: "renter_income", label: "Renters' median household income", fmt: usd }, { key: "owner_income", label: "Owners' median household income", fmt: usd }]
       .map((m) => ({ metric: m.label, ...Object.fromEntries(GEOS.map((g) => [g, m.fmt(census.geographies[g]?.[m.key])])) }))));
+  // A plain note on the survey's margins: each Kannapolis estimate with its "give or take" (Census MOEs).
+  const K = census.geographies.Kannapolis || {};
+  const gt = (label, key) => (K[key] != null && moe[key] != null ? `${label} ${usd(K[key])}, give or take ${usd(moe[key])}` : "");
+  const parts = [gt("household income", "median_household_income"), gt("home value", "median_home_value"),
+    gt("rent", "median_gross_rent"), gt("renters' household income", "renter_income")].filter(Boolean);
   fig.append(h("p", { class: "note" },
-    `Survey estimates have margins of error. For Kannapolis: household income ±${usd(moe.median_household_income)}, ` +
-    `home value ±${usd(moe.median_home_value)}, rent ±${usd(moe.median_gross_rent)}${moe.renter_income ? `, renters' household income ±${usd(moe.renter_income)}` : ""}. ${census.dollars_note}`));
+    `These numbers come from a survey of some households, not a count of every one, so each is an estimate. ` +
+    (parts.length ? `For Kannapolis: ${parts.join("; ")}. ` : "") + "Dollar amounts aren't adjusted for inflation."));
   const go = h("div", { class: "pp-cmp-go" }, h("button", { type: "button", class: "link-btn cm-link", onclick: () => openWindow("rccc") }, "College: Rowan-Cabarrus Community College ›"));
   fig.append(go);
 }
